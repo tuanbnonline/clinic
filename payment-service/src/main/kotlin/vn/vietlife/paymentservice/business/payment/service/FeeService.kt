@@ -30,12 +30,13 @@ import vn.vietlife.paymentservice.business.payment.repository.FeeDetailRepositor
 import vn.vietlife.paymentservice.business.payment.repository.FeeDiscountRepository
 import vn.vietlife.paymentservice.business.payment.repository.FeeMethodRepository
 import vn.vietlife.paymentservice.business.payment.repository.FeeRepository
-import vn.vietlife.paymentservice.config.InvoiceClient
+import vn.vietlife.paymentservice.config.FeeInvoiceClient
 import vn.vietlife.utils.RequestUtils
-import vn.vietlife.utils.feign.AdminClient
-import vn.vietlife.utils.feign.CustomerClient
-import vn.vietlife.utils.feign.OutpatientClient
+import vn.vietlife.utils.feign.common.AdminClient
+import vn.vietlife.utils.feign.common.CustomerClient
+import vn.vietlife.utils.feign.common.OutpatientClient
 import vn.vietlife.utils.feign.dto.request.ComboServiceCustomerUpdateUsageCountFeign
+import vn.vietlife.utils.feign.dto.request.payment.InvoiceLogPublishResponse
 import vn.vietlife.utils.feign.dto.response.customer.VoucherSerialFeignResponse
 import vn.vietlife.utils.feign.dto.response.feign.RegisterServiceFeignResponse
 import vn.vietlife.utils.jpa.JpaUtils
@@ -64,7 +65,7 @@ class FeeService(
     private val serviceInsuranceService: ServiceInsuranceService,
     private val invoiceHeaderService: InvoiceHeaderService,
     private val invoiceDetailService: InvoiceDetailService,
-    private val invoiceClient: InvoiceClient,
+    private val feeInvoiceClient: FeeInvoiceClient,
     private val adminClient: AdminClient,
     private val invoiceFeeService: InvoiceFeeService,
     private val invoiceLogService: InvoiceLogService,
@@ -301,7 +302,7 @@ class FeeService(
                                 invoiceDetailService.createAllWhenPayment(services, invoiceHeader.id)
 
                             val invoiceRequest = InvoiceRequest(invoiceHeader, listOf(invoiceFee), lstInvoiceDetail)
-                            invoiceClient.createInvoice(invoiceRequest)
+                            feeInvoiceClient.createInvoice(invoiceRequest)
                         }
                 } catch (e: Exception) {
                     logger.error("Lỗi tạo hóa đơn khi thanh toán: ${e.message}", e)
@@ -532,7 +533,7 @@ class FeeService(
                                     invoiceDetailService.createAllWhenPayment(services, invoiceHeader.id)
 
                                 val invoiceRequest = InvoiceRequest(invoiceHeader, listOf(invoiceFee), lstInvoiceDetail)
-                                invoiceClient.createInvoice(invoiceRequest)
+                                feeInvoiceClient.createInvoice(invoiceRequest)
                             }
                         // phát hành hóa đơn
                         // invoiceClient.publishInvoice(invoiceHeader.id!!)
@@ -727,7 +728,7 @@ class FeeService(
 
     @Transactional
     fun publishInvoice(invoiceHeaderId: UUID): InvoiceLogPublishResponse {
-        return invoiceClient.publishInvoice(invoiceHeaderId)
+        return feeInvoiceClient.publishInvoice(invoiceHeaderId)
     }
 
 }

@@ -151,8 +151,7 @@ class RegisterServiceController(
             .body(
                 ByteArrayResource(
                     registerServiceService.exportOtherMedicalServiceOrdersList(
-                        search.normalize(),
-                        pageable
+                        search.normalize()
                     )
                 )
             )

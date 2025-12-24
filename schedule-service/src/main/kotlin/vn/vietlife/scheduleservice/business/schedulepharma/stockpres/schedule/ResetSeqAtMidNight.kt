@@ -5,7 +5,7 @@ import org.springframework.http.HttpStatus
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Component
 import vn.vietlife.scheduleservice.constant.CronExpressions
-import vn.vietlife.utils.feign.PharmaClient
+import vn.vietlife.utils.feign.common.PharmaClient
 
 @Component
 class StockPresScheduled(

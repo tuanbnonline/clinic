@@ -30,9 +30,9 @@ import vn.vietlife.outpatientservice.business.register.exception.RegisterNotFoun
 import vn.vietlife.outpatientservice.business.register.repository.RegisterRepository
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.OperationException
-import vn.vietlife.utils.feign.AdminClient
-import vn.vietlife.utils.feign.CustomerClient
-import vn.vietlife.utils.feign.FileClient
+import vn.vietlife.utils.feign.common.AdminClient
+import vn.vietlife.utils.feign.common.CustomerClient
+import vn.vietlife.utils.feign.common.FileClient
 import vn.vietlife.utils.feign.dto.request.CommonSearchModel
 import vn.vietlife.utils.feign.dto.request.paraclinical.DeletedParaclinicalService
 import vn.vietlife.utils.jpa.JpaUtils

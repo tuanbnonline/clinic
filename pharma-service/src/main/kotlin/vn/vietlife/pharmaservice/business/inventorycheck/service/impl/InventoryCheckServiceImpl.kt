@@ -30,7 +30,7 @@ import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetail
 import vn.vietlife.pharmaservice.business.pharma.entity.StorageStockQuantity
 import vn.vietlife.pharmaservice.business.pharma.service.*
 import vn.vietlife.utils.RequestUtils
-import vn.vietlife.utils.feign.FileClient
+import vn.vietlife.utils.feign.common.FileClient
 import vn.vietlife.utils.jpa.JpaUtils
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter

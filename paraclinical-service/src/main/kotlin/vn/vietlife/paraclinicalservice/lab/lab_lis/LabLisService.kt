@@ -9,7 +9,7 @@ import org.springframework.stereotype.Service
 import vn.vietlife.paraclinicalservice.lab.event.Lab2LisEvent
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenTestService
-import vn.vietlife.utils.feign.LisClient
+import vn.vietlife.utils.feign.common.LisClient
 
 class Lab2LisDTO(
 //    val order: Any,

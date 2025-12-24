@@ -10,7 +10,7 @@ import vn.vietlife.paraclinicalservice.business.entity.ClsMaterialsUsed
 import vn.vietlife.paraclinicalservice.business.entity.ClsMaterialsUsedDetail
 import vn.vietlife.paraclinicalservice.business.repository.ClsMaterialsUsedRepository
 import vn.vietlife.utils.exception.FeignException
-import vn.vietlife.utils.feign.PharmaClient
+import vn.vietlife.utils.feign.common.PharmaClient
 import vn.vietlife.utils.feign.dto.request.paraclinical.ClsMaterialUsedFeignRequest
 import java.util.*
 

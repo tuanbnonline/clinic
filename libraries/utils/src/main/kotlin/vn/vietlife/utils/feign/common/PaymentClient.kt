@@ -1,4 +1,4 @@
-package vn.vietlife.utils.feign
+package vn.vietlife.utils.feign.common
 
 import org.springframework.cloud.openfeign.FeignClient
 import org.springframework.web.bind.annotation.DeleteMapping
@@ -14,5 +14,5 @@ interface PaymentClient {
     fun deleteByDiscountRefIdNotAndRegisterId(@RequestBody request: DeleteByRegisterPolicy): FeignResponse<Any>
 
     @PostMapping("/api/v1/invoice-header/save-from-fee-pharma")
-    fun save(@RequestBody request: FeePharmaInvoicerHeaderRequest): FeignResponse<Any>
+    fun saveInvoiceHeader(@RequestBody request: FeePharmaInvoicerHeaderRequest): FeignResponse<Any>
 }

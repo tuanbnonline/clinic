@@ -15,7 +15,7 @@ import vn.vietlife.outpatientservice.business.examtemplate.dto.response.ExamTemp
 import vn.vietlife.outpatientservice.business.examtemplate.entity.ExamTemplate
 import vn.vietlife.outpatientservice.business.examtemplate.exception.ExamTemplateNotFoundException
 import vn.vietlife.outpatientservice.business.examtemplate.repository.ExamTemplateRepository
-import vn.vietlife.utils.feign.AdminClient
+import vn.vietlife.utils.feign.common.AdminClient
 import vn.vietlife.utils.jpa.JpaUtils
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter

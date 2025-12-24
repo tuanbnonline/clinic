@@ -12,7 +12,7 @@ import vn.vietlife.paraclinicalservice.business.repository.ServiceResultHeaderRe
 import vn.vietlife.paraclinicalservice.constant.ParaclinicalAction
 import vn.vietlife.paraclinicalservice.constant.ServiceTypeCode
 import vn.vietlife.utils.RequestUtils
-import vn.vietlife.utils.feign.OutpatientClient
+import vn.vietlife.utils.feign.common.OutpatientClient
 import java.time.LocalDateTime
 import java.util.*
 

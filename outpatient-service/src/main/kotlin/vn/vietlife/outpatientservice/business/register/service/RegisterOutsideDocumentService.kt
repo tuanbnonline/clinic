@@ -7,7 +7,7 @@ import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterOutsideDocumentItem
 import vn.vietlife.outpatientservice.business.register.entity.RegisterOutsideDocumentEntity
 import vn.vietlife.outpatientservice.business.register.repository.RegisterOutsideDocumentRepository
-import vn.vietlife.utils.feign.FileClient
+import vn.vietlife.utils.feign.common.FileClient
 import java.util.*
 
 @Service
