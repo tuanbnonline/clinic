@@ -1,6 +1,8 @@
 package vn.vietlife.lisservice.business.lab_analyzer.cobasc311
 
 import vn.vietlife.lisservice.business.lab_analyzer.ETB
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 import kotlin.text.split
 
 
@@ -26,7 +28,7 @@ class AstmMessage {
     }
 }
 
-data class TestInquiry(val sid: String, val productCodes: List<String>)
+data class TestInquiry(val sid: String, val applicationCodes: List<String>)
 
 class CobasC311AstmLisResponseMessage(val enquiries: List<TestInquiry>) {
 
@@ -76,7 +78,7 @@ class CobasC311AstmLisResponseMessage(val enquiries: List<TestInquiry>) {
             records += buildPatientRecord()
             records += buildOrderRecord(
                 sid = enquiry.sid,
-                productCodes = enquiry.productCodes,
+                applicationCodes = enquiry.applicationCodes,
                 orderSeq = (idx + 1) // O2 sequence: 1..n
             )
         }
@@ -111,15 +113,18 @@ class CobasC311AstmLisResponseMessage(val enquiries: List<TestInquiry>) {
      * - O26 = O\Q (Order in response to Query)
      * - Kết thúc record bằng <CR>
      */
-    private fun buildOrderRecord(sid: String, productCodes: List<String>, orderSeq: Int): String {
-        val o5List = productCodes.joinToString(separator = "\\") { "^^^$it" }
+    private fun buildOrderRecord(sid: String, applicationCodes: List<String>, orderSeq: Int): String {
+        val o5List = applicationCodes.joinToString(separator = "\\") { "^^^$it^" }
 
         // Các trường trống từ O7..O11 (5) + O12 (1) + O13..O25 (13) = 19 dấu ‘|’
-        val empties = "|".repeat(19)
+        val empties = "|".repeat(10)
 
         // Lưu ý: Không thêm tiền tố "SID" vào O3 nếu hệ thống không yêu cầu;
         // theo ví dụ chính thức, O3 là “18653”, v.v. (Record Data Contents). 〔Siemens Guide〕
-        return "O|$orderSeq|$sid||$o5List|R${empties}O\\Q\r"
+        val now = LocalDateTime.now()
+        val formatter = DateTimeFormatter.ofPattern("yyyyMMddHHmmss")
+        val formatted = now.format(formatter)
+        return "O|$orderSeq|$sid||$o5List|R||${formatted}||||1${empties}O\r"
     }
 
     // ==============================

@@ -4,9 +4,9 @@ import io.hypersistence.utils.hibernate.type.json.JsonType
 import jakarta.persistence.*
 import org.hibernate.annotations.SQLRestriction
 import org.hibernate.annotations.Type
-import vn.vietlife.core.config.enum.AbnormalFlagEnumType
+import vn.vietlife.core.config.enum.LisTypeDataEnumType
 import vn.vietlife.core.config.enum.SpecimenTestStatusEnumType
-import vn.vietlife.core.constant.outpatient.AbnormalFlag
+import vn.vietlife.core.constant.lis.LisAbnormalFlag
 import vn.vietlife.core.constant.outpatient.SpecimenTestStatus
 import vn.vietlife.utils.audit.BaseEntity
 import java.time.LocalDateTime
@@ -44,10 +44,9 @@ class SpecimenTest(
     var resultAt: LocalDateTime? = null,
     var referenceRange: String? = null,
 
-    @Type(AbnormalFlagEnumType::class)
+    @Type(LisTypeDataEnumType::class)
     @Column(columnDefinition = "hms.abnormal_flag")
-    var abnormalFlag: AbnormalFlag? = null,
+    var abnormalFlag: LisAbnormalFlag? = null,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
-
-    ) : BaseEntity()
+) : BaseEntity()

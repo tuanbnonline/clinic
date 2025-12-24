@@ -99,8 +99,6 @@ class ExaminationStatusEnumType : PostgreSQLEnumType<ExaminationStatus>(Examinat
 
 class CultivationStatusEnumType : PostgreSQLEnumType<CultivationStatus>(CultivationStatus::class)
 
-class AbnormalFlagEnumType : PostgreSQLEnumType<AbnormalFlag>(AbnormalFlag::class)
-
 class SpecimenTestStatusEnumType : PostgreSQLEnumType<SpecimenTestStatus>(SpecimenTestStatus::class)
 
 class SpecimenStatusEnumType : PostgreSQLEnumType<SpecimenStatus>(SpecimenStatus::class)
@@ -150,7 +148,6 @@ class EmployeePartnerSaleStatusEnumType :
 class MedicineInteractionTypeEnumType : PostgreSQLEnumType<MedicineInteractionType>(MedicineInteractionType::class)
 
 class MedicineInteractionIndexEnumType : PostgreSQLEnumType<MedicineInteractionIndex>(MedicineInteractionIndex::class)
-class TypeDataEnumType : PostgreSQLEnumType<TypeData>(TypeData::class)
 
 //Customer
 class AppointmentStatusEnumType : PostgreSQLEnumType<AppointmentStatus>(AppointmentStatus::class)

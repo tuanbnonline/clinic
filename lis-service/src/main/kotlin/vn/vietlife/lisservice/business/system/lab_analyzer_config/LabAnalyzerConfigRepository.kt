@@ -6,7 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.core.constant.lis.LisTypeConnect
-import vn.vietlife.lisservice.business.entity.LabAnalyzerConfig
+import vn.vietlife.lisservice.business.system.entity.LabAnalyzerConfig
 import java.util.*
 
 interface LabAnalyzerConfigProj {

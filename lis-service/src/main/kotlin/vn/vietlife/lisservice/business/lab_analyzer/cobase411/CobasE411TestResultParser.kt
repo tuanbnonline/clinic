@@ -1,6 +1,8 @@
 package vn.vietlife.lisservice.business.lab_analyzer.cobase411
 
 import vn.vietlife.lisservice.business.lab_analyzer.ETB
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 import kotlin.text.split
 
 
@@ -26,7 +28,7 @@ class AstmMessage {
     }
 }
 
-data class TestInquiry(val sid: String, val productCodes: List<String>)
+data class TestInquiry(val sid: String, val instrumentSID: String, val applicationCodes: List<String>)
 
 class CobasE411AstmLisResponseMessage(val enquiries: List<TestInquiry>) {
 
@@ -76,7 +78,8 @@ class CobasE411AstmLisResponseMessage(val enquiries: List<TestInquiry>) {
             records += buildPatientRecord()
             records += buildOrderRecord(
                 sid = enquiry.sid,
-                productCodes = enquiry.productCodes,
+                instrumentSID = enquiry.instrumentSID,
+                applicationCodes = enquiry.applicationCodes,
                 orderSeq = (idx + 1) // O2 sequence: 1..n
             )
         }
@@ -111,15 +114,23 @@ class CobasE411AstmLisResponseMessage(val enquiries: List<TestInquiry>) {
      * - O26 = O\Q (Order in response to Query)
      * - Kết thúc record bằng <CR>
      */
-    private fun buildOrderRecord(sid: String, productCodes: List<String>, orderSeq: Int): String {
-        val o5List = productCodes.joinToString(separator = "\\") { "^^^$it" }
+    private fun buildOrderRecord(
+        sid: String,
+        instrumentSID: String,
+        applicationCodes: List<String>,
+        orderSeq: Int
+    ): String {
+        val o5List = applicationCodes.joinToString(separator = "\\") { "^^^$it^" }
 
         // Các trường trống từ O7..O11 (5) + O12 (1) + O13..O25 (13) = 19 dấu ‘|’
-        val empties = "|".repeat(19)
+        val empties = "|".repeat(10)
 
         // Lưu ý: Không thêm tiền tố "SID" vào O3 nếu hệ thống không yêu cầu;
         // theo ví dụ chính thức, O3 là “18653”, v.v. (Record Data Contents). 〔Siemens Guide〕
-        return "O|$orderSeq|$sid||$o5List|R${empties}O\\Q\r"
+        val now = LocalDateTime.now()
+        val formatter = DateTimeFormatter.ofPattern("yyyyMMddHHmmss")
+        val formatted = now.format(formatter)
+        return "O|$orderSeq|$sid|$instrumentSID|$o5List|R||$formatted||||A||||1${empties}O\r"
     }
 
     // ==============================
@@ -408,8 +419,25 @@ class SampleRecordGroup(
 class QueryRecord(
     val record: String
 ) {
-    val sid: String
-        get() = record.split('|')[2].replace("^", "")
+    val parts = record.split('|')
+    val instrumentSIDParts = parts.getOrNull(2)?.split("^")
+
+    val sid: String?
+        get() = instrumentSIDParts?.getOrNull(2)
+    val sequenceNo: String?
+        get() = instrumentSIDParts?.getOrNull(3)
+    val carrierNo: String?
+        get() = instrumentSIDParts?.getOrNull(4)
+    val positionNo: String?
+        get() = instrumentSIDParts?.getOrNull(5)
+    val sampleType: String?
+        get() = instrumentSIDParts?.getOrNull(7)
+    val containerType: String?
+        get() = instrumentSIDParts?.getOrNull(8)
+
+    val instrumentSID: String
+        get() = "$sequenceNo^$carrierNo^$positionNo^^$sampleType^$containerType"
+
 }
 
 fun replaceRangeFromChar(

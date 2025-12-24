@@ -1,4 +1,4 @@
-package vn.vietlife.lisservice.business.his2lis
+package vn.vietlife.lisservice.business.service
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import org.slf4j.Logger
@@ -12,11 +12,11 @@ import vn.vietlife.utils.exception.OperationException
 import vn.vietlife.utils.feign.common.ParaclinicalClient
 
 @Component
-class LisTestResult2HisService(
+class Lis2HisService(
     val objectMapper: ObjectMapper,
     val paraclinicalClient: ParaclinicalClient
 ) {
-    val logger: Logger = LoggerFactory.getLogger(LisTestResult2HisService::class.java)
+    val logger: Logger = LoggerFactory.getLogger(Lis2HisService::class.java)
 
     @EventListener
     @Async

@@ -74,8 +74,8 @@ class TestResultService(
             "CLINITEK_STATUS" -> clinitekStatus.appendText(labAnalyzerId, rawText)
             "ADVIA_CENTAUR_CP" -> return adviaCentaurCP.appendText(labAnalyzerId, rawText)
             "SENSACORE", "SENSACORE_HYPERTERMINAL" -> sensacoreParser.appendText(labAnalyzerId, rawText)
-            "COBAS_C311" ->return cobasC311.appendText(labAnalyzerId, rawText)
-            "COBAS_E411" ->return cobasE411.appendText(labAnalyzerId, rawText)
+            "COBAS_C311" -> return cobasC311.appendText(labAnalyzerId, rawText)
+            "COBAS_E411" -> return cobasE411.appendText(labAnalyzerId, rawText)
             else -> throw OperationException("labAnalyzer.notSupport", "labAnalyzer $labAnalyzerId not found")
         }
         return ""
@@ -85,9 +85,9 @@ class TestResultService(
     fun processTestResult(labTestResult: LabTestResult) {
         val now = LocalDate.now()
         val prefix = now.format(DateTimeFormatter.ofPattern("yyMMdd"))
-        val sequence = labTestResult.sampleId.split("-")[0]
+        val sequence = labTestResult.specimenId.split("-")[0]
         val sid = "${prefix}-${sequence}"
-        val barcode = "${prefix}-${labTestResult.sampleId}"
+        val barcode = "${prefix}-${labTestResult.specimenId}"
 
         val optional = hisJDBCTemplate.findPatientDTOBySid(sid)
 
@@ -125,17 +125,10 @@ class TestResultService(
         val specimen = specimenRepository.findBySid(sid).orElseThrow {
             NotFoundException("specimen.notFound", "specimen.notFound")
         }
-        val serviceIds = serviceLabAnalyzers.map { it.serviceId!! }.toSet().toList()
-        val serviceParameters = adminClient.getAllServiceParameterByServiceIdIn(serviceIds).run {
-            if (status == HttpStatus.OK.value()) this.data.content else throw OperationException(
-                "notFound",
-                "serviceIds.notFound"
-            )
-        }
-        val serviceParameterMap = serviceParameters.associateBy { "${it.serviceId}${it.id}" }
+
         val testResults = referenceRanges.map { refRange ->
             TestResult().apply {
-                orderId = specimen.orderId
+                orderId = specimen.registerOrderId
                 serviceId = refRange.serviceId
                 parameterId = refRange.parameterId
                 typeData = refRange.typeData
@@ -153,23 +146,23 @@ class TestResultService(
     }
 
     // sid=20250805_12345;  sampleId = 12345-1
-    fun processInquiry(labAnalyzerId: UUID, sampleId: String): LabTestInquiry {
+    fun processInquiry(labAnalyzerId: UUID, barcode: String): LabTestInquiry {
         val prefix = LocalDate.now().format(DateTimeFormatter.ofPattern("yyMMdd"))
         //sequence = 12345-1 -> 12345
-        val sequence = sampleId.split("-")[0]
-        val sid = "${prefix}-${sequence}"
-        val barcode = "${prefix}-${sampleId}"
-        val specimen = specimenRepository.findBySid(sid)
+        val delimiter = "-"
+        val sequence = barcode.split(delimiter)[0]
+        val sid = "${prefix}$delimiter${sequence}"
+        val barcode = "${prefix}$delimiter${barcode}"
+        specimenRepository.findBySid(sid)
             .orElseThrow { NotFoundException("specimen.notFound", "specimen $sid not found") }
-        val specimenTests = specimenTestRepository.findAllByBarcode(barcode)
-        val serviceId_parameterIdList = specimenTests.map { "${it.serviceId}${it.parameterId}" }
-        val projectionMap = serviceLabAnalyzerRepository
+        val serviceId_parameterIdList = specimenTestRepository.findAllConcatServiceIdAndParameterIdByBarcode(barcode)
+        val hostCodes = serviceLabAnalyzerRepository
             .findAllByLabAnalyzerIdAndConcatServiceIdAndParameterIdIn(
                 labAnalyzerId,
                 serviceId_parameterIdList
             )
-            .associate { it -> it.parameterId to it.labTestCode!! }
-        return LabTestInquiry(null, null, null, projectionMap.values.toList())
+
+        return LabTestInquiry(null, null, null, hostCodes)
     }
 
     fun processEthernet(labAnalyzerId: UUID, rawText: String): String? {
@@ -181,7 +174,7 @@ class TestResultService(
                 )
             }
         when (labAnalyzer.codeLis?.uppercase()) {
-            "DXH500" ->return dxh500.appendText(labAnalyzerId, rawText)
+            "DXH500" -> return dxh500.appendText(labAnalyzerId, rawText)
             else -> throw OperationException("labAnalyzer.notSupport", "labAnalyzer $labAnalyzerId not found")
         }
         return ""

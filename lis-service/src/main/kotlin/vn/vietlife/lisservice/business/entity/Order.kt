@@ -7,7 +7,7 @@ import vn.vietlife.utils.audit.SoftDeletableEntity
 import java.util.*
 
 @Entity
-@Table(schema = "hms", name = "lis_order")
+@Table(schema = "lis", name = "lis_order")
 data class Order(
     @Id
     var id: UUID? = null,

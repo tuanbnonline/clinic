@@ -1,4 +1,4 @@
-package vn.vietlife.lisservice.business.his2lis
+package vn.vietlife.lisservice.business.controller
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import org.springframework.web.bind.annotation.PostMapping
@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.lisservice.business.dto.HisModel
+import vn.vietlife.lisservice.business.service.His2LisService
 import vn.vietlife.utils.payload.BaseResponse
 
 @RestController

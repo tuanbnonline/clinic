@@ -1,11 +1,10 @@
 package vn.vietlife.lisservice.business.lab_analyzer
 
-import vn.vietlife.lisservice.business.lab_analyzer.LabTestParameterResult
 import java.util.*
 
 class LabTestResult(
     val labAnalyzerId: UUID,
-    val sampleId: String,
+    val specimenId: String,
     val testResultList: List<LabTestParameterResult>,
     val sex: String? = null,
     val age: Int? = null,

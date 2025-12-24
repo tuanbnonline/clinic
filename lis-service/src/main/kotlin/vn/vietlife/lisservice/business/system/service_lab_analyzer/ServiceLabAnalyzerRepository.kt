@@ -6,13 +6,6 @@ import org.springframework.stereotype.Repository
 import vn.vietlife.lisservice.business.entity.LisServiceLabAnalyzer
 import java.util.*
 
-
-interface ServiceId_ParameterId_LabTestCode {
-    val serviceId: UUID?
-    val parameterId: UUID?
-    val labTestCode: String?
-}
-
 @Repository
 interface ServiceLabAnalyzerRepository : JpaRepository<LisServiceLabAnalyzer, UUID> {
     @Query(
@@ -28,7 +21,7 @@ interface ServiceLabAnalyzerRepository : JpaRepository<LisServiceLabAnalyzer, UU
 
     @Query(
         """
-                SELECT sla.parameterId AS parameterId  ,sla.labTestCode AS labTestCode
+                SELECT sla.labTestCode AS labTestCode
                 FROM LisServiceLabAnalyzer sla 
                 WHERE sla.labAnalyzerId = :labAnalyzerId 
                 AND FUNCTION('concat', sla.serviceId, '', sla.parameterId) IN (:serviceId_parameterIdList)
@@ -37,7 +30,7 @@ interface ServiceLabAnalyzerRepository : JpaRepository<LisServiceLabAnalyzer, UU
     fun findAllByLabAnalyzerIdAndConcatServiceIdAndParameterIdIn(
         labAnalyzerId: UUID,
         serviceId_parameterIdList: List<String>
-    ): List<ServiceId_ParameterId_LabTestCode>
+    ): List<String>
 
     fun findAllByLabAnalyzerIdAndServiceId(
         labAnalyzerId: UUID,

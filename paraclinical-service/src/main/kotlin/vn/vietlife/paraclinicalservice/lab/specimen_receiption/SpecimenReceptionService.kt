@@ -119,11 +119,7 @@ class SpecimenReceptionService(
     @Transactional
     fun addBarcode(sid: String, serviceId: UUID) {
         val specimen = specimenService.findBySid(sid)
-        //suffix: 240606-00123_1,240606-00123_2 ->[1,2]
-        val max = specimen.barcode!!.map {
-            it.split("_").getOrNull(1)?.toIntOrNull() ?: 0
-        }.maxOf { it }
-        val barcode = "${sid}_${max + 1}"
+        val barcode = specimenService.getNextBarcodeBySid(specimen.sid!!)
         specimen.barcode!!.add(barcode)
         specimenTestService.findAllBySidAndServiceId(sid, serviceId).forEach {
             it.barcode?.add(barcode)

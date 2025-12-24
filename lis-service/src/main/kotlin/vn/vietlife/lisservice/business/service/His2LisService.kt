@@ -1,4 +1,4 @@
-package vn.vietlife.lisservice.business.his2lis
+package vn.vietlife.lisservice.business.service
 
 import org.springframework.stereotype.Service
 import vn.vietlife.lisservice.business.dto.HisModel

@@ -84,8 +84,8 @@ class CobasE411(
         if (isInquiry) {
             val enquiries = astmMessage.queryGroup.mapNotNull { it ->
                 try {
-                    val inquiry = processInquiry(labAnalyzerId, it.sid)
-                    return@mapNotNull TestInquiry(it.sid, inquiry.labTestCodeList)
+                    val inquiry = processInquiry(labAnalyzerId, it.sid!!)
+                    return@mapNotNull TestInquiry(it.sid!!, it.instrumentSID, inquiry.labTestCodeList)
                 } catch (ex: Exception) {
                     logger.error(it.sid, ex)
                 }
@@ -94,8 +94,7 @@ class CobasE411(
 
 
             val msg = CobasE411AstmLisResponseMessage(enquiries)
-            val frames = msg.buildFrames(
-            )
+            val frames = msg.buildFrames()
 
             // In mnemonics để kiểm tra nhanh
             println(msg.visualizeHex(frames))
