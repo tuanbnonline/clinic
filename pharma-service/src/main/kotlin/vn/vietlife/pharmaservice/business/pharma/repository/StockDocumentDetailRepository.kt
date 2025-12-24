@@ -282,4 +282,7 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, UUI
     """, nativeQuery = true
     )
     fun getStockInventoryCheckItemByPsdId(psdId: UUID): List<StockInventoryCheckItemProjection>
+
+
+    fun findByPsdIdAndIsDeletedFalseAndIsActiveTrue(psdId: UUID): List<StockDocumentDetail>
 }

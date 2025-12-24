@@ -33,4 +33,12 @@ class StockConsumptionController(
 
     @GetMapping("/{id}/detail")
     fun getByIdDetail(@PathVariable id: UUID)= BaseResponse(stockConsumptionService.getByIdDetail(id))
+
+    @PostMapping("/{id}/confirm")
+    fun confirm(@PathVariable id: UUID) =
+        BaseResponse(stockConsumptionService.completed(id))
+
+    @PostMapping("/{id}/cancel")
+    fun cancel(@PathVariable id: UUID) =
+        BaseResponse(stockConsumptionService.cancel(id))
 }

@@ -34,4 +34,12 @@ class StockTransferController(
 
     @DeleteMapping("/{id}")
     fun deleteStockTransfer(@PathVariable id: UUID) = BaseResponse(stockTransferService.delete(id))
+
+    @PostMapping("/{id}/confirm")
+    fun confirm(@PathVariable id: UUID) =
+        BaseResponse(stockTransferService.completed(id))
+
+    @PostMapping("/{id}/cancel")
+    fun cancel(@PathVariable id: UUID) =
+        BaseResponse(stockTransferService.cancel(id))
 }
