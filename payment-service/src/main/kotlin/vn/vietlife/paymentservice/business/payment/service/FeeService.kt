@@ -313,8 +313,8 @@ class FeeService(
 //                try {
 //                    val invoiceLogPublish = invoiceClient.publishInvoice(invoiceHeaderId!!)
 //                    invoiceLogService.create(invoiceHeaderId, invoiceLogPublish)
-//                hmsFee.feeStatus = 1
-//                feeRepository.save(hmsFee)
+//                    hmsFee.feeStatus = 1
+//                    feeRepository.save(hmsFee)
 //                } catch (e: Exception) {
 //                    logger.error("Lỗi phát hành hóa đơn khi thanh toán: ${e.message}", e)
 //                    throw e

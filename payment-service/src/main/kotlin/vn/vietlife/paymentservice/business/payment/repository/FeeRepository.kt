@@ -42,7 +42,8 @@ interface FeeRepository : JpaRepository<Fee, UUID> {
        f.is_cancel                AS feeIsCancel,
        f.fee_number               AS feeNumber,
        fc.cancel_no               AS cancelNo,
-       si.insurance_amount        AS insuranceAmount
+       si.insurance_amount        AS insuranceAmount,
+       fdd.discount               AS discount
 
 
 FROM hms.register_service hrs
@@ -55,6 +56,8 @@ FROM hms.register_service hrs
          LEFT JOIN hms.fee_cancel_detail fcd ON hrs.id = fcd.cancel_item
          LEFT JOIN hms.fee_cancel fc ON fcd.cancel_id = fc.id
          LEFT JOIN hms.service_insurance_detail si ON hrs.id = si.register_service_id
+         LEFT JOIN hms.fee_discount fdi ON hrs.register_id = fdi.register_id AND f.id = fdi.pay_id
+         LEFT JOIN hms.fee_discount_detail fdd ON fdi.id = fdd.discount_id AND hrs.id = fdd.discount_item
 WHERE hrs.register_id = CAST(:registerId AS uuid)
   AND hp.is_deleted = FALSE
   AND hp.is_active = TRUE
