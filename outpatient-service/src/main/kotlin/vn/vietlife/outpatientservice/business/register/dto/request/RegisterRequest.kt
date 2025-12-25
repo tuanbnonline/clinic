@@ -8,6 +8,7 @@ import jakarta.validation.constraints.NotNull
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterEntityProjection
 import vn.vietlife.outpatientservice.business.register.entity.PatientInsuranceEntity
+import vn.vietlife.outpatientservice.business.register.validator.registerbaby.RegisterBabyConstraint
 import vn.vietlife.utils.feign.dto.response.file.AttachmentFeignResponse
 import vn.vietlife.utils.validator.commons.telecomCode.TelecomCodeConstraint
 import java.io.Serializable
@@ -19,6 +20,7 @@ import java.util.*
 /**
  * DTO for {@link vn.vietlife.registerservice.business.register.entity.Register}
  */
+@RegisterBabyConstraint
 data class RegisterRequest(
     //Hanh chinh
     @field:Valid
@@ -44,9 +46,9 @@ data class AdministrativeInformation(
     var code: String? = null,
     var avatar: MultipartFile? = null,
     var avatarAttachment: AttachmentFeignResponse? = null,
-    @field:NotBlank
+    @field:NotBlank(message = "Họ tên không được để trống")
     var fullName: String? = null,
-    @field:NotNull
+    @field:NotNull(message = "Ngày sinh không được để trống")
     var dateOfBirth: LocalDate? = null,
     var monthOld: Int? = null,
     var yearOfBirth: Int? = null,
