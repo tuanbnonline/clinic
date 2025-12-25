@@ -2,7 +2,7 @@ package vn.vietlife.paraclinicalservice.lab.routine
 
 import java.util.*
 
-class LisRoutineResult(
+class Lab2LisRoutineResult(
     val barcode: String,
     val testResults: List<LisRoutineTestResult>? = listOf()
 )

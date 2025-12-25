@@ -3,25 +3,35 @@ package vn.vietlife.paraclinicalservice.lab.entity.microbiology
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.Table
+import org.hibernate.annotations.Comment
 import org.hibernate.annotations.SQLRestriction
 import vn.vietlife.paraclinicalservice.lab.entity.AbstractServiceTestResult
 import java.util.*
 
+@Comment("Lưu thông tin kết quả quan sát ")
 @Entity
 @Table(schema = "hms", name = "micro_observation_service_test_result")
 @SQLRestriction("is_deleted = FALSE AND is_active = TRUE")
 //XNVS Soi Tuoi/ Nhuom
-class MicroObservationServiceTestResult(
-    var method: UUID? = null,
+    class MicroObservationServiceTestResult : AbstractServiceTestResult() {
+    @Comment("Vi sinh vật quan sát")
+    var objectName: String? = null
 
-    @Column(columnDefinition = "TEXT")
-    var observationText: String? = null,
+    @Comment("Rất ít")
+    var veryLittle: Boolean? = false
 
-    var wbcCount: UUID? = null,
+    @Comment("Ít")
+    var little : Boolean? = false
 
-    var rbcCount: UUID? = null,
+    @Comment("Vừa")
+    var normal  : Boolean? = false
 
-    var epithelialCellCount: UUID? = null,
+    @Comment("Nhiều")
+    var much : Boolean? = false
 
-    var bacteriaCount: UUID? = null
-) : AbstractServiceTestResult()
+    @Comment("Rất nhiều")
+    var veryMuch: Boolean? = false
+
+    @Comment("Mật độ, số vk/ ml ")
+    var vkMl : String? = null
+}

@@ -62,7 +62,7 @@ class RoutineServiceTestResultService(
     //Tu Lis-service TRA DU LIEU ve
     @EventListener
     fun onLis2ClsTestResultEvent(event: Lis2LabTestResultEvent) {
-        val param = objectMapper.readValue(event.json, LisRoutineResult::class.java)
+        val param = objectMapper.readValue(event.json, Lab2LisRoutineResult::class.java)
         //1 barcode co nhieu test, 1 test service lai in rieng nhieu phieu ket qua
         val serviceResultHeaderIds = labServiceResultHeaderService.findAllResultHeaderIdByBarcode(param.barcode)
         val serviceTestResults = routineServiceTestResultRepository.findAllByResultHeaderIdIn(serviceResultHeaderIds)

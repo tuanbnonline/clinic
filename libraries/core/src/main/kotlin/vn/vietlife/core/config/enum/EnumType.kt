@@ -11,6 +11,9 @@ import vn.vietlife.core.constant.lis.LisTypeConnect
 import vn.vietlife.core.constant.lis.LisTypeData
 import vn.vietlife.core.constant.outpatient.*
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
+import vn.vietlife.core.constant.paraclinical.DoiTuongXNSoiTrucTiep
+import vn.vietlife.core.constant.paraclinical.DoiTuongXNViSinhVat
+import vn.vietlife.core.constant.paraclinical.KQKhangSinhDo
 import vn.vietlife.core.constant.paraclinical.SurgeryReportStatus
 import vn.vietlife.core.constant.payment.*
 import vn.vietlife.core.constant.pharma.*
@@ -166,6 +169,10 @@ class CustomerPaymentStatusEnumType : PostgreSQLEnumType<CustomerPaymentStatus>(
 //Paraclinical
 class ServiceResultHeaderStatusEnumType :
     PostgreSQLEnumType<ClsServiceResultHeaderStatus>(ClsServiceResultHeaderStatus::class)
+class DoiTuongXNSoiTrucTiepEnumType : PostgreSQLEnumType<DoiTuongXNSoiTrucTiep>(DoiTuongXNSoiTrucTiep::class)
+class DoiTuongXNViSinhVatEnumType : PostgreSQLEnumType<DoiTuongXNViSinhVat>(DoiTuongXNViSinhVat::class)
+class KQKhangSinhDoEnumType : PostgreSQLEnumType<KQKhangSinhDo>(KQKhangSinhDo::class)
+
 
 //Payment
 class FeeTypeEnumType : PostgreSQLEnumType<FeeType>(FeeType::class)
