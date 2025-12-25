@@ -41,12 +41,14 @@ interface CustomerClient {
     fun getAllServiceComboByServiceCustomerComboIds(@RequestParam ids: List<UUID>): FeignResponse<ServiceComboFeignResponse>
 
 
-    @PutMapping("/api/v1/voucher-serials/get-and-update")
-    fun getAndUpdateVoucherSerial(
-        @RequestParam serial: String?,
-        @RequestParam patientId: UUID?,
-        @RequestParam registerId: UUID?,
-    ): FeignResponse<UUID?>
+    //    @PutMapping("/api/v1/voucher-serials/get-and-update")
+//    fun getAndUpdateVoucherSerial(
+//        @RequestParam serial: String?,
+//        @RequestParam patientId: UUID?,
+//        @RequestParam registerId: UUID?,
+//    ): FeignResponse<UUID?>
+    @GetMapping("/api/v1/voucher-serials/by-serial")
+    fun getVoucherSerialBySerial(@RequestParam serial: String?): FeignResponse<UUID?>
 
     @GetMapping("/api/v1/membership-card-serials/check-not-exists")
     fun getMembershipSerial(@RequestParam serial: String?): FeignResponse<UUID?>
@@ -115,4 +117,10 @@ interface CustomerClient {
         @RequestParam examId: UUID,
         @RequestParam patientId: UUID,
     ): FeignResponse<Map<String, Any?>>
+
+    @GetMapping("/api/v1/voucher-serials/by-serial")
+    fun getVoucherSerialByPromotionIdAndSerial(@RequestParam voucherId: UUID?, @RequestParam serial: String?): FeignResponse<UUID?>
+
+    @GetMapping("/api/v1/voucher-serials/by-serial")
+    fun getMembershipSerialByPromotionIdAndSerial(@RequestParam promotionProgramId: UUID?, @RequestParam serial: String?): FeignResponse<UUID?>
 }

@@ -2,6 +2,7 @@ package vn.vietlife.paymentservice.business.payment.dto.request.fee
 
 import java.math.BigDecimal
 import java.util.*
+import kotlin.collections.List
 
 data class FeeModel(
     val totalPayment: BigDecimal?,
@@ -15,6 +16,7 @@ data class FeeModel(
     val patientPay: BigDecimal?,
     val remaining: BigDecimal?,
     val paymentMethodId: UUID?,
+    val paymentMethodIds: List<UUID>?,
     val paymentMethodName: String?,
     val discountId: UUID?,
     val patientId: UUID?,
@@ -38,4 +40,10 @@ data class FeeModel(
     val buyerPhone: String?,
     val buyerCitizenIdNumber: String?,
     val invoiceSeriesSymbol: String?,
+    val lstFeeMethodModel: List<FeeMethodModel>?,
+)
+
+data class FeeMethodModel(
+    val feeMethodId: UUID?,
+    val amountForPaymentMethod: BigDecimal?,
 )

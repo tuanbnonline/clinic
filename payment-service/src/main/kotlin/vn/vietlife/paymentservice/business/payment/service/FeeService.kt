@@ -17,10 +17,12 @@ import vn.vietlife.core.constant.payment.FeeCashOtherType
 import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.core.constant.payment.FeeType
 import vn.vietlife.core.constant.payment.FeeTypeExpense
-import vn.vietlife.paymentservice.business.payment.constant.MEMBERCARD
+import vn.vietlife.paymentservice.business.payment.constant.MEMBERSHIP_CARD
+import vn.vietlife.paymentservice.business.payment.constant.PROMOTION_PROGRAM
 import vn.vietlife.paymentservice.business.payment.constant.VOUCHER
 import vn.vietlife.paymentservice.business.payment.dto.request.RegisterCompletePaymentSearchModel
 import vn.vietlife.paymentservice.business.payment.dto.request.TransactionHistorySearchModel
+import vn.vietlife.paymentservice.business.payment.dto.request.fee.FeeMethodModel
 import vn.vietlife.paymentservice.business.payment.dto.request.fee.FeeModel
 import vn.vietlife.paymentservice.business.payment.dto.request.fee.FeeRequest
 import vn.vietlife.paymentservice.business.payment.dto.request.invoices.InvoiceRequest
@@ -70,6 +72,7 @@ class FeeService(
     private val invoiceFeeService: InvoiceFeeService,
     private val invoiceLogService: InvoiceLogService,
     private val serviceInsuranceDetailService: ServiceInsuranceDetailService,
+    private val promotionUsageLogService: PromotionUsageLogService,
 ) {
 
     val logger = LoggerFactory.getLogger(this::class.java)
@@ -115,7 +118,10 @@ class FeeService(
                     feePaymentTotal = request.feeModel?.totalPayment
                     feePaymentVAT = null
                     feePayment = request.feeModel?.moneyPay //đợi có logic VAT, bảo hiểm, bảo lãnh thì tính thêm
-                    feePaymentMethodId = request.feeModel?.paymentMethodId
+//                    feePaymentMethodId = request.feeModel?.paymentMethodId
+                    feePaymentMethodId = request.feeModel?.paymentMethodIds
+                        ?.takeIf { it.size == 1 }
+                        ?.first()
                     feePaymentCurrency = null // đợi xem tiền là loại gì
                     feePaymentExcRate = null
                     feeStatus = 0
@@ -134,7 +140,7 @@ class FeeService(
                     registerTypeId = register?.registerType
                     feeRefDocument = null
                     serviceComboCustomerId = request.feeModel?.serviceComboCustomerId
-                    customerCardId = discount?.takeIf { it.discountReasonCode == MEMBERCARD }?.discountRef
+                    customerCardId = discount?.takeIf { it.discountReasonCode == MEMBERSHIP_CARD }?.discountRef
                     voucherId = discount?.takeIf { it.discountReasonCode == VOUCHER }?.discountRef
                     feeDiscountId = request.feeModel?.discountId
                     feeDiscount = (request.feeModel?.discount ?: BigDecimal.ZERO)
@@ -151,7 +157,7 @@ class FeeService(
                     }
                     outstandingAmount = request.feeModel?.remaining
                     shiftId = null
-                    isMembercard = discount?.let { it.discountReasonCode == MEMBERCARD } ?: false
+                    isMembercard = discount?.let { it.discountReasonCode == MEMBERSHIP_CARD } ?: false
                     isVoucher = discount?.let { it.discountReasonCode == VOUCHER } ?: false
                     description = null
                     patientPay = request.feeModel?.patientPaymentAmount
@@ -259,13 +265,19 @@ class FeeService(
                         //update luot su dung voucher serial
                         updateVoucherSerial(hmsFee, discountItem)
                     }
-                    if (discount?.discountReasonCode == MEMBERCARD) {
+                    if (discount?.discountReasonCode == MEMBERSHIP_CARD) {
                         membershipHistoryService.insertMembershipHistory(discountItem, hmsFee)
+                    }
+
+                    if (discount?.discountReasonCode == PROMOTION_PROGRAM) {
+                        promotionUsageLogService.createPromotionUsageLogWhenPayment(discountItem, hmsFee)
                     }
                 }
                 // insert fee_method
-                val paymentMethodId = request.feeModel?.paymentMethodId
-                saveFeeMethod(hmsFee, paymentMethodId)
+//                val paymentMethodId = request.feeModel?.paymentMethodId
+//                saveFeeMethod(hmsFee, paymentMethodId)
+                val lstFeeMethodModel = request.feeModel?.lstFeeMethodModel
+                saveFeeMethod(hmsFee, lstFeeMethodModel)
 
                 //update service_ínsurance
                 if (request.feeModel?.serviceInsuranceId != null) serviceInsuranceService.updateAddFeeId(
@@ -427,7 +439,10 @@ class FeeService(
                     feePaymentTotal = request.feeModel?.totalPayment
                     feePaymentVAT = null
                     feePayment = request.feeModel?.totalPayment //đợi có logic VAT, bảo hiểm, bảo lãnh
-                    feePaymentMethodId = request.feeModel?.paymentMethodId
+//                    feePaymentMethodId = request.feeModel?.paymentMethodId
+                    feePaymentMethodId = request.feeModel?.paymentMethodIds
+                        ?.takeIf { it.size == 1 }
+                        ?.first()
                     feePaymentCurrency = null // đợi xem tiền là loại gì
                     feePaymentExcRate = null
                     feeStatus = 0
@@ -515,8 +530,11 @@ class FeeService(
 //                    }
 //                }
 
-                val paymentMethodId = request.feeModel?.paymentMethodId
-                saveFeeMethod(hmsFee, paymentMethodId)
+//                val paymentMethodId = request.feeModel?.paymentMethodId
+//                saveFeeMethod(hmsFee, paymentMethodId)
+
+                val lstFeeMethodModel = request.feeModel?.lstFeeMethodModel
+                saveFeeMethod(hmsFee, lstFeeMethodModel)
 
                 customerClient.updateServiceComboCustomer(serviceComboCustomerIdRequest)
 
@@ -618,21 +636,49 @@ class FeeService(
             .replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() } + " đồng"
     }
 
-    fun saveFeeMethod(hmsFee: Fee, paymentMethodId: UUID?) {
+    //    fun saveFeeMethod(hmsFee: Fee, paymentMethodId: UUID?) {
+//        try {
+//            val hmsFeeMethod = HmsFeeMethod().apply {
+//                id = null
+//                siteId = requestUtils.getSiteId()
+//                feeId = hmsFee.id
+//                feeMethodId = paymentMethodId
+//                feeDate = LocalDate.now()
+//                feeTime = LocalDateTime.now()
+//                feeCash = hmsFee.feeCash
+//                transactionRef = null
+//                accountNumber = null
+//                bankId = null
+//            }
+//            feeMethodRepository.save(hmsFeeMethod)
+//        } catch (ex: Exception) {
+//            logger.error("Error save FeeMethod", ex)
+//            throw ex
+//        }
+//    }
+    fun saveFeeMethod(hmsFee: Fee, lstFeeMethodModel: List<FeeMethodModel>?) {
+        if (lstFeeMethodModel.isNullOrEmpty()) return
+
         try {
-            val hmsFeeMethod = HmsFeeMethod().apply {
-                id = null
-                siteId = requestUtils.getSiteId()
-                feeId = hmsFee.id
-                feeMethodId = paymentMethodId
-                feeDate = LocalDate.now()
-                feeTime = LocalDateTime.now()
-                feeCash = hmsFee.feeCash
-                transactionRef = null
-                accountNumber = null
-                bankId = null
+            val siteId = requestUtils.getSiteId()
+
+            val feeMethods = lstFeeMethodModel.map { item ->
+                HmsFeeMethod().apply {
+                    id = null
+                    this.siteId = siteId
+                    feeId = hmsFee.id
+                    feeMethodId = item.feeMethodId
+                    amountForPaymentMethod = item.amountForPaymentMethod
+                    feeDate = LocalDate.now()
+                    feeTime = LocalDateTime.now()
+                    feeCash = hmsFee.feeCash
+                    transactionRef = null
+                    accountNumber = null
+                    bankId = null
+                }
             }
-            feeMethodRepository.save(hmsFeeMethod)
+
+            feeMethodRepository.saveAll(feeMethods)
         } catch (ex: Exception) {
             logger.error("Error save FeeMethod", ex)
             throw ex
