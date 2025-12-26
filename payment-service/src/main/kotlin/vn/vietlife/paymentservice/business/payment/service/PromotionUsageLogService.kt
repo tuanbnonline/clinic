@@ -4,16 +4,15 @@ import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import vn.vietlife.paymentservice.business.payment.entity.Fee
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeDiscount
+import vn.vietlife.paymentservice.business.payment.entity.InvoiceHeader
 import vn.vietlife.paymentservice.business.payment.entity.PromotionUsageLog
 import vn.vietlife.paymentservice.business.payment.repository.PromotionUsageLogRepository
-import vn.vietlife.utils.feign.common.CustomerClient
 import java.time.LocalDateTime
 import java.util.*
 
 @Service
 class PromotionUsageLogService(
     private val promotionUsageLogRepository: PromotionUsageLogRepository,
-    private val customerClient: CustomerClient,
 ) {
 
     val logger = LoggerFactory.getLogger(this::class.java)
@@ -25,20 +24,21 @@ class PromotionUsageLogService(
         }
     }
 
-    fun createPromotionUsageLogWhenPayment(discountItem: HmsFeeDiscount, fee: Fee): PromotionUsageLog {
+    fun createPromotionUsageLogWhenPayment(
+        discountItem: HmsFeeDiscount, fee: Fee, invoiceHeader: InvoiceHeader?, serialVoucher: String?,
+        serialMemberShip: String?
+    ): PromotionUsageLog {
         try {
-            val voucherSerialId = customerClient.getVoucherSerialByPromotionIdAndSerial(discountItem.discountRef, discountItem.discountRefNo)
-            val membershipSerialId = customerClient.getMembershipSerialByPromotionIdAndSerial(discountItem.discountRef, discountItem.discountRefNo)
             val promotionUsageLog = PromotionUsageLog().apply {
                 promotionId = discountItem.discountRef!!
                 customerId = discountItem.patientId
                 refId = discountItem.registerId
-                invoiceId = null //trong TH k xuất hóa đơn, có xuất hóa đơn thì insert thêm
-                invoiceValue = null
+                invoiceId = invoiceHeader?.id
+                invoiceValue = invoiceHeader?.grandTotal
                 discount = fee.feeDiscount
                 date = LocalDateTime.now()
-                voucherSerial = null
-                membershipSerial = null
+                voucherSerial = serialVoucher
+                membershipSerial = serialMemberShip
             }
             return promotionUsageLogRepository.save(promotionUsageLog)
         } catch (e: Exception) {

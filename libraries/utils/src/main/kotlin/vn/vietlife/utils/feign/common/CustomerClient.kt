@@ -48,7 +48,9 @@ interface CustomerClient {
 //        @RequestParam registerId: UUID?,
 //    ): FeignResponse<UUID?>
     @GetMapping("/api/v1/voucher-serials/by-serial")
-    fun getVoucherSerialBySerial(@RequestParam serial: String?): FeignResponse<UUID?>
+    fun getVoucherSerialBySerial(@RequestParam serial: String?): FeignResponse<VoucherSerialEntityFeignResponse?>
+//    @GetMapping("/api/v1/voucher-serials/by-serial")
+//    fun getVoucherSerialBySerial(@RequestParam serial: String?): FeignResponse<UUID?>
 
     @GetMapping("/api/v1/membership-card-serials/check-not-exists")
     fun getMembershipSerial(@RequestParam serial: String?): FeignResponse<UUID?>
@@ -119,8 +121,20 @@ interface CustomerClient {
     ): FeignResponse<Map<String, Any?>>
 
     @GetMapping("/api/v1/voucher-serials/by-serial")
-    fun getVoucherSerialByPromotionIdAndSerial(@RequestParam voucherId: UUID?, @RequestParam serial: String?): FeignResponse<UUID?>
+    fun getVoucherSerialByPromotionIdAndSerial(
+        @RequestParam voucherId: UUID?,
+        @RequestParam serial: String?
+    ): FeignResponse<String?>
 
     @GetMapping("/api/v1/voucher-serials/by-serial")
-    fun getMembershipSerialByPromotionIdAndSerial(@RequestParam promotionProgramId: UUID?, @RequestParam serial: String?): FeignResponse<UUID?>
+    fun getMembershipSerialByPromotionIdAndSerial(
+        @RequestParam promotionProgramId: UUID?,
+        @RequestParam serial: String?
+    ): FeignResponse<UUID?>
+
+    @GetMapping("/api/v1/promotion-voucher/by-serial")
+    fun getPromotionVoucherBySerial(@RequestParam serial: String?): FeignResponse<PromotionVoucherEntityFeign?>
+
+    @GetMapping("/api/v1/promotion-membership/by-serial")
+    fun getPromotionMembershipBySerial(@RequestParam serial: String?): FeignResponse<PromotionMembershipEntityFeign?>
 }

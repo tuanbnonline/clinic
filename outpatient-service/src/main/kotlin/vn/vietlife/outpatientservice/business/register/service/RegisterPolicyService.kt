@@ -95,7 +95,7 @@ class RegisterPolicyService(
 //                    ).data
                     val rs = customerClient.getVoucherSerialBySerial(
                         request.refValue
-                    ).data
+                    ).data?.id
                     if (rs != null) 1L to rs else 0L to null
                 }
 

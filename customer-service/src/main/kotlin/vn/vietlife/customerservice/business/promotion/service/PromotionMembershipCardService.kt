@@ -42,4 +42,8 @@ class PromotionMembershipCardService(
     fun getByProgramId(programId: UUID): MutableList<PromotionMembershipResponse> {
         return promotionMembershipCardRepository.findByProgramId(programId)
     }
+
+    fun getByMembershipSerial(serial: String): PromotionMembership {
+        return promotionMembershipCardRepository.findByMembershipSerial(serial)
+    }
 }

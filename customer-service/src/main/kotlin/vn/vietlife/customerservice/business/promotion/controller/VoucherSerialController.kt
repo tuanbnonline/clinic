@@ -25,7 +25,7 @@ class VoucherSerialController(
 //    fun getAndUpdate(@RequestParam serial: String?, @RequestParam patientId: UUID?, @RequestParam registerId: UUID?) =
 //        BaseResponse(voucherSerialService.getAndUpdate(serial, patientId, registerId))
     @GetMapping("/by-serial")
-    fun getAndUpdate(@RequestParam serial: String?) =
+    fun getBySerial(@RequestParam serial: String?) =
         BaseResponse(voucherSerialService.getBySerial(serial))
 
     @GetMapping("/{id}")

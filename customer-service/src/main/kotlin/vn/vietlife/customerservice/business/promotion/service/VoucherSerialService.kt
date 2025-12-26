@@ -103,10 +103,10 @@ class VoucherSerialService(
 //        return voucherSerial.id
 //    }
 
-    fun getBySerial(serial: String?): UUID? {
+    fun getBySerial(serial: String?): VoucherSerial? {
         if (serial == null) return null
         val voucherSerial = voucherSerialRepository.findBySerialAndUsedFalse(serial) ?: return null
-        return voucherSerial.id
+        return voucherSerial
     }
 
 }
