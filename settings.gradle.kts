@@ -16,8 +16,9 @@ include("log-service")
 include("report-service")
 include("gateway")
 include("auth-service")
-include("mobile-api-service")
+//include("mobile-api-service")
 include("paraclinical-service")      //8013
+include("abac-service")      //8015
 
 include("libraries:excel-util")
 include("libraries:word-util")

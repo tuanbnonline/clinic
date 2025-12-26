@@ -6,7 +6,7 @@ import vn.vietlife.core.config.enum.PharmaTemplateTypeEnumType
 import vn.vietlife.core.config.enum.ScopeEnumType
 import vn.vietlife.core.constant.Scope
 import vn.vietlife.core.constant.pharma.PharmaTemplateType
-import vn.vietlife.sercurity.resource.ResourceDef
+import vn.vietlife.utils.abac.ResourceDef
 import vn.vietlife.utils.audit.BaseEntity
 import java.util.*
 

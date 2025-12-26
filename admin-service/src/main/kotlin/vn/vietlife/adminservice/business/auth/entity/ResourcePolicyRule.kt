@@ -11,6 +11,7 @@ import vn.vietlife.core.config.enum.ResourcePolicyOperatorEnumType
 import vn.vietlife.core.constant.admin.ResourcePolicyOperandSource
 import vn.vietlife.core.constant.admin.ResourcePolicyOperandType
 import vn.vietlife.core.constant.admin.ResourcePolicyOperator
+import vn.vietlife.core.payload.AbacResourcePolicyRule
 import vn.vietlife.utils.audit.BaseEntity
 import java.time.LocalDateTime
 import java.util.*
@@ -54,4 +55,15 @@ class ResourcePolicyRule(
     override var lastUpdatedAt: LocalDateTime? = null,
     @JsonIgnore
     override var lastUpdatedBy: UUID? = null,
-) : BaseEntity()
+) : BaseEntity() {
+    fun toAbacResourcePolicyRule(rule: ResourcePolicyRule) = AbacResourcePolicyRule(
+        rule.id,
+        rule.leftOperandSource,
+        rule.leftOperandAttribute,
+        rule.operator,
+        rule.rightOperandType,
+        rule.rightOperandValue,
+        rule.groupOrder,
+        rule.ruleOrder,
+    )
+}

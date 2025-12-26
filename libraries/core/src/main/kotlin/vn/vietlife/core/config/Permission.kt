@@ -1,7 +1,12 @@
-package vn.vietlife.sercurity
+package vn.vietlife.core.config
 
 enum class Action {
-    VIEW, ADD, EDIT, DELETE, CONFIG
+    VIEW, ADD, EDIT, DELETE, CONFIG, EXPORT,
+    PRINT,
+    APPROVE,
+    CONFIRM,
+    CANCEL,
+    FINISH
 }
 
 enum class DataSource {

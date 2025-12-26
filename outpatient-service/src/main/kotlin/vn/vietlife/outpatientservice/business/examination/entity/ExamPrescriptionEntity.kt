@@ -8,7 +8,7 @@ import vn.vietlife.core.constant.ExamPrescriptionStatus
 import vn.vietlife.core.constant.ExamPrescriptionType
 import vn.vietlife.outpatientservice.business.examination.dto.request.ExamPrescriptionConsumableRequest
 import vn.vietlife.outpatientservice.business.examination.dto.request.ExamPrescriptionRequest
-import vn.vietlife.sercurity.resource.ResourceDef
+import vn.vietlife.utils.abac.ResourceDef
 import vn.vietlife.utils.audit.BaseEntity
 import java.time.LocalDateTime
 import java.util.*

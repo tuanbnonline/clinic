@@ -53,4 +53,6 @@ class CategoryService(
         }
         return true
     }
+
+    fun getByCodeIn(codes: List<String>) = repository.findByCodeInAndIsDeletedFalseAndIsActiveTrue(codes)
 }

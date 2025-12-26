@@ -6,7 +6,10 @@ import org.aspectj.lang.annotation.Aspect
 import org.aspectj.lang.reflect.MethodSignature
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
+import vn.vietlife.core.config.DataSource
+import vn.vietlife.core.config.Permission
 import vn.vietlife.core.constant.user.UserType
+import vn.vietlife.sercurity.service.CacheAsidePermissionMenuService
 import vn.vietlife.sercurity.service.DatabaseSecurityService
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.ForbiddenException
@@ -28,8 +31,8 @@ class DynamicAccessControlAspect(
     @Around(
         """execution(public * *(..)) 
         && (
-                @annotation(vn.vietlife.sercurity.Permission) 
-                || @within(vn.vietlife.sercurity.Permission)
+                @annotation(vn.vietlife.core.config.Permission) 
+                || @within(vn.vietlife.core.config.Permission)
             )
         &&
         (

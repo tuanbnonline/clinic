@@ -7,6 +7,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import vn.vietlife.core.config.Action
 import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.core.constant.outpatient.PatientResource
 import vn.vietlife.core.constant.outpatient.RegisterIdDocTypeCode
@@ -29,6 +30,7 @@ import vn.vietlife.outpatientservice.business.register.entity.*
 import vn.vietlife.outpatientservice.business.register.exception.RegisterNotFoundException
 import vn.vietlife.outpatientservice.business.register.repository.RegisterRepository
 import vn.vietlife.utils.RequestUtils
+import vn.vietlife.utils.abac.AbacCheck
 import vn.vietlife.utils.exception.OperationException
 import vn.vietlife.utils.feign.AdminClient
 import vn.vietlife.utils.feign.CustomerClient
@@ -64,6 +66,7 @@ class RegisterService(
     private val fileClient: FileClient,
 ) {
 
+    @AbacCheck(RegisterEntity::class, Action.ADD)
     fun register(dto: RegisterRequest, resource: PatientResource = PatientResource.CLINIC_SYSTEM): RegisterEntity {
         //Thong tin hanh chinh va thong tin bo sung
         //Neu co benh nhan roi thi update

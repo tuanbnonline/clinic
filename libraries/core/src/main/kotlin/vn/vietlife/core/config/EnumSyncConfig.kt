@@ -38,7 +38,6 @@ class EnumSyncConfig(
         "system.map_type_fee_cancel_return" to MapTypeFeeCancelReturn::class.java,
         "hms.appointment_status" to AppointmentStatus::class.java,
         "hms.membership_card_status" to MembershipCardStatus::class.java,
-        "hms.membership_card_status" to MembershipCardStatus::class.java,
         "hms.membership_serial_status" to MembershipSerialStatus::class.java,
         "hms.voucher_status" to VoucherStatus::class.java,
         "hms.voucher_serial_status" to VoucherSerialStatus::class.java,

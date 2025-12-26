@@ -6,4 +6,6 @@ import java.util.*
 
 interface ResourcePolicyRuleRepository : JpaRepository<ResourcePolicyRule, UUID> {
     fun findByPolicyIdAndIsDeletedFalseAndIsActiveTrue(policyId: UUID): List<ResourcePolicyRule>
+
+    fun findByIsDeletedFalseAndIsActiveTrue(): List<ResourcePolicyRule>
 }

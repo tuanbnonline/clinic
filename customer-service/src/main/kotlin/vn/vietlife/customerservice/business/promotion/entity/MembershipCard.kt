@@ -4,7 +4,7 @@ import jakarta.persistence.*
 import org.hibernate.annotations.Type
 import vn.vietlife.core.config.enum.MembershipCardStatusEnumType
 import vn.vietlife.core.constant.customer.MembershipCardStatus
-import vn.vietlife.sercurity.resource.ResourceDef
+import vn.vietlife.utils.abac.ResourceDef
 import vn.vietlife.utils.audit.BaseEntity
 import java.math.BigDecimal
 import java.util.*

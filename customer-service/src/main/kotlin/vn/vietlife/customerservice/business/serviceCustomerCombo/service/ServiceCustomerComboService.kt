@@ -9,10 +9,10 @@ import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.customer.CustomerPaymentStatus
+import vn.vietlife.core.constant.customer.ServiceCustomerComboStatus
 import vn.vietlife.customerservice.business.servicecustomercombo.dto.request.SearchServiceCustomerComboRequestDTO
 import vn.vietlife.customerservice.business.servicecustomercombo.dto.request.ServiceComboCustomerMemberRequestDTO
 import vn.vietlife.customerservice.business.servicecustomercombo.dto.request.ServiceCustomerComboRequestDTO
-import vn.vietlife.customerservice.business.servicecustomercombo.dto.request.ServiceCustomerComboStatus
 import vn.vietlife.customerservice.business.servicecustomercombo.dto.response.PatientServiceComboDetails
 import vn.vietlife.customerservice.business.servicecustomercombo.dto.response.ServiceComboCustomerAmount
 import vn.vietlife.customerservice.business.servicecustomercombo.dto.response.ServiceComboCustomerResponse

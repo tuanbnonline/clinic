@@ -31,6 +31,8 @@ interface ResourcePolicyRepository : JpaRepository<ResourcePolicy, UUID> {
         pageable: Pageable
     ): Page<ResourcePolicy>
 
+    fun findByIsDeletedFalseAndIsActiveTrue(): List<ResourcePolicy>
+
     fun existsByCodeAndIsDeletedFalse(code: String): Boolean
     fun existsByIdNotAndCodeAndIsDeletedFalse(id: UUID, code: String): Boolean
 

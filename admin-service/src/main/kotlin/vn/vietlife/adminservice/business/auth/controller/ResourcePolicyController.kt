@@ -48,4 +48,13 @@ class ResourcePolicyController(
 
     @GetMapping("environment-attributes")
     fun getEnvironmentAttributes() = BaseResponse(resourcePolicyService.getEnvironmentAttributes())
+
+    @GetMapping("enums")
+    fun getEnums() = BaseResponse(resourcePolicyService.getEnums())
+
+    @GetMapping("categories")
+    fun getCategories() = BaseResponse(resourcePolicyService.getCategories())
+
+    @GetMapping("common-categories")
+    fun getCommonCategories() = BaseResponse(resourcePolicyService.getCommonCategories())
 }

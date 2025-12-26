@@ -1,4 +1,4 @@
-package vn.vietlife.sercurity.resource
+package vn.vietlife.utils.abac
 
 @Target(AnnotationTarget.CLASS)
 @Retention(AnnotationRetention.RUNTIME)

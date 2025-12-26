@@ -2,7 +2,7 @@ package vn.vietlife.paymentservice.business.payment.entity
 
 import jakarta.persistence.Entity
 import jakarta.persistence.Table
-import vn.vietlife.sercurity.resource.ResourceDef
+import vn.vietlife.utils.abac.ResourceDef
 import java.math.BigDecimal
 import java.time.LocalDateTime
 import java.util.*

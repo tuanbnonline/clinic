@@ -5,9 +5,11 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.adminservice.business.category.entity.Action
 import vn.vietlife.adminservice.business.category.entity.CategoryType
+import vn.vietlife.adminservice.business.category.exception.ActionNotFoundException
 import vn.vietlife.adminservice.business.category.exception.CategoryDuplicateCodeException
 import vn.vietlife.adminservice.business.category.repository.ActionRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
+import java.util.*
 
 @Service
 class ActionService(
@@ -80,4 +82,7 @@ class ActionService(
             repository.saveAll(actionsToSave)
         }
     }
+
+    fun getById(actionId: UUID): Action = repository.findById(actionId)
+        .orElseThrow { ActionNotFoundException("actionNotFound", "Action $actionId not found") }
 }
