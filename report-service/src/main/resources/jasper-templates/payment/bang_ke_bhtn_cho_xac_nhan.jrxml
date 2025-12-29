@@ -45,6 +45,7 @@
 	<parameter name="logo" class="java.awt.Image"/>
 	<parameter name="BARCODE_BASE64" class="java.lang.String"/>
 	<parameter name="QR_CODE_BASE64" class="java.lang.String"/>
+	<parameter name="EMPLOYEE_NAME" class="java.lang.String"/>
 	<field name="serviceName" class="java.lang.String"/>
 	<field name="unit" class="java.lang.String"/>
 	<field name="price" class="java.math.BigDecimal"/>
@@ -94,7 +95,7 @@
 		<element kind="textField" uuid="5588bee7-2c95-46e8-a10d-d9e7145e9af7" positionType="Float" x="280" y="45" width="280" height="15" fontSize="10.0" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Right" vTextAlign="Middle">
 			<expression><![CDATA["Email: " + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{siteEmail})]]></expression>
 		</element>
-		<element kind="staticText" uuid="ea0ecdc8-fdb2-4b96-9c77-d3513aa84154" positionType="Float" x="-1" y="80" width="560" height="15" fontSize="12.0" bold="true" italic="false" hTextAlign="Center">
+		<element kind="staticText" uuid="ea0ecdc8-fdb2-4b96-9c77-d3513aa84154" positionType="Float" x="-1" y="80" width="560" height="15" fontSize="12.0" italic="false" bold="true" hTextAlign="Center">
 			<text><![CDATA[BẢNG KÊ CHI PHÍ KHÁM BỆNH]]></text>
 			<property name="com.jaspersoft.studio.unit.height" value="px"/>
 		</element>
@@ -107,7 +108,7 @@
                 )
             ]]></expression>
 		</element>
-		<element kind="staticText" uuid="62f79ce5-0275-4f50-9ee5-ffc18a88573d" positionType="Float" x="-1" y="100" width="560" height="15" bold="false" italic="true" hTextAlign="Center">
+		<element kind="staticText" uuid="62f79ce5-0275-4f50-9ee5-ffc18a88573d" positionType="Float" x="-1" y="100" width="560" height="15" italic="true" bold="false" hTextAlign="Center">
 			<text><![CDATA[(Xác nhận BHTN)]]></text>
 			<property name="com.jaspersoft.studio.unit.height" value="px"/>
 		</element>
@@ -263,10 +264,14 @@
 			<property name="com.jaspersoft.studio.unit.height" value="px"/>
 		</band>
 	</detail>
-	<pageFooter height="15">
-		<element kind="textField" uuid="7024e5d7-eba0-46a8-b286-7dd5c6c8ce13" x="0" y="0" width="540" height="15" fontSize="9.0" blankWhenNull="true" italic="true" hTextAlign="Right" vTextAlign="Middle">
+	<pageFooter height="35">
+		<element kind="textField" uuid="97d912e0-f5e2-4008-a8bd-94a7633d9ec8" x="1" y="15" width="190" height="15" fontSize="8.0" hTextAlign="Left" vTextAlign="Middle">
 			<expression><![CDATA[
-                "In ngày: " + new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm:ss").format(new java.util.Date())]]></expression>
+				vn.vietlife.reportservice.utils.ReportUtils.safeText($P{EMPLOYEE_NAME}) + " " + new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm:ss").format(new java.util.Date())
+			]]></expression>
+		</element>
+		<element kind="textField" uuid="b0fe861d-5c11-4490-ac72-d3edbdfe995c" x="370" y="15" width="190" height="15" fontSize="8.0" evaluationTime="Master" hTextAlign="Right" vTextAlign="Middle">
+			<expression><![CDATA["Trang " + $V{MASTER_CURRENT_PAGE} + " / " + $V{MASTER_TOTAL_PAGES}]]></expression>
 		</element>
 	</pageFooter>
 	<summary height="120" splitType="Stretch">

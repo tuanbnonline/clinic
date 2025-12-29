@@ -57,7 +57,7 @@ class ExaminationReportService(
             val functionalFoodDataSource = JRBeanCollectionDataSource(functionalFoods)
             functionalFoodJasperPrint = JasperFillManager.fillReport(
                 functionalFoodJasperReport,
-                (siteParams + prescriptionParams),
+                (siteParams + prescriptionParams + getEmployee()),
                 functionalFoodDataSource
             )
         }
@@ -74,7 +74,7 @@ class ExaminationReportService(
             narcoticDrugJasperPrint =
                 JasperFillManager.fillReport(
                     narcoticDrugJasperReport,
-                    (siteParams + prescriptionParams),
+                    (siteParams + prescriptionParams + getEmployee()),
                     narcoticDrugDataSource
                 )
         }
@@ -92,7 +92,7 @@ class ExaminationReportService(
             psychotropicDrugJasperPrint =
                 JasperFillManager.fillReport(
                     psychotropicDrugJasperReport,
-                    (siteParams + prescriptionParams),
+                    (siteParams + prescriptionParams + getEmployee()),
                     psychotropicDrugDataSource
                 )
         }
@@ -109,7 +109,7 @@ class ExaminationReportService(
             pharmaJasperPrint =
                 JasperFillManager.fillReport(
                     pharmaJasperReport,
-                    (siteParams + prescriptionParams),
+                    (siteParams + prescriptionParams + getEmployee()),
                     pharmaDataSource
                 )
         }
@@ -151,7 +151,7 @@ class ExaminationReportService(
 
         ReportUtils.checkReportDataNotEmpty(ReportType.EXAM_PRESCRIPTION_SUMMARY, detail)
 
-        val jasperPrint = JasperFillManager.fillReport(jasperReport, (siteParams + prescriptionParams), dataSource)
+        val jasperPrint = JasperFillManager.fillReport(jasperReport, (siteParams + prescriptionParams + getEmployee()), dataSource)
         return JasperExportManager.exportReportToPdf(jasperPrint)
     }
 
@@ -174,7 +174,7 @@ class ExaminationReportService(
         CodeGenerator.generateQrAndBarcode(examinationResultParams, barcodeReportUrl)
 
         val jasperPrint =
-            JasperFillManager.fillReport(jasperReport, (siteParams + examinationResultParams), JREmptyDataSource())
+            JasperFillManager.fillReport(jasperReport, (siteParams + examinationResultParams + getEmployee()), JREmptyDataSource())
         return JasperExportManager.exportReportToPdf(jasperPrint)
     }
 
@@ -208,7 +208,7 @@ class ExaminationReportService(
         val jasperPrint =
             JasperFillManager.fillReport(
                 jasperReport,
-                (siteParams + examinationResultParams + services + prescriptionDetail),
+                (siteParams + examinationResultParams + services + prescriptionDetail + getEmployee()),
                 JREmptyDataSource()
             )
         return JasperExportManager.exportReportToPdf(jasperPrint)
@@ -239,7 +239,7 @@ class ExaminationReportService(
 
         val dataSource = JRBeanCollectionDataSource(services)
 
-        val jasperPrint = JasperFillManager.fillReport(jasperReport, (siteParams + registerOrderParams), dataSource)
+        val jasperPrint = JasperFillManager.fillReport(jasperReport, (siteParams + registerOrderParams + getEmployee()), dataSource)
         return JasperExportManager.exportReportToPdf(jasperPrint)
     }
 
@@ -265,7 +265,7 @@ class ExaminationReportService(
 
         ReportUtils.checkReportDataNotEmpty(ReportType.EXAM_PRESCRIPTION_MANUAL, detail)
 
-        val jasperPrint = JasperFillManager.fillReport(jasperReport, (siteParams + prescriptionParams), dataSource)
+        val jasperPrint = JasperFillManager.fillReport(jasperReport, (siteParams + prescriptionParams + getEmployee()), dataSource)
         return JasperExportManager.exportReportToPdf(jasperPrint)
     }
 
@@ -300,7 +300,7 @@ class ExaminationReportService(
             val jasperPrint = JasperFillManager.fillReport(
                 jasperReport,
                 siteParams.apply {
-                } + registerOrderParams, // gộp 2 map
+                } + registerOrderParams + getEmployee(), // gộp 2 map
                 dataSource
             )
 
@@ -344,7 +344,7 @@ class ExaminationReportService(
             val functionalFoodDataSource = JRBeanCollectionDataSource(functionalFoods)
             functionalFoodJasperPrint = JasperFillManager.fillReport(
                 functionalFoodJasperReport,
-                (siteParams + prescriptionParams),
+                (siteParams + prescriptionParams + getEmployee()),
                 functionalFoodDataSource
             )
         }
@@ -361,7 +361,7 @@ class ExaminationReportService(
             narcoticDrugJasperPrint =
                 JasperFillManager.fillReport(
                     narcoticDrugJasperReport,
-                    (siteParams + prescriptionParams),
+                    (siteParams + prescriptionParams + getEmployee()),
                     narcoticDrugDataSource
                 )
         }
@@ -378,7 +378,7 @@ class ExaminationReportService(
             psychotropicDrugJasperPrint =
                 JasperFillManager.fillReport(
                     psychotropicDrugJasperReport,
-                    (siteParams + prescriptionParams),
+                    (siteParams + prescriptionParams + getEmployee()),
                     psychotropicDrugDataSource
                 )
         }
@@ -395,7 +395,7 @@ class ExaminationReportService(
             pharmaJasperPrint =
                 JasperFillManager.fillReport(
                     pharmaJasperReport,
-                    (siteParams + prescriptionParams),
+                    (siteParams + prescriptionParams + getEmployee()),
                     pharmaDataSource
                 )
         }
@@ -466,7 +466,7 @@ class ExaminationReportService(
 
         val dataSource = JRBeanCollectionDataSource(services)
 
-        val jasperPrint = JasperFillManager.fillReport(jasperReport, (siteParams + registerOrderParams), dataSource)
+        val jasperPrint = JasperFillManager.fillReport(jasperReport, (siteParams + getEmployee() + registerOrderParams), dataSource)
         return JasperExportManager.exportReportToPdf(jasperPrint)
     }
 
@@ -511,7 +511,7 @@ class ExaminationReportService(
         val dataSource = JRBeanCollectionDataSource(mutableListOf<String>())
 
         val jasperPrint =
-            JasperFillManager.fillReport(jasperReport, (siteParams + qrParams + prescriptionParams), dataSource)
+            JasperFillManager.fillReport(jasperReport, (siteParams + qrParams + prescriptionParams + getEmployee()), dataSource)
         return JasperExportManager.exportReportToPdf(jasperPrint)
     }
 
@@ -531,7 +531,7 @@ class ExaminationReportService(
 
         val jasperPrint = JasperFillManager.fillReport(
             jasperReport,
-            (siteParams + referralHospitalizationParams),
+            (siteParams + referralHospitalizationParams + getEmployee()),
             JREmptyDataSource()
         )
         return JasperExportManager.exportReportToPdf(jasperPrint)
@@ -550,6 +550,10 @@ class ExaminationReportService(
         return "${siteCodeString}.${dateCode}.${seq}".also {
             jpaUtils.increaseSeqByTableName("register_order_follow_up_appointment")
         }
+    }
+
+    private fun getEmployee(): MutableMap<String, Any?> {
+        return categoryReportService.findEmployeeById()
     }
 
 }

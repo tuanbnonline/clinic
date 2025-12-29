@@ -13,6 +13,7 @@ enum class ReportType(val displayName: String) {
     REGISTER_ORDER_FOLLOW_UP_APPOINTMENT("Phiếu hẹn tái khám"),
     REFERRAL_HOSPITALIZATION("Giấy giới thiệu vào viện"),
     FEE_STATEMENT("Bảng kê chi phí khám bệnh"),
+    REGISTER("Phiếu thông tin tiếp nhận"),
     STOCK_PRES("Phiếu xuất thuốc"),
     STOCK_PRES_FEE("Hoá đơn thu tiền thuốc"),
 }

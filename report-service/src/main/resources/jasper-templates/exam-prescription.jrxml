@@ -11,6 +11,7 @@
 	<property name="com.jaspersoft.studio.unit.columnSpacing" value="pixel"/>
 	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="One Empty Record"/>
 	<template><![CDATA["jasper-templates/default.jrtx"]]></template>
+	<parameter name="EMPLOYEE_NAME" class="java.lang.String"/>
 	<parameter name="LOGO" class="java.awt.Image"/>
 	<parameter name="SITE_NAME" class="java.lang.String"/>
 	<parameter name="SITE_ADDRESS" class="java.lang.String"/>
@@ -71,7 +72,7 @@
 		<element kind="textField" uuid="5588bee7-2c95-46e8-a10d-d9e7145e9af7" positionType="Float" x="120" y="45" width="260" height="15" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Right" vTextAlign="Middle" style="base">
 			<expression><![CDATA["Email: " + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{SITE_EMAIL})]]></expression>
 		</element>
-		<element kind="textField" uuid="31d3583a-4951-427c-89df-4ea5e2aa1f59" x="0" y="75" width="380" height="15" fontSize="12.0" bold="true" hTextAlign="Center" vTextAlign="Middle" style="base">
+		<element kind="textField" uuid="31d3583a-4951-427c-89df-4ea5e2aa1f59" x="0" y="75" width="380" height="15" fontSize="12.0" textAdjust="StretchHeight" bold="true" hTextAlign="Center" vTextAlign="Middle" style="base">
 			<expression><![CDATA["ĐƠN THUỐC"]]></expression>
 		</element>
 		<element kind="image" uuid="8dcbf23b-fbac-44b3-82d2-02e941c21dd5" x="130" y="95" width="110" height="29" scaleImage="RetainShape" onErrorType="Blank">
@@ -144,31 +145,31 @@
 	</columnHeader>
 	<detail>
 		<band height="15">
-			<element kind="textField" uuid="fe3b18bf-7335-43d6-ae9b-9dbd5712e361" stretchType="ElementGroupHeight" x="0" y="0" width="30" height="15" hTextAlign="Center" vTextAlign="Middle" style="cell">
+			<element kind="textField" uuid="fe3b18bf-7335-43d6-ae9b-9dbd5712e361" stretchType="ElementGroupHeight" x="0" y="0" width="30" height="15" textAdjust="StretchHeight" hTextAlign="Center" vTextAlign="Middle" style="cell">
 				<expression><![CDATA[$V{REPORT_COUNT}]]></expression>
 				<box style="cell">
 					<pen lineWidth="0.5" lineColor="#000000"/>
 				</box>
 			</element>
-			<element blankWhenNull="true" kind="textField" uuid="afd324b3-7739-4bd4-a9cc-948a99154f66" stretchType="ElementGroupHeight" x="30" y="0" width="110" height="15" vTextAlign="Middle" style="cell">
+			<element kind="textField" uuid="afd324b3-7739-4bd4-a9cc-948a99154f66" stretchType="ElementGroupHeight" x="30" y="0" width="110" height="15" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="cell">
 				<expression><![CDATA[$F{pharmaName}]]></expression>
 				<box style="cell">
 					<pen lineWidth="0.5" lineColor="#000000"/>
 				</box>
 			</element>
-			<element blankWhenNull="true" kind="textField" uuid="36188387-ed2b-49d4-b68f-336ddb87bb1c" stretchType="ElementGroupHeight" x="140" y="0" width="80" height="15" hTextAlign="Center" vTextAlign="Middle" style="cell">
+			<element kind="textField" uuid="36188387-ed2b-49d4-b68f-336ddb87bb1c" stretchType="ElementGroupHeight" x="140" y="0" width="80" height="15" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle" style="cell">
 				<expression><![CDATA[$F{unitName}]]></expression>
 				<box style="cell">
 					<pen lineWidth="0.5" lineColor="#000000"/>
 				</box>
 			</element>
-			<element blankWhenNull="true" kind="textField" uuid="bcde49da-2f8f-4bdb-ae41-9550abfbbaa3" stretchType="ElementGroupHeight" x="220" y="0" width="60" height="15" vTextAlign="Middle" style="cell">
+			<element kind="textField" uuid="bcde49da-2f8f-4bdb-ae41-9550abfbbaa3" stretchType="ElementGroupHeight" x="220" y="0" width="60" height="15" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="cell">
 				<expression><![CDATA[$F{quantity}]]></expression>
 				<box style="cell">
 					<pen lineWidth="0.5" lineColor="#000000"/>
 				</box>
 			</element>
-			<element blankWhenNull="true" kind="textField" uuid="e2cc21f2-0e0e-40d8-b448-279c423a9df0" stretchType="ElementGroupHeight" x="280" y="0" width="100" height="15" vTextAlign="Middle" style="cell">
+			<element kind="textField" uuid="e2cc21f2-0e0e-40d8-b448-279c423a9df0" stretchType="ElementGroupHeight" x="280" y="0" width="100" height="15" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="cell">
 				<expression><![CDATA[$F{guide}]]></expression>
 				<box style="cell">
 					<pen lineWidth="0.5" lineColor="#000000"/>
@@ -177,14 +178,22 @@
 		</band>
 	</detail>
 	<pageFooter height="90">
-		<element blankWhenNull="true" kind="textField" uuid="dc0a5c09-d439-435a-92de-334e4cccdff9" x="255" y="0" width="125" height="15" textAdjust="ScaleFont" pattern="dd/MM/yyyy" hTextAlign="Center" vTextAlign="Middle" style="base">
+		<element kind="textField" uuid="dc0a5c09-d439-435a-92de-334e4cccdff9" x="255" y="0" width="125" height="15" textAdjust="ScaleFont" pattern="dd/MM/yyyy" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle" style="base">
 			<expression><![CDATA[$P{ORDER_AT}]]></expression>
 		</element>
 		<element kind="textField" uuid="b7bdf71f-0167-4d17-b81e-445610454b5d" x="255" y="15" width="125" height="15" hTextAlign="Center" vTextAlign="Middle" style="base">
 			<expression><![CDATA["Bác sỹ điều trị"]]></expression>
 		</element>
-		<element blankWhenNull="true" kind="textField" uuid="a562849d-6db8-4b46-80d6-8cf3702de4a9" x="255" y="30" width="125" height="15" textAdjust="ScaleFont" hTextAlign="Center" vTextAlign="Middle" style="base">
+		<element kind="textField" uuid="a562849d-6db8-4b46-80d6-8cf3702de4a9" x="255" y="30" width="125" height="15" textAdjust="ScaleFont" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle" style="base">
 			<expression><![CDATA[$P{ORDER_DOCTOR}]]></expression>
+		</element>
+		<element kind="textField" uuid="97d912e0-f5e2-4008-a8bd-94a7633d9ec8" x="0" y="70" width="190" height="15" fontSize="8.0" hTextAlign="Left" vTextAlign="Middle">
+			<expression><![CDATA[
+				vn.vietlife.reportservice.utils.ReportUtils.safeText($P{EMPLOYEE_NAME}) + " " + new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm:ss").format(new java.util.Date())
+			]]></expression>
+		</element>
+		<element kind="textField" uuid="b0fe861d-5c11-4490-ac72-d3edbdfe995c" x="190" y="70" width="190" height="15" fontSize="8.0" evaluationTime="Master" hTextAlign="Right" vTextAlign="Middle">
+			<expression><![CDATA["Trang " + $V{MASTER_CURRENT_PAGE} + " / " + $V{MASTER_TOTAL_PAGES}]]></expression>
 		</element>
 	</pageFooter>
 	<summary height="15">

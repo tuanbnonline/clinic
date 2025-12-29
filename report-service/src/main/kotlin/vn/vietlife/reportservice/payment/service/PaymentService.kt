@@ -81,7 +81,7 @@ class PaymentService(
 
         val jasperPrint = JasperFillManager.fillReport(
             jasperReport,
-            params,
+            params + getEmployee(),
             dataSource
         )
 
@@ -121,7 +121,7 @@ class PaymentService(
 
         val jasperPrint = JasperFillManager.fillReport(
             jasperReport,
-            params,
+            params + getEmployee(),
             dataSource
         )
 
@@ -182,7 +182,7 @@ class PaymentService(
 
         val jasperPrint = JasperFillManager.fillReport(
             jasperReport,
-            params,
+            params + getEmployee(),
             dataSource  // THAY VÌ JREmptyDataSource()
         )
 
@@ -228,7 +228,7 @@ class PaymentService(
 
         val jasperPrint = JasperFillManager.fillReport(
             jasperReport,
-            params,
+            params + getEmployee(),
             dataSource
         )
 
@@ -262,7 +262,7 @@ class PaymentService(
 
         val jasperPrint = JasperFillManager.fillReport(
             jasperReport,
-            params,
+            params + getEmployee(),
             dataSource
         )
 
@@ -296,7 +296,7 @@ class PaymentService(
 
         val jasperPrint = JasperFillManager.fillReport(
             jasperReport,
-            params,
+            params + getEmployee(),
             dataSource
         )
 
@@ -341,8 +341,8 @@ class PaymentService(
 
         val jasperPrint = JasperFillManager.fillReport(
             jasperReport,
-            params,
-            dataSource
+            params + getEmployee(),
+            dataSource,
         )
 
         return JasperExportManager.exportReportToPdf(jasperPrint)
@@ -927,7 +927,7 @@ class PaymentService(
 
         val jasperPrint = JasperFillManager.fillReport(
             jasperReport,
-            params,
+            params + getEmployee(),
             dataSource  // THAY VÌ JREmptyDataSource()
         )
 
@@ -983,7 +983,7 @@ class PaymentService(
 
         val jasperPrint = JasperFillManager.fillReport(
             jasperReport,
-            params,
+            params + getEmployee(),
             dataSource
         )
 
@@ -1111,6 +1111,10 @@ class PaymentService(
         excelExporter.exportReport()
 
         return outputStream.toByteArray()
+    }
+
+    private fun getEmployee(): MutableMap<String, Any?> {
+        return categoryReportService.findEmployeeById()
     }
 
 }

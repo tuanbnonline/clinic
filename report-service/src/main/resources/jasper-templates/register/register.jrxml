@@ -30,6 +30,7 @@
 	<parameter name="REGISTER_NOTE" class="java.lang.String"/>
 	<parameter name="BARCODE_BASE64" class="java.lang.String"/>
 	<parameter name="QR_CODE_BASE64" class="java.lang.String"/>
+	<parameter name="EMPLOYEE_NAME" class="java.lang.String"/>
 	<field name="serviceName" class="java.lang.String"/>
 	<field name="payment" class="java.math.BigDecimal"/>
 	<field name="price" class="java.math.BigDecimal"/>
@@ -171,8 +172,8 @@
 			</element>
 			<element kind="image" uuid="71a4e62c-0ffb-4db8-af02-eddf327e2f26" x="0" y="45" width="45" height="40" scaleImage="RetainShape" onErrorType="Blank">
 				<printWhenExpression><![CDATA[
-                	$P{QR_CODE_BASE64} != null && !$P{QR_CODE_BASE64}.isEmpty()]]>
-				</printWhenExpression>
+                	$P{QR_CODE_BASE64} != null && !$P{QR_CODE_BASE64}.isEmpty()
+				]]></printWhenExpression>
 				<expression><![CDATA[
 					new java.io.ByteArrayInputStream(
 						java.util.Base64.getDecoder().decode($P{QR_CODE_BASE64})
@@ -277,11 +278,21 @@
 			<property name="com.jaspersoft.studio.layout" value="com.jaspersoft.studio.editor.layout.spreadsheet.SpreadsheetLayout"/>
 		</band>
 	</detail>
+	<pageFooter height="35">
+		<element kind="textField" uuid="97d912e0-f5e2-4008-a8bd-94a7633d9ec8" x="0" y="15" width="190" height="15" fontSize="8.0" hTextAlign="Left" vTextAlign="Middle">
+			<expression><![CDATA[
+				vn.vietlife.reportservice.utils.ReportUtils.safeText($P{EMPLOYEE_NAME}) + " " + new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm:ss").format(new java.util.Date())
+			]]></expression>
+		</element>
+		<element kind="textField" uuid="b0fe861d-5c11-4490-ac72-d3edbdfe995c" x="190" y="15" width="190" height="15" fontSize="8.0" evaluationTime="Master" hTextAlign="Right" vTextAlign="Middle">
+			<expression><![CDATA["Trang " + $V{MASTER_CURRENT_PAGE} + " / " + $V{MASTER_TOTAL_PAGES}]]></expression>
+		</element>
+	</pageFooter>
 	<summary height="250" splitType="Stretch">
 		<element kind="staticText" uuid="bc2ea229-9fd6-4b7c-a886-6fb058f7e277" positionType="Float" x="240" y="40" width="140" height="20" fontSize="13.0" bold="false" hTextAlign="Center">
 			<text><![CDATA[NHÂN VIÊN]]></text>
 		</element>
-		<element blankWhenNull="true" kind="textField" uuid="85b8b695-fed8-4322-9688-e1f9b800e458" x="240" y="60" width="140" height="21" hTextAlign="Center">
+		<element kind="textField" uuid="85b8b695-fed8-4322-9688-e1f9b800e458" x="240" y="60" width="140" height="21" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center">
 			<expression><![CDATA[$P{REGISTER_EMP_NAME}]]></expression>
 		</element>
 	</summary>

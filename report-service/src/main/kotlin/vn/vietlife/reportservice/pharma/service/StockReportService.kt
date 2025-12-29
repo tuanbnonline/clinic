@@ -198,12 +198,13 @@ class StockReportService(
 
             putAll(rs.general?.toMapParams() ?: emptyMap())
             putAll(categoryReportService.site())
+            this["PATIENT_AGE"] = rs.general?.patientAge?.toString() ?: ""
         }
 
         CodeGenerator.generateQrAndBarcode(params, barcodeReportUrl)
 
         val dataSource = JRBeanCollectionDataSource(rs.details)
-        val jasperPrint = JasperFillManager.fillReport(jasperReport, params, dataSource)
+        val jasperPrint = JasperFillManager.fillReport(jasperReport, params + getEmployee(), dataSource)
         return JasperExportManager.exportReportToPdf(jasperPrint)
     }
 
@@ -226,7 +227,7 @@ class StockReportService(
         CodeGenerator.generateQrAndBarcode(params, barcodeReportUrl)
 
         val dataSource = JRBeanCollectionDataSource(rs.details)
-        val jasperPrint = JasperFillManager.fillReport(jasperReport, params, dataSource)
+        val jasperPrint = JasperFillManager.fillReport(jasperReport, params + getEmployee(), dataSource)
         return JasperExportManager.exportReportToPdf(jasperPrint)
     }
 
@@ -243,5 +244,9 @@ class StockReportService(
         val dataSource = JRBeanCollectionDataSource(rs.details)
         val jasperPrint = JasperFillManager.fillReport(jasperReport, params, dataSource)
         return JasperExportManager.exportReportToPdf(jasperPrint)
+    }
+
+    private fun getEmployee(): MutableMap<String, Any?> {
+        return categoryReportService.findEmployeeById()
     }
 }

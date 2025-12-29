@@ -1,6 +1,7 @@
 package vn.vietlife.reportservice.form.service
 
 import org.springframework.stereotype.Service
+import vn.vietlife.reportservice.form.payload.projection.EmployeeProjection
 import vn.vietlife.reportservice.form.repository.CategoryRepository
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.mapper.toMapParams
@@ -16,6 +17,13 @@ class CategoryReportService(
         val siteParams = categoryRepository.findSiteInfo(requestUtils.getSiteId()!!).toMapParams().toMutableMap()
         siteParams["LOGO"] = getLogo()
         return siteParams
+    }
+
+    fun findEmployeeById(): MutableMap<String, Any?> {
+        val employee: EmployeeProjection? =
+            categoryRepository.getEmployeeById(requestUtils.getEmployeeId()!!).firstOrNull()
+        val params: MutableMap<String, Any?> = employee?.toMapParams()?.toMutableMap() ?: mutableMapOf()
+        return params
     }
 
     fun qr(): MutableMap<String, Any?> {

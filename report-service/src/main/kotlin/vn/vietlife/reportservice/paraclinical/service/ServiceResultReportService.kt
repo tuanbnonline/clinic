@@ -61,7 +61,7 @@ class ServiceResultReportService(
 
         }
         CodeGenerator.generateQrAndBarcode(params, barcodeReportUrl)
-        val jasperPrint = JasperFillManager.fillReport(jasperReport, params, JREmptyDataSource())
+        val jasperPrint = JasperFillManager.fillReport(jasperReport, params + getEmployee(), JREmptyDataSource())
         return JasperExportManager.exportReportToPdf(jasperPrint)
     }
 
@@ -99,10 +99,13 @@ class ServiceResultReportService(
 
         CodeGenerator.generateQrAndBarcode(params, barcodeReportUrl)
 
-        val jasperPrint = JasperFillManager.fillReport(jasperReport, params, dataSource)
+        val jasperPrint = JasperFillManager.fillReport(jasperReport, params + getEmployee(), dataSource)
         return JasperExportManager.exportReportToPdf(jasperPrint)
 
     }
 
+    private fun getEmployee(): MutableMap<String, Any?> {
+        return categoryReportService.findEmployeeById()
+    }
 
 }

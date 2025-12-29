@@ -34,14 +34,18 @@ class RegisterReportService(
 
     fun exportRegisterPdf(registerId: UUID): ByteArray {
         val rs = getRegister(registerId)
-        ReportUtils.checkReportDataNotEmpty(ReportType.FEE_STATEMENT, rs.details)
+        ReportUtils.checkReportDataNotEmpty(ReportType.REGISTER, rs.details)
         val jrxml = javaClass.getResourceAsStream("/jasper-templates/register/register.jrxml")
         val jasperReport = JasperCompileManager.compileReport(jrxml)
         val site = categoryReportService.site()
         val params: MutableMap<String, Any?> = ((rs.general?.toMapParams() ?: mapOf()) + site).toMutableMap()
         CodeGenerator.generateQrAndBarcode(params, barcodeReportUrl)
         val dataSource = JRBeanCollectionDataSource(rs.details)
-        val jasperPrint = JasperFillManager.fillReport(jasperReport, params, dataSource)
+        val jasperPrint = JasperFillManager.fillReport(jasperReport, params + getEmployee(), dataSource)
         return JasperExportManager.exportReportToPdf(jasperPrint)
+    }
+
+    private fun getEmployee(): MutableMap<String, Any?> {
+        return categoryReportService.findEmployeeById()
     }
 }

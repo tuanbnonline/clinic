@@ -37,6 +37,7 @@
 	<parameter name="PATH_PREFIX" class="java.lang.String"/>
 	<parameter name="BARCODE_BASE64" class="java.lang.String"/>
 	<parameter name="QR_CODE_BASE64" class="java.lang.String"/>
+	<parameter name="EMPLOYEE_NAME" class="java.lang.String"/>
 	<field name="storagePath" class="java.lang.String"/>
 	<title height="290">
 		<element kind="line" uuid="7a1d5d71-52d0-4136-bede-29108f4d9ff7" positionType="Float" x="0" y="74" width="380" height="1">
@@ -126,6 +127,16 @@
 		</element>
 		<property name="com.jaspersoft.studio.unit.height" value="px"/>
 	</title>
+	<pageFooter height="35">
+		<element kind="textField" uuid="97d912e0-f5e2-4008-a8bd-94a7633d9ec8" x="1" y="15" width="190" height="15" fontSize="8.0" hTextAlign="Left" vTextAlign="Middle">
+			<expression><![CDATA[
+				vn.vietlife.reportservice.utils.ReportUtils.safeText($P{EMPLOYEE_NAME}) + " " + new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm:ss").format(new java.util.Date())
+			]]></expression>
+		</element>
+		<element kind="textField" uuid="b0fe861d-5c11-4490-ac72-d3edbdfe995c" x="190" y="15" width="190" height="15" fontSize="8.0" evaluationTime="Master" hTextAlign="Right" vTextAlign="Middle">
+			<expression><![CDATA["Trang " + $V{MASTER_CURRENT_PAGE} + " / " + $V{MASTER_TOTAL_PAGES}]]></expression>
+		</element>
+	</pageFooter>
 	<summary height="216" splitType="Stretch">
 		<element kind="frame" uuid="542ad571-a3e3-4557-9c6d-ea9fa95ed06e" x="0" y="4" width="380" height="20">
 			<property name="com.jaspersoft.studio.layout" value="com.jaspersoft.studio.editor.layout.FreeLayout"/>
@@ -146,13 +157,13 @@
 			</element>
 		</element>
 		<element kind="frame" uuid="31595171-72a1-42ff-a41f-494af689f903" positionType="Float" x="250" y="70" width="130" height="90">
-			<element kind="textField" uuid="b7bdf71f-0167-4d17-b81e-445610454b5d" positionType="Float" x="3" y="20" width="125" height="15" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle" style="base">
+			<element kind="textField" uuid="b7bdf71f-0167-4d17-b81e-445610454b5d" positionType="Float" x="3" y="20" width="125" height="15" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle" style="base">
 				<expression><![CDATA["BÁC SỸ CHUYÊN KHOA"]]></expression>
 			</element>
-			<element kind="textField" uuid="a562849d-6db8-4b46-80d6-8cf3702de4a9" positionType="Float" x="3" y="70" width="125" height="15" textAdjust="ScaleFont" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle" style="base">
+			<element kind="textField" uuid="a562849d-6db8-4b46-80d6-8cf3702de4a9" positionType="Float" x="3" y="70" width="125" height="15" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle" style="base">
 				<expression><![CDATA[$P{SIGNED_BY}]]></expression>
 			</element>
-			<element kind="textField" uuid="fbb1549e-2a36-4b35-a2c2-48c2ba3cf771" positionType="Float" x="3" y="5" width="125" height="15" textAdjust="ScaleFont" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle" style="base">
+			<element kind="textField" uuid="fbb1549e-2a36-4b35-a2c2-48c2ba3cf771" positionType="Float" x="3" y="5" width="125" height="15" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle" style="base">
 				<expression><![CDATA[$P{SIGNED_AT}]]></expression>
 			</element>
 		</element>
