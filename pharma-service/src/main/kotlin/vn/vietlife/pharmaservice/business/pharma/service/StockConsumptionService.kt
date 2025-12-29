@@ -42,6 +42,7 @@ class StockConsumptionService(
     private val storageStockQuantityService: StorageStockQuantityService,
     private val stockTransactionLogService: PharmaTransactionLogService,
     stockDocumentDetailService: StockDocumentDetailService,
+    private val pharmaConversionRateHelper: PharmaConversionRateHelper,
 
 
     ) : StockDocumentService(
@@ -120,19 +121,19 @@ class StockConsumptionService(
 
             stockDocumentDetailRepository.save(detail)
 
-            if (request.status == StockDocumentStatus.WAITING_EXPORT) {
-                storageStockQuantityService.minusStockQuantity(
-                    pharmaId = it.pharmaId!!,
-                    docRef = it.docReceiptId,
-                    storageId = stockDocument.storageOutId!!,
-                    batchNumber = it.batchNumber,
-                    subtrahend = it.quantity!!
-                )
-                stockTransactionLogService.saveTransactionLogConsumptionByDetail(
-                    stockConsumption = stockDocument,
-                    detail = detail
-                )
-            }
+//            if (request.status == StockDocumentStatus.WAITING_EXPORT) {
+//                storageStockQuantityService.minusStockQuantity(
+//                    pharmaId = it.pharmaId!!,
+//                    docRef = it.docReceiptId,
+//                    storageId = stockDocument.storageOutId!!,
+//                    batchNumber = it.batchNumber,
+//                    subtrahend = it.quantity!!
+//                )
+//                stockTransactionLogService.saveTransactionLogConsumptionByDetail(
+//                    stockConsumption = stockDocument,
+//                    detail = detail
+//                )
+//            }
             detail
         }
     }
@@ -147,5 +148,32 @@ class StockConsumptionService(
 
     private fun getStockDocDetailByPsdId(id: UUID): List<StockConsumptionItemProjection> {
         return stockDocumentDetailRepository.getStockConsumptionDetailItemByPsdId(id)
+    }
+
+    override fun completed(
+        id: UUID,
+        handle: (StockDocument) -> Unit,
+    ): StockDocument {
+        return super.completed(id, handle = { stockDocument ->
+            val details = stockDocumentDetailService.getAllDetailByPsdId(id)
+            val mapRate: MutableMap<UUID, Double> = mutableMapOf()
+            if (stockDocument.status == StockDocumentStatus.WAITING_EXPORT) {
+                details.forEach {
+                    val rate =
+                        pharmaConversionRateHelper.getConversionRate(it.pharmaId!!, it.unitId!!, mapRate)
+                    storageStockQuantityService.minusStockQuantity(
+                        pharmaId = it.pharmaId!!,
+                        docRef = it.docReceiptId!!,
+                        storageId = stockDocument.storageOutId!!,
+                        batchNumber = it.batchNumber!!,
+                        subtrahend = it.quantity?.times(rate) ?: 0.0,
+                    )
+                    stockTransactionLogService.saveTransactionLogConsumptionByDetail(
+                        stockConsumption = stockDocument,
+                        detail = it
+                    )
+                }
+            }
+        })
     }
 }

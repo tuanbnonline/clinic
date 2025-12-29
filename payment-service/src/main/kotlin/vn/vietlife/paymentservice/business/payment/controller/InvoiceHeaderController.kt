@@ -25,7 +25,7 @@ class InvoiceHeaderController(
     )
 
     @PostMapping("save-from-fee-pharma")
-    fun save(@RequestBody request: FeePharmaInvoicerHeaderRequest) = BaseResponse(
-        invoiceHeaderService.save(request)
+    fun saveFromFeePharma(@RequestBody request: FeePharmaInvoicerHeaderRequest) = BaseResponse(
+        invoiceHeaderService.saveFromFeePharma(request)
     )
 }

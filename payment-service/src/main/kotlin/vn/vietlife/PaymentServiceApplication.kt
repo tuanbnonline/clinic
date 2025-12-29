@@ -13,7 +13,7 @@ import org.springframework.data.web.config.EnableSpringDataWebSupport
 @EnableJpaAuditing(auditorAwareRef = "auditorAware")
 @EnableDiscoveryClient
 @EnableFeignClients(
-    basePackages = ["vn.vietlife.utils.feign.common", "vn.vietlife.utils.feign.invoice", "vn.vietlife.paymentservice.config"],
+    basePackages = ["vn.vietlife.utils.feign.common", "vn.vietlife.utils.feign.invoice", "vn.vietlife.paymentservice.config", "vn.vietlife.paymentservice.integration"],
 )
 @ConfigurationPropertiesScan
 

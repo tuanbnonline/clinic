@@ -137,4 +137,7 @@ class StockPresController(
 
     @DeleteMapping("/declined-pending-preses")
     fun removePendingPres() = BaseResponse(stockPresService.declinedPendingPreses())
+
+    @PostMapping("/pay-by-qr")
+    fun payByQr() = BaseResponse(stockPresService.payByQr())
 }

@@ -3,7 +3,7 @@ package vn.vietlife.saga
 class SagaOrchestrator<C>(
     private val steps: List<SagaStep<C>>,
 ) {
-    suspend fun execute(context: C) {
+    fun execute(context: C) {
         val completedSteps = mutableListOf<SagaStep<C>>()
         try {
             for (step in steps) {
@@ -15,7 +15,7 @@ class SagaOrchestrator<C>(
         }
     }
 
-    private suspend fun rollback(completedSteps: List<SagaStep<C>>, context: C) {
+    private fun rollback(completedSteps: List<SagaStep<C>>, context: C) {
         completedSteps.reversed().forEach { step ->
             try {
                 step.compensate(context)
@@ -32,6 +32,22 @@ class SagaOrchestratorBuilder<C>(
 
     fun step(step: SagaStep<C>): SagaOrchestratorBuilder<C> {
         steps.add(step)
+        return this
+    }
+
+    fun step(
+        name: String,
+        action: (C) -> Unit,
+        compensate: (C) -> Unit = {},
+    ): SagaOrchestratorBuilder<C> {
+        steps.add(FunctionalSagaStep(name, action, compensate))
+        return this
+    }
+
+    fun step(
+        functional: FunctionalSagaStep<C>,
+    ): SagaOrchestratorBuilder<C> {
+        steps.add(functional)
         return this
     }
 

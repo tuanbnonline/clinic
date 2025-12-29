@@ -55,4 +55,12 @@ class StockIssueController(
     @GetMapping("/patient/detail")
     fun getDetailPatientByPharmaIdAndStockWastageIds(request: GetDetailPatientStockWastageRequest) =
         BaseResponse(stockIssueService.getDetailPatientByPharmaIdAndStockWastageIds(request))
+
+    @PostMapping("/{id}/confirm")
+    fun confirm(@PathVariable id: UUID) =
+        BaseResponse(stockIssueService.completed(id))
+
+    @PostMapping("/{id}/cancel")
+    fun cancel(@PathVariable id: UUID) =
+        BaseResponse(stockIssueService.cancel(id))
 }

@@ -20,5 +20,10 @@ enum class StockDocumentStatus {
     //Đã hoàn tất
     COMPLETED,
 
+    //Đã hủy
+    CANCELLED,
+
+    //Chờ xác nhận
+    WAITING_CONFIRM,
 
 }
