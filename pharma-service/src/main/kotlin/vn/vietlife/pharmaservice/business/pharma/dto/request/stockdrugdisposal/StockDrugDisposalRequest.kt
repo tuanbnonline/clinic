@@ -20,7 +20,7 @@ data class StockDrugDisposalRequest(
     var status: StockDocumentStatus? = StockDocumentStatus.DRAFT,
     var note: String? = null,
     @field:Valid
-    var items: List<@Valid StockDrugDetailItemRequest> = emptyList(),
+    var items: List<StockDrugDetailItemRequest> = emptyList(),
 ) {
     fun toStockDocument(): StockDocument {
         return StockDocument(

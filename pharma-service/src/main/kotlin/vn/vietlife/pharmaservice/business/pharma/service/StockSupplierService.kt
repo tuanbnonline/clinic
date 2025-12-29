@@ -1,5 +1,6 @@
 package vn.vietlife.pharmaservice.business.pharma.service
 
+
 import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
@@ -14,7 +15,6 @@ import vn.vietlife.pharmaservice.business.pharma.dto.request.stocksupplier.Stock
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockSupplierDetailItemProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.stocksupplier.StockSupplierDetailResponse
-import vn.vietlife.pharmaservice.business.pharma.entity.PharmaTransactionLog
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetail
 import vn.vietlife.pharmaservice.business.pharma.entity.StorageStockQuantity
@@ -173,9 +173,6 @@ class StockSupplierService(
             return emptyList()
         }
 
-        //Pharma rate map
-        val pharmaRateMap = mutableMapOf<UUID, Double>()
-
         stockDocumentDetailService.deleteAllByPsdId(stockDocument.id!!)
         var totalPurchase = BigDecimal.ZERO
         var totalCost = BigDecimal.ZERO
@@ -199,16 +196,7 @@ class StockSupplierService(
                     totalPurchaseValue?.plusMC(vatValue ?: BigDecimal.ZERO)?.plusMC(otherTaxValue ?: BigDecimal.ZERO)
             }
             stockDocumentDetailRepository.save(detail)
-            if (request.status != StockDocumentStatus.DRAFT) {
-                addTransactionLog(stockDocument, detail)
-                addQuantityToStock(
-                    stockDocument,
-                    detail,
-                    docRef = stockDocument.id,
-                    docDate = stockDocument.date,
-                    mapRate = pharmaRateMap
-                )
-            }
+
             totalPurchase = totalPurchase.add(detail.totalPurchaseValue ?: BigDecimal.ZERO)
             totalCost = totalCost.add(detail.totalCostValue ?: BigDecimal.ZERO)
             detail
@@ -220,12 +208,6 @@ class StockSupplierService(
         return details
     }
 
-    private fun addTransactionLog(stockDocument: StockDocument, detail: StockDocumentDetail): PharmaTransactionLog {
-        return pharmaTransactionLogService.saveTransactionLogSupplierByDetail(
-            stockDocument,
-            detail
-        )
-    }
 
     private fun getPriceRateByPharmaId(pharmaId: UUID, price: BigDecimal?): PharmaPriceRateFeignResponse? {
         if (price == null) return null
@@ -306,5 +288,31 @@ class StockSupplierService(
                 expireDate = stockDetail.expireDate,
             )
         )
+    }
+
+    override fun completed(
+        id: UUID,
+        handle: (StockDocument) -> Unit,
+    ): StockDocument {
+        return super.completed(id, handle = { stockDocument ->
+            //Pharma rate map
+            val pharmaRateMap = mutableMapOf<UUID, Double>()
+
+            val details = stockDocumentDetailService.getAllDetailByPsdId(id)
+            details.forEach {
+                pharmaTransactionLogService.saveTransactionLogSupplierByDetail(
+                    stockDocument,
+                    it
+                )
+                addQuantityToStock(
+                    stockDocument,
+                    it,
+                    docRef = stockDocument.id,
+                    docDate = stockDocument.date,
+                    mapRate = pharmaRateMap
+                )
+            }
+
+        })
     }
 }

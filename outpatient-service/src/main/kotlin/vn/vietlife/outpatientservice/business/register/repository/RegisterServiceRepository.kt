@@ -631,7 +631,13 @@ where rs.is_active = true
         WHERE
             (coalesce(:#{#search.serviceId}, null) is null or rs.service_id = :#{#search.serviceId})
             and (coalesce(:#{#search.date}, null) is null or rs.start_time = :#{#search.date})        
-            and rs.status = cast(:#{#registerServiceStatus.name} as hms.register_service_status)
+            and rs.status IN (
+                CAST(:#{#statusExecuted.name} AS hms.register_service_status),
+                CAST(:#{#statusPendingConfirmation.name} AS hms.register_service_status),
+                CAST(:#{#statusPendingResult.name} AS hms.register_service_status),
+                CAST(:#{#statusReleaseResults.name} AS hms.register_service_status),
+                CAST(:#{#statusExecuting.name} AS hms.register_service_status)
+        )
               AND ep.id IS NULL
               AND mu.id IS NULL
     """, nativeQuery = true
@@ -639,7 +645,11 @@ where rs.is_active = true
     fun getAllUnregisteredConsumableRegisterServices(
         search: SearchRegisterServiceRequest,
         pageable: Pageable,
-        registerServiceStatus: RegisterServiceStatus = RegisterServiceStatus.EXECUTED,
+        statusExecuted: RegisterServiceStatus = RegisterServiceStatus.EXECUTED,
+        statusPendingConfirmation: RegisterServiceStatus = RegisterServiceStatus.PENDING_CONFIRMATION,
+        statusPendingResult: RegisterServiceStatus = RegisterServiceStatus.PENDING_RESULT,
+        statusReleaseResults: RegisterServiceStatus = RegisterServiceStatus.RELEASE_RESULTS,
+        statusExecuting: RegisterServiceStatus = RegisterServiceStatus.EXECUTING,
     ): Page<UnregisteredConsumableRegisterServices>
 
 

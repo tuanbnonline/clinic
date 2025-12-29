@@ -36,7 +36,7 @@
     <field name="quantity" class="java.lang.Double"/>
     <field name="deptServiceName" class="java.lang.String"/>
     <field name="userServiceName" class="java.lang.String"/>
-    <pageHeader height="261">
+    <title height="261">
         <element kind="textField" uuid="31d3583a-4951-427c-89df-4ea5e2aa1f59" x="0" y="75" width="380" height="25"
                  fontSize="14.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
             <expression><![CDATA["PHIẾU THÔNG TIN TIẾP NHẬN"]]></expression>
@@ -203,7 +203,7 @@
             </element>
         </element>
         <property name="com.jaspersoft.studio.unit.height" value="px"/>
-    </pageHeader>
+    </title>
     <columnHeader height="30" splitType="Stretch">
         <element kind="staticText" uuid="761338bf-2519-48a2-932e-b538fa1969d4" x="0" y="0" width="85" height="30"
                  fontSize="10.0" bold="true" hTextAlign="Center" vTextAlign="Middle" style="cell">

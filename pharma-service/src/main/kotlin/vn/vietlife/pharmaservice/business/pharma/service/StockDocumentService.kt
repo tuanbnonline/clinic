@@ -8,11 +8,13 @@ import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.CategoryGroupCode
 import vn.vietlife.core.constant.StockDocPurpose
+import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.StockDocumentRequestDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocPurposeProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
+import vn.vietlife.pharmaservice.business.pharma.exception.StockDocumentException
 import vn.vietlife.pharmaservice.business.pharma.exception.StockDocumentNotFoundException
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentRepository
 import vn.vietlife.utils.RequestUtils
@@ -120,4 +122,30 @@ class StockDocumentService(
     }
 
     fun existById(id: UUID) = stockDocumentRepository.existsByIdAndIsDeletedFalse(id)
+
+    fun completed(id: UUID, handle: (StockDocument) -> Unit = {}): StockDocument {
+        return getById(id).run {
+            if (this.status == StockDocumentStatus.COMPLETED) {
+                throw StockDocumentException("alreadyCompleted", "Chứng từ đã hoàn thành không thể xác nhận")
+            }
+            if (this.status == StockDocumentStatus.CANCELLED) {
+                throw StockDocumentException("alreadyCancelled", "Chứng từ đã hủy không thể xác nhận")
+            }
+
+            handle(this)
+            status = StockDocumentStatus.COMPLETED
+            stockDocumentRepository.save(this)
+        }
+    }
+
+    fun cancel(id: UUID, handle: (StockDocument) -> Unit = {}): StockDocument {
+        return getById(id).run {
+            if (this.status == StockDocumentStatus.CANCELLED) {
+                throw StockDocumentException("alreadyCancelled", "Chứng từ đã hủy không thể hủy tiếp")
+            }
+            handle(this)
+            status = StockDocumentStatus.CANCELLED
+            stockDocumentRepository.save(this)
+        }
+    }
 }
