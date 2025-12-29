@@ -1,11 +1,7 @@
 package vn.vietlife.authservice.controller
 
 import jakarta.servlet.http.HttpServletRequest
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestHeader
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.*
 import vn.vietlife.authservice.payload.request.ChangePasswordRequest
 import vn.vietlife.authservice.payload.request.LoginRequest
 import vn.vietlife.authservice.payload.request.LogoutRequest
@@ -23,6 +19,10 @@ class AuthController(
     @PostMapping("/login")
     fun login(@RequestBody loginRequest: LoginRequest, request: HttpServletRequest) =
         BaseResponse(authenticateService.login(loginRequest, request))
+
+    @PostMapping("/internal/login")
+    fun internalLogin(@RequestBody loginRequest: LoginRequest, request: HttpServletRequest) =
+        BaseResponse(authenticateService.internalLogin(loginRequest, request))
 
     @PostMapping("/validate")
     fun validate(@RequestBody loginRequest: LoginRequest, request: HttpServletRequest) =
