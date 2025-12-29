@@ -9,7 +9,7 @@ import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 
 
 enum class JoinType {
-    INNER, LEFT, RIGHT
+    INNER, LEFT, RIGHT, SUB_QUERY
 }
 
 class Dim(
@@ -24,9 +24,11 @@ class Fact(
 
 class DynamicQuery(
     val base: TableQuery,
+    val distinctOn: List<DistinctOn>? = emptyList(),
     val dim: Dim,
     val fact: Fact,
     val whereConditions: MutableMap<String, ConditionQuery>? = mutableMapOf(),
+    val groupBy: List<GroupBy>? = emptyList(),
     val havingConditions: MutableMap<String, ConditionQuery>? = mutableMapOf(),
     val page: Int = 0,
     val size: Int = 10
@@ -71,6 +73,7 @@ class JoinCondition(
     var operator: String,
     @JsonDeserialize(using = FieldDeserializer::class)
     var right: Any? = null,
+    var castType: String? = null
 )
 
 open class SelectFieldSpec {
@@ -80,6 +83,7 @@ open class SelectFieldSpec {
     var tableAlias: String? = null
     var column: String? = null
     var case: Case? = null
+    var expression: String? = null
 
     class Case {
 
@@ -164,4 +168,14 @@ class ConditionQuery {
     var type: String? =
         null//   "number" -> 0.333   "date" ->  yyyy-MM-dd   "datetime", "timestamp" ->  yyyy-MM-ddTHH:mm:ss || "boolean" || null-> String
     var castType: String? = null
+}
+
+class GroupBy {
+    var tableAlias: String? = null
+    var column: String? = null
+}
+
+class DistinctOn {
+    var tableAlias: String? = null
+    var column: String? = null
 }
