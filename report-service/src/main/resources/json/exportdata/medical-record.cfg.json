@@ -312,32 +312,32 @@
         "xslHeader": "Tổng chi phí KCB",
         "tableAlias": "fee", "column": "fee_payment_total",
         "fieldAlias": "totalMedicalExamination",
-        "expression": "SUM(COALESCE(fee.fee_payment_total, 0) + COALESCE(fee.fee_paymentvat, 0) - COALESCE(fee.fee_discount, 0))",
+        "expression": "MAX(COALESCE(fee.fee_payment_total,0)+COALESCE(fee.fee_paymentvat,0)-CASE WHEN COALESCE(fee.fee_payment_total,0)=0 AND COALESCE(fee.fee_paymentvat,0)=0 THEN 0 ELSE COALESCE(fee.fee_discount,0) END)",
         "isSelected": true
       },
       {
         "xslHeader": "Tiền DV khám bệnh",
         "tableAlias": "fee_detail", "column": "fee_total_amount",
         "fieldAlias": "medicalExaminationServiceFee",
-        "expression": "SUM(CASE WHEN service_group_category.code='KB' THEN fee_detail.fee_total_amount END)",
+        "expression": "SUM(CASE WHEN service_group_category.code='KB' THEN COALESCE(fee_detail.fee_total_amount,0) ELSE 0 END)",
         "isSelected": true
       },
       {
         "xslHeader": "Tiền DV CĐHA",
         "fieldAlias": "diagnosticImagingServiceFee",
-        "expression": "SUM(CASE WHEN service_group_category.code='CDHA' THEN fee_detail.fee_total_amount END)",
+        "expression": "SUM(CASE WHEN service_group_category.code='CDHA' THEN COALESCE(fee_detail.fee_total_amount,0) ELSE 0 END)",
         "isSelected": true
       },
       {
         "xslHeader": "Tiền DV XN",
         "fieldAlias": "laboratoryTestServiceFee",
-        "expression": "SUM(CASE WHEN service_group_category.code='XN' THEN fee_detail.fee_total_amount END)",
+        "expression": "SUM(CASE WHEN service_group_category.code='XN' THEN COALESCE(fee_detail.fee_total_amount,0) ELSE 0 END)",
         "isSelected": true
       },
       {
         "xslHeader": "Tiền DV PT-TT",
         "fieldAlias": "surgicalInterventionalProcedureFee",
-        "expression": "SUM(CASE WHEN service_group_category.code='PTTT' THEN fee_detail.fee_total_amount END)",
+        "expression": "SUM(CASE WHEN service_group_category.code='PTTT' THEN COALESCE(fee_detail.fee_total_amount,0) ELSE 0 END)",
         "isSelected": true
       },
 
@@ -346,7 +346,12 @@
       { "xslHeader": "Số tiền được khuyến mại, giảm", "isSelected": true ,"fieldAlias": "discountAndPromotionAmount", "expression": "0" },
       { "xslHeader": "Số tiền dịch vụ hủy", "isSelected": true ,"fieldAlias": "canceledServiceAmount", "expression": "0" },
       { "xslHeader": "Số tiền dịch vụ ngoài gói", "isSelected": true ,"fieldAlias": "outPackageServiceAmount", "expression": "0" },
-      { "xslHeader": "Tiền DVYT khác", "isSelected": true ,"fieldAlias": "otherMedicalServiceFee", "expression": "0" }
+      {
+        "xslHeader": "Tiền DVYT khác",
+        "fieldAlias": "otherMedicalServiceFee",
+        "expression": "SUM(CASE WHEN service_group_category.code not in ('XN','CDHA','TDCN','PTTT') THEN COALESCE(fee_detail.fee_total_amount,0) ELSE 0 END)",
+        "isSelected": true
+      }
     ]
   },
 

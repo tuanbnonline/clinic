@@ -144,7 +144,7 @@
       },
       {
         "schema": "",
-        "table": "(SELECT DISTINCT ON (f.pid, fd.fee_item_id) f.pid, fd.fee_item_id, f.fee_number, f.fee_date, f.fee_payment, fd.fee_price_base FROM hms.fee f JOIN hms.fee_detail fd ON fd.fee_id = f.id WHERE f.is_deleted = false AND f.is_active = true AND fd.is_deleted = false AND fd.is_active = true ORDER BY f.pid, fd.fee_item_id, f.fee_date DESC) as fee",
+        "table": "(SELECT DISTINCT ON (f.pid, fd.fee_item_id) f.pid, fd.fee_item_id, f.fee_number, f.fee_date, COALESCE(f.fee_payment,0) as fee_payment, COALESCE(fd.fee_price_base,0) as fee_price_base FROM hms.fee f JOIN hms.fee_detail fd ON fd.fee_id = f.id WHERE f.is_deleted = false AND f.is_active = true AND fd.is_deleted = false AND fd.is_active = true ORDER BY f.pid, fd.fee_item_id, f.fee_date DESC) as fee",
         "alias": "fee",
         "joinType": "SUB_QUERY",
         "onConditions": [
@@ -177,8 +177,12 @@
       { "xslHeader": "Số phiếu chỉ định", "fieldAlias": "registerOrderNumber", "tableAlias": "register_service", "column": "register_order_number", "isSelected": true },
       { "xslHeader": "Số phiếu thu", "fieldAlias": "feeNumber", "tableAlias": "fee", "column": "fee_number", "isSelected": true },
       { "xslHeader": "Thời gian thu", "fieldAlias": "feeDate", "tableAlias": "fee", "column": "fee_date", "isSelected": true },
-      { "xslHeader": "Đơn giá thu", "fieldAlias": "feePriceBase", "tableAlias": "fee", "column": "fee_price_base", "isSelected": true },
-      { "xslHeader": "Số tiền thu", "fieldAlias": "feePayment", "tableAlias": "fee", "column": "fee_payment", "isSelected": true },
+      { "xslHeader": "Đơn giá thu", "fieldAlias": "feePriceBase", "tableAlias": "fee", "column": "fee_price_base", "isSelected": true,
+        "expression": "COALESCE(fee.fee_price_base, 0)"
+      },
+      { "xslHeader": "Số tiền thu", "fieldAlias": "feePayment", "tableAlias": "fee", "column": "fee_payment", "isSelected": true,
+        "expression": "COALESCE(fee.fee_payment, 0)"
+      },
       { "xslHeader": "Phòng thực hiện", "fieldAlias": "deptServiceName", "tableAlias": "department", "column": "name", "isSelected": true },
       { "xslHeader": "Bác sỹ thực hiện", "fieldAlias": "doctorFullName", "tableAlias": "employee_doctor", "column": "full_name", "isSelected": true },
       { "xslHeader": "Thời gian hoàn thành", "fieldAlias": "serviceResultHeaderSignedAt", "tableAlias": "service_result_header", "column": "signed_at", "isSelected": true },
