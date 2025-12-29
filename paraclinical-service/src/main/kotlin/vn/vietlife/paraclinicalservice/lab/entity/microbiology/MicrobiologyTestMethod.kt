@@ -44,7 +44,5 @@ class MicrobiologyTestMethod(): SoftDeletableEntity() {
     @Comment("Kháng sinh đồ mic ")
     var micAntibiogram :Boolean? = false
 
-    @Comment("Đặc điểm ")
-    var description  : String? = null
 }
 

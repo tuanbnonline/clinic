@@ -57,7 +57,7 @@ interface MicroBiochemicalServiceTestResultRepository :
     @Modifying
     @Query(
         """
-        UPDATE CultivationServiceTestResult SET isDeleted = TRUE
+        UPDATE MicroBiochemicalServiceTestResult SET isDeleted = TRUE
         WHERE resultHeaderId IN :resultHeaderIds
     """
     )

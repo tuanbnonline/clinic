@@ -11,7 +11,7 @@ import vn.vietlife.paraclinicalservice.lab.entity.AbstractServiceTestResult
 @Table(schema = "hms", name = "microscopy_stain_service_test_result")
 @SQLRestriction("is_deleted = FALSE AND is_active = TRUE")
 class MicroscopyStainServiceTestResult() : AbstractServiceTestResult() {
-    var directMicroscopy: String? = null
-    var gramStain: String? = null
-    var otherRequirements: String? = null
+    var directMicroscopy: String? = null //        Nấm: (-)      KST:           AFB
+    var gramStain: String? = null //Nhuộm Gram:
+    var otherRequirements: String? = null //YÊU CẦU KHÁC
 }

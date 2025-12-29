@@ -1,6 +1,5 @@
 package vn.vietlife.paraclinicalservice.lab.microbiology
 
-import vn.vietlife.core.constant.paraclinical.DoiTuongXNViSinhVat
 import vn.vietlife.core.constant.paraclinical.KQKhangSinhDo
 import vn.vietlife.paraclinicalservice.lab.shared.dto.ResultHeaderRequest
 import vn.vietlife.paraclinicalservice.lab.shared.dto.ResultHeaderResponse

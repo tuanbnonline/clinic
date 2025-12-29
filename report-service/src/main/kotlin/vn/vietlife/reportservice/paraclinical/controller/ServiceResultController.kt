@@ -1,6 +1,5 @@
 package vn.vietlife.reportservice.paraclinical.controller
 
-import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestMapping
@@ -8,7 +7,6 @@ import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.reportservice.form.payload.toPdfResponse
 import vn.vietlife.reportservice.paraclinical.service.LabTestResultReportService
 import vn.vietlife.reportservice.paraclinical.service.ServiceResultReportService
-import vn.vietlife.utils.payload.BaseResponse
 import java.util.*
 
 @RestController
@@ -29,6 +27,6 @@ class ServiceResultController(
     //PHIEU IN MIEN DICH, NUOC TIEU, HUYET HOC, SINH HOA, DI NGUYEN
     @PostMapping("/lab/{resultHeaderId}")
     fun findTestResultByResultHeaderId(@PathVariable resultHeaderId: UUID): Any? {
-        return labTestResultReportService.exportPdfRoutineTestResultByResultHeaderId(resultHeaderId)
+        return labTestResultReportService.exportPdfTestResultByResultHeaderId(resultHeaderId)
     }
 }

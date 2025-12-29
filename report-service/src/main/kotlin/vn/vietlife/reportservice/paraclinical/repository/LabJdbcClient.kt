@@ -8,8 +8,10 @@ import java.util.*
 
 @Component
 class LabJdbcClient(val jdbcClient: JdbcClient) {
-    val SQLfindPrintResultHeaderByResultHeaderId =
-        """
+
+    fun findPrintResultHeaderByResultHeaderId(resultHeaderId: UUID): Optional<LabResultHeaderProjection> {
+        val SQLfindPrintResultHeaderByResultHeaderId =
+            """
             SELECT
                     sss.name AS siteName,
                     sss.full_add AS siteAddress,
@@ -62,107 +64,103 @@ class LabJdbcClient(val jdbcClient: JdbcClient) {
             LEFT JOIN system.sys_site sss ON sss.id=hr.site_id AND sss.is_deleted = FALSE AND sss.is_active = TRUE
             WHERE hsrh.id = ? AND hsrh.is_deleted = FALSE AND hsrh.is_active = TRUE
             """
-
-    fun findPrintResultHeaderByResultHeaderId(resultHeaderId: UUID): Optional<LabResultHeaderProjection> {
         return jdbcClient.sql(SQLfindPrintResultHeaderByResultHeaderId).param(resultHeaderId)
             .query(LabResultHeaderProjection::class.java).optional()
     }
 
 
-    val SQLfindAllRoutineServiceTestAllByResultHeaderId =
-        """
-        SELECT 
- 		 hcstr.id AS testId,
-		 ss.id AS serviceId,
-		 ss.code AS serviceCode,
-		 ss.name AS serviceName,
-         ss.test_parameter AS testParameter,
-		 hcstr.parameter_id AS parameterId,
-		 ssp.parameter_code AS parameterCode,
-		 ssp.parameter_name AS parameterName,
-         ssp.order_num AS orderNum,
-         hcstr.result_value AS resultValue,
-		 hcstr.unit AS unit,
-		 hcstr.type_data AS typeData,
-         hcstr.reference_range AS referenceRange,
-         hcstr.abnormal_flag AS abnormalFlag,
-		 hcstr.status AS status,
-         hcstr.lab_analyzer_code AS labAnalyzerCode
-        FROM hms.routine_service_test_result hcstr
-		
-        LEFT JOIN system.sys_service ss ON ss.id=hcstr.service_id AND ss.is_deleted = FALSE AND ss.is_active = TRUE 
-		LEFT JOIN system.sys_service_group ssg ON ssg.id=ss.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE
-		LEFT JOIN system.service_parameter ssp ON ssp.id=hcstr.parameter_id AND ssp.is_deleted = FALSE AND ssp.is_active = TRUE
-        
-        LEFT JOIN  hms.service_result_header hcsrh ON hcsrh.id=hcstr.result_header_id AND hcsrh.is_deleted = FALSE AND hcsrh.is_active = TRUE
-        LEFT JOIN hms.specimen hcp ON hcp.register_order_id=hcsrh.register_order_id AND hcp.is_deleted = FALSE AND hcp.is_active = TRUE
-		WHERE hcstr.result_header_id = ?
-    """
-
     fun findAllRoutineServiceTestResultAllByResultHeaderId(resultHeaderId: UUID): List<RoutineServiceParameterTestResultProjection> {
+        val SQLfindAllRoutineServiceTestAllByResultHeaderId =
+            """
+                SELECT 
+                 hcstr.id AS testId,
+                 ss.id AS serviceId,
+                 ss.code AS serviceCode,
+                 ss.name AS serviceName,
+                 ss.test_parameter AS testParameter,
+                 hcstr.parameter_id AS parameterId,
+                 ssp.parameter_code AS parameterCode,
+                 ssp.parameter_name AS parameterName,
+                 ssp.order_num AS orderNum,
+                 hcstr.result_value AS resultValue,
+                 hcstr.unit AS unit,
+                 hcstr.type_data AS typeData,
+                 hcstr.reference_range AS referenceRange,
+                 hcstr.abnormal_flag AS abnormalFlag,
+                 hcstr.status AS status,
+                 hcstr.lab_analyzer_code AS labAnalyzerCode
+                FROM hms.routine_service_test_result hcstr
+                
+                LEFT JOIN system.sys_service ss ON ss.id=hcstr.service_id AND ss.is_deleted = FALSE AND ss.is_active = TRUE 
+                LEFT JOIN system.sys_service_group ssg ON ssg.id=ss.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE
+                LEFT JOIN system.service_parameter ssp ON ssp.id=hcstr.parameter_id AND ssp.is_deleted = FALSE AND ssp.is_active = TRUE
+                
+                LEFT JOIN  hms.service_result_header hcsrh ON hcsrh.id=hcstr.result_header_id AND hcsrh.is_deleted = FALSE AND hcsrh.is_active = TRUE
+                LEFT JOIN hms.specimen hcp ON hcp.register_order_id=hcsrh.register_order_id AND hcp.is_deleted = FALSE AND hcp.is_active = TRUE
+                WHERE hcstr.result_header_id = ?
+            """
         return jdbcClient.sql(SQLfindAllRoutineServiceTestAllByResultHeaderId).param(resultHeaderId)
             .query(RoutineServiceParameterTestResultProjection::class.java).list()
     }
 
 
-    val SQLfindAllTBHServiceTestAllByResultHeaderId =
-        """
-        SELECT 
- 		 hcstr.id AS testId,
-		 hcstr.is_vaginal_discharge AS "KHI_HU",
-		 hcstr.is_ulcer AS "LOET",
-		 hcstr.is_cervicitis AS "VIEM_TU_CUNG",
-         hcstr.is_cervical_erosion AS "LO_TUYEN",
-		 hcstr.is_polyp AS "POLYPE",
-		 hcstr.is_vaginitis AS "VIEM_AM_DAO",
-		 hcstr.is_lesion AS "TON_THUONG_U",
-         hcstr.is_hemorrhage AS "CHAY_MAU",
-         hcstr.is_specific_inflammation AS "VIEM_DAC_HIEU",
-		 hcstr.mild AS "VIEM_KO_DH_NHE",
-		 hcstr.moderate AS "VIEM_KO_DH_VUA",
-         hcstr.severe AS "VIEM_KO_DH_NANG",
-         hcstr.trichomonas AS "VDH_TRICHOMONAS",
-		 hcstr.fungus AS "VDH_NAM",
-         hcstr.chlamydia AS "VDH_CHLAMYDIA", 
-         hcstr.hpv AS "VIRUS_HPV",
-         hcstr.herpes AS "VIRUS_HERPES",
-         hcstr.tbh_dysplasia AS "DI_SAN",
-         hcstr.tbh_ascus AS "ASCUS",
-         hcstr.tbh_cin_i AS "LS_NHE",
-         hcstr.tbh_cin_ii_iii AS "LS_VUA_NANG",
-         hcstr.tbh_invasive_epithelial_carcinoma AS "BIEU_BI_XAM_NHAP",
-         hcstr.tbh_augs AS "AUGS",
-         hcstr.tbh_scc AS "UT_BIEU_MO_TUYEN",
-         hcsrh.conclusion AS "KET_LUAN" 
-        FROM hms.cytology_service_test_result hcstr
-        LEFT JOIN  hms.service_result_header hcsrh ON hcsrh.id=hcstr.result_header_id AND hcsrh.is_deleted = FALSE AND hcsrh.is_active = TRUE
-		WHERE hcstr.result_header_id = ?
-    """
-
     fun findAllTBHServiceTestResultAllByResultHeaderId(resultHeaderId: UUID): Map<String, Any> {
+        val SQLfindAllTBHServiceTestAllByResultHeaderId =
+            """
+                SELECT 
+                 hcstr.id AS testId,
+                 hcstr.is_vaginal_discharge AS "KHI_HU",
+                 hcstr.is_ulcer AS "LOET",
+                 hcstr.is_cervicitis AS "VIEM_TU_CUNG",
+                 hcstr.is_cervical_erosion AS "LO_TUYEN",
+                 hcstr.is_polyp AS "POLYPE",
+                 hcstr.is_vaginitis AS "VIEM_AM_DAO",
+                 hcstr.is_lesion AS "TON_THUONG_U",
+                 hcstr.is_hemorrhage AS "CHAY_MAU",
+                 hcstr.is_specific_inflammation AS "VIEM_DAC_HIEU",
+                 hcstr.mild AS "VIEM_KO_DH_NHE",
+                 hcstr.moderate AS "VIEM_KO_DH_VUA",
+                 hcstr.severe AS "VIEM_KO_DH_NANG",
+                 hcstr.trichomonas AS "VDH_TRICHOMONAS",
+                 hcstr.fungus AS "VDH_NAM",
+                 hcstr.chlamydia AS "VDH_CHLAMYDIA", 
+                 hcstr.hpv AS "VIRUS_HPV",
+                 hcstr.herpes AS "VIRUS_HERPES",
+                 hcstr.tbh_dysplasia AS "DI_SAN",
+                 hcstr.tbh_ascus AS "ASCUS",
+                 hcstr.tbh_cin_i AS "LS_NHE",
+                 hcstr.tbh_cin_ii_iii AS "LS_VUA_NANG",
+                 hcstr.tbh_invasive_epithelial_carcinoma AS "BIEU_BI_XAM_NHAP",
+                 hcstr.tbh_augs AS "AUGS",
+                 hcstr.tbh_scc AS "UT_BIEU_MO_TUYEN",
+                 hcsrh.conclusion AS "KET_LUAN" 
+                FROM hms.cytology_service_test_result hcstr
+                LEFT JOIN  hms.service_result_header hcsrh ON hcsrh.id=hcstr.result_header_id AND hcsrh.is_deleted = FALSE AND hcsrh.is_active = TRUE
+                WHERE hcstr.result_header_id = ?
+            """
         return jdbcClient.sql(SQLfindAllTBHServiceTestAllByResultHeaderId).param(resultHeaderId)
             .query().singleRow()
     }
 
-    val SQLfindAllGPBServiceTestAllByResultHeaderId =
-        """
-        SELECT 
- 		 hcstr.id AS testId,
-         sc.name AS "PP_NHUOM",
-         hcstr.gross_description AS "DAI_THE",
-         hcstr.microscopic_description AS "VI_THE",
-         hcstr.histopathological_diagnosis AS "CD_MO_BENH_HOC",
-         hcstr.interpretation AS "BAN_LUAN",
-         hcstr.recommendations AS "KHUYEN_NGHI",
-         hcstr.consultation AS "HOI_CHAN",
-         hcsrh.conclusion AS "KET_LUAN" 
-        FROM hms.pathology_service_test_result hcstr
-        LEFT JOIN  hms.service_result_header hcsrh ON hcsrh.id=hcstr.result_header_id AND hcsrh.is_deleted = FALSE AND hcsrh.is_active = TRUE
-        LEFT JOIN system.sys_category sc ON sc.id=hcstr.staining_method_id AND hcsrh.is_deleted = FALSE AND hcsrh.is_active = TRUE
-		WHERE hcstr.result_header_id = ?
-    """
 
     fun findAllGPBServiceTestResultAllByResultHeaderId(resultHeaderId: UUID): Map<String, Any> {
+        val SQLfindAllGPBServiceTestAllByResultHeaderId =
+            """
+                SELECT 
+                 hcstr.id AS testId,
+                 sc.name AS "PP_NHUOM",
+                 hcstr.gross_description AS "DAI_THE",
+                 hcstr.microscopic_description AS "VI_THE",
+                 hcstr.histopathological_diagnosis AS "CD_MO_BENH_HOC",
+                 hcstr.interpretation AS "BAN_LUAN",
+                 hcstr.recommendations AS "KHUYEN_NGHI",
+                 hcstr.consultation AS "HOI_CHAN",
+                 hcsrh.conclusion AS "KET_LUAN" 
+                FROM hms.pathology_service_test_result hcstr
+                LEFT JOIN  hms.service_result_header hcsrh ON hcsrh.id=hcstr.result_header_id AND hcsrh.is_deleted = FALSE AND hcsrh.is_active = TRUE
+                LEFT JOIN system.sys_category sc ON sc.id=hcstr.staining_method_id AND hcsrh.is_deleted = FALSE AND hcsrh.is_active = TRUE
+                WHERE hcstr.result_header_id = ?
+            """
         return jdbcClient.sql(SQLfindAllGPBServiceTestAllByResultHeaderId).param(resultHeaderId)
             .query().singleRow()
     }
@@ -175,5 +173,42 @@ class LabJdbcClient(val jdbcClient: JdbcClient) {
         ).param(employeeId)
             .query(String::class.java)
             .single()
+    }
+
+
+    //----------------------------------------------------------XN VI SINH-------------------------------------------------------------------//
+//SOI TUOI, NHUOM GRAM
+    fun findMicroscopyStainServiceTestResultAllByResultHeaderId(resultHeaderId: UUID): MutableMap<String, Any> {
+        val sql =
+            """
+                SELECT 
+                 hmsstr.id,
+                 hmsstr.direct_microscopy AS "directMicroscopy",
+                 hmsstr.gram_stain AS "gramStain",
+                 hmsstr.other_requirements  AS "otherRequirements"
+                FROM hms.microscopy_stain_service_test_result hmsstr
+                LEFT JOIN  hms.service_result_header hcsrh ON hcsrh.id=hmsstr.result_header_id AND hcsrh.is_deleted = FALSE AND hcsrh.is_active = TRUE
+                WHERE hmsstr.result_header_id = ? AND hmsstr.is_deleted = FALSE AND hmsstr.is_active = TRUE
+            """
+        return jdbcClient.sql(sql).param(resultHeaderId)
+            .query().singleRow()
+    }
+
+    fun findAllMicroTestMethodByMicroscopyStainId(microscopyStainId: UUID): List<MutableMap<String, Any>> {
+        val sql =
+            """
+                SELECT 
+                 hmtm.object_id AS "objectId",
+                 hmtm.cultivation AS "cultivation",
+                 hmtm.normal_identify AS "normalIdentify",
+                 hmtm.phoenix_identify AS "phoenixIdentify",
+                 hmtm.normal_antibiogram AS "normalAntibiogram",
+                 hmtm.phoenix_antibiogram AS "phoenixAntibiogram",
+                 hmtm.mic_antibiogram  AS "micAntibiogram"             
+                FROM hms.microbiology_test_method hmtm
+                WHERE hmtm.micro_stain_id = ? AND hmtm.is_deleted = FALSE AND hmtm.is_active = TRUE
+            """
+        return jdbcClient.sql(sql).param(microscopyStainId)
+            .query().listOfRows()
     }
 }
