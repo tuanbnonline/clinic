@@ -43,4 +43,5 @@ interface BuyerResponse {
     val buyerName: String?
     val buyerEmail: String?
     val buyerPhone: String?
+    val buyerCitizenIdNumber: String?
 }
