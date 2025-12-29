@@ -15,8 +15,7 @@ class CreateQRController(
     fun createQr(
         @RequestBody request: CreateQRRequest,
         @RequestParam(required = false) bankType: BankType = BankType.MB,
-    ) =
-        BaseResponse(this.qrService.createQr(request = request, bankType = bankType))
+    ) = BaseResponse(this.qrService.createQr(request = request, bankType = bankType))
 
 
 }

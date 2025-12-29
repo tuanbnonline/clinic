@@ -7,6 +7,7 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import org.springframework.validation.annotation.Validated
 import vn.vietlife.core.constant.admin.InvoiceType
 import vn.vietlife.core.constant.payment.InvoiceHeaderStatus
@@ -304,6 +305,7 @@ class InvoiceHeaderService(
         return invoiceHeader
     }
 
+    @Transactional
     fun saveFromFeePharma(@Validated request: FeePharmaInvoicerHeaderRequest): InvoiceFeignRequest {
         val invoiceSeries = getInvoiceSeries(request.invoiceHeader.seriesId!!)
             .takeIf { it.status == HttpStatus.OK.value() }
