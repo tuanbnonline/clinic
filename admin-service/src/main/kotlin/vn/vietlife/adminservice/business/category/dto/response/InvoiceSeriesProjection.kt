@@ -17,8 +17,8 @@ interface InvoiceSeriesProjection {
     var priority: Boolean?
 
     var status: InvoiceSeriesStatus?
-    var isActive: Boolean?
-    var isDeleted: Boolean?
+    val active: Boolean?
+    val deleted: Boolean?
 
     var orgId: UUID?
     var orgCode: String?

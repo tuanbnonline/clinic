@@ -48,4 +48,9 @@ class InvoiceSeriesController(
     fun getInvoiceDetailById(
         @PathVariable seriesId: UUID,
     ) = BaseResponse(invoiceSeriesService.getDetailById(seriesId))
+
+    @GetMapping("/{symbol}/details-by-symbol")
+    fun getInvoiceDetailBySymbol(
+        @PathVariable symbol: String,
+    ) = BaseResponse(invoiceSeriesService.getDetailBySymbol(symbol))
 }

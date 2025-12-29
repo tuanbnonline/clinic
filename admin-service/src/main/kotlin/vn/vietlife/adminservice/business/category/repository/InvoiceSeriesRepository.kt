@@ -90,4 +90,28 @@ WHERE 1 = 1
     )
     fun getDetailById(seriesId: UUID): InvoiceSeriesProjection
 
+    @Query(
+        """
+        select i.*,
+                io.id as orgId,
+                io.code as orgCode,
+                io.name as orgName,
+                io.invoice_type as orgInvoiceType,
+                io.tax_number as orgTaxNumber,
+                io.administrative_unit as orgAdministrativeUnit,
+                io.org_address as orgOrgAddress,
+                io.org_full_address as orgOrgFullAddress,
+                io.representative_name as orgRepresentativeName,
+                io.phone_number as orgPhoneNumber,
+                io.email as orgEmail,
+                io.fax as orgFax,
+                io.bank_number as orgBankNumber,
+                io.bank_id as orgBankId
+        from system.invoice_series i 
+            left join hms.invoice_org io on i.invoice_org_id = io.id and i.is_deleted = false
+        where i.symbol = :symbol
+    """, nativeQuery = true
+    )
+    fun getDetailBySymbol(symbol: String): InvoiceSeriesProjection
+
 }
