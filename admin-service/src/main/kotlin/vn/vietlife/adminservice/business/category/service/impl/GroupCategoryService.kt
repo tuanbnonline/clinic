@@ -43,4 +43,6 @@ class GroupCategoryService(
     fun existsByCode(code: String): Boolean {
         return repository.existsByCode(code)
     }
+
+    fun getByCodeIn(codes: List<String>) = repository.findByCodeInAndIsDeletedFalseAndIsActiveTrue(codes)
 }

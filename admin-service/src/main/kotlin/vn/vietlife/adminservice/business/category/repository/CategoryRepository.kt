@@ -71,6 +71,16 @@ interface CategoryRepository : ICategoryHasCodeRepository<Category> {
 
     @Query(
         """
+        SELECT new vn.vietlife.adminservice.business.category.dto.BaseCategory(c) FROM Category c
+            LEFT JOIN GroupCategory gc on c.groupId = gc.id and gc.isDeleted = false and c.isActive = true
+        WHERE c.isDeleted = false AND c.isActive = true AND gc.id = :groupId
+        ORDER BY c.orderNum ASC
+    """
+    )
+    fun findAllActiveByGroupId(groupId: UUID): List<BaseCategory>
+
+    @Query(
+        """
         select c
         from Category c
         where c.groupId = :groupId and c.code = :code and c.isDeleted = :isDeleted

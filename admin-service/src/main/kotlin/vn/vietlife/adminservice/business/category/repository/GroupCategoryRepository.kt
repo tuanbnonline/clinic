@@ -25,4 +25,5 @@ interface GroupCategoryRepository : ICategoryHasCodeRepository<GroupCategory> {
 
     fun existsByCode(code: String): Boolean
 
+    fun findByCodeInAndIsDeletedFalseAndIsActiveTrue(codes: List<String>): List<GroupCategory>
 }

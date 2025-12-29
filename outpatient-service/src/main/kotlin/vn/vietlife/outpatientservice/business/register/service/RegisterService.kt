@@ -156,7 +156,7 @@ class RegisterService(
         }
     }
 
-
+    @AbacCheck(RegisterEntity::class, Action.EDIT, idPath = "id")
     fun updateRegister(
         id: UUID,
         dto: RegisterRequest,

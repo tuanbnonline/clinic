@@ -15,7 +15,7 @@ import vn.vietlife.adminservice.business.auth.repository.ResourcePolicyRepositor
 import vn.vietlife.adminservice.business.auth.repository.ResourcePolicyRuleRepository
 import vn.vietlife.adminservice.business.auth.sync.PolicyChangedEvent
 import vn.vietlife.adminservice.business.category.entity.CategoryType
-import vn.vietlife.adminservice.business.category.service.impl.CategoryService
+import vn.vietlife.adminservice.business.category.service.impl.GroupCategoryService
 import vn.vietlife.core.constant.*
 import vn.vietlife.core.constant.customer.*
 import vn.vietlife.core.constant.outpatient.*
@@ -31,7 +31,7 @@ import java.util.*
 class ResourcePolicyService(
     private val resourcePolicyRepository: ResourcePolicyRepository,
     private val resourcePolicyRuleRepository: ResourcePolicyRuleRepository,
-    private val categoryService: CategoryService,
+    private val categoryGroupService: GroupCategoryService,
     private val objectMapper: ObjectMapper,
     private val eventPublisher: ApplicationEventPublisher
 ) {
@@ -101,7 +101,11 @@ class ResourcePolicyService(
         return savedPolicy
     }
 
-    fun deletePolicy(policyId: UUID) = resourcePolicyRepository.save(getPolicyById(policyId).apply { isDeleted = true })
+    fun deletePolicy(policyId: UUID): ResourcePolicy {
+        val savedPolicy = resourcePolicyRepository.save(getPolicyById(policyId).apply { isDeleted = true })
+        eventPublisher.publishEvent(PolicyChangedEvent())
+        return savedPolicy
+    }
 
     fun getAllRuleActive() = resourcePolicyRuleRepository.findByIsDeletedFalseAndIsActiveTrue()
 
@@ -182,7 +186,7 @@ class ResourcePolicyService(
 
     fun getCategories() = CategoryType.entries.map { it.name }
 
-    fun getCommonCategories() = categoryService.getByCodeIn(CategoryGroupCode.entries.map { it.code })
+    fun getCommonCategories() = categoryGroupService.getByCodeIn(CategoryGroupCode.entries.map { it.code })
 
     fun toJsonNode(value: Any?): JsonNode? {
         if (value == null) return null
