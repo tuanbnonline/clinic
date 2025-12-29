@@ -35,6 +35,9 @@ interface PatientInforResponse {
     val insurance: Boolean?
     val patientInsuranceId: UUID?
     val insuranceId: UUID?
+    val phoneNumber: String?
+    val email: String?
+    val idNum: String?
 }
 
 interface BuyerResponse {

@@ -178,4 +178,7 @@ interface AdminClient {
 
     @GetMapping("/api/v1/invoice-series/{seriesId}/details")
     fun getInvoiceDetailById(@PathVariable seriesId: UUID): FeignResponse<InvoiceSeriesDetailFeignResponse>
+
+    @GetMapping("/api/v1/invoice-series/{symbol}/details-by-symbol")
+    fun getInvoiceDetailBySymbol(@PathVariable symbol: String): FeignResponse<InvoiceSeriesDetailFeignResponse>
 }
