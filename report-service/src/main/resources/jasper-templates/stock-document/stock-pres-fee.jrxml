@@ -25,13 +25,13 @@
     <parameter name="PATIENT_GENDER" class="java.lang.String"/>
     <parameter name="PATIENT_AGE" class="java.lang.String"/>
     <parameter name="PATIENT_ADDRESS" class="java.lang.String"/>
-    <parameter name="PAYMENT_TOTAL" class="java.math.BigDecimal"/>
-    <parameter name="PAYMENT_VAT" class="java.math.BigDecimal"/>
+    <parameter name="PAYMENT_TOTAL" class="java.lang.String"/>
+    <parameter name="PAYMENT_VAT" class="java.lang.String"/>
     <parameter name="PAYMENT_EMP" class="java.lang.String"/>
     <parameter name="PAYMENT_DATE" class="java.lang.String"/>
     <parameter name="PAYMENT_STRING" class="java.lang.String"/>
-    <parameter name="DISCOUNT" class="java.math.BigDecimal"/>
-    <parameter name="PAYMENT" class="java.math.BigDecimal"/>
+    <parameter name="DISCOUNT" class="java.lang.String"/>
+    <parameter name="PAYMENT" class="java.lang.String"/>
     <field name="pharmaName" class="java.lang.String"/>
     <field name="quantity" class="java.lang.Double"/>
     <field name="priceBase" class="java.math.BigDecimal"/>

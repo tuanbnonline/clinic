@@ -3,10 +3,10 @@ package vn.vietlife.lisservice.business.system.service_lab_analyzer
 import org.modelmapper.ModelMapper
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
-import vn.vietlife.lisservice.business.system.entity.LisServiceLabAnalyzer
+import vn.vietlife.lisservice.business.entity.LisServiceLabAnalyzer
 import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.exception.OperationException
-import vn.vietlife.utils.feign.AdminClient
+import vn.vietlife.utils.feign.common.AdminClient
 import java.util.*
 
 

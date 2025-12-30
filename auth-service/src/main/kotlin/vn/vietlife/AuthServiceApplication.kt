@@ -11,7 +11,9 @@ import org.springframework.data.web.config.EnableSpringDataWebSupport.PageSerial
 
 @SpringBootApplication
 @EnableJpaAuditing(auditorAwareRef = "auditorAware")
-@EnableFeignClients
+@EnableFeignClients(
+    basePackages = ["vn.vietlife.utils.feign.common"]
+)
 @EnableSpringDataWebSupport(pageSerializationMode = PageSerializationMode.VIA_DTO)
 @EnableDiscoveryClient
 @ConfigurationPropertiesScan

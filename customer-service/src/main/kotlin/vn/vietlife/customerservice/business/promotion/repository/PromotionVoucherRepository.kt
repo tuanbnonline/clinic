@@ -19,4 +19,15 @@ interface PromotionVoucherRepository : JpaRepository<PromotionVoucher, UUID> {
     )
     fun findByProgramId(programId: UUID): MutableList<PromotionVoucherResponse>
 
+    @Query(
+        """
+        select pv
+        from PromotionVoucher pv
+         left join Voucher v on v.id = pv.voucherId
+         left join VoucherSerial vs ON v.id = vs.voucherId
+        where vs.serial = :serial
+    """
+    )
+    fun findByVoucherSerial(serial: String): PromotionVoucher
+
 }

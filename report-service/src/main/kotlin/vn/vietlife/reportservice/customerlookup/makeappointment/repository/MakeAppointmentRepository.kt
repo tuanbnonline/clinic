@@ -26,13 +26,7 @@ interface MakeAppointmentRepository: JpaRepository<PrintReportEntity, UUID> {
                 END AS serviceName,
             a.time_booking AS timeBooking,
             a.time_appointment AS timeAppointment,
-            CASE a.status
-                WHEN 'CREATING' THEN 'Đang tạo'
-                WHEN 'CONFIRMED' THEN 'Đã xác nhận'
-                WHEN 'COMPLETED' THEN 'Hoàn thành'
-                WHEN 'CANCELED' THEN 'Đã hủy'
-                ELSE a.status::text
-            END::text AS status, 
+            a.status AS status, 
             a.time_accept AS timeAccept
           FROM hms.appointment_detail ad
             LEFT JOIN hms.appointments a on a.id = ad.appointment_id

@@ -21,9 +21,12 @@ class VoucherSerialController(
     @PutMapping("/update")
     fun update(@RequestBody request: VoucherSerialFeignRequest) = BaseResponse(voucherSerialService.update(request))
 
-    @PutMapping("/get-and-update")
-    fun getAndUpdate(@RequestParam serial: String?, @RequestParam patientId: UUID?, @RequestParam registerId: UUID?) =
-        BaseResponse(voucherSerialService.getAndUpdate(serial, patientId, registerId))
+//    @PutMapping("/get-and-update")
+//    fun getAndUpdate(@RequestParam serial: String?, @RequestParam patientId: UUID?, @RequestParam registerId: UUID?) =
+//        BaseResponse(voucherSerialService.getAndUpdate(serial, patientId, registerId))
+    @GetMapping("/by-serial")
+    fun getBySerial(@RequestParam serial: String?) =
+        BaseResponse(voucherSerialService.getBySerial(serial))
 
     @GetMapping("/{id}")
     fun getVoucherSerialById(@PathVariable id: UUID) = BaseResponse(voucherSerialService.getById(id))

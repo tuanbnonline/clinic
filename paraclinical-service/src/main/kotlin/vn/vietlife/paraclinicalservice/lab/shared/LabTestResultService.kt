@@ -21,8 +21,8 @@ import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenTestRepository
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.OperationException
-import vn.vietlife.utils.feign.AdminClient
-import vn.vietlife.utils.feign.LisClient
+import vn.vietlife.utils.feign.common.AdminClient
+import vn.vietlife.utils.feign.common.LisClient
 import vn.vietlife.utils.feign.dto.RefRangeServiceParameterFeignRequest
 import vn.vietlife.utils.feign.dto.ServiceParameterFeignRequest
 import java.time.LocalDateTime
@@ -93,7 +93,7 @@ class LabTestResultService(
             )
         }
 
-        val serviceParameterMap = serviceParameters.groupBy { it.serviceId }
+        val sParameterMap = serviceParameters.groupBy { it.serviceId }
 
         val specimens = mutableListOf<Specimen>()
         val specimenTests = mutableListOf<SpecimenTest>()
@@ -101,9 +101,10 @@ class LabTestResultService(
         prescribedServices.groupBy { it.registerOrderId }.forEach { (registerOrderId, group) ->
             val first = group.first()
             val sid = specimenService.getNextSid()
+            val barcode = sid//specimenService.getFirstBarcodeBySid(sid)
             val specimen = Specimen().apply {
                 this.sid = sid
-                barcode?.add(sid)
+                this.barcode?.add(barcode)
                 this@apply.registerOrderId = registerOrderId
                 patientId = first.patientId
                 this.registerId = first.registerId
@@ -115,13 +116,13 @@ class LabTestResultService(
 
             //1 service co the co nhieu chi tieu hoac 1 chi tiet
             group.forEach { prescribedService ->
-                val sParameterByServiceId = serviceParameterMap[prescribedService.serviceId]
+                val sParameterByServiceId = sParameterMap[prescribedService.serviceId]
                 if (prescribedService.testParameter!!) {
                     //CO CHI TIEU chi tiet THEM NHIEU specimenTest
                     sParameterByServiceId?.forEach { sParameter ->
                         val specimenTest = SpecimenTest().apply {
                             this.sid = sid
-                            barcode?.add(sid)
+                            this.barcode?.add(barcode)
                             serviceId = sParameter.serviceId
                             parameterId = sParameter.id
                             parameterCode = sParameter.parameterCode
@@ -134,7 +135,7 @@ class LabTestResultService(
                     val sParameter = sParameterByServiceId?.first()
                     val specimenTest = SpecimenTest().apply {
                         this.sid = sid
-                        barcode?.add(sid)
+                        this.barcode?.add(barcode)
                         serviceId = sParameter?.serviceId ?: prescribedService.serviceId
                         parameterId = sParameter?.id
                         parameterCode = sParameter?.parameterCode

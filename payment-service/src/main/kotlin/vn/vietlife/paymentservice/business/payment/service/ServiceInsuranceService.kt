@@ -11,7 +11,7 @@ import vn.vietlife.paymentservice.business.payment.entity.ServiceInsurance
 import vn.vietlife.paymentservice.business.payment.entity.ServiceInsuranceDetail
 import vn.vietlife.paymentservice.business.payment.repository.ServiceInsuranceRepository
 import vn.vietlife.utils.RequestUtils
-import vn.vietlife.utils.feign.OutpatientClient
+import vn.vietlife.utils.feign.common.OutpatientClient
 import java.math.BigDecimal
 import java.util.*
 

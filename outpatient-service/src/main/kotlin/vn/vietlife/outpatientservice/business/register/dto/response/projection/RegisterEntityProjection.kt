@@ -48,6 +48,7 @@ interface RegisterEntityProjection {
     fun getIsActive(): Boolean?
     fun getIsDeleted(): Boolean?
     fun getRegisterEmpId(): UUID?
+    fun getVisitType(): UUID?
 
     //    fun getStatusId(): UUID?
     fun getPersonalDocType(): UUID?

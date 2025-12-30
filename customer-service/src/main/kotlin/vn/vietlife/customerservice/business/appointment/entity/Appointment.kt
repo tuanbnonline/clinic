@@ -35,7 +35,7 @@ class Appointment(
     var genderId: UUID? = null,
     var customerPhone: String? = null,
     var customerEmail: String? = null,
-    var customerSocial: String? = null,
+    var customerSocial: UUID? = null,
     var customerAdd: String? = null,
     var customerAddId: UUID? = null,
     var customerFullAdd: String? = null,

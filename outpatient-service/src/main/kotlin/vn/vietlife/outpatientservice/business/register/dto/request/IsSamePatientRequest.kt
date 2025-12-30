@@ -8,4 +8,5 @@ data class IsSamePatientRequest(
     val gender: UUID? = null,
     val phoneNumber: String? = null,
     val dateOfBirth: LocalDate? = null,
+    val fullAddress: String? = null,
 )

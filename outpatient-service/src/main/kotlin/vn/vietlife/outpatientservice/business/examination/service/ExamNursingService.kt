@@ -15,7 +15,7 @@ import vn.vietlife.outpatientservice.business.examination.exception.ExamNursingN
 import vn.vietlife.outpatientservice.business.examination.repository.ExamNursingDetailRepository
 import vn.vietlife.outpatientservice.business.examination.repository.ExamNursingPrescriptionRepository
 import vn.vietlife.outpatientservice.business.examination.repository.ExamNursingRepository
-import vn.vietlife.utils.feign.AdminClient
+import vn.vietlife.utils.feign.common.AdminClient
 import java.util.*
 
 @Service

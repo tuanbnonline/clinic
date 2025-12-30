@@ -45,4 +45,8 @@ class PromotionVoucherService(
         return promotionVoucherRepository.findByProgramId(programId)
     }
 
+    fun getByVoucherSerial(serial: String): PromotionVoucher {
+        return promotionVoucherRepository.findByVoucherSerial(serial)
+    }
+
 }

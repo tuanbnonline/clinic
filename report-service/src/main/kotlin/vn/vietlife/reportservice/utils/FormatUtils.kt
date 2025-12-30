@@ -12,6 +12,27 @@ object FormatUtils {
 
     private val VN_FORMAT = DecimalFormat("#,##0.00", DecimalFormatSymbols(Locale("vi", "VN")))
 
+    private val statusTextMap: Map<Any, String> = mapOf(
+        "CREATED" to "Khởi tạo",
+        "PENDING_PAYMENT" to "Chờ thanh toán",
+        "PENDING_EXECUTION" to "Chờ thực hiện",
+        "EXECUTING" to "Đang thực hiện",
+        "EXECUTED" to "Đã thực hiện",
+        "PENDING_CONFIRMATION" to "Chờ xác nhận",
+        "PENDING_RESULT" to "Chờ kết quả",
+        "RELEASE_RESULTS" to "Trả kết quả",
+        "CANCELLED" to "Đã hủy",
+        "CANCELED" to "Đã hủy",
+        "DISCHARGED_PRESCRIPTION" to "Ra về - kê đơn",
+        "DISCHARGED_NO_PRESCRIPTION" to "Ra về - không kê đơn",
+        "TRANSFER_SITE" to "Chuyển cơ sở",
+        "REFERRAL_HOSPITALIZATION" to "Giới thiệu nhập viện",
+        "TRANSFER_HOSPITAL" to "Chuyển viện",
+        "HOSPITAL_ADMISSION" to "Nhập viện",
+        0 to "Chưa thanh toán",
+        1 to "Đã thanh toán",
+    )
+
     @JvmStatic
     fun formatCurrency(value: Number?): String {
         if (value == null) return ""
@@ -48,12 +69,15 @@ object FormatUtils {
             Regex("""^\d{2}-\d{2}-\d{4}$""") to "dd-MM-yyyy",
             Regex("""^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$""") to "yyyy-MM-dd HH:mm:ss",
             Regex("""^\d{2}/\d{2}/\d{4} \d{2}:\d{2}:\d{2}$""") to "dd/MM/yyyy HH:mm:ss",
-            Regex("""^\d{2}-\d{2}-\d{4} \d{2}:\d{2}:\d{2}$""") to "dd-MM-yyyy HH:mm:ss"
+            Regex("""^\d{2}-\d{2}-\d{4} \d{2}:\d{2}:\d{2}$""") to "dd-MM-yyyy HH:mm:ss",
+            Regex("""^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{1,6}$""") to "yyyy-MM-dd HH:mm:ss.SSSS",
+            Regex("""^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{1,9}$""") to "yyyy-MM-dd HH:mm:ss.SSSSSSSSS"
         )
 
         try {
-            val matchedDate = datePatterns.entries.firstOrNull { it.key.matches(strVal) }
+            val matchedDate = datePatterns.entries.firstOrNull { it.key.matches(trimFractionalSeconds(strVal)) }
             if (matchedDate != null) {
+                val trimStrVal = trimFractionalSeconds(strVal)
                 val inputFormatter = java.time.format.DateTimeFormatter.ofPattern(matchedDate.value)
                 val dateCellStyle = CellStyleCache.getStyle(workbook, "date-$expectedFormat") {
                     workbook.createCellStyle().apply {
@@ -64,9 +88,9 @@ object FormatUtils {
                 }
 
                 val dateObj = if (matchedDate.value.contains("HH")) {
-                    java.time.LocalDateTime.parse(strVal, inputFormatter)
+                    java.time.LocalDateTime.parse(trimStrVal, inputFormatter)
                 } else {
-                    java.time.LocalDate.parse(strVal, inputFormatter)
+                    java.time.LocalDate.parse(trimStrVal, inputFormatter)
                 }
 
                 when (dateObj) {
@@ -94,6 +118,33 @@ object FormatUtils {
                 }
                 cell.setCellValue(strVal.toDouble())
                 cell.cellStyle = numericStyle
+                return
+            }
+
+            if(strVal.equals("true", ignoreCase = true) || strVal.equals("false", ignoreCase = true)) {
+                val boolText = if (strVal.equals("true", ignoreCase = true)) "Có" else "Không"
+
+                val textStyle = CellStyleCache.getStyle(workbook, "text") {
+                    workbook.createCellStyle().apply {
+                        alignment = org.apache.poi.ss.usermodel.HorizontalAlignment.CENTER
+                    }
+                }
+
+                cell.setCellValue(boolText)
+                cell.cellStyle = textStyle
+                return
+            }
+
+            val statusText = statusTextMap[strVal]
+            if (statusText != null) {
+                val textStyle = CellStyleCache.getStyle(workbook, "status-text") {
+                    workbook.createCellStyle().apply {
+                        alignment = org.apache.poi.ss.usermodel.HorizontalAlignment.LEFT
+                    }
+                }
+
+                cell.setCellValue(statusText)
+                cell.cellStyle = textStyle
                 return
             }
 
@@ -138,6 +189,13 @@ object FormatUtils {
             cell.cellStyle = headerStyle
         }
         sheet.createFreezePane(0, 1)
+    }
+
+    private fun trimFractionalSeconds(input: String): String {
+        if (input.isNullOrBlank()) {
+            return ""
+        }
+        return input.replace(Regex("""(\d{2}:\d{2}:\d{2})\.\d+"""), "$1")
     }
 
 }

@@ -5,6 +5,7 @@ import net.sf.jasperreports.engine.JasperCompileManager
 import net.sf.jasperreports.engine.JasperExportManager
 import net.sf.jasperreports.engine.JasperFillManager
 import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import vn.vietlife.core.constant.FILE_PUBLIC_PREFIX
@@ -13,9 +14,10 @@ import vn.vietlife.reportservice.form.service.CategoryReportService
 import vn.vietlife.reportservice.paraclinical.dto.serviceresult.ServiceResultFunctionTestData
 import vn.vietlife.reportservice.paraclinical.dto.serviceresult.ServiceResultRadiologyData
 import vn.vietlife.reportservice.paraclinical.repository.ServiceResultRepository
+import vn.vietlife.reportservice.utils.CodeGenerator
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.FeignException
-import vn.vietlife.utils.feign.FileClient
+import vn.vietlife.utils.feign.common.FileClient
 import vn.vietlife.utils.mapper.toMapParams
 import java.util.*
 
@@ -25,6 +27,8 @@ class ServiceResultReportService(
     private val categoryReportService: CategoryReportService,
     private val fileClient: FileClient,
     private val requestUtils: RequestUtils,
+    @param:Value("\${barcode.report.url}")
+    private val barcodeReportUrl: String,
 ) {
 
     private fun getResultFunctionTest(serviceResultFunctionTestId: UUID): ServiceResultFunctionTestData {
@@ -56,7 +60,8 @@ class ServiceResultReportService(
             it["PATH_PREFIX"] = "${requestUtils.host}${FILE_PUBLIC_PREFIX}"
 
         }
-        val jasperPrint = JasperFillManager.fillReport(jasperReport, params, JREmptyDataSource())
+        CodeGenerator.generateQrAndBarcode(params, barcodeReportUrl)
+        val jasperPrint = JasperFillManager.fillReport(jasperReport, params + getEmployee(), JREmptyDataSource())
         return JasperExportManager.exportReportToPdf(jasperPrint)
     }
 
@@ -92,10 +97,15 @@ class ServiceResultReportService(
             it["PATH_PREFIX"] = "${requestUtils.host}${FILE_PUBLIC_PREFIX}"
         }
 
-        val jasperPrint = JasperFillManager.fillReport(jasperReport, params, dataSource)
+        CodeGenerator.generateQrAndBarcode(params, barcodeReportUrl)
+
+        val jasperPrint = JasperFillManager.fillReport(jasperReport, params + getEmployee(), dataSource)
         return JasperExportManager.exportReportToPdf(jasperPrint)
 
     }
 
+    private fun getEmployee(): MutableMap<String, Any?> {
+        return categoryReportService.findEmployeeById()
+    }
 
 }

@@ -134,6 +134,7 @@ interface PatientRepository : JpaRepository<PatientEntity, UUID> {
             and (coalesce(:#{#request.dateOfBirth},null) is null or p.dateOfBirth = :#{#request.dateOfBirth})
             and (coalesce(:#{#request.gender},null) is null or p.gender = :#{#request.gender})
             and (coalesce(:#{#request.phoneNumber},null) is null or p.phoneNumber = :#{#request.phoneNumber})
+            and (coalesce(:#{#request.fullAddress},null) is null or unaccent(p.fullAddress) ilike  concat('%',lower(unaccent(:#{#request.fullAddress})),'%' ) )
        )
     """
     )

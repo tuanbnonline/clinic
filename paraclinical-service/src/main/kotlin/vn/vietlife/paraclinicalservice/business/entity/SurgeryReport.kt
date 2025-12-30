@@ -33,6 +33,7 @@ class SurgeryReport(
     var complication: String? = null,
     @Column(columnDefinition = "TEXT")
     var surgeryBrief: String? = null,
+    @Column(columnDefinition = "TEXT")
     var resultSummary: String? = null,
     var recommendation: String? = null,
     @Type(SurgeryReportStatusEnumType::class)

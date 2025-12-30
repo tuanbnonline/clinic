@@ -16,8 +16,8 @@ import vn.vietlife.outpatientservice.business.register.entity.RegisterPolicyEnti
 import vn.vietlife.outpatientservice.business.register.repository.RegisterPolicyRepository
 import vn.vietlife.outpatientservice.business.register.repository.RegisterRepository
 import vn.vietlife.utils.RequestUtils
-import vn.vietlife.utils.feign.CustomerClient
-import vn.vietlife.utils.feign.PaymentClient
+import vn.vietlife.utils.feign.common.CustomerClient
+import vn.vietlife.utils.feign.common.PaymentClient
 import vn.vietlife.utils.feign.dto.request.payment.DeleteByRegisterPolicy
 import java.util.*
 
@@ -88,11 +88,14 @@ class RegisterPolicyService(
 
             val (result, refId) = when (request.typePolicy) {
                 TypePolicy.VOUCHER -> {
-                    val rs = customerClient.getAndUpdateVoucherSerial(
-                        request.refValue,
-                        request.patientId,
-                        request.registerId
-                    ).data
+//                    val rs = customerClient.getAndUpdateVoucherSerial(
+//                        request.refValue,
+//                        request.patientId,
+//                        request.registerId
+//                    ).data
+                    val rs = customerClient.getVoucherSerialBySerial(
+                        request.refValue
+                    ).data?.id
                     if (rs != null) 1L to rs else 0L to null
                 }
 

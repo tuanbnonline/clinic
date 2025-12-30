@@ -19,6 +19,7 @@ class HmsFeeMethod(
     var feeDate: LocalDate? = null,
     var feeTime: LocalDateTime? = null,
     var feeCash: BigDecimal? = null,
+    var amountForPaymentMethod: BigDecimal? = null,
     var transactionRef: String? = null,
     var accountNumber: String? = null,
     var bankId: UUID? = null,

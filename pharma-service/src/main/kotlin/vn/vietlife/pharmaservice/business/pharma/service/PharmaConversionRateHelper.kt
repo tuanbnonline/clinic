@@ -3,7 +3,7 @@ package vn.vietlife.pharmaservice.business.pharma.service
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Component
 import vn.vietlife.utils.exception.FeignException
-import vn.vietlife.utils.feign.AdminClient
+import vn.vietlife.utils.feign.common.AdminClient
 import java.util.*
 
 @Component

@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.adminservice.business.category.dto.request.InvoiceSeriesSearchModel
+import vn.vietlife.adminservice.business.category.dto.response.InvoiceSeriesProjection
 import vn.vietlife.adminservice.business.category.dto.response.InvoiceSeriesSearchDataModel
 import vn.vietlife.adminservice.business.category.entity.InvoiceSeries
 import vn.vietlife.core.constant.admin.InvoiceSeriesStatus
@@ -64,5 +65,53 @@ WHERE 1 = 1
     fun findBySymbol(symbol: String): InvoiceSeries?
 
     fun findAllByInvoiceType(invoiceType: InvoiceType): List<InvoiceSeries>?
+
+    @Query(
+        """
+        select i.*,
+                io.id as orgId,
+                io.code as orgCode,
+                io.name as orgName,
+                io.invoice_type as orgInvoiceType,
+                io.tax_number as orgTaxNumber,
+                io.administrative_unit as orgAdministrativeUnit,
+                io.org_address as orgOrgAddress,
+                io.org_full_address as orgOrgFullAddress,
+                io.representative_name as orgRepresentativeName,
+                io.phone_number as orgPhoneNumber,
+                io.email as orgEmail,
+                io.fax as orgFax,
+                io.bank_number as orgBankNumber,
+                io.bank_id as orgBankId
+        from system.invoice_series i 
+            left join hms.invoice_org io on i.invoice_org_id = io.id and i.is_deleted = false
+        where i.series_id = :seriesId
+    """, nativeQuery = true
+    )
+    fun getDetailById(seriesId: UUID): InvoiceSeriesProjection
+
+    @Query(
+        """
+        select i.*,
+                io.id as orgId,
+                io.code as orgCode,
+                io.name as orgName,
+                io.invoice_type as orgInvoiceType,
+                io.tax_number as orgTaxNumber,
+                io.administrative_unit as orgAdministrativeUnit,
+                io.org_address as orgOrgAddress,
+                io.org_full_address as orgOrgFullAddress,
+                io.representative_name as orgRepresentativeName,
+                io.phone_number as orgPhoneNumber,
+                io.email as orgEmail,
+                io.fax as orgFax,
+                io.bank_number as orgBankNumber,
+                io.bank_id as orgBankId
+        from system.invoice_series i 
+            left join hms.invoice_org io on i.invoice_org_id = io.id and i.is_deleted = false
+        where i.symbol = :symbol
+    """, nativeQuery = true
+    )
+    fun getDetailBySymbol(symbol: String): InvoiceSeriesProjection
 
 }

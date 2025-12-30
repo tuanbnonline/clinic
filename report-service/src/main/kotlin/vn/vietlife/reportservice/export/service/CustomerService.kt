@@ -20,9 +20,9 @@ class CustomerService(
     val dslContext: DSLContext,
     val jooqService: JooqService
 ) {
-    fun getCfg(): String {
-        val resource = this::class.java.classLoader.getResourceAsStream("customer.cfg.json")
-            ?: throw FileNotFoundException("customer.cfg.json not found")
+    fun getCfg(json: String): String {
+        val resource = this::class.java.classLoader.getResourceAsStream(json)
+            ?: throw FileNotFoundException(json + " not found")
 
         return resource.bufferedReader().use { it.readText() }
     }

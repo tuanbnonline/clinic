@@ -5,7 +5,7 @@ import org.springframework.http.HttpStatus
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Component
 import vn.vietlife.scheduleservice.constant.CronExpressions
-import vn.vietlife.utils.feign.PharmaClient
+import vn.vietlife.utils.feign.common.PharmaClient
 
 @Component
 class StockPresScheduled(
@@ -15,17 +15,14 @@ class StockPresScheduled(
 
     @Scheduled(cron = CronExpressions.EVERY_DAY_AT_MIDNIGHT)
     fun resetSeqAtMidNight() {
-        while (true) {
-            try {
-                val response = pharmaClient.removePendingPres()
-                if (response.status == HttpStatus.OK.value()) {
-                    break
-                } else {
-                    logger.error("Không thể tự động chuyển các đơn thuốc đang chờ sang đang lấy", response.message)
-                }
-            } catch (e: Exception) {
-                logger.error("Không thể tự động chuyển các đơn thuốc đang chờ sang đang lấy", e)
+        try {
+            val response = pharmaClient.removePendingPres()
+            if (response.status != HttpStatus.OK.value()) {
+                logger.error("Không thể tự động chuyển các đơn thuốc đang chờ sang đang lấy", response.message)
             }
+        } catch (e: Exception) {
+            logger.error("Không thể tự động chuyển các đơn thuốc đang chờ sang đang lấy", e)
+            throw e
         }
     }
 }

@@ -11,7 +11,6 @@ import vn.vietlife.core.constant.StockDocPurpose
 import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.core.constant.pharma.StockDocumentType
-import vn.vietlife.pharmaservice.business.pharma.dto.DistributedBatchPharma
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockclearance.SearchStockClearanceRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockclearance.StockClearanceRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockClearanceItemProjection
@@ -24,8 +23,8 @@ import vn.vietlife.pharmaservice.business.pharma.exception.StockDocumentExceptio
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentDetailRepository
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentRepository
 import vn.vietlife.utils.RequestUtils
-import vn.vietlife.utils.feign.FileClient
-import vn.vietlife.utils.feign.OutpatientClient
+import vn.vietlife.utils.feign.common.FileClient
+import vn.vietlife.utils.feign.common.OutpatientClient
 import vn.vietlife.utils.jpa.JpaUtils
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -50,6 +49,8 @@ class StockClearanceService(
     stockDocumentDetailService: StockDocumentDetailService,
     private val pharmaTransactionLogService: PharmaTransactionLogService,
     private val fileClient: FileClient,
+    private val pharmaConversionRateHelper: PharmaConversionRateHelper,
+    private val storageStockQuantityService: StorageStockQuantityService,
 ) : StockDocumentService(
     i18n = i18n,
     modelMapper = modelMapper,
@@ -196,23 +197,50 @@ class StockClearanceService(
             val detail = modelMapper.map(it, StockDocumentDetail::class.java).apply {
                 this.psdId = stockDocument.id
             }
-            if (request.status == StockDocumentStatus.EXPORTED) {
-                storageStockBookingService.minusStockQuantity(
-                    DistributedBatchPharma(
-                        storageId = request.storageOutId!!,
-                        pharmaId = it.pharmaId!!,
-                        batchNumber = it.batchNumber!!,
-                        quantity = it.quantity,
-                    )
-                )
-                pharmaTransactionLogService.saveTransactionLogDrugDisposalByDetail(
-                    stockDocument = stockDocument,
-                    detail = detail,
-                )
-            }
+//            if (request.status == StockDocumentStatus.EXPORTED) {
+//                storageStockBookingService.minusStockQuantity(
+//                    DistributedBatchPharma(
+//                        storageId = request.storageOutId!!,
+//                        pharmaId = it.pharmaId!!,
+//                        batchNumber = it.batchNumber!!,
+//                        quantity = it.quantity,
+//                    )
+//                )
+//                pharmaTransactionLogService.saveTransactionLogDrugDisposalByDetail(
+//                    stockDocument = stockDocument,
+//                    detail = detail,
+//                )
+//            }
             detail
         }.run {
             stockDocumentDetailRepository.saveAll(this)
         }
+    }
+
+    override fun completed(
+        id: UUID,
+        handle: (StockDocument) -> Unit,
+    ): StockDocument {
+        return super.completed(id, handle = { stockDocument ->
+            val details = stockDocumentDetailService.getAllDetailByPsdId(id)
+            val mapRate: MutableMap<UUID, Double> = mutableMapOf()
+            if (stockDocument.status == StockDocumentStatus.WAITING_EXPORT) {
+                details.forEach {
+                    val rate =
+                        pharmaConversionRateHelper.getConversionRate(it.pharmaId!!, it.unitId!!, mapRate)
+                    storageStockQuantityService.minusStockQuantity(
+                        pharmaId = it.pharmaId!!,
+                        docRef = it.docReceiptId!!,
+                        storageId = stockDocument.storageOutId!!,
+                        batchNumber = it.batchNumber!!,
+                        subtrahend = it.quantity?.times(rate) ?: 0.0,
+                    )
+                    pharmaTransactionLogService.saveTransactionLogDrugDisposalByDetail(
+                        stockDocument = stockDocument,
+                        detail = it
+                    )
+                }
+            }
+        })
     }
 }

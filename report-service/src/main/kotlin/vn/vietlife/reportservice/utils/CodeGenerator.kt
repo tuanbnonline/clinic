@@ -27,7 +27,7 @@ object CodeGenerator {
      * @param height Int Image height in pixels
      * @return Base64 PNG string, or null if input is invalid or error occurs
      */
-    fun generateQRCodeBase64(data: String?, width: Int = 300, height: Int = 300): String? {
+    private fun generateQRCodeBase64(data: String?, width: Int = 300, height: Int = 300): String? {
         if (data.isNullOrEmpty()) {
             logger.error("generateQRCodeBase64: input data is null or empty")
             return null
@@ -56,7 +56,7 @@ object CodeGenerator {
      *
      * @return Base64-encoded PNG string, or null if input is invalid or an error occurs.
      */
-    fun generateCode128WithTextBase64WideModules(
+    private fun generateCode128WithTextBase64WideModules(
         data: String?,
         targetWidth: Int = 300,
         height: Int = 60,
@@ -162,13 +162,13 @@ object CodeGenerator {
         try {
             // Generate QR code Base64
             registerOrderParams[CodeKeys.QR_CODE_BASE64] =
-                CodeGenerator.generateQRCodeBase64(barcodeReportUrl)
+                generateQRCodeBase64(barcodeReportUrl)
 
             // Generate Code128 barcode Base64 with text
             val registerCode = registerOrderParams["REGISTER_CODE"] as? String
             if (!registerCode.isNullOrBlank()) {
                 registerOrderParams[CodeKeys.BARCODE_BASE64] =
-                    CodeGenerator.generateCode128WithTextBase64WideModules(registerCode)
+                    generateCode128WithTextBase64WideModules(registerCode)
             } else {
                 registerOrderParams[CodeKeys.BARCODE_BASE64] = null
             }

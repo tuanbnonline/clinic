@@ -25,8 +25,8 @@ import vn.vietlife.customerservice.business.servicecustomercombo.exception.Servi
 import vn.vietlife.customerservice.business.servicecustomercombo.exception.ServiceCustomerComboNotFoundException
 import vn.vietlife.customerservice.business.servicecustomercombo.repository.ServiceCustomerComboRepository
 import vn.vietlife.utils.RequestUtils
-import vn.vietlife.utils.feign.AdminClient
-import vn.vietlife.utils.feign.OutpatientClient
+import vn.vietlife.utils.feign.common.AdminClient
+import vn.vietlife.utils.feign.common.OutpatientClient
 import vn.vietlife.utils.feign.dto.request.CreatePatientDTO
 import vn.vietlife.utils.feign.dto.response.PatientResponseDTO
 import java.time.LocalDateTime

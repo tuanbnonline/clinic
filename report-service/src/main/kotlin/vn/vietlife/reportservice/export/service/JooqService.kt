@@ -12,6 +12,8 @@ import vn.vietlife.reportservice.export.JoinTableQuery
 import vn.vietlife.reportservice.export.JoinType
 import vn.vietlife.reportservice.export.SelectFieldSpec
 import vn.vietlife.reportservice.export.TableQuery
+import vn.vietlife.reportservice.export.GroupBy
+import vn.vietlife.reportservice.export.DistinctOn
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -50,7 +52,8 @@ class JooqService {
             current = when (jq.joinType) {
                 JoinType.LEFT -> current.leftJoin(table).on(condition)
                 JoinType.RIGHT -> current.rightJoin(table).on(condition)
-                else -> current.join(table).on(condition)
+                JoinType.INNER -> current.join(table).on(condition)
+                JoinType.SUB_QUERY -> current.leftJoin(jq.table).on(condition)
             }
         }
 
@@ -59,13 +62,30 @@ class JooqService {
 
     fun buildDimSelectFields(dim: Dim?): List<SelectField<*>> {
         if (dim == null) return emptyList()
+
         return dim.selectFields
             .filter { it.isSelected == true }
-            .map {
-                DSL.field(DSL.name(it.tableAlias, it.column))
-                    .`as`(it.fieldAlias)
+            .mapNotNull { field ->
+                when {
+                    field.expression
+                        ?.trim()
+                        ?.startsWith("distinct", ignoreCase = true) == true -> {
+                        DSL.field(DSL.sql(field.expression))
+                    }
+
+                    !field.expression.isNullOrBlank() ->
+                        DSL.field(field.expression)
+                            .`as`(field.fieldAlias)
+
+                    !field.tableAlias.isNullOrBlank() && !field.column.isNullOrBlank() ->
+                        DSL.field(DSL.name(field.tableAlias, field.column))
+                            .`as`(field.fieldAlias)
+
+                    else -> null
+                }
             }
     }
+
 
     fun buildFactSelectFields(fact: Fact?): List<SelectField<*>> {
         if (fact == null) return emptyList()
@@ -243,6 +263,41 @@ class JooqService {
         return result
     }
 
+    fun resolveJoinTablesTopological(
+        tableMap: Map<String, JoinTableQuery>
+    ): List<JoinTableQuery> {
+        val result = mutableListOf<JoinTableQuery>()
+        val visited = mutableSetOf<String>()
+
+        fun visit(alias: String) {
+            if (!visited.add(alias)) return
+
+            val table = tableMap[alias] ?: return
+
+            table.onConditions.forEach { cond ->
+                val leftAlias = cond.left.tableAlias
+                if (!visited.contains(leftAlias)) {
+                    visit(leftAlias)
+                }
+
+                when (val r = cond.right) {
+                    is FieldRefQuery -> {
+                        val rightAlias = r.tableAlias
+                        if (!visited.contains(rightAlias)) {
+                            visit(rightAlias)
+                        }
+                    }
+                }
+            }
+
+            result.add(table)
+        }
+
+        tableMap.keys.forEach { visit(it) }
+
+        return result
+    }
+
     fun buildQuery(dsl: DSLContext, dq: DynamicQuery):
             SelectLimitStep<Record> {
         val baseTable = toJooqTable(dq.base)
@@ -276,7 +331,7 @@ class JooqService {
         val tableMap = (dimTables + factTables).associateBy(TableQuery::alias)
         // val joinTables = resolveJoinTablesTopological(dq.base.alias, selectedAliases, tableMap)
 
-        val joinTables = resolveJoinTablesTopological(selectedAliases, tableMap)
+        val joinTables = resolveJoinTablesTopological(tableMap)
 
 
         val fromStep = joinTables(baseTable, joinTables)
@@ -284,9 +339,18 @@ class JooqService {
         val dimSelectFields = buildDimSelectFields(dq.dim)
         val factSelectFields = buildFactSelectFields(dq.fact)
 
+        val distinctOnFields = buildDistinctOnFields(dq.distinctOn)
 
-        val baseQuery = dsl.select(dimSelectFields + factSelectFields)
-            .from(fromStep)
+        val baseQuery =
+            if (distinctOnFields.isNotEmpty()) {
+                val selectFields = toSelectArray(dimSelectFields, factSelectFields)
+                dsl.select(*selectFields)
+                    .distinctOn(distinctOnFields)
+                    .from(fromStep)
+            } else {
+                dsl.select(dimSelectFields + factSelectFields)
+                    .from(fromStep)
+            }
 
         val factAliases = factSelectFields.map { it.name }.toSet()
         val whereConditions = dq.whereConditions?.values?.filter {
@@ -301,6 +365,15 @@ class JooqService {
             )
         }
 
+        val groupBy = dq.groupBy?.filter {
+            "${it.tableAlias}.${it.column}" !in factAliases
+        }
+
+        if (!groupBy.isNullOrEmpty()) {
+            baseQuery.groupBy(
+                buildGroupByFields(groupBy)
+            )
+        }
 
         if (factSelectFields.isEmpty())
             return baseQuery
@@ -416,5 +489,33 @@ class JooqService {
             else -> leftField.eq(rightValue)
         }
     }
+
+    fun buildGroupByFields(groupBys: List<GroupBy>?): List<Field<*>> {
+        if (groupBys.isNullOrEmpty()) return emptyList()
+
+        return groupBys
+            .filter { !it.tableAlias.isNullOrBlank() && !it.column.isNullOrBlank() }
+            .map {
+                DSL.field(DSL.name(it.tableAlias, it.column))
+            }
+    }
+
+    fun buildDistinctOnFields(distinctOns: List<DistinctOn>?): List<Field<*>> {
+        if (distinctOns.isNullOrEmpty()) return emptyList()
+
+        return distinctOns.map {
+            DSL.field(DSL.name(it.tableAlias, it.column))
+        }
+    }
+
+
+    fun toSelectArray(
+        dimFields: List<SelectField<*>>,
+        factFields: List<SelectField<*>>
+    ): Array<SelectFieldOrAsterisk> =
+        (dimFields + factFields)
+            .map { it }
+            .toTypedArray()
+
 
 }
