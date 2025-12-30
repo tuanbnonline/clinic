@@ -43,7 +43,10 @@ class LabTestResultReportService(
             NotFoundException("resultHeaderFound", "No results header found with id $resultHeaderId")
         }
         val resultHeaderParams = resultHeaderPrint.toMapParams(truncateToMinute = true).toMutableMap()
+
         resultHeaderParams["LOGO"] = categoryReportService.getLogo()
+        CodeGenerator.generateQrAndBarcode(resultHeaderParams, barcodeReportUrl)
+        resultHeaderParams.putAll(getEmployee())
 
 //        val format = DateTimeFormatter.ofPattern("HH'h'mm 'ngày' dd 'tháng' MM 'năm' yyyy")
         val format = DateTimeFormatter.ofPattern("'ngày' dd 'tháng' MM 'năm' yyyy")
@@ -53,6 +56,7 @@ class LabTestResultReportService(
         resultHeaderParams["PRINTER_NAME"] = labJdbcClient.findFullNameByEmployeeId(requestUtils.getEmployeeId()!!)
         val dateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss")
         resultHeaderParams["PRINTED_AT"] = LocalDateTime.now().format(dateTimeFormatter)
+
 
         val serviceGroupCode = ServiceGroupCode.valueOf(resultHeaderPrint.serviceGroupCode!!)
         val routineServiceGroups = listOf(
@@ -98,7 +102,8 @@ class LabTestResultReportService(
 
         val detail = labJdbcClient.findAllRoutineServiceTestResultAllByResultHeaderId(resultHeaderId)
             .map { it.toMapParams(false) }
-        val dataSource = JRBeanCollectionDataSource(detail as Collection<*>?)
+        val dataSource = JRBeanCollectionDataSource(detail)
+
         return JasperFillManager.fillReport(jasperReport, resultHeaderParams, dataSource)
     }
 
@@ -136,8 +141,9 @@ class LabTestResultReportService(
         resultHeaderParams["SOI_TUOI_MAP"] = microscopyStain
         resultHeaderParams["SOI_TUOI_DETAIL"] = JRBeanCollectionDataSource(microTestMethods)
 
-       val microBiochemical= labJdbcClient.findMicroBiochemicalServiceTestResultAllByResultHeaderId(resultHeaderId)
-       val microBiochemicalDetails= labJdbcClient.findAllMicroBiochemicalDetailByMicroBiochemicalId(microBiochemical["id"]!! as UUID)
+        val microBiochemical = labJdbcClient.findMicroBiochemicalServiceTestResultAllByResultHeaderId(resultHeaderId)
+        val microBiochemicalDetails =
+            labJdbcClient.findAllMicroBiochemicalDetailByMicroBiochemicalId(microBiochemical["id"]!! as UUID)
         microBiochemicalDetails.forEach {
             it["objectName"] = DoiTuongXNViSinhVat.valueOf(it["objectId"]!! as String).label
         }
@@ -145,7 +151,8 @@ class LabTestResultReportService(
         resultHeaderParams["TINH_CHAT_VS_MAP"] = microBiochemical
         resultHeaderParams["TINH_CHAT_VS_DETAIL"] = JRBeanCollectionDataSource(microBiochemicalDetails)
 
-        val microObservations= labJdbcClient.findAllMicroObservationServiceTestResultAllByResultHeaderId(resultHeaderId)
+        val microObservations =
+            labJdbcClient.findAllMicroObservationServiceTestResultAllByResultHeaderId(resultHeaderId)
         resultHeaderParams["VS_VAT_DETAIL"] = JRBeanCollectionDataSource(microObservations)
 
         val antibiograms = labJdbcClient.findAllAntibiogramServiceTestResultAllByResultHeaderId(resultHeaderId)
@@ -154,14 +161,7 @@ class LabTestResultReportService(
             this::class.java.getResourceAsStream("$DIRECTORY_PATH/phieu_kq_xn_vs.jrxml")
         val jasperReport = JasperCompileManager.compileReport(jasperTemplate)
         return JasperFillManager.fillReport(jasperReport, resultHeaderParams, JREmptyDataSource())
-        CodeGenerator.generateQrAndBarcode(resultHeaderParams, barcodeReportUrl)
-
-        val jasperPrint = JasperFillManager.fillReport(jasperReport, resultHeaderParams + getEmployee(), dataSource)
-        var fileName = resultHeaderPrint.patientFullNameUnaccent?.replace(" ", "-")
-        fileName = "${fileName}-${resultHeaderPrint.patientDateOfBirth?.year}-${resultHeaderPrint.sid}.pdf"
-        return JasperExportManager.exportReportToPdf(jasperPrint).toPdfResponse(fileName)
     }
-
 
 
     private fun getEmployee(): MutableMap<String, Any?> {

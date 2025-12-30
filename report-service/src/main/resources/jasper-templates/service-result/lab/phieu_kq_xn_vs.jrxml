@@ -183,7 +183,7 @@
 		<field name="order3" class="java.lang.String"/>
 		<field name="order4" class="java.lang.String"/>
 	</dataset>
-	<parameter name="LOGO" class="java.io.InputStream"/>
+    <parameter name="LOGO" class="java.awt.Image"/>
 	<parameter name="SITE_NAME" class="java.lang.String"/>
 	<parameter name="SITE_ADDRESS" class="java.lang.String"/>
 	<parameter name="SITE_PHONE" class="java.lang.String"/>
