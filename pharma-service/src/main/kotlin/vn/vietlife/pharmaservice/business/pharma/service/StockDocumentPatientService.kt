@@ -8,7 +8,7 @@ import vn.vietlife.pharmaservice.business.pharma.dto.response.StockDocumentPatie
 import vn.vietlife.pharmaservice.business.pharma.dto.response.stockpres.StockPresDetailItemProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentPatient
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentPatientRepository
-import vn.vietlife.utils.feign.AdminClient
+import vn.vietlife.utils.feign.common.AdminClient
 import java.util.*
 
 @Service

@@ -17,7 +17,7 @@ import vn.vietlife.reportservice.paraclinical.repository.ServiceResultRepository
 import vn.vietlife.reportservice.utils.CodeGenerator
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.FeignException
-import vn.vietlife.utils.feign.FileClient
+import vn.vietlife.utils.feign.common.FileClient
 import vn.vietlife.utils.mapper.toMapParams
 import java.util.*
 

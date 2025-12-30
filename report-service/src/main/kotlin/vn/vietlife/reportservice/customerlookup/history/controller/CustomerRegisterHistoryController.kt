@@ -24,10 +24,10 @@ class CustomerRegisterHistoryController(val customerRegisterHistoryService: Cust
 
     @GetMapping("/export")
     fun customerRegisterHistoryExport(
-        searchModel: CustomerRegisterHistorySearchRequest,
+        searchModel: CustomerRegisterHistorySearchRequest
     ): ResponseEntity<Resource> {
         return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION)
             .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
-            .body(ByteArrayResource(customerRegisterHistoryService.customerRegisterHistorySearch(searchModel)))
+            .body(ByteArrayResource(customerRegisterHistoryService.exportCustomerRegisterHistory(searchModel.normalize())))
     }
 }

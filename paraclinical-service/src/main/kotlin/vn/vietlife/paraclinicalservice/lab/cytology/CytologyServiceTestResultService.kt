@@ -10,15 +10,15 @@ import vn.vietlife.core.constant.outpatient.ServiceResultTestStatus
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.paraclinicalservice.business.entity.ServiceResultHeader
 import vn.vietlife.paraclinicalservice.business.service.LabServiceResultHeaderService
+import vn.vietlife.paraclinicalservice.business.shared.AttachmentService
 import vn.vietlife.paraclinicalservice.lab.entity.AbstractServiceTestResult
 import vn.vietlife.paraclinicalservice.lab.entity.CytologyServiceTestResult
 import vn.vietlife.paraclinicalservice.lab.event.CytologyPrescribedServiceDeletedEvent
 import vn.vietlife.paraclinicalservice.lab.event.CytologyPrescribedServiceEvent
 import vn.vietlife.paraclinicalservice.lab.shared.AbstractServiceTestResultService
-import vn.vietlife.paraclinicalservice.business.shared.AttachmentService
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
 import vn.vietlife.utils.RequestUtils
-import vn.vietlife.utils.feign.OutpatientClient
+import vn.vietlife.utils.feign.common.OutpatientClient
 import java.util.*
 
 @Service

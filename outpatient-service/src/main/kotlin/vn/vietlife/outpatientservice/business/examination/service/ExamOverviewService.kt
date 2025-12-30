@@ -12,7 +12,7 @@ import vn.vietlife.outpatientservice.business.examination.repository.ExamIcdRepo
 import vn.vietlife.outpatientservice.business.examination.repository.ExamOverviewReasonRepository
 import vn.vietlife.outpatientservice.business.examination.repository.ExamOverviewRepository
 import vn.vietlife.outpatientservice.business.register.service.RegisterService
-import vn.vietlife.utils.feign.AdminClient
+import vn.vietlife.utils.feign.common.AdminClient
 import java.util.*
 
 @Service

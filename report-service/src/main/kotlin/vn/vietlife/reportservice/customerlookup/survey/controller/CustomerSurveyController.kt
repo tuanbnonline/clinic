@@ -28,6 +28,6 @@ class CustomerSurveyController(val customerSurveyService: CustomerSurveyService)
     ): ResponseEntity<Resource> {
         return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION)
             .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
-            .body(ByteArrayResource(customerSurveyService.customerSurveyExport(searchModel)))
+            .body(ByteArrayResource(customerSurveyService.customerSurveyExport(searchModel.normalize())))
     }
 }

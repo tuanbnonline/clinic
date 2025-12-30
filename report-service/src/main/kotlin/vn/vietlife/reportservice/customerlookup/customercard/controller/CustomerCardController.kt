@@ -28,6 +28,6 @@ class CustomerCardController(val customerCardService: CustomerCardService) {
     ): ResponseEntity<Resource> {
         return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION)
             .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
-            .body(ByteArrayResource(customerCardService.customerCardExport(searchModel)))
+            .body(ByteArrayResource(customerCardService.customerCardExport(searchModel.normalize())))
     }
 }

@@ -34,6 +34,10 @@ class StockDocumentDetailService(
         ).content
     }
 
+    fun getAllDetailByPsdId(stockDocumentId: UUID): List<StockDocumentDetail> {
+        return stockDocumentDetailRepository.findByPsdIdAndIsDeletedFalseAndIsActiveTrue(stockDocumentId)
+    }
+
     fun getById(id: UUID): StockDocumentDetail {
         return stockDocumentDetailRepository.findFirstByIdAndIsActiveTrueAndIsDeletedFalse(id)
             ?: throw StockDocumentNotFoundException(

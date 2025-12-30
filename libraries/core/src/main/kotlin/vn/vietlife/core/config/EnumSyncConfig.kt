@@ -20,6 +20,7 @@ import vn.vietlife.core.constant.outpatient.*
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.core.constant.payment.*
 import vn.vietlife.core.constant.pharma.InventoryCheckStatus
+import vn.vietlife.core.constant.pharma.StockDocumentStatus
 
 @Component
 class EnumSyncConfig(
@@ -77,6 +78,7 @@ class EnumSyncConfig(
         "hms.inventory_check_status" to InventoryCheckStatus::class.java,
         "hms.exam_prescription_status" to ExamPrescriptionStatus::class.java,
         "hms.register_service_source" to RegisterServiceSource::class.java,
+        "hms.stock_document_status" to StockDocumentStatus::class.java,
     )
 
 

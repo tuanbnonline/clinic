@@ -18,7 +18,7 @@ import vn.vietlife.outpatientservice.business.register.service.PatientService
 import vn.vietlife.outpatientservice.business.register.service.RegisterOrderService
 import vn.vietlife.outpatientservice.business.register.service.RegisterService
 import vn.vietlife.outpatientservice.business.register.service.RegisterServiceService
-import vn.vietlife.utils.feign.CustomerClient
+import vn.vietlife.utils.feign.common.CustomerClient
 import vn.vietlife.utils.payload.BaseResponse
 import vn.vietlife.utils.string.toUuidOrNull
 import java.util.*

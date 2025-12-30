@@ -1,14 +1,19 @@
 package vn.vietlife.paymentservice.business.payment.service
 
 import org.apache.commons.lang3.StringUtils
+import org.modelmapper.ModelMapper
 import org.slf4j.LoggerFactory
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
+import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
+import org.springframework.validation.annotation.Validated
 import vn.vietlife.core.constant.admin.InvoiceType
 import vn.vietlife.core.constant.payment.InvoiceHeaderStatus
 import vn.vietlife.paymentservice.business.payment.constant.*
 import vn.vietlife.paymentservice.business.payment.dto.request.fee.FeeModel
+import vn.vietlife.paymentservice.business.payment.dto.request.invoices.InvoiceDetailModel
 import vn.vietlife.paymentservice.business.payment.dto.request.invoices.InvoiceHeaderSearchModel
 import vn.vietlife.paymentservice.business.payment.dto.request.invoices.InvoiceRequest
 import vn.vietlife.paymentservice.business.payment.dto.request.invoices.InvoiceRequestModel
@@ -17,14 +22,24 @@ import vn.vietlife.paymentservice.business.payment.entity.InvoiceHeader
 import vn.vietlife.paymentservice.business.payment.repository.FeeRepository
 import vn.vietlife.paymentservice.business.payment.repository.InvoiceHeaderRepository
 import vn.vietlife.paymentservice.business.payment.repository.InvoiceOrgRepository
-import vn.vietlife.paymentservice.config.InvoiceClient
-import vn.vietlife.utils.feign.AdminClient
-import vn.vietlife.utils.feign.PharmaClient
+import vn.vietlife.paymentservice.config.FeeInvoiceClient
+import vn.vietlife.utils.feign.common.AdminClient
+import vn.vietlife.utils.feign.common.PharmaClient
+import vn.vietlife.utils.feign.dto.request.payment.InvoiceDetailFeignRequest
+import vn.vietlife.utils.feign.dto.request.payment.InvoiceFeeFeignRequest
+import vn.vietlife.utils.feign.dto.request.payment.InvoiceFeignRequest
+import vn.vietlife.utils.feign.dto.request.payment.InvoiceHeaderFeignRequest
 import vn.vietlife.utils.feign.dto.request.payment.feepharma.FeePharmaInvoicerHeaderRequest
+import vn.vietlife.utils.feign.dto.response.admin.InvoiceSeriesDetailFeignResponse
+import vn.vietlife.utils.feign.invoice.InvoiceClient
 import vn.vietlife.utils.number.NumberToVietnameseCurrency
+import vn.vietlife.utils.number.addMC
+import vn.vietlife.utils.number.subtractMC
+import vn.vietlife.utils.payload.FeignResponse
 import java.math.BigDecimal
 import java.util.*
 
+@Validated
 @Service
 class InvoiceHeaderService(
     private val invoiceHeaderRepository: InvoiceHeaderRepository,
@@ -33,9 +48,11 @@ class InvoiceHeaderService(
     private val invoiceFeeService: InvoiceFeeService,
     private val invoiceOrgRepository: InvoiceOrgRepository,
     private val invoiceDetailService: InvoiceDetailService,
-    private val invoiceClient: InvoiceClient,
+    private val feeInvoiceClient: FeeInvoiceClient,
     private val invoiceLogService: InvoiceLogService,
     private val pharmaClient: PharmaClient,
+    private val invoiceClient: InvoiceClient,
+    private val modelMapper: ModelMapper,
 ) {
 
     val logger = LoggerFactory.getLogger(this::class.java)
@@ -205,12 +222,12 @@ class InvoiceHeaderService(
 
                 val invoiceRequest = InvoiceRequest(invoiceHeader, invoiceFees, lstInvoiceDetail)
                 println(invoiceRequest)
-                invoiceClient.createInvoice(invoiceRequest)
+                feeInvoiceClient.createInvoice(invoiceRequest)
             }
 
         //phát hành hóa đơn
         try {
-            val invoiceLogPublish = invoiceClient.publishInvoice(invoiceHeader.id!!)
+            val invoiceLogPublish = feeInvoiceClient.publishInvoice(invoiceHeader.id!!)
             invoiceLogService.create(invoiceHeader.id!!, invoiceLogPublish)
             model.invoiceHeader.lstFeeIds
                 .takeIf { it.isNotEmpty() }
@@ -266,12 +283,12 @@ class InvoiceHeaderService(
 
                 val invoiceRequest = InvoiceRequest(invoiceHeader, invoiceFees, lstInvoiceDetail)
                 println(invoiceRequest)
-                invoiceClient.createInvoice(invoiceRequest)
+                feeInvoiceClient.createInvoice(invoiceRequest)
             }
 
         //phát hành hóa đơn
         try {
-            val invoiceLogPublish = invoiceClient.publishInvoice(invoiceHeader.id!!)
+            val invoiceLogPublish = feeInvoiceClient.publishInvoice(invoiceHeader.id!!)
             invoiceLogService.create(invoiceHeader.id!!, invoiceLogPublish)
             model.invoiceHeader.lstFeeIds
                 .takeIf { it.isNotEmpty() }
@@ -288,7 +305,81 @@ class InvoiceHeaderService(
         return invoiceHeader
     }
 
-    fun save(request: FeePharmaInvoicerHeaderRequest): InvoiceHeader {
-        return invoiceHeaderRepository.save(InvoiceHeader(request.invoiceHeader))
+    @Transactional
+    fun saveFromFeePharma(@Validated request: FeePharmaInvoicerHeaderRequest): InvoiceFeignRequest {
+        val invoiceSeries = getInvoiceSeries(request.invoiceHeader.seriesId!!)
+            .takeIf { it.status == HttpStatus.OK.value() }
+            ?.data ?: throw Exception("Invoice series not found")
+        //Lưu header
+        val header = InvoiceHeader(request.invoiceHeader).apply {
+            val total = (subTotalAmount ?: BigDecimal.ZERO)
+                .addMC(totalVatAmount ?: BigDecimal.ZERO)
+                .subtractMC(discountAmount ?: BigDecimal.ZERO)
+//            subTotalAmount = lstFeePharma.sumOf { it.feePaymentTotal ?: BigDecimal.ZERO }
+//            subTotalAmount = model.lstInvoiceDetailModel
+//                .sumOf { it.intoMoney ?: BigDecimal.ZERO }
+//            totalVatAmount = request.invoiceHeader.totalVatAmount
+//            discountAmount = request.invoiceHeader.discountAmount
+            invoiceSerial = invoiceSeries.symbol
+            sellerTaxCode = invoiceSeries.orgTaxNumber
+            sellerName = invoiceSeries.orgName
+            sellerAddress = invoiceSeries.orgOrgAddress
+            sellerPhone = invoiceSeries.orgPhoneNumber
+            sellerBankAccount = invoiceSeries.orgBankNumber
+            sellerEmail = invoiceSeries.orgEmail
+
+            seriesId = request.invoiceHeader.seriesId
+            grandTotal = total
+            amountInWords = NumberToVietnameseCurrency.read(total)
+
+        }
+        invoiceHeaderRepository.save(header)
+        //Lưu detail
+        val invoiceItemModels = request.details.map {
+            InvoiceDetailModel(
+                itemName = it.pharmaName,
+                itemCode = it.pharmaCode,
+                itemId = it.pharmaId,
+                unit = it.unit,
+                quantity = it.quantity.toLong(),
+                price = it.feePriceCash,
+
+                )
+        }
+        adminClient.updateInvoiceSeries(invoiceSeries.symbol!!)
+
+        val invoiceItems = invoiceDetailService.createAllByFeePharma(invoiceItemModels, header.id)
+        //Lưu invoiceFee
+        val invoiceFees = invoiceFeeService.createMultipleInvoiceFee(listOf(request.feeId), header.id)
+
+        return InvoiceFeignRequest(
+            modelMapper.map(header, InvoiceHeaderFeignRequest::class.java),
+            invoiceFees.map {
+                modelMapper.map(it, InvoiceFeeFeignRequest::class.java)
+            },
+            invoiceItems.map {
+                modelMapper.map(it, InvoiceDetailFeignRequest::class.java)
+            }
+        ).also {
+            if (request.isIssueInvoice) {
+                try {
+                    //Phát hành và lưu log
+                    val invoice = invoiceClient.createInvoice(it)
+                    val invoiceLogPublish = invoiceClient.publishInvoice(header.id!!)
+                    //Lưu log
+                    invoiceLogService.create(header.id!!, invoiceLogPublish)
+
+                } catch (e: Exception) {
+                    logger.error("Lỗi phát hành hóa đơn thu thuốc khi cấp hóa đơn: ${e.message}", e)
+                    throw e
+                }
+            }
+        }
+
+    }
+
+
+    fun getInvoiceSeries(invoiceSeriesId: UUID): FeignResponse<InvoiceSeriesDetailFeignResponse> {
+        return adminClient.getInvoiceDetailById(invoiceSeriesId)
     }
 }

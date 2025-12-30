@@ -19,7 +19,7 @@ import java.util.*
 class EmployeeService(
     override val repository: EmployeeRepository,
     private val requestUtils: RequestUtils,
-    objectMapper: ObjectMapper
+    objectMapper: ObjectMapper,
 ) : ACategoryService<Employee>(repository, objectMapper) {
     override val categoryType: CategoryType
         get() = CategoryType.EMPLOYEE
@@ -35,6 +35,12 @@ class EmployeeService(
 
     fun getCollaboratingDoctors(code: String, name: String, pageable: Pageable) =
         repository.findCollaboratingDoctors(code, name, pageable)
+
+    fun getCollaboratingDoctorsById(id: UUID) =
+        repository.findCollaboratingDoctorDetailById(id) ?: throw EmployeeNotFoundException(
+            "doctorColabNotFound",
+            "Không tìm thấy bác sĩ hợp tác"
+        )
 
     fun getDoctors() =
         repository.findDoctors(FixedCategoryCode.EMPLOYEE_DOCTOR_TITLE_CODE.code)

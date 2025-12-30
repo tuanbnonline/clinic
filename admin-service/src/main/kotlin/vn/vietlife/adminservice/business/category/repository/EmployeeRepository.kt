@@ -41,11 +41,12 @@ interface EmployeeRepository : ICategoryHasCodeRepository<Employee> {
 
     @Query(
         """
-        select e.*,u.id as userId,position.name as positionName
+        select e.*,u.id as userId,position.name as positionName,proTitle.name as proTitleName
         from system.sys_employee e
             left join system.sys_category c1 on c1.id = e.hr_group_id and c1.is_active = true and c1.is_deleted = false
             left join system.sys_category c2 on c2.id = e.pro_title_id and c2.is_active = true and c2.is_deleted = false
             left join system.sys_category position on position.id = e.position_id and position.is_active = true and position.is_deleted = false
+            left join system.sys_category proTitle on proTitle.id = e.pro_title_id and proTitle.is_active = true and proTitle.is_deleted = false
             left join system.sys_user u on e.id = u.employee_id and u.status= cast(:userStatus as system.user_status)
         where (coalesce(:#{#search.fullName},null) is null or unaccent(e.full_name) ilike concat('%',unaccent(:#{#search.fullName}),'%'))
         and (coalesce(:#{#search.isActive},null) is null or e.is_active=:#{#search.isActive})
@@ -62,7 +63,7 @@ interface EmployeeRepository : ICategoryHasCodeRepository<Employee> {
     fun search(
         search: SearchEmployeeRequestDTO,
         pageable: Pageable,
-        userStatus: String = UserStatus.ACTIVE.name
+        userStatus: String = UserStatus.ACTIVE.name,
     ): Page<EmployeeProjection>
 
     @Query(
@@ -154,14 +155,14 @@ interface EmployeeRepository : ICategoryHasCodeRepository<Employee> {
           AND e.full_name ILIKE :name
           AND e.is_deleted = false
           AND e.is_active = true
-    """,  nativeQuery = true
+    """, nativeQuery = true
     )
     fun findCollaboratingDoctors(
         code: String,
         name: String,
         pageable: Pageable,
         hrGroupCode: String = FixedCategoryCode.HR_GROUP_COLLABORATING_CODE.code,
-        proTitleCode: String = FixedCategoryCode.EMPLOYEE_DOCTOR_TITLE_CODE.code
+        proTitleCode: String = FixedCategoryCode.EMPLOYEE_DOCTOR_TITLE_CODE.code,
     ): Page<CollaboratingDoctorProjection>
 
     @Query(
@@ -173,4 +174,41 @@ interface EmployeeRepository : ICategoryHasCodeRepository<Employee> {
     """
     )
     fun findDoctors(doctorTitleCode: String): List<BaseCategory>
+
+    @Query(
+        """
+            SELECT e.id               AS employeeId,
+                   e.code             AS employeeCode,
+                   e.full_name        AS employeeName,
+                   e.date_of_birth    AS dateOfBirth,
+                   e.gender_id        AS genderId,
+                   e.department_id    AS departmentId,
+                   e.site_id          AS siteId,
+                   e.phone            AS phone,
+                   e.email_work       AS email,
+                   e.date_of_work     AS dateOfWork,
+                   e.end_date_of_work AS endDateOfWork,
+                   string_agg(distinct specCate.name,', ')      AS speciality,
+                   string_agg(distinct edu.name,', ')           as educationLevel,
+                   string_agg(distinct facility.name,', ') as orgName,
+                   string_agg(distinct specPartner.name,', ') as specPartnerName,
+                   string_agg(distinct e2.full_name,', ') as saleEmployeeName
+            FROM system.sys_employee e
+                     LEFT JOIN system.sys_employee_specialty spec
+                          ON e.id = spec.employee_id
+                     LEFT JOIN system.sys_category specCate on spec.specialty_id = specCate.id and specCate.is_deleted = false and specCate.is_active = true
+                     LEFT JOIN system.sys_category edu ON e.education_level_id = edu.id AND edu.is_deleted = false AND edu.is_active = true
+                     LEFT JOIN system.sys_employee_partner_org org
+                            ON org.partner_id = e.id and org.is_deleted = false
+                     LEFT JOIN system.sys_facility facility on org.org_id = facility.id and facility.is_deleted = false
+                     LEFT JOIN system.sys_specs_partner specPartner on org.spec_id = specPartner.id and specPartner.is_deleted = false
+                     LEFT JOIN system.sys_employee_partner_sale saleE on e.id = saleE.partner_id and saleE.is_deleted = false and saleE.is_active = true 
+                     LEFT JOIN system.sys_employee e2 on e2.id = saleE.employee_id and e2.is_deleted = false and e2.is_active = true 
+            WHERE e.id = :id
+              AND e.is_deleted = false
+              AND e.is_active = true
+              group By e.id
+    """, nativeQuery = true
+    )
+    fun findCollaboratingDoctorDetailById(id: UUID): CollaboratingDoctorProjection?
 }

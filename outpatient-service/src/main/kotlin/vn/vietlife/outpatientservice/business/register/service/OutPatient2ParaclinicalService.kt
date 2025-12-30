@@ -7,7 +7,7 @@ import org.springframework.transaction.event.TransactionPhase
 import org.springframework.transaction.event.TransactionalEventListener
 import vn.vietlife.outpatientservice.business.event.RegistrationServiceDeletedEvent
 import vn.vietlife.outpatientservice.business.event.RegistrationServicePendingEvent
-import vn.vietlife.utils.feign.ParaclinicalClient
+import vn.vietlife.utils.feign.common.ParaclinicalClient
 import vn.vietlife.utils.feign.dto.request.paraclinical.PrescribedParaclinicalService
 import vn.vietlife.utils.feign.dto.response.ServiceFeignResponse
 

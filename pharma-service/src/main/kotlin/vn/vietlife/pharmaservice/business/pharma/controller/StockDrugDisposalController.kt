@@ -45,4 +45,12 @@ class StockDrugDisposalController(
 
     @DeleteMapping("/{id}")
     fun deleteStockDrugDisposal(@PathVariable id: UUID) = BaseResponse(stockDrugDisposalService.delete(id))
+
+    @PostMapping("/{id}/confirm")
+    fun confirm(@PathVariable id: UUID) =
+        BaseResponse(stockDrugDisposalService.completed(id))
+
+    @PostMapping("/{id}/cancel")
+    fun cancel(@PathVariable id: UUID) =
+        BaseResponse(stockDrugDisposalService.cancel(id))
 }

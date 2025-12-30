@@ -27,7 +27,8 @@ interface AppointmentProjection {
     fun getGenderName(): String?
     fun getCustomerPhone(): String?
     fun getCustomerEmail(): String?
-    fun getCustomerSocial(): String?
+    fun getCustomerSocial(): UUID?
+    fun getCustomerSocialName(): String?
     fun getCustomerAdd(): String?
     fun getCustomerAddId(): UUID?
     fun getCustomerFullAdd(): String?

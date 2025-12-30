@@ -38,4 +38,12 @@ class StockReturnController(
     @GetMapping("/available-stock-return")
     fun getAvailableStockReturn(@RequestParam stockNum: String?) =
         BaseResponse(stockReturnService.getAvailableStockReturn(stockNum))
+
+    @PostMapping("/{id}/confirm")
+    fun confirm(@PathVariable id: UUID) =
+        BaseResponse(stockReturnService.completed(id))
+
+    @PostMapping("/{id}/cancel")
+    fun cancel(@PathVariable id: UUID) =
+        BaseResponse(stockReturnService.cancel(id))
 }

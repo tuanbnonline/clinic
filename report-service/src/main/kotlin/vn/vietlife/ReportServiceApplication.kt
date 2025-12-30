@@ -12,7 +12,9 @@ import org.springframework.data.web.config.EnableSpringDataWebSupport.PageSerial
 @EnableSpringDataWebSupport(pageSerializationMode = VIA_DTO)
 @SpringBootApplication
 @EnableDiscoveryClient
-@EnableFeignClients
+@EnableFeignClients(
+    basePackages = ["vn.vietlife.utils.feign.common"]
+)
 @ConfigurationPropertiesScan
 
 class ReportServiceApplication {

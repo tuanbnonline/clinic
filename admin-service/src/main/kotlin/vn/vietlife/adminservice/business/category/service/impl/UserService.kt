@@ -18,7 +18,7 @@ import vn.vietlife.adminservice.business.category.repository.UserRepository
 import vn.vietlife.adminservice.business.category.repository.UserRoleRepository
 import vn.vietlife.core.constant.user.UserStatus
 import vn.vietlife.utils.RequestUtils
-import vn.vietlife.utils.feign.AuthClient
+import vn.vietlife.utils.feign.common.AuthClient
 import vn.vietlife.utils.string.StringFormat
 import java.util.*
 

@@ -19,8 +19,8 @@ import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentDetailR
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentPresRepository
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentRepository
 import vn.vietlife.utils.RequestUtils
-import vn.vietlife.utils.feign.OutpatientClient
-import vn.vietlife.utils.feign.ParaclinicalClient
+import vn.vietlife.utils.feign.common.OutpatientClient
+import vn.vietlife.utils.feign.common.ParaclinicalClient
 import vn.vietlife.utils.feign.dto.request.outpatient.ExamPrescriptionFeignRequest
 import vn.vietlife.utils.feign.dto.request.paraclinical.ClsMaterialUsedFeignRequest
 import vn.vietlife.utils.jpa.JpaUtils
