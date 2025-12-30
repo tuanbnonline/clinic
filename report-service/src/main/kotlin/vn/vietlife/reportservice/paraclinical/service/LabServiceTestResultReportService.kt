@@ -5,11 +5,14 @@ import net.sf.jasperreports.engine.JasperExportManager
 import net.sf.jasperreports.engine.JasperFillManager
 import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource
 import org.modelmapper.ModelMapper
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.http.ResponseEntity
 import org.springframework.stereotype.Service
 import vn.vietlife.core.constant.ServiceGroupCode
 import vn.vietlife.reportservice.form.payload.toPdfResponse
+import vn.vietlife.reportservice.form.service.CategoryReportService
 import vn.vietlife.reportservice.paraclinical.repository.LabJdbcClient
+import vn.vietlife.reportservice.utils.CodeGenerator
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.exception.OperationException
@@ -23,7 +26,10 @@ import java.util.UUID
 class LabTestResultReportService(
     val labJdbcClient: LabJdbcClient,
     val modelMapper: ModelMapper,
-    val requestUtils: RequestUtils
+    val requestUtils: RequestUtils,
+    val categoryReportService: CategoryReportService,
+    @param:Value("\${barcode.report.url}")
+    private val barcodeReportUrl: String,
 ) {
 
     fun exportPdfRoutineTestResultByResultHeaderId(resultHeaderId: UUID): ResponseEntity<ByteArray> {
@@ -31,7 +37,7 @@ class LabTestResultReportService(
             NotFoundException("resultHeaderFound", "No results header found with id $resultHeaderId")
         }
         val resultHeaderParams = resultHeaderPrint.toMapParams(truncateToMinute = true).toMutableMap()
-        resultHeaderParams["LOGO"] = javaClass.getResourceAsStream("/assets/logo-vietlife-clinic.png")
+        resultHeaderParams["LOGO"] = categoryReportService.getLogo()
 
 //        val format = DateTimeFormatter.ofPattern("HH'h'mm 'ngày' dd 'tháng' MM 'năm' yyyy")
         val format = DateTimeFormatter.ofPattern("'ngày' dd 'tháng' MM 'năm' yyyy")
@@ -88,9 +94,15 @@ class LabTestResultReportService(
 
         val dataSource = JRBeanCollectionDataSource(detail as Collection<*>?)
 
-        val jasperPrint = JasperFillManager.fillReport(jasperReport, resultHeaderParams, dataSource)
+        CodeGenerator.generateQrAndBarcode(resultHeaderParams, barcodeReportUrl)
+
+        val jasperPrint = JasperFillManager.fillReport(jasperReport, resultHeaderParams + getEmployee(), dataSource)
         var fileName = resultHeaderPrint.patientFullNameUnaccent?.replace(" ", "-")
         fileName = "${fileName}-${resultHeaderPrint.patientDateOfBirth?.year}-${resultHeaderPrint.sid}.pdf"
         return JasperExportManager.exportReportToPdf(jasperPrint).toPdfResponse(fileName)
+    }
+
+    private fun getEmployee(): MutableMap<String, Any?> {
+        return categoryReportService.findEmployeeById()
     }
 }
