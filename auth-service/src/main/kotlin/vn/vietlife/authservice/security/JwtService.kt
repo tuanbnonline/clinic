@@ -18,7 +18,7 @@ class JwtService(
 ) {
     private val key = Keys.hmacShaKeyFor(jwtSecret.toByteArray(StandardCharsets.UTF_8))
 
-    fun generateAccessToken(userDetails: AuthenticatedUserDetails): String {
+    fun generateAccessToken(expirationDate: Date, userDetails: AuthenticatedUserDetails): String {
         return Jwts.builder()
             .subject(userDetails.userId.toString())
             .claim("username", userDetails.username)
@@ -26,7 +26,7 @@ class JwtService(
             .claim("locale", userDetails.locale?.value)
             .claim("siteId", userDetails.siteId)
             .issuedAt(Date())
-            .expiration(Date(System.currentTimeMillis() + jwtExpirationMs))
+            .expiration(expirationDate)
             .signWith(key, Jwts.SIG.HS512)
             .compact()
     }
@@ -54,5 +54,9 @@ class JwtService(
     fun extractUsername(token: String): String {
         val claims = parseToken(token)
         return claims["username"] as? String ?: ""
+    }
+
+    fun getExpirationDate(): Date {
+        return Date(System.currentTimeMillis() + jwtExpirationMs)
     }
 }

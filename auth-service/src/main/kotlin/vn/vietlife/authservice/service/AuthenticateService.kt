@@ -14,6 +14,7 @@ import vn.vietlife.authservice.payload.request.RefreshTokenRequest
 import vn.vietlife.authservice.payload.response.AuthenticatedUserDetails
 import vn.vietlife.authservice.payload.response.LoginResponse
 import vn.vietlife.authservice.payload.response.LoginValidateResponse
+import vn.vietlife.authservice.payload.response.UserLoginResponse
 import vn.vietlife.authservice.security.JwtService
 import vn.vietlife.authservice.security.RestAuthenticationToken
 import vn.vietlife.authservice.utils.WebUtils
@@ -54,7 +55,8 @@ class AuthenticateService(
             departmentId = loginRequest.departmentId
         }
 
-        val accessToken = jwtService.generateAccessToken(userDetails)
+        val expireDate = jwtService.getExpirationDate()
+        val accessToken = jwtService.generateAccessToken(expireDate, userDetails)
         val refreshToken = jwtService.generateRefreshToken(userDetails)
 
         val userCredential = userCredentialService.findUserCredential(loginRequest.username)
@@ -68,10 +70,46 @@ class AuthenticateService(
         return LoginResponse(
             accessToken,
             refreshToken,
+            expireDate = expireDate,
             userDetails.toUserLoginResponse(userSiteMenus),
             userSiteMenus?.menus
         )
     }
+
+    fun internalLogin(loginRequest: LoginRequest, request: HttpServletRequest): LoginResponse {
+        val authentication = authenticationManager.authenticate(
+            RestAuthenticationToken(loginRequest.username, loginRequest.password)
+        )
+
+        SecurityContextHolder.getContext().authentication = authentication
+        val userDetails = (authentication.principal as AuthenticatedUserDetails).apply {
+            siteId = loginRequest.siteId
+            departmentId = loginRequest.departmentId
+        }
+
+        val expireDate = jwtService.getExpirationDate()
+        val accessToken = jwtService.generateAccessToken(expireDate, userDetails)
+        val refreshToken = jwtService.generateRefreshToken(userDetails)
+
+        val userCredential = userCredentialService.findUserCredential(loginRequest.username)
+        userCredential?.lastLoginAt = LocalDateTime.now()
+        userCredentialService.saveUserCredential(userCredential!!)
+
+        val userSession = UserSession(userDetails, refreshToken, refreshExpirationMs, request)
+        userSessionService.saveUserSession(userSession)
+
+        return LoginResponse(
+            accessToken,
+            refreshToken,
+            expireDate = expireDate,
+            user = UserLoginResponse(
+                userCredential.userId,
+                username = userCredential.username,
+            )
+
+        )
+    }
+
 
     fun logout(logoutRequest: LogoutRequest, accessToken: String) {
         val username = try {
@@ -109,14 +147,16 @@ class AuthenticateService(
 
         val newSession = UserSession(userSession, newRefreshToken, refreshExpirationMs)
         userSessionService.saveUserSession(newSession)
+        val expireDate = jwtService.getExpirationDate()
 
-        val newAccessToken = jwtService.generateAccessToken(userDetails)
+        val newAccessToken = jwtService.generateAccessToken(expireDate, userDetails)
 
         val userSiteMenus = adminClient.getUserMenu(userSession.userId, userSiteId!!).data
 
         return LoginResponse(
             newAccessToken,
             newRefreshToken,
+            expireDate = expireDate,
             userDetails.toUserLoginResponse(userSiteMenus),
             userSiteMenus?.menus
         )
