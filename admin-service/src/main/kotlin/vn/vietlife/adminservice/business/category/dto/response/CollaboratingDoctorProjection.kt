@@ -1,8 +1,10 @@
 package vn.vietlife.adminservice.business.category.dto.response
 
+import com.fasterxml.jackson.annotation.JsonInclude
 import java.time.LocalDate
 import java.util.*
 
+@JsonInclude(JsonInclude.Include.NON_NULL)
 interface CollaboratingDoctorProjection {
     var employeeId: UUID?
     var employeeCode: String?
@@ -20,4 +22,10 @@ interface CollaboratingDoctorProjection {
     var endDateOfWork: LocalDate?
     var saleId: UUID?
     var saleName: String?
+
+    var speciality: String?
+    var specPartnerName: String?
+    var educationLevel: String?
+    var orgName: String?
+    var saleEmployeeName: String?
 }

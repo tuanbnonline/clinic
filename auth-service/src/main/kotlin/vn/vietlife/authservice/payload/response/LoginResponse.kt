@@ -6,6 +6,7 @@ import java.util.*
 class LoginResponse(
     val accessToken: String,
     val refreshToken: String,
+    val expireDate: Date,
     val user: UserLoginResponse,
     val menus: List<MenuFeignResponse>? = emptyList()
 )

@@ -74,6 +74,10 @@ data class InvoiceDetailModel(
     var serviceName: String? = null,
     var serviceCode: String? = null,
     var serviceId: UUID? = null,
+
+    var itemName: String? = null,
+    var itemCode: String? = null,
+    var itemId: UUID? = null,
     var unit: String? = null,
     var quantity: Long? = null,
     var price: BigDecimal? = null,
@@ -82,5 +86,4 @@ data class InvoiceDetailModel(
     var taxValue: BigDecimal? = null,
     var taxOrNot: Boolean? = null,
     var discount: BigDecimal? = null,
-) {
-}
+)

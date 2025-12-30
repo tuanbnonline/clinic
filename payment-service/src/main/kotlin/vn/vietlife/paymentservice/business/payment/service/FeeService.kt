@@ -13,14 +13,12 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
-import vn.vietlife.core.constant.payment.FeeCashOtherType
-import vn.vietlife.core.constant.payment.FeeStatus
-import vn.vietlife.core.constant.payment.FeeType
-import vn.vietlife.core.constant.payment.FeeTypeExpense
-import vn.vietlife.paymentservice.business.payment.constant.MEMBERCARD
+import vn.vietlife.core.constant.payment.*
+import vn.vietlife.paymentservice.business.payment.constant.MEMBERSHIP_CARD
 import vn.vietlife.paymentservice.business.payment.constant.VOUCHER
 import vn.vietlife.paymentservice.business.payment.dto.request.RegisterCompletePaymentSearchModel
 import vn.vietlife.paymentservice.business.payment.dto.request.TransactionHistorySearchModel
+import vn.vietlife.paymentservice.business.payment.dto.request.fee.FeeMethodModel
 import vn.vietlife.paymentservice.business.payment.dto.request.fee.FeeModel
 import vn.vietlife.paymentservice.business.payment.dto.request.fee.FeeRequest
 import vn.vietlife.paymentservice.business.payment.dto.request.invoices.InvoiceRequest
@@ -37,6 +35,7 @@ import vn.vietlife.utils.feign.common.CustomerClient
 import vn.vietlife.utils.feign.common.OutpatientClient
 import vn.vietlife.utils.feign.dto.request.ComboServiceCustomerUpdateUsageCountFeign
 import vn.vietlife.utils.feign.dto.request.payment.InvoiceLogPublishResponse
+import vn.vietlife.utils.feign.dto.response.customer.VoucherSerialEntityFeignResponse
 import vn.vietlife.utils.feign.dto.response.customer.VoucherSerialFeignResponse
 import vn.vietlife.utils.feign.dto.response.feign.RegisterServiceFeignResponse
 import vn.vietlife.utils.jpa.JpaUtils
@@ -69,7 +68,7 @@ class FeeService(
     private val adminClient: AdminClient,
     private val invoiceFeeService: InvoiceFeeService,
     private val invoiceLogService: InvoiceLogService,
-    private val serviceInsuranceDetailService: ServiceInsuranceDetailService,
+    private val promotionUsageLogService: PromotionUsageLogService,
 ) {
 
     val logger = LoggerFactory.getLogger(this::class.java)
@@ -82,234 +81,633 @@ class FeeService(
         return feeRepository.getLstRSForPayment(registerId, statusPayment, pageable)
     }
 
+//    @Transactional
+//    fun saveFee(request: FeeRequest?): Fee? {
+//        try {
+//            val siteCode = "PT." + requestUtils.getSiteId()?.let { jpaUtils.getSiteById(it) }?.code
+//            val tableName = "fee"
+//            val code = hmsFeeGenerateSeqService.generateCodeByTableNameAndDate(siteCode, tableName)
+//            var hmsFee: Fee? = null
+//            if (request != null) {
+//                val register = request.feeModel?.registerId?.let { feeRepository.findRegisterById(it) }
+//                val discount =
+//                    request.feeModel?.discountId?.let { feeDiscountRepository.getDiscountRefByDiscountId(it) }
+//                hmsFee = Fee().apply {
+//                    id = null
+//                    siteId = requestUtils.getSiteId()
+//                    feeType = FeeType.T
+//                    feeNumber = code
+//                    pid = request.feeModel?.patientId
+//                    registerId = request.feeModel?.registerId
+//                    registerNum = register?.code
+//                    registerType = register?.registerType
+//                    feeDate = LocalDate.now()
+//                    feeTime = LocalDateTime.now()
+//                    feeDept = request.feeModel?.feePaymentDept
+////                    feeEmp = requestUtils.getUserId()?.let { jpaUtils.getEmployeeByUserId(it)?.id }
+//                    feeEmp = requestUtils.getEmployeeId()
+////                    feePaymentDate = LocalDate.now()
+////                    feePaymentTime = LocalDateTime.now()
+//                    feePaymentDept = request.feeModel?.feePaymentDept
+////                    feePaymentEmp = requestUtils.getUserId()?.let { jpaUtils.getEmployeeByUserId(it)?.id }
+//                    feePaymentEmp = requestUtils.getEmployeeId()
+//                    feePaymentTotal = request.feeModel?.totalPayment
+//                    feePaymentVAT = null
+//                    feePayment = request.feeModel?.moneyPay //đợi có logic VAT, bảo hiểm, bảo lãnh thì tính thêm
+////                    feePaymentMethodId = request.feeModel?.paymentMethodId
+//                    feePaymentMethodId = request.feeModel?.paymentMethodIds
+//                        ?.takeIf { it.size == 1 }
+//                        ?.first()
+//                    feePaymentCurrency = null // đợi xem tiền là loại gì
+//                    feePaymentExcRate = null
+//                    feeStatus = 0
+//                    isCancel = false
+//                    isRefund = false
+//                    feeIdx = 1
+//                    isVAT = false
+//                    vatSeries = null // đợi logic xuất hóa đơn để lưu chỗ này
+//                    vatNumber = null
+//                    vatTax = null
+//                    vatName = null
+//                    vatAddress = null
+//                    vatDate = null
+//                    vatTime = null
+//                    vatEmp = null
+//                    registerTypeId = register?.registerType
+//                    feeRefDocument = null
+//                    serviceComboCustomerId = request.feeModel?.serviceComboCustomerId
+//                    customerCardId = discount?.takeIf { it.discountReasonCode == MEMBERSHIP_CARD }?.discountRef
+//                    voucherId = discount?.takeIf { it.discountReasonCode == VOUCHER }?.discountRef
+//                    feeDiscountId = request.feeModel?.discountId
+//                    feeDiscount = (request.feeModel?.discount ?: BigDecimal.ZERO)
+//                    isInsurance = request.feeModel?.isInsurance ?: false
+//                    feeInsPayment = request.feeModel?.feeInsPayment ?: BigDecimal.ZERO
+//                    feeVnInsPay = null
+//                    feeCash = if (
+//                        request.feeModel?.patientPaymentAmount != null &&
+//                        request.feeModel.patientLeftover != null
+//                    ) {
+//                        request.feeModel.patientPaymentAmount - request.feeModel.patientLeftover
+//                    } else {
+//                        request.feeModel?.patientPay
+//                    }
+//                    outstandingAmount = request.feeModel?.remaining
+//                    shiftId = null
+//                    isMembercard = discount?.let { it.discountReasonCode == MEMBERSHIP_CARD } ?: false
+//                    isVoucher = discount?.let { it.discountReasonCode == VOUCHER } ?: false
+//                    description = null
+//                    patientPay = request.feeModel?.patientPaymentAmount
+//                    patientLeftover = request.feeModel?.patientLeftover
+//                    paymentContent = "Thu phí chi phí khám chữa bệnh"
+//                }
+//
+//                feeRepository.save(hmsFee)
+//
+//                val lstRegisterService = mutableListOf<RegisterServiceFeignResponse>()
+//                //save list feeDetail
+//                if (!request.lstServiceModel.isNullOrEmpty()) {
+//
+//                    val lstFeeDetail = request.lstServiceModel.map { dto ->
+//                        val registerServiceResponse = outpatientClient.findRegisterServiceById(dto.serviceId)
+//                        val registerService = registerServiceResponse.data
+//
+//                        val mapped = modelMapper.map(registerService, RegisterServiceFeignResponse::class.java)
+//                        mapped.status = RegisterServiceStatus.PENDING_EXECUTION
+//                        mapped.feeStatus = FeeStatus.PAID
+//                        mapped.feeId = hmsFee.id
+//                        mapped.price = dto.price
+//                        mapped.isCombo = dto.isCombo
+//                        mapped.comboId = dto.isCombo
+//                            .takeIf { it == true }
+//                            ?.let { request.feeModel?.comboId ?: dto.comboId }
+//                        mapped.comboPrice = dto.isCombo
+//                            .takeIf { it == true }
+//                            ?.let { dto.price }
+//
+//                        mapped.priceId = dto.isCombo
+//                            .takeIf { it == false }
+//                            ?.let { dto.priceId }
+//
+//                        lstRegisterService.add(mapped)
+//                        val feeItemIdCheck = when {
+//                            registerService?.comboId != null && registerService.isCombo == true -> registerService.comboId
+//                            else -> dto.serviceId
+//                        }
+//
+//                        HmsFeeDetail().apply {
+//                            id = null
+//                            siteId = requestUtils.getSiteId()
+//                            feeId = hmsFee.id
+//                            deptOrderId = request.feeModel?.feePaymentDept
+//                            empOrderId = requestUtils.getUserId()?.let { jpaUtils.getEmployeeByUserId(it)?.id }
+//                            registerOrderNumber = registerService?.registerOrderNumber
+//                            feeItemId = feeItemIdCheck
+//                            isCombo = request.feeModel?.isCombo!!
+//                            comboId = if (request.feeModel.isCombo) registerService?.comboId else null
+//                            feeItemPriceType = registerService?.typePriceId
+//                            feeCurrencyId = null
+//                            feeCurrencyExcRate = null
+//                            quantity = dto.quantity?.toInt()
+//                            feePriceBase =
+//                                dto.price //đơn giá doanh thu (đơn giá lý thuyết theo bảng giá hoặc theo gói ...): nếu is_combo =1: lấy đơn giá từ bảng giá gói
+//                            feePriceSub = null //Đơn giá hỗ trợ (đơn giá theo BHYT nếu có)
+//                            feePriceSubCash = null //Đơn giá hỗ trợ chi trả (Sau khi đã tính % hỗ trợ theo đầu thẻ)
+//                            feePriceCash = dto.price //Đơn giá thanh toán = đơn giá doanh thu - đơn giá hỗ trợ chi trả
+//                            feeTotalRevenue = (dto.price ?: BigDecimal.ZERO)
+//                                .add(dto.additionalFee ?: BigDecimal.ZERO)
+//                                .multiply(dto.quantity?.toBigDecimal() ?: BigDecimal.ZERO)
+//                            feeDiscount = dto.discount
+//                            feeTotalAmount = dto.intoMoney?.minus(dto.discount!!)
+//                            feeInsuranceAmount = dto.insuranceAmount //Tiền được bảo lãnh viện phí (Bảo hiểm tư nhân)
+//                            feeTotalPaid =
+//                                this.feeTotalAmount?.minus(dto.insuranceAmount!!) //chưa có logic bảo lãnh -Tiền được bảo lãnh viện phí
+//                            feePaid = request.feeModel.patientPay
+//                            feeOutstandingAmount = this.feeTotalPaid //Số tiền còn phải thanh toán
+//                            feeStatus = 0 //trạng thái xuất hóa đơn, 0: chưa - 1: đã
+//                            feeRefDoc =
+//                                request.feeModel.discountId //tham chiếu: trường hợp dịch vụ bị hủy thì tham chiếu là id phiếu hủy, trường hợp là miễn giảm thì là id miễn giảm, trường hợp giảm xong hủy thì id cuối cùng là id hủy.
+//                            usageStatus = 0 //trạng thái thực hiện dịch vụ: 0: chưa thực hiện, 1 : Đã thực hiện
+//                        }
+//                    }
+//                    feeDetailRepository.saveAll(lstFeeDetail)
+//                    //update lst register-service
+//                    outpatientClient.updateLstRegisterService(lstRegisterService)
+//
+//                    val serviceComboCustomerId = request.feeModel?.serviceComboCustomerId
+//                    //cap nhat luot su dung dich vu voi dich vu trong goi
+//                    val lstRSInCombo = request.lstServiceModel
+//                        .filter { it.isCombo == true }
+//                        .mapNotNull { item ->
+//                            if (item.comboId != null && item.sId != null) {
+//                                ComboServiceCustomerUpdateUsageCountFeign(item.comboId, item.sId)
+//                            } else null
+//                        }
+//
+//                    if (lstRSInCombo.isNotEmpty()) {
+//                        customerClient.updateUsageCount(lstRSInCombo, serviceComboCustomerId)
+//                    }
+//                }
+//
+//                // insert fee_method
+//                val lstFeeMethodModel = request.feeModel?.lstFeeMethodModel
+//                saveFeeMethod(hmsFee, lstFeeMethodModel)
+//
+//                //update service_ínsurance
+//                if (request.feeModel?.serviceInsuranceId != null) serviceInsuranceService.updateAddFeeId(
+//                    request.feeModel.serviceInsuranceId,
+//                    hmsFee.id
+//                )
+//
+//                //insert invoice-header, invoice-fee, invoice-detail, update invoice-series
+//                val invoiceHeader = createInvoice(request.feeModel, request.lstServiceModel, hmsFee)
+//
+//                //luồng discount: cap nhat feeId, insert voucher_history, membership_history
+//                request.feeModel?.discountId?.let { discountId ->
+//                    val discountItem = feeDiscountRepository.findById(discountId).orElse(null)
+//                    if (discountItem != null) {
+//                        discountItem.payId = hmsFee.id
+//                        feeDiscountRepository.save(discountItem)
+//                    }
+//
+//                    if (discount?.discountReasonCode == VOUCHER) {
+//                        val voucherSerial = customerClient.getVoucherSerialBySerial(discountItem.discountRefNo)
+//                        if (voucherSerial.data != null) {
+//                            if (!isVoucherSerialValid(voucherSerial.data!!)) {
+//                                throw RuntimeException(
+//                                    "Voucher serial không còn hiệu lực hoặc đã được sử dụng"
+//                                )
+//                            }
+//                        }
+//                        voucherHistoryService.insertVoucherHistory(discountItem, hmsFee)
+//                        //update luot su dung voucher serial
+//                        updateVoucherSerial(hmsFee, discountItem)
+//
+//                        //check voucher gan voi CTKM nao thi lưu thêm log
+//                        val promotionVoucher =
+//                            customerClient.getPromotionVoucherBySerial(discountItem.discountRefNo).data
+//                        if (promotionVoucher != null) {
+//                            promotionUsageLogService.createPromotionUsageLogWhenPayment(
+//                                discountItem,
+//                                hmsFee,
+//                                invoiceHeader,
+//                                discountItem.discountRefNo,
+//                                null
+//                            )
+//                        }
+//
+//                    }
+//                    if (discount?.discountReasonCode == MEMBERSHIP_CARD) {
+//
+//                        membershipHistoryService.insertMembershipHistory(discountItem, hmsFee)
+//
+//                        //check membership gan voi CTKM nao thi lưu thêm log
+//                        val promotionMembership =
+//                            customerClient.getPromotionMembershipBySerial(discountItem.discountRefNo).data
+//                        if (promotionMembership != null) {
+//                            promotionUsageLogService.createPromotionUsageLogWhenPayment(
+//                                discountItem,
+//                                hmsFee,
+//                                invoiceHeader,
+//                                null,
+//                                discountItem.discountRefNo
+//                            )
+//                        }
+//                    }
+//
+//                    if (discount?.discountReasonCode == PROMOTION_PROGRAM) {
+//                        promotionUsageLogService.createPromotionUsageLogWhenPayment(
+//                            discountItem,
+//                            hmsFee,
+//                            invoiceHeader,
+//                            null,
+//                            null
+//                        )
+//                    }
+//                }
+//            }
+//
+//            return hmsFee;
+//        } catch (e: Exception) {
+//            logger.error("Lỗi khi tạo phiếu thanh toán theo hình thức dịch vụ: ", e)
+//            throw e
+//        }
+//    }
+
+    private fun generateFeeCode(): String {
+        val siteCode =
+            "PT." + requestUtils.getSiteId()?.let { jpaUtils.getSiteById(it) }?.code
+        return hmsFeeGenerateSeqService
+            .generateCodeByTableNameAndDate(siteCode, "fee")
+    }
+
     @Transactional
     fun saveFee(request: FeeRequest?): Fee? {
         try {
-            val siteCode = "PT." + requestUtils.getSiteId()?.let { jpaUtils.getSiteById(it) }?.code
-            val tableName = "fee"
-            val code = hmsFeeGenerateSeqService.generateCodeByTableNameAndDate(siteCode, tableName)
-            var hmsFee: Fee? = null
-            if (request != null) {
-                val register = request.feeModel?.registerId?.let { feeRepository.findRegisterById(it) }
-                val discount =
-                    request.feeModel?.discountId?.let { feeDiscountRepository.getDiscountRefByDiscountId(it) }
-                hmsFee = Fee().apply {
-                    id = null
-                    siteId = requestUtils.getSiteId()
-                    feeType = FeeType.T
-                    feeNumber = code
-                    pid = request.feeModel?.patientId
-                    registerId = request.feeModel?.registerId
-                    registerNum = register?.code
-                    registerType = register?.registerType
-                    feeDate = LocalDate.now()
-                    feeTime = LocalDateTime.now()
-                    feeDept = request.feeModel?.feePaymentDept
-//                    feeEmp = requestUtils.getUserId()?.let { jpaUtils.getEmployeeByUserId(it)?.id }
-                    feeEmp = requestUtils.getEmployeeId()
-//                    feePaymentDate = LocalDate.now()
-//                    feePaymentTime = LocalDateTime.now()
-                    feePaymentDept = request.feeModel?.feePaymentDept
-//                    feePaymentEmp = requestUtils.getUserId()?.let { jpaUtils.getEmployeeByUserId(it)?.id }
-                    feePaymentEmp = requestUtils.getEmployeeId()
-                    feePaymentTotal = request.feeModel?.totalPayment
-                    feePaymentVAT = null
-                    feePayment = request.feeModel?.moneyPay //đợi có logic VAT, bảo hiểm, bảo lãnh thì tính thêm
-                    feePaymentMethodId = request.feeModel?.paymentMethodId
-                    feePaymentCurrency = null // đợi xem tiền là loại gì
-                    feePaymentExcRate = null
-                    feeStatus = 0
-                    isCancel = false
-                    isRefund = false
-                    feeIdx = 1
-                    isVAT = false
-                    vatSeries = null // đợi logic xuất hóa đơn để lưu chỗ này
-                    vatNumber = null
-                    vatTax = null
-                    vatName = null
-                    vatAddress = null
-                    vatDate = null
-                    vatTime = null
-                    vatEmp = null
-                    registerTypeId = register?.registerType
-                    feeRefDocument = null
-                    serviceComboCustomerId = request.feeModel?.serviceComboCustomerId
-                    customerCardId = discount?.takeIf { it.discountReasonCode == MEMBERCARD }?.discountRef
-                    voucherId = discount?.takeIf { it.discountReasonCode == VOUCHER }?.discountRef
-                    feeDiscountId = request.feeModel?.discountId
-                    feeDiscount = (request.feeModel?.discount ?: BigDecimal.ZERO)
-                    isInsurance = request.feeModel?.isInsurance ?: false
-                    feeInsPayment = request.feeModel?.feeInsPayment ?: BigDecimal.ZERO
-                    feeVnInsPay = null
-                    feeCash = if (
-                        request.feeModel?.patientPaymentAmount != null &&
-                        request.feeModel.patientLeftover != null
-                    ) {
-                        request.feeModel.patientPaymentAmount - request.feeModel.patientLeftover
-                    } else {
-                        request.feeModel?.patientPay
-                    }
-                    outstandingAmount = request.feeModel?.remaining
-                    shiftId = null
-                    isMembercard = discount?.let { it.discountReasonCode == MEMBERCARD } ?: false
-                    isVoucher = discount?.let { it.discountReasonCode == VOUCHER } ?: false
-                    description = null
-                    patientPay = request.feeModel?.patientPaymentAmount
-                    patientLeftover = request.feeModel?.patientLeftover
-                    paymentContent = "Thu phí chi phí khám chữa bệnh"
-                }
+            if (request == null) return null
 
-                feeRepository.save(hmsFee)
+            val code = generateFeeCode()
+            val fee = createFeeEntity(request, code)
 
-                val lstRegisterService = mutableListOf<RegisterServiceFeignResponse>()
-                //save list feeDetail
-                if (!request.lstServiceModel.isNullOrEmpty()) {
+            feeRepository.save(fee)
 
-                    val lstFeeDetail = request.lstServiceModel.map { dto ->
-                        val registerServiceResponse = outpatientClient.findRegisterServiceById(dto.serviceId)
-                        val registerService = registerServiceResponse.data
+            handleFeeDetails(request, fee)
+            handleFeeMethod(request, fee)
+            handleInsurance(request, fee)
 
-                        val mapped = modelMapper.map(registerService, RegisterServiceFeignResponse::class.java)
-                        mapped.status = RegisterServiceStatus.PENDING_EXECUTION
-                        mapped.feeStatus = FeeStatus.PAID
-                        mapped.feeId = hmsFee.id
-                        mapped.price = dto.price
-                        mapped.isCombo = dto.isCombo
-                        mapped.comboId = dto.isCombo
-                            .takeIf { it == true }
-                            ?.let { request.feeModel?.comboId ?: dto.comboId }
-                        mapped.comboPrice = dto.isCombo
-                            .takeIf { it == true }
-                            ?.let { dto.price }
+            val invoiceHeader = createInvoice(
+                request.feeModel,
+                request.lstServiceModel,
+                fee
+            )
 
-                        mapped.priceId = dto.isCombo
-                            .takeIf { it == false }
-                            ?.let { dto.priceId }
+            handleDiscountFlow(request, fee, invoiceHeader)
 
-                        lstRegisterService.add(mapped)
-                        val feeItemIdCheck = when {
-                            registerService?.comboId != null && registerService.isCombo == true -> registerService.comboId
-                            else -> dto.serviceId
-                        }
-
-                        HmsFeeDetail().apply {
-                            id = null
-                            siteId = requestUtils.getSiteId()
-                            feeId = hmsFee.id
-                            deptOrderId = request.feeModel?.feePaymentDept
-                            empOrderId = requestUtils.getUserId()?.let { jpaUtils.getEmployeeByUserId(it)?.id }
-                            registerOrderNumber = registerService?.registerOrderNumber
-                            feeItemId = feeItemIdCheck
-                            isCombo = request.feeModel?.isCombo!!
-                            comboId = if (request.feeModel.isCombo) registerService?.comboId else null
-                            feeItemPriceType = registerService?.typePriceId
-                            feeCurrencyId = null
-                            feeCurrencyExcRate = null
-                            quantity = dto.quantity?.toInt()
-                            feePriceBase =
-                                dto.price //đơn giá doanh thu (đơn giá lý thuyết theo bảng giá hoặc theo gói ...): nếu is_combo =1: lấy đơn giá từ bảng giá gói
-                            feePriceSub = null //Đơn giá hỗ trợ (đơn giá theo BHYT nếu có)
-                            feePriceSubCash = null //Đơn giá hỗ trợ chi trả (Sau khi đã tính % hỗ trợ theo đầu thẻ)
-                            feePriceCash = dto.price //Đơn giá thanh toán = đơn giá doanh thu - đơn giá hỗ trợ chi trả
-                            feeTotalRevenue = (dto.price ?: BigDecimal.ZERO)
-                                .add(dto.additionalFee ?: BigDecimal.ZERO)
-                                .multiply(dto.quantity?.toBigDecimal() ?: BigDecimal.ZERO)
-                            feeDiscount = dto.discount
-                            feeTotalAmount = dto.intoMoney?.minus(dto.discount!!)
-                            feeInsuranceAmount = dto.insuranceAmount //Tiền được bảo lãnh viện phí (Bảo hiểm tư nhân)
-                            feeTotalPaid =
-                                this.feeTotalAmount?.minus(dto.insuranceAmount!!) //chưa có logic bảo lãnh -Tiền được bảo lãnh viện phí
-                            feePaid = request.feeModel.patientPay
-                            feeOutstandingAmount = this.feeTotalPaid //Số tiền còn phải thanh toán
-                            feeStatus = 0 //trạng thái xuất hóa đơn, 0: chưa - 1: đã
-                            feeRefDoc =
-                                request.feeModel.discountId //tham chiếu: trường hợp dịch vụ bị hủy thì tham chiếu là id phiếu hủy, trường hợp là miễn giảm thì là id miễn giảm, trường hợp giảm xong hủy thì id cuối cùng là id hủy.
-                            usageStatus = 0 //trạng thái thực hiện dịch vụ: 0: chưa thực hiện, 1 : Đã thực hiện
-                        }
-                    }
-                    feeDetailRepository.saveAll(lstFeeDetail)
-                    //update lst register-service bao gồm cả việc insert exam(phiếu thu)
-                    outpatientClient.updateLstRegisterService(lstRegisterService)
-                    val serviceComboCustomerId = request.feeModel?.serviceComboCustomerId
-                    //cap nhat luot su dung dich vu voi dich vu trong goi
-                    val lstRSInCombo = request.lstServiceModel
-                        .filter { it.isCombo == true }
-                        .mapNotNull { item ->
-                            if (item.comboId != null && item.sId != null) {
-                                ComboServiceCustomerUpdateUsageCountFeign(item.comboId, item.sId)
-                            } else null
-                        }
-
-                    if (lstRSInCombo.isNotEmpty()) {
-                        customerClient.updateUsageCount(lstRSInCombo, serviceComboCustomerId)
-                    }
-                }
-
-                //luồng discount: cap nhat feeId, insert voucher_history, membership_history
-                request.feeModel?.discountId?.let { discountId ->
-                    val discountItem = feeDiscountRepository.findById(discountId).orElse(null)
-                    if (discountItem != null) {
-                        discountItem.payId = hmsFee.id
-                        feeDiscountRepository.save(discountItem)
-                    }
-
-                    if (discount?.discountReasonCode == VOUCHER) {
-                        voucherHistoryService.insertVoucherHistory(discountItem, hmsFee)
-
-                        //update luot su dung voucher serial
-                        updateVoucherSerial(hmsFee, discountItem)
-                    }
-                    if (discount?.discountReasonCode == MEMBERCARD) {
-                        membershipHistoryService.insertMembershipHistory(discountItem, hmsFee)
-                    }
-                }
-                // insert fee_method
-                val paymentMethodId = request.feeModel?.paymentMethodId
-                saveFeeMethod(hmsFee, paymentMethodId)
-
-                //update service_ínsurance
-                if (request.feeModel?.serviceInsuranceId != null) serviceInsuranceService.updateAddFeeId(
-                    request.feeModel.serviceInsuranceId,
-                    hmsFee.id
-                )
-
-                //insert invoice-header, invoice-fee, invoice-detail, update invoice-series
-                createInvoice(request.feeModel, request.lstServiceModel, hmsFee)
-            }
-
-            return hmsFee;
+            return fee
         } catch (e: Exception) {
             logger.error("Lỗi khi tạo phiếu thanh toán theo hình thức dịch vụ: ", e)
             throw e
         }
     }
 
-    fun createInvoice(feeModel: FeeModel?, lstServiceModel: List<RegisterServiceResponseDTO>?, hmsFee: Fee) {
-        feeModel
-            ?.takeIf { it.isIssueInvoice }
-            ?.let { model ->
-                var invoiceHeaderId: UUID? = null
+    fun createFeeEntity(
+        request: FeeRequest,
+        code: String
+    ): Fee {
 
-                //phần tạo hóa đơn
-                try {
-                    val invoiceHeader = model.let { invoiceHeaderService.createInvoiceHeaderWhenPayment(it) }
-                    invoiceHeaderId = invoiceHeader.id
-                    val invoiceFee = invoiceFeeService.createInvoiceFeeWhenPayment(hmsFee.id, invoiceHeader.id)
-                    lstServiceModel
-                        ?.takeIf { it.isNotEmpty() }
-                        ?.let { services ->
-                            val lstInvoiceDetail =
-                                invoiceDetailService.createAllWhenPayment(services, invoiceHeader.id)
+        val register =
+            request.feeModel?.registerId?.let { feeRepository.findRegisterById(it) }
 
-                            val invoiceRequest = InvoiceRequest(invoiceHeader, listOf(invoiceFee), lstInvoiceDetail)
-                            feeInvoiceClient.createInvoice(invoiceRequest)
-                        }
-                } catch (e: Exception) {
-                    logger.error("Lỗi tạo hóa đơn khi thanh toán: ${e.message}", e)
-                    throw e
+        val discount =
+            request.feeModel?.discountId?.let {
+                feeDiscountRepository.getDiscountRefByDiscountId(it)
+            }
+
+        return Fee().apply {
+            id = null
+            siteId = requestUtils.getSiteId()
+            feeType = FeeType.T
+            feeNumber = code
+
+            pid = request.feeModel?.patientId
+            registerId = request.feeModel?.registerId
+            registerNum = register?.code
+            registerType = register?.registerType
+            registerTypeId = register?.registerType
+
+            feeDate = LocalDate.now()
+            feeTime = LocalDateTime.now()
+            feeDept = request.feeModel?.feePaymentDept
+            feeEmp = requestUtils.getEmployeeId()
+
+            feePaymentDept = request.feeModel?.feePaymentDept
+            feePaymentEmp = requestUtils.getEmployeeId()
+            feePaymentTotal = request.feeModel?.totalPayment
+            feePayment = request.feeModel?.moneyPay
+            feePaymentMethodId =
+                request.feeModel?.paymentMethodIds
+                    ?.takeIf { it.size == 1 }
+                    ?.first()
+
+            feeStatus = 0
+            isCancel = false
+            isRefund = false
+            feeIdx = 1
+
+            customerCardId =
+                discount?.takeIf { it.discountReasonCode == MEMBERSHIP_CARD }?.discountRef
+            voucherId =
+                discount?.takeIf { it.discountReasonCode == VOUCHER }?.discountRef
+
+            feeDiscountId = request.feeModel?.discountId
+            feeDiscount = request.feeModel?.discount ?: BigDecimal.ZERO
+
+            isInsurance = request.feeModel?.isInsurance ?: false
+            feeInsPayment = request.feeModel?.feeInsPayment ?: BigDecimal.ZERO
+
+            feeCash = calcFeeCash(request)
+            outstandingAmount = request.feeModel?.remaining
+
+            isMembercard = discount?.discountReasonCode == MEMBERSHIP_CARD
+            isVoucher = discount?.discountReasonCode == VOUCHER
+
+            patientPay = request.feeModel?.patientPaymentAmount
+            patientLeftover = request.feeModel?.patientLeftover
+            paymentContent = "Thu phí chi phí khám chữa bệnh"
+        }
+    }
+
+    fun calcFeeCash(request: FeeRequest): BigDecimal? {
+        val model = request.feeModel ?: return null
+
+        return if (
+            model.patientPaymentAmount != null &&
+            model.patientLeftover != null
+        ) {
+            model.patientPaymentAmount - model.patientLeftover
+        } else {
+            model.patientPay
+        }
+    }
+
+    fun handleFeeDetails(
+        request: FeeRequest,
+        fee: Fee
+    ) {
+        val lstRegisterService = mutableListOf<RegisterServiceFeignResponse>()
+
+        if (!request.lstServiceModel.isNullOrEmpty()) {
+            val lstFeeDetail = request.lstServiceModel.map { dto ->
+
+                val registerServiceResponse = outpatientClient.findRegisterServiceById(dto.serviceId)
+                val registerService = registerServiceResponse.data
+
+                val mapped = modelMapper.map(registerService, RegisterServiceFeignResponse::class.java)
+                mapped.status = RegisterServiceStatus.PENDING_EXECUTION
+                mapped.feeStatus = FeeStatus.PAID
+                mapped.feeId = fee.id
+                mapped.price = dto.price
+                mapped.isCombo = dto.isCombo
+                mapped.comboId = dto.isCombo
+                    .takeIf { it == true }
+                    ?.let { request.feeModel?.comboId ?: dto.comboId }
+                mapped.comboPrice = dto.isCombo
+                    .takeIf { it == true }
+                    ?.let { dto.price }
+
+                mapped.priceId = dto.isCombo
+                    .takeIf { it == false }
+                    ?.let { dto.priceId }
+                lstRegisterService.add(mapped)
+                val feeItemIdCheck = when {
+                    registerService?.comboId != null && registerService.isCombo == true -> registerService.comboId
+                    else -> dto.serviceId
                 }
 
-                //phát hành hóa đơn
+                HmsFeeDetail().apply {
+                    id = null
+                    siteId = requestUtils.getSiteId()
+                    feeId = fee.id
+                    deptOrderId = request.feeModel?.feePaymentDept
+                    empOrderId = requestUtils.getUserId()?.let { jpaUtils.getEmployeeByUserId(it)?.id }
+                    registerOrderNumber = registerService?.registerOrderNumber
+                    feeItemId = feeItemIdCheck
+                    isCombo = request.feeModel?.isCombo!!
+                    comboId = if (request.feeModel.isCombo) registerService?.comboId else null
+                    feeItemPriceType = registerService?.typePriceId
+                    feeCurrencyId = null
+                    feeCurrencyExcRate = null
+                    quantity = dto.quantity?.toInt()
+                    feePriceBase =
+                        dto.price //đơn giá doanh thu (đơn giá lý thuyết theo bảng giá hoặc theo gói ...): nếu is_combo =1: lấy đơn giá từ bảng giá gói
+                    feePriceSub = null //Đơn giá hỗ trợ (đơn giá theo BHYT nếu có)
+                    feePriceSubCash = null //Đơn giá hỗ trợ chi trả (Sau khi đã tính % hỗ trợ theo đầu thẻ)
+                    feePriceCash = dto.price //Đơn giá thanh toán = đơn giá doanh thu - đơn giá hỗ trợ chi trả
+                    feeTotalRevenue = (dto.price ?: BigDecimal.ZERO)
+                        .add(dto.additionalFee ?: BigDecimal.ZERO)
+                        .multiply(dto.quantity?.toBigDecimal() ?: BigDecimal.ZERO)
+                    feeDiscount = dto.discount
+                    feeTotalAmount = dto.intoMoney?.minus(dto.discount!!)
+                    feeInsuranceAmount = dto.insuranceAmount //Tiền được bảo lãnh viện phí (Bảo hiểm tư nhân)
+                    feeTotalPaid =
+                        this.feeTotalAmount?.minus(dto.insuranceAmount!!) //chưa có logic bảo lãnh -Tiền được bảo lãnh viện phí
+                    feePaid = request.feeModel.patientPay
+                    feeOutstandingAmount = this.feeTotalPaid //Số tiền còn phải thanh toán
+                    feeStatus = 0 //trạng thái xuất hóa đơn, 0: chưa - 1: đã
+                    feeRefDoc =
+                        request.feeModel.discountId //tham chiếu: trường hợp dịch vụ bị hủy thì tham chiếu là id phiếu hủy, trường hợp là miễn giảm thì là id miễn giảm, trường hợp giảm xong hủy thì id cuối cùng là id hủy.
+                    usageStatus = 0 //trạng thái thực hiện dịch vụ: 0: chưa thực hiện, 1 : Đã thực hiện
+                }
+            }
+            feeDetailRepository.saveAll(lstFeeDetail)
+            outpatientClient.updateLstRegisterService(lstRegisterService)
+        }
+        //cap nhat luot su dung dich vu voi dich vu trong goi
+        val serviceComboCustomerId = request.feeModel?.serviceComboCustomerId
+        val lstRSInCombo = request.lstServiceModel
+            ?.filter { it.isCombo == true }
+            ?.mapNotNull { item ->
+                if (item.comboId != null && item.sId != null) {
+                    ComboServiceCustomerUpdateUsageCountFeign(item.comboId, item.sId)
+                } else null
+            }
+        if (lstRSInCombo?.isNotEmpty() == true) {
+            customerClient.updateUsageCount(lstRSInCombo, serviceComboCustomerId)
+        }
+    }
+
+    fun handleDiscountFlow(
+        request: FeeRequest,
+        fee: Fee,
+        invoiceHeader: InvoiceHeader?
+    ) {
+        val discountId = request.feeModel?.discountId ?: return
+        val discount = feeDiscountRepository.findById(discountId).orElse(null) ?: return
+
+        discount.payId = fee.id
+        feeDiscountRepository.save(discount)
+
+        discount.discountReasonCode?.let { code ->
+            when (code) {
+                DiscountReasonCode.VOUCHER -> {
+                    handleVoucher(discount, fee, invoiceHeader)
+                }
+
+                DiscountReasonCode.MEMBERSHIP_CARD -> {
+                    handleMembership(discount, fee, invoiceHeader)
+                }
+
+                DiscountReasonCode.PROMOTION_PROGRAM -> {
+                    promotionUsageLogService.createPromotionUsageLogWhenPayment(
+                        discount,
+                        fee,
+                        invoiceHeader,
+                        null,
+                        null
+                    )
+                }
+
+                DiscountReasonCode.PRICE_POLICY -> TODO()
+            }
+        }
+
+    }
+
+    fun handleVoucher(discount: HmsFeeDiscount, fee: Fee, invoiceHeader: InvoiceHeader?) {
+        val voucherSerial = customerClient.getVoucherSerialBySerial(discount.discountRefNo)
+        if (voucherSerial.data != null) {
+            if (!isVoucherSerialValid(voucherSerial.data!!)) {
+                throw RuntimeException(
+                    "Voucher serial không còn hiệu lực hoặc đã được sử dụng"
+                )
+            }
+        }
+        voucherHistoryService.insertVoucherHistory(discount, fee)
+        //update luot su dung voucher serial
+        updateVoucherSerial(fee, discount)
+
+        //check voucher gan voi CTKM nao thi lưu thêm log
+        val promotionVoucher =
+            customerClient.getPromotionVoucherBySerial(discount.discountRefNo).data
+        if (promotionVoucher != null) {
+            promotionUsageLogService.createPromotionUsageLogWhenPayment(
+                discount,
+                fee,
+                invoiceHeader,
+                discount.discountRefNo,
+                null
+            )
+        }
+
+    }
+
+    fun handleMembership(discount: HmsFeeDiscount, fee: Fee, invoiceHeader: InvoiceHeader?) {
+
+        membershipHistoryService.insertMembershipHistory(discount, fee)
+
+        //check membership gan voi CTKM nao thi lưu thêm log
+        val promotionMembership =
+            customerClient.getPromotionMembershipBySerial(discount.discountRefNo).data
+        if (promotionMembership != null) {
+            promotionUsageLogService.createPromotionUsageLogWhenPayment(
+                discount,
+                fee,
+                invoiceHeader,
+                null,
+                discount.discountRefNo
+            )
+        }
+    }
+
+    fun handleFeeMethod(request: FeeRequest?, fee: Fee) {
+        val lstFeeMethodModel = request?.feeModel?.lstFeeMethodModel
+        saveFeeMethod(fee, lstFeeMethodModel)
+    }
+
+    fun handleInsurance(request: FeeRequest?, fee: Fee) {
+        if (request?.feeModel?.serviceInsuranceId != null) serviceInsuranceService.updateAddFeeId(
+            request.feeModel.serviceInsuranceId,
+            fee.id
+        )
+    }
+
+
+    fun isVoucherSerialValid(voucherSerialEntityFeignResponse: VoucherSerialEntityFeignResponse): Boolean {
+        if (voucherSerialEntityFeignResponse.validFrom!! > LocalDate.now()) return false
+        if (voucherSerialEntityFeignResponse.validFrom?.isAfter(LocalDate.now()) == true) return false
+        if (voucherSerialEntityFeignResponse.validTo?.isBefore(LocalDate.now()) == true) return false
+        return true
+    }
+
+//    fun createInvoice(feeModel: FeeModel?, lstServiceModel: List<RegisterServiceResponseDTO>?, hmsFee: Fee) {
+//        feeModel
+//            ?.takeIf { it.isIssueInvoice }
+//            ?.let { model ->
+//                var invoiceHeaderId: UUID? = null
+//
+//                //phần tạo hóa đơn
+//                try {
+//                    val invoiceHeader = model.let { invoiceHeaderService.createInvoiceHeaderWhenPayment(it) }
+//                    invoiceHeaderId = invoiceHeader.id
+//                    val invoiceFee = invoiceFeeService.createInvoiceFeeWhenPayment(hmsFee.id, invoiceHeader.id)
+//                    lstServiceModel
+//                        ?.takeIf { it.isNotEmpty() }
+//                        ?.let { services ->
+//                            val lstInvoiceDetail =
+//                                invoiceDetailService.createAllWhenPayment(services, invoiceHeader.id)
+//
+//                            val invoiceRequest = InvoiceRequest(invoiceHeader, listOf(invoiceFee), lstInvoiceDetail)
+//                            feeInvoiceClient.createInvoice(invoiceRequest)
+//                        }
+//                } catch (e: Exception) {
+//                    logger.error("Lỗi tạo hóa đơn khi thanh toán: ${e.message}", e)
+//                    throw e
+//                }
+//
+//                //phát hành hóa đơn
+////                try {
+////                    val invoiceLogPublish = invoiceClient.publishInvoice(invoiceHeaderId!!)
+////                    invoiceLogService.create(invoiceHeaderId, invoiceLogPublish)
+////                    hmsFee.feeStatus = 1
+////                    feeRepository.save(hmsFee)
+////                } catch (e: Exception) {
+////                    logger.error("Lỗi phát hành hóa đơn khi thanh toán: ${e.message}", e)
+////                    throw e
+////                }
+//
+//                //update invoice-service
+//                feeModel.invoiceSeriesSymbol?.let { this.adminClient.updateInvoiceSeries(it) }
+//            }
+//    }
+
+    fun createInvoice(
+        feeModel: FeeModel?,
+        lstServiceModel: List<RegisterServiceResponseDTO>?,
+        hmsFee: Fee
+    ): InvoiceHeader? {
+
+        try {
+            // Tạo invoice header
+            val invoiceHeader = invoiceHeaderService.createInvoiceHeaderWhenPayment(feeModel!!)
+
+            // Tạo invoice fee
+            val invoiceFee =
+                invoiceFeeService.createInvoiceFeeWhenPayment(hmsFee.id, invoiceHeader.id)
+
+            // Tạo invoice detail nếu có service
+            val invoiceDetails = lstServiceModel
+                ?.takeIf { it.isNotEmpty() }
+                ?.let {
+                    invoiceDetailService.createAllWhenPayment(it, invoiceHeader.id)
+                }
+                ?: emptyList()
+
+            // Gọi service tạo hóa đơn
+            val invoiceRequest =
+                InvoiceRequest(invoiceHeader, listOf(invoiceFee), invoiceDetails)
+
+            feeInvoiceClient.createInvoice(invoiceRequest)
+
+            //phát hành hóa đơn
 //                try {
 //                    val invoiceLogPublish = invoiceClient.publishInvoice(invoiceHeaderId!!)
 //                    invoiceLogService.create(invoiceHeaderId, invoiceLogPublish)
@@ -320,9 +718,16 @@ class FeeService(
 //                    throw e
 //                }
 
-                //update invoice-service
-                feeModel.invoiceSeriesSymbol?.let { this.adminClient.updateInvoiceSeries(it) }
+            // Update invoice series
+            feeModel.invoiceSeriesSymbol?.let {
+                adminClient.updateInvoiceSeries(it)
             }
+
+            return invoiceHeader
+        } catch (e: Exception) {
+            logger.error("Lỗi tạo hóa đơn khi thanh toán: ${e.message}", e)
+            throw e
+        }
     }
 
     fun getLstFeeByRegisterIdOrComboId(registerId: UUID?, serviceComboCustomerId: UUID?): List<FeeResponse> {
@@ -369,18 +774,14 @@ class FeeService(
     @Transactional
     fun updateFeeWhenReturn(feeReturn: HmsFeeReturn?): Fee {
         try {
-            val patientId = feeReturn?.patientId
-            if (patientId == null) {
-                throw IllegalArgumentException("Không tồn tại bệnh nhân khi hoàn phí với ID: $patientId")
-            }
-            val fee = feeRepository.findFeeByFeeReturnId(feeReturn.id)
-                ?: throw IllegalArgumentException("Không tìm thấy phiếu thu với feeReturnId: ${feeReturn.id}")
+            val fee = feeRepository.findFeeByFeeReturnId(feeReturn?.id)
+                ?: throw IllegalArgumentException("Không tìm thấy phiếu thu với feeReturnId: ${feeReturn?.id}")
 
             fee.apply {
                 feeRefundDate = LocalDate.now()
                 feeRefundTime = LocalDateTime.now()
-                feeRefundEmp = feeReturn.employeeId
-                feeRefund = feeReturn.feeReturn
+                feeRefundEmp = feeReturn?.employeeId
+                feeRefund = feeReturn?.feeReturn
             }
 
             return feeRepository.save(fee)
@@ -427,7 +828,10 @@ class FeeService(
                     feePaymentTotal = request.feeModel?.totalPayment
                     feePaymentVAT = null
                     feePayment = request.feeModel?.totalPayment //đợi có logic VAT, bảo hiểm, bảo lãnh
-                    feePaymentMethodId = request.feeModel?.paymentMethodId
+//                    feePaymentMethodId = request.feeModel?.paymentMethodId
+                    feePaymentMethodId = request.feeModel?.paymentMethodIds
+                        ?.takeIf { it.size == 1 }
+                        ?.first()
                     feePaymentCurrency = null // đợi xem tiền là loại gì
                     feePaymentExcRate = null
                     feeStatus = 0
@@ -515,14 +919,17 @@ class FeeService(
 //                    }
 //                }
 
-                val paymentMethodId = request.feeModel?.paymentMethodId
-                saveFeeMethod(hmsFee, paymentMethodId)
+//                val paymentMethodId = request.feeModel?.paymentMethodId
+//                saveFeeMethod(hmsFee, paymentMethodId)
+
+                val lstFeeMethodModel = request.feeModel?.lstFeeMethodModel
+                saveFeeMethod(hmsFee, lstFeeMethodModel)
 
                 customerClient.updateServiceComboCustomer(serviceComboCustomerIdRequest)
 
                 //insert invoice-header, invoice-fee, invoice-detail
                 request.feeModel
-                    ?.takeIf { it.isIssueInvoice == true }
+                    ?.takeIf { it.isIssueInvoice }
                     ?.let { fee ->
                         val invoiceHeader = invoiceHeaderService.createInvoiceHeaderWhenPayment(fee)
                         val invoiceFee = invoiceFeeService.createInvoiceFeeWhenPayment(hmsFee.id, invoiceHeader.id)
@@ -532,7 +939,8 @@ class FeeService(
                                 val lstInvoiceDetail =
                                     invoiceDetailService.createAllWhenPayment(services, invoiceHeader.id)
 
-                                val invoiceRequest = InvoiceRequest(invoiceHeader, listOf(invoiceFee), lstInvoiceDetail)
+                                val invoiceRequest =
+                                    InvoiceRequest(invoiceHeader, listOf(invoiceFee), lstInvoiceDetail)
                                 feeInvoiceClient.createInvoice(invoiceRequest)
                             }
                         // phát hành hóa đơn
@@ -606,7 +1014,7 @@ class FeeService(
             if (threeDigits > 0) {
                 val part = readThreeDigits(threeDigits)
                 val unit = units[unitIndex]
-                parts.add("$part ${if (unit.isNotEmpty()) unit else ""}".trim())
+                parts.add("$part ${unit.ifEmpty { "" }}".trim())
             }
             num /= 1000
             unitIndex++
@@ -618,21 +1026,49 @@ class FeeService(
             .replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() } + " đồng"
     }
 
-    fun saveFeeMethod(hmsFee: Fee, paymentMethodId: UUID?) {
+    //    fun saveFeeMethod(hmsFee: Fee, paymentMethodId: UUID?) {
+//        try {
+//            val hmsFeeMethod = HmsFeeMethod().apply {
+//                id = null
+//                siteId = requestUtils.getSiteId()
+//                feeId = hmsFee.id
+//                feeMethodId = paymentMethodId
+//                feeDate = LocalDate.now()
+//                feeTime = LocalDateTime.now()
+//                feeCash = hmsFee.feeCash
+//                transactionRef = null
+//                accountNumber = null
+//                bankId = null
+//            }
+//            feeMethodRepository.save(hmsFeeMethod)
+//        } catch (ex: Exception) {
+//            logger.error("Error save FeeMethod", ex)
+//            throw ex
+//        }
+//    }
+    fun saveFeeMethod(hmsFee: Fee, lstFeeMethodModel: List<FeeMethodModel>?) {
+        if (lstFeeMethodModel.isNullOrEmpty()) return
+
         try {
-            val hmsFeeMethod = HmsFeeMethod().apply {
-                id = null
-                siteId = requestUtils.getSiteId()
-                feeId = hmsFee.id
-                feeMethodId = paymentMethodId
-                feeDate = LocalDate.now()
-                feeTime = LocalDateTime.now()
-                feeCash = hmsFee.feeCash
-                transactionRef = null
-                accountNumber = null
-                bankId = null
+            val siteId = requestUtils.getSiteId()
+
+            val feeMethods = lstFeeMethodModel.map { item ->
+                HmsFeeMethod().apply {
+                    id = null
+                    this.siteId = siteId
+                    feeId = hmsFee.id
+                    feeMethodId = item.feeMethodId
+                    amountForPaymentMethod = item.amountForPaymentMethod
+                    feeDate = LocalDate.now()
+                    feeTime = LocalDateTime.now()
+                    feeCash = hmsFee.feeCash
+                    transactionRef = null
+                    accountNumber = null
+                    bankId = null
+                }
             }
-            feeMethodRepository.save(hmsFeeMethod)
+
+            feeMethodRepository.saveAll(feeMethods)
         } catch (ex: Exception) {
             logger.error("Error save FeeMethod", ex)
             throw ex

@@ -733,7 +733,8 @@ WHERE f.is_active = TRUE
        f.fee_number   AS feeNumber,
        p.full_name    AS buyerName,
        p.email        AS buyerEmail,
-       p.phone_number AS buyerPhone
+       p.phone_number AS buyerPhone,
+       p.id_num       AS buyerCitizenIdNumber
 FROM hms.fee f
          LEFT JOIN hms.patient p ON f.pid = p.id
 WHERE f.is_deleted = FALSE

@@ -10,10 +10,13 @@ import java.util.*
 class ResourceController(
     private val resourceService: ResourceService,
 ) {
-
     @GetMapping("{resourceId}/attributes")
     fun getAttributes(@PathVariable("resourceId") resourceId: UUID) =
         BaseResponse(resourceService.getResourceAttributes(resourceId))
+
+    @GetMapping("attributes/by-policy/{policyId}")
+    fun getAttributesByPolicy(@PathVariable("policyId") policyId: UUID) =
+        BaseResponse(resourceService.getResourceAttributesByPolicy(policyId))
 
     @PostMapping("{resourceId}/attributes")
     fun saveAttributes(@PathVariable("resourceId") resourceId: UUID, @RequestBody attributeIds: List<UUID>) =

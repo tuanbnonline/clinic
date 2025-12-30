@@ -40,4 +40,12 @@ class StockTransferSiteController(
     @GetMapping("/other-site")
     fun searchStockTransferOtherSite(search: SearchStockTransferOtherSite, pageable: Pageable) =
         BaseResponse(stockTransferSiteService.searchStockTransferOtherSite(search, pageable))
+
+    @PostMapping("/{id}/confirm")
+    fun confirm(@PathVariable id: UUID) =
+        BaseResponse(stockTransferSiteService.completed(id))
+
+    @PostMapping("/{id}/cancel")
+    fun cancel(@PathVariable id: UUID) =
+        BaseResponse(stockTransferSiteService.cancel(id))
 }

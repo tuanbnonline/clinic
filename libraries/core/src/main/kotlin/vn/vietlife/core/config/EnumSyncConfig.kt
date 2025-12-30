@@ -24,6 +24,7 @@ import vn.vietlife.core.constant.paraclinical.DoiTuongXNViSinhVat
 import vn.vietlife.core.constant.paraclinical.KQKhangSinhDo
 import vn.vietlife.core.constant.payment.*
 import vn.vietlife.core.constant.pharma.InventoryCheckStatus
+import vn.vietlife.core.constant.pharma.StockDocumentStatus
 
 @Component
 class EnumSyncConfig(
@@ -41,7 +42,6 @@ class EnumSyncConfig(
         "system.storage_role" to StorageRole::class.java,
         "system.map_type_fee_cancel_return" to MapTypeFeeCancelReturn::class.java,
         "hms.appointment_status" to AppointmentStatus::class.java,
-        "hms.membership_card_status" to MembershipCardStatus::class.java,
         "hms.membership_card_status" to MembershipCardStatus::class.java,
         "hms.membership_serial_status" to MembershipSerialStatus::class.java,
         "hms.voucher_status" to VoucherStatus::class.java,
@@ -84,6 +84,11 @@ class EnumSyncConfig(
         "hms.inventory_check_status" to InventoryCheckStatus::class.java,
         "hms.exam_prescription_status" to ExamPrescriptionStatus::class.java,
         "hms.register_service_source" to RegisterServiceSource::class.java,
+        "hms.stock_document_status" to StockDocumentStatus::class.java,
+        "system.resource_policy_effect" to ResourcePolicyEffect::class.java,
+        "system.resource_policy_operand_source" to ResourcePolicyOperandSource::class.java,
+        "system.resource_policy_operand_type" to ResourcePolicyOperandType::class.java,
+        "system.resource_policy_operator" to ResourcePolicyOperator::class.java,
     )
 
 

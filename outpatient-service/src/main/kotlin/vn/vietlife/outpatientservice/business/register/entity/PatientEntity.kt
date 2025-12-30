@@ -7,7 +7,7 @@ import vn.vietlife.core.constant.outpatient.PatientResource
 import vn.vietlife.outpatientservice.business.register.dto.request.AdditionalInformation
 import vn.vietlife.outpatientservice.business.register.dto.request.AdministrativeInformation
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
-import vn.vietlife.sercurity.resource.ResourceDef
+import vn.vietlife.utils.abac.ResourceDef
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.audit.HasSiteIdEntity
 import vn.vietlife.utils.audit.HasSiteIdEntityListener

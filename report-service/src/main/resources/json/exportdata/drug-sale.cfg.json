@@ -1,0 +1,327 @@
+{
+  "base": {
+    "schema": "hms",
+    "table": "fee_pharma",
+    "alias": "fee_pharma"
+  },
+
+  "distinctOn": [
+    {
+      "tableAlias": "fee_pharma",
+      "column": "id"
+    }
+  ],
+
+  "dim": {
+
+    "tables": [
+      {
+        "schema": "hms",
+        "table": "register",
+        "alias": "register",
+        "joinType": "LEFT",
+        "onConditions": [
+          {
+            "left": { "tableAlias": "register", "column": "id" },
+            "operator": "=",
+            "right": { "tableAlias": "fee_pharma", "column": "register_id" }
+          },
+          {
+            "left": { "tableAlias": "register", "column": "is_deleted" },
+            "operator": "=",
+            "right": false
+          },
+          {
+            "left": { "tableAlias": "register", "column": "is_active" },
+            "operator": "=",
+            "right": true
+          }
+        ]
+      },
+      {
+        "schema": "hms",
+        "table": "patient",
+        "alias": "patient",
+        "joinType": "LEFT",
+        "onConditions": [
+          {
+            "left": { "tableAlias": "patient", "column": "id" },
+            "operator": "=",
+            "right": { "tableAlias": "register", "column": "patient_id" }
+          },
+          {
+            "left": { "tableAlias": "patient", "column": "is_deleted" },
+            "operator": "=",
+            "right": false
+          },
+          {
+            "left": { "tableAlias": "patient", "column": "is_active" },
+            "operator": "=",
+            "right": true
+          }
+        ]
+      },
+      {
+        "schema": "system",
+        "table": "sys_category",
+        "alias": "gender_category",
+        "joinType": "LEFT",
+        "onConditions": [
+          {
+            "left": { "tableAlias": "gender_category", "column": "id" },
+            "operator": "=",
+            "right": { "tableAlias": "patient", "column": "gender" }
+          },
+          {
+            "left": { "tableAlias": "gender_category", "column": "is_deleted" },
+            "operator": "=",
+            "right": false
+          },
+          {
+            "left": { "tableAlias": "gender_category", "column": "is_active" },
+            "operator": "=",
+            "right": true
+          }
+        ]
+      },
+      {
+        "schema": "hms",
+        "table": "fee_pharma_stock_doc",
+        "alias": "fee_pharma_stock_doc",
+        "joinType": "LEFT",
+        "onConditions": [
+          {
+            "left": { "tableAlias": "fee_pharma_stock_doc", "column": "fee_id" },
+            "operator": "=",
+            "right": { "tableAlias": "fee_pharma", "column": "id" }
+          }
+        ]
+      },
+      {
+        "schema": "hms",
+        "table": "pharma_stock_document",
+        "alias": "pharma_stock_document",
+        "joinType": "LEFT",
+        "onConditions": [
+          {
+            "left": { "tableAlias": "pharma_stock_document", "column": "register_id" },
+            "operator": "=",
+            "right": { "tableAlias": "fee_pharma_stock_doc", "column": "stock_doc_id" }
+          },
+          {
+            "left": { "tableAlias": "pharma_stock_document", "column": "is_deleted" },
+            "operator": "=",
+            "right": false
+          },
+          {
+            "left": { "tableAlias": "pharma_stock_document", "column": "is_active" },
+            "operator": "=",
+            "right": true
+          }
+        ]
+      },
+      {
+        "schema": "hms",
+        "table": "pharma_document_pres",
+        "alias": "pharma_document_pres",
+        "joinType": "LEFT",
+        "onConditions": [
+          {
+            "left": { "tableAlias": "pharma_document_pres", "column": "psd_id" },
+            "operator": "=",
+            "right": { "tableAlias": "pharma_stock_document", "column": "id" }
+          }
+        ]
+      },
+      {
+        "schema": "hms",
+        "table": "exam_prescription",
+        "alias": "exam_prescription",
+        "joinType": "LEFT",
+        "onConditions": [
+          {
+            "left": { "tableAlias": "exam_prescription", "column": "id" },
+            "operator": "=",
+            "right": { "tableAlias": "pharma_document_pres", "column": "prescription_id" }
+          }
+        ]
+      },
+      {
+        "schema": "system",
+        "table": "sys_category",
+        "alias": "pharma_stock_document_category",
+        "joinType": "LEFT",
+        "onConditions": [
+          {
+            "left": { "tableAlias": "pharma_stock_document_category", "column": "id" },
+            "operator": "=",
+            "right": { "tableAlias": "pharma_stock_document", "column": "purpose_id" }
+          },
+          {
+            "left": { "tableAlias": "pharma_stock_document_category", "column": "is_deleted" },
+            "operator": "=",
+            "right": false
+          },
+          {
+            "left": { "tableAlias": "pharma_stock_document_category", "column": "is_active" },
+            "operator": "=",
+            "right": true
+          },
+          {
+            "left": { "tableAlias": "pharma_stock_document_category", "column": "code" },
+            "operator": "=",
+            "right": "X02"
+          }
+        ]
+      },
+      {
+        "schema": "system",
+        "table": "sys_employee",
+        "alias": "employee_fee_pharma",
+        "joinType": "LEFT",
+        "onConditions": [
+          {
+            "left": { "tableAlias": "employee_fee_pharma", "column": "id" },
+            "operator": "=",
+            "right": { "tableAlias": "fee_pharma", "column": "fee_payment_emp" }
+          },
+          {
+            "left": { "tableAlias": "employee_fee_pharma", "column": "is_deleted" },
+            "operator": "=",
+            "right": false
+          },
+          {
+            "left": { "tableAlias": "employee_fee_pharma", "column": "is_active" },
+            "operator": "=",
+            "right": true
+          }
+        ]
+      },
+      {
+        "schema": "system",
+        "table": "sys_employee",
+        "alias": "employee_doctor",
+        "joinType": "LEFT",
+        "onConditions": [
+          {
+            "left": { "tableAlias": "employee_doctor", "column": "id" },
+            "operator": "=",
+            "right": { "tableAlias": "exam_prescription", "column": "doctor_id" }
+          },
+          {
+            "left": { "tableAlias": "employee_doctor", "column": "is_deleted" },
+            "operator": "=",
+            "right": false
+          },
+          {
+            "left": { "tableAlias": "employee_doctor", "column": "is_active" },
+            "operator": "=",
+            "right": true
+          }
+        ]
+      },
+      {
+        "schema": "hms",
+        "table": "fee",
+        "alias": "fee",
+        "joinType": "LEFT",
+        "onConditions": [
+          {
+            "left": { "tableAlias": "fee", "column": "register_id" },
+            "operator": "=",
+            "right": { "tableAlias": "register", "column": "id" }
+          },
+          {
+            "left": { "tableAlias": "fee", "column": "is_deleted" },
+            "operator": "=",
+            "right": false
+          },
+          {
+            "left": { "tableAlias": "fee", "column": "is_active" },
+            "operator": "=",
+            "right": true
+          }
+        ]
+      }
+    ],
+
+    "selectFields": [
+      { "xslHeader": "Mã KH", "fieldAlias": "patientCode", "tableAlias": "patient", "column": "code", "isSelected": true },
+      { "xslHeader": "Họ và tên", "fieldAlias": "patientFullName", "tableAlias": "patient", "column": "full_name", "isSelected": true },
+      { "xslHeader": "Giới tính", "fieldAlias": "genderName", "tableAlias": "gender_category", "column": "name", "isSelected": true },
+      { "xslHeader": "Ngày sinh", "fieldAlias": "patientDateOfBirth", "tableAlias": "patient", "column": "date_of_birth", "isSelected": true },
+      { "xslHeader": "Điện thoại", "fieldAlias": "phoneNumber", "tableAlias": "patient", "column": "phone_number", "isSelected": true },
+      { "xslHeader": "Địa chỉ", "fieldAlias": "fullAddress", "tableAlias": "register", "column": "full_address", "isSelected": true },
+      { "xslHeader": "Mã hồ sơ", "fieldAlias": "registerCode", "tableAlias": "register", "column": "code", "isSelected": true },
+      { "xslHeader": "Ngày tiếp nhận", "fieldAlias": "registerDate", "tableAlias": "register", "column": "register_date", "isSelected": true },
+      { "xslHeader": "Mã phiếu xuất bán lẻ", "fieldAlias": "pharmaStockDocumentCode", "tableAlias": "pharma_stock_document", "column": "code", "isSelected": true },
+      { "xslHeader": "Ngày bán", "fieldAlias": "saleDate", "tableAlias": "fee_pharma", "column": "fee_date", "isSelected": true },
+      { "xslHeader": "Người bán", "fieldAlias": "sellerName", "tableAlias": "employee_fee_pharma", "column": "name", "isSelected": true },
+      { "xslHeader": "Loại đơn thuốc", "isSelected": true ,"fieldAlias": "examPrescriptionType", "expression": "''" },
+      { "xslHeader": "Bác sỹ kê", "fieldAlias": "prescribingDoctorName", "tableAlias": "employee_doctor", "column": "name", "isSelected": true },
+      {
+        "xslHeader": "Số tiền thu",
+        "tableAlias": "fee", "column": "fee_payment_total",
+        "fieldAlias": "collectedAmount",
+        "expression": "(COALESCE(fee_pharma.fee_payment_total, 0) + COALESCE(fee.fee_paymentvat, 0) - CASE WHEN COALESCE(fee_pharma.fee_payment_total, 0) = 0 AND COALESCE(fee.fee_paymentvat, 0) = 0 THEN 0 ELSE COALESCE(fee.fee_discount, 0) END)",
+        "isSelected": true
+      },
+      {
+        "xslHeader": "Số tiền đơn bác sỹ kê",
+        "tableAlias": "fee", "column": "fee_payment_total",
+        "fieldAlias": "prescriptionAmount",
+        "expression": "(COALESCE(fee_pharma.fee_payment_total, 0) + COALESCE(fee.fee_paymentvat, 0) - CASE WHEN COALESCE(fee_pharma.fee_payment_total, 0) = 0 AND COALESCE(fee.fee_paymentvat, 0) = 0 THEN 0 ELSE COALESCE(fee.fee_discount, 0) END)",
+        "isSelected": true
+      },
+      { "xslHeader": "Số tiền dược Nano", "isSelected": true ,"fieldAlias": "nanoPharmaceuticalSalesAmount", "expression": "0" },
+      { "xslHeader": "Mã phiếu thu tiền thuốc", "fieldAlias": "drugPaymentReceiptCode", "tableAlias": "fee_pharma", "column": "fee_number", "isSelected": true },
+      { "xslHeader": "Mã đơn thuốc", "fieldAlias": "examPrescriptionCode", "tableAlias": "exam_prescription", "column": "code", "isSelected": true }
+    ]
+  },
+
+  "whereConditions": {
+    "isActive": {
+      "tableAlias": "fee_pharma",
+      "column": "is_active",
+      "operator": "=",
+      "value": true,
+      "type": "boolean"
+    },
+    "isDeleted": {
+      "tableAlias": "fee_pharma",
+      "column": "is_deleted",
+      "operator": "=",
+      "value": false,
+      "type": "boolean"
+    },
+    "siteId": {
+      "tableAlias": "patient",
+      "column": "site_id",
+      "operator": "=",
+      "value": null,
+      "type": "String",
+      "castType": "uuid"
+    },
+    "fromRegisterDate": {
+      "tableAlias": "register",
+      "column": "register_date",
+      "operator": ">=",
+      "value": null,
+      "type": "date"
+    },
+    "toRegisterDate": {
+      "tableAlias": "register",
+      "column": "register_date",
+      "operator": "<=",
+      "value": null,
+      "type": "date"
+    },
+    "customerCode": {
+      "tableAlias": "patient",
+      "column": "code",
+      "operator": "LIKE",
+      "value": null,
+      "type": "String"
+    }
+  }
+}

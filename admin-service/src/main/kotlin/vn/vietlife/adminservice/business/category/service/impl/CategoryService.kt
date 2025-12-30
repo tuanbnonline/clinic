@@ -26,6 +26,7 @@ class CategoryService(
     }
 
     fun findAllActiveByGroupCode(groupCode: String) = repository.findAllActiveByGroupCode(groupCode)
+    fun findAllActiveByGroupId(groupId: UUID) = repository.findAllActiveByGroupId(groupId)
 
     fun getById(id: UUID) = repository.findByIdOrNull(id)
     fun getByCode(code: String) = repository.findByCodeAndIsDeletedFalseAndIsActiveTrue(code)
@@ -53,4 +54,6 @@ class CategoryService(
         }
         return true
     }
+
+    fun getByCodeIn(codes: List<String>) = repository.findByCodeInAndIsDeletedFalseAndIsActiveTrue(codes)
 }

@@ -7,9 +7,9 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.adminservice.business.category.dto.request.InvoiceSeriesRequest
 import vn.vietlife.adminservice.business.category.dto.request.InvoiceSeriesSearchModel
+import vn.vietlife.adminservice.business.category.dto.response.InvoiceSeriesProjection
 import vn.vietlife.adminservice.business.category.dto.response.InvoiceSeriesSearchDataModel
 import vn.vietlife.adminservice.business.category.entity.InvoiceSeries
-import vn.vietlife.adminservice.business.category.exception.ServicePriceNotFoundException
 import vn.vietlife.adminservice.business.category.repository.InvoiceSeriesRepository
 import vn.vietlife.core.constant.admin.InvoiceSeriesStatus
 import vn.vietlife.core.constant.admin.InvoiceType
@@ -98,6 +98,14 @@ class InvoiceSeriesService(
 
         invoiceSeries.isDeleted = true
         return invoiceSeriesRepository.save(invoiceSeries)
+    }
+
+    fun getDetailById(seriesId: UUID): InvoiceSeriesProjection {
+        return invoiceSeriesRepository.getDetailById(seriesId)
+    }
+
+    fun getDetailBySymbol(symbol: String): InvoiceSeriesProjection {
+        return invoiceSeriesRepository.getDetailBySymbol(symbol)
     }
 
 }

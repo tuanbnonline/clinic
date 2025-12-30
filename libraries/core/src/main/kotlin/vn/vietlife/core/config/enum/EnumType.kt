@@ -199,3 +199,12 @@ class StoragePeriodBeginningStatusEnumType :
 class RegisterServiceSourceEnumType :
     PostgreSQLEnumType<RegisterServiceSource>(RegisterServiceSource::class)
 
+class ResourcePolicyEffectEnumType :
+    PostgreSQLEnumType<ResourcePolicyEffect>(ResourcePolicyEffect::class)
+class ResourcePolicyOperandSourceEnumType :
+    PostgreSQLEnumType<ResourcePolicyOperandSource>(ResourcePolicyOperandSource::class)
+class ResourcePolicyOperatorEnumType :
+    PostgreSQLEnumType<ResourcePolicyOperator>(ResourcePolicyOperator::class)
+class ResourcePolicyOperandTypeEnumType :
+    PostgreSQLEnumType<ResourcePolicyOperandType>(ResourcePolicyOperandType::class)
+

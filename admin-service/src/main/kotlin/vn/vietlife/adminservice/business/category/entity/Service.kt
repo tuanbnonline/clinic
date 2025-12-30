@@ -6,7 +6,7 @@ import jakarta.persistence.Table
 import org.hibernate.annotations.Type
 import vn.vietlife.core.config.enum.ScopeEnumType
 import vn.vietlife.core.constant.Scope
-import vn.vietlife.sercurity.resource.ResourceDef
+import vn.vietlife.utils.abac.ResourceDef
 import java.util.*
 
 @ResourceDef(code = "SERVICE", name = "Danh mục dịch vụ")

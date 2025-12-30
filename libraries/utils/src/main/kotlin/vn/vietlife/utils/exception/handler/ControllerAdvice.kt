@@ -9,7 +9,6 @@ import org.springframework.dao.EmptyResultDataAccessException
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.http.converter.HttpMessageNotReadableException
-import org.springframework.validation.FieldError
 import org.springframework.web.bind.MethodArgumentNotValidException
 import org.springframework.web.bind.MissingServletRequestParameterException
 import org.springframework.web.bind.annotation.ExceptionHandler
@@ -25,7 +24,7 @@ import java.nio.file.AccessDeniedException
 @RestControllerAdvice
 class GlobalExceptionHandler(
     @Value("\${spring.application.name}")
-    private val serviceName: String
+    private val serviceName: String,
 ) {
     private val logger = LoggerFactory.getLogger(GlobalExceptionHandler::class.java)
 
@@ -52,22 +51,35 @@ class GlobalExceptionHandler(
     @ExceptionHandler(MethodArgumentNotValidException::class)
     fun handleValidationException(ex: MethodArgumentNotValidException): ResponseEntity<BaseResponse<Any>> {
         logger.error("[$serviceName] Validation error: ${ex.message}", ex)
-
-        val errors = ex.bindingResult.allErrors.associate {
-            val fieldName = (it as FieldError).field
-            val errorMessage = it.defaultMessage
-            fieldName to errorMessage
+        val fieldErrors = ex.bindingResult.fieldErrors
+            .groupBy(
+                { it.field },
+                { it.defaultMessage ?: "Invalid value" }
+            )
+        val objectErrors = ex.bindingResult.globalErrors.associate {
+            it.code to (it.defaultMessage ?: "Invalid object state")
         }
 
+//        val errors = ex.bindingResult.allErrors.associate {
+//            val fieldName = (it as ObjectError).code
+//            val errorMessage = it.defaultMessage
+//            fieldName to errorMessage
+//        }
+
         val code = ResponseCode.UNDEFINED.toErrorCode()
+        val message =
+            fieldErrors.flatMap { it.value }.joinToString("\n") + "\n" + objectErrors.values.joinToString("\n")
         return ResponseEntity(
             BaseResponse(
-                status = HttpStatus.BAD_REQUEST.value(),
+                status = HttpStatus.PRECONDITION_FAILED.value(),
                 code = code,
-                message = "Dữ liệu không hợp lệ.",
-                data = errors
+                message = message,
+                data = mapOf(
+                    "fieldErrors" to fieldErrors,
+                    "objectErrors" to objectErrors
+                )
             ),
-            HttpStatus.BAD_REQUEST
+            HttpStatus.PRECONDITION_FAILED
         )
     }
 

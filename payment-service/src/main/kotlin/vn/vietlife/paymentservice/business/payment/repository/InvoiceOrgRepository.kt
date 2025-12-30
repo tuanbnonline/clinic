@@ -40,4 +40,15 @@ AND (coalesce(:#{#searchModel.taxNumber}, null) is null or
         nativeQuery = true
     )
     fun search(searchModel: InvoiceOrgSearchRequest, pageable: Pageable): Page<InvoiceOrgSearchResponse>
+
+    @Query(
+        """
+    SELECT io.*
+FROM hms.invoice_org io
+         LEFT JOIN system.invoice_series ivs ON io.id = ivs.invoice_org_id
+WHERE ivs.symbol = :symbol
+    """,
+        nativeQuery = true
+    )
+    fun findByInvoiceSeriesSymbol(symbol: String): InvoiceOrg?
 }

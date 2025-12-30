@@ -36,4 +36,12 @@ class StockWastageController(
     @PostMapping("/create/by-register-services")
     fun createByRegisterServices(@RequestBody request: StockWastageRegisterServicesRequest) =
         BaseResponse(stockWastageService.createByRegisterServices(request))
+
+    @PostMapping("/{id}/confirm")
+    fun confirm(@PathVariable id: UUID) =
+        BaseResponse(stockWastageService.completed(id))
+
+    @PostMapping("/{id}/cancel")
+    fun cancel(@PathVariable id: UUID) =
+        BaseResponse(stockWastageService.cancel(id))
 }

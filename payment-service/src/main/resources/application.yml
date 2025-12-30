@@ -18,3 +18,12 @@ springdoc:
   swagger-ui:
     enabled: true
     path: /swagger-ui.html
+
+integration:
+  mb:
+    endpoint: https://api-sandbox.mbbank.com.vn
+    username: MB_VIETLIFE
+    secret-key: kWExQxhkW4qIwSbamBQhMwTwZvFFra2cOvM35WXBpiwPGcKJCqOhzvhieojlS3F2
+    token:
+      username: RKzfCQIZBosvPVSXbi4kL4LRg45njNjr
+      password: 6eV24s6QAysGlo8w

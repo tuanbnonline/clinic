@@ -32,6 +32,7 @@ interface AppointmentRepository : JpaRepository<Appointment, UUID> {
                apm.customer_phone    as customerPhone,
                apm.customer_email    as customerEmail,
                apm.customer_social   as customerSocial,
+               social.name           as customerSocialName,
                apm.customer_add      as customerAdd,
                apm.customer_add_id   as customerAddId,
                apm.customer_full_add as customerFullAdd,
@@ -59,6 +60,8 @@ interface AppointmentRepository : JpaRepository<Appointment, UUID> {
                        on apm.gender_id = gender.id and gender.is_active = true and gender.is_deleted = false
              left join system.sys_category resource
                        on apm.resource_id = resource.id and resource.is_active = true and resource.is_deleted = false
+             left join system.sys_category social
+                       on apm.customer_social = social.id and social.is_active = true and social.is_deleted = false
              left join system.sys_employee employee on apm.emp_received_id = employee.id
         where apm.is_deleted = false
         and (coalesce(:#{#search.resourceId},null) is null or apm.resource_id = :#{#search.resourceId})
@@ -118,6 +121,7 @@ interface AppointmentRepository : JpaRepository<Appointment, UUID> {
                apm.customer_phone    as customerPhone,
                apm.customer_email    as customerEmail,
                apm.customer_social   as customerSocial,
+               social.name           as customerSocialName,
                apm.customer_add      as customerAdd,
                apm.customer_add_id   as customerAddId,
                apm.customer_full_add as customerFullAdd,
@@ -136,6 +140,8 @@ interface AppointmentRepository : JpaRepository<Appointment, UUID> {
                        on apm.gender_id = gender.id and gender.is_active = true and gender.is_deleted = false
              left join system.sys_category resource
                        on apm.resource_id = resource.id and resource.is_active = true and resource.is_deleted = false
+             left join system.sys_category social
+                       on apm.customer_social = social.id and social.is_active = true and social.is_deleted = false
              left join system.sys_employee employee on apm.emp_received_id = employee.id
              left join detailAgg da on apm.id = da.appointment_id 
         where apm.is_deleted = false

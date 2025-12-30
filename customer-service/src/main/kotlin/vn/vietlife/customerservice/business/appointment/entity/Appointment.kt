@@ -4,7 +4,7 @@ import jakarta.persistence.*
 import org.hibernate.annotations.Type
 import vn.vietlife.core.config.enum.AppointmentStatusEnumType
 import vn.vietlife.core.constant.customer.AppointmentStatus
-import vn.vietlife.sercurity.resource.ResourceDef
+import vn.vietlife.utils.abac.ResourceDef
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.audit.HasSiteIdEntity
 import vn.vietlife.utils.audit.HasSiteIdEntityListener
@@ -35,7 +35,7 @@ class Appointment(
     var genderId: UUID? = null,
     var customerPhone: String? = null,
     var customerEmail: String? = null,
-    var customerSocial: String? = null,
+    var customerSocial: UUID? = null,
     var customerAdd: String? = null,
     var customerAddId: UUID? = null,
     var customerFullAdd: String? = null,

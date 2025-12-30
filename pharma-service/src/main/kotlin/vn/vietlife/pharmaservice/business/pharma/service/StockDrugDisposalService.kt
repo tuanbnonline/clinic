@@ -39,9 +39,6 @@ import kotlin.random.nextUInt
 @Transactional
 class StockDrugDisposalService(
     i18n: I18n,
-    stockDocumentPatientService: StockDocumentPatientService,
-    bookingDetailService: StorageStockBookingDetailService,
-    private val storageStockBookingService: StorageStockBookingService,
     modelMapper: ModelMapper,
     outpatientClient: OutpatientClient,
     stockDocumentRepository: StockDocumentRepository,
@@ -205,24 +202,36 @@ class StockDrugDisposalService(
                         BigDecimal(it.quantity!!)
                     ) else null
             }
-            if (request.status != StockDocumentStatus.DRAFT) {
-                val rate = pharmaConversionRateHelper.getConversionRate(it.pharmaId!!, it.unitId!!)
-                storageStockQuantityService.minusStockQuantity(
-                    storageId = request.storageOutId!!,
-                    pharmaId = it.pharmaId!!,
-                    batchNumber = it.batchNumber!!,
-                    docRef = it.docReceiptId,
-                    subtrahend = it.quantity?.times(rate) ?: 0.0,
-                )
-                pharmaTransactionLogService.saveTransactionLogDrugDisposalByDetail(
-                    stockDocument = stockDocument,
-                    detail = detail,
-                )
-
-            }
             detail
         }.run {
             stockDocumentDetailRepository.saveAll(this)
         }
+    }
+
+    override fun completed(
+        id: UUID,
+        handle: (StockDocument) -> Unit,
+    ): StockDocument {
+        return super.completed(id, handle = { stockDocument ->
+            val details = stockDocumentDetailService.getAllDetailByPsdId(id)
+            val mapRate: MutableMap<UUID, Double> = mutableMapOf()
+            if (stockDocument.status == StockDocumentStatus.WAITING_EXPORT) {
+                details.forEach {
+                    val rate =
+                        pharmaConversionRateHelper.getConversionRate(it.pharmaId!!, it.unitId!!, mapRate)
+                    storageStockQuantityService.minusStockQuantity(
+                        storageId = stockDocument.storageOutId!!,
+                        pharmaId = it.pharmaId!!,
+                        batchNumber = it.batchNumber!!,
+                        docRef = it.docReceiptId!!,
+                        subtrahend = it.quantity?.times(rate) ?: 0.0,
+                    )
+                    pharmaTransactionLogService.saveTransactionLogDrugDisposalByDetail(
+                        stockDocument = stockDocument,
+                        detail = it,
+                    )
+                }
+            }
+        })
     }
 }

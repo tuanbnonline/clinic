@@ -4,9 +4,12 @@ import com.fasterxml.jackson.databind.ObjectMapper
 import org.springframework.stereotype.Service
 import vn.vietlife.adminservice.business.auth.entity.Resource
 import vn.vietlife.adminservice.business.auth.entity.ResourceAttribute
+import vn.vietlife.adminservice.business.auth.exception.ResourcePolicyNotFoundException
 import vn.vietlife.adminservice.business.auth.repository.ResourceAttributeRepository
+import vn.vietlife.adminservice.business.auth.repository.ResourcePolicyRepository
 import vn.vietlife.adminservice.business.auth.repository.ResourceRepository
 import vn.vietlife.adminservice.business.category.entity.CategoryType
+import vn.vietlife.adminservice.business.category.exception.ResourceNotFoundException
 import vn.vietlife.adminservice.business.category.exception.ResourceValidateException
 import vn.vietlife.adminservice.business.category.service.ACategoryService
 import java.util.*
@@ -14,7 +17,8 @@ import java.util.*
 @Service
 class ResourceService(
     override val repository: ResourceRepository, objectMapper: ObjectMapper,
-    private val resourceAttributeRepository: ResourceAttributeRepository
+    private val resourceAttributeRepository: ResourceAttributeRepository,
+    private val resourcePolicyRepository: ResourcePolicyRepository
 ) : ACategoryService<Resource>(
     repository,
     objectMapper
@@ -38,6 +42,21 @@ class ResourceService(
 
     fun getResourceAttributes(resourceId: UUID) = resourceAttributeRepository.findByResourceId(resourceId)
 
+    fun getResourceAttributesByPolicy(policyId: UUID): List<ResourceAttribute> {
+        val policy = resourcePolicyRepository.findById(policyId).orElseThrow {
+            ResourcePolicyNotFoundException(
+                "policyNotFound",
+                "Resource Policy not found for policyId $policyId"
+            )
+        }
+
+        return if (policy.targetResourceId == null) {
+            listOf()
+        } else {
+            getResourceAttributes(policy.targetResourceId!!)
+        }
+    }
+
     fun saveResourceAttributes(resourceId: UUID, attributeIds: List<UUID>): List<ResourceAttribute> {
         val attributes = resourceAttributeRepository.findByResourceId(resourceId)
 
@@ -50,4 +69,7 @@ class ResourceService(
         return resourceAttributeRepository.saveAll(attributes)
     }
 
+    fun getAllActive() = repository.findByIsActiveTrue()
+    fun getById(resourceId: UUID): Resource = repository.findById(resourceId)
+        .orElseThrow { ResourceNotFoundException("resourceNotFound", "Resource $resourceId not found") }
 }

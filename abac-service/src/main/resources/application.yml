@@ -1,0 +1,28 @@
+server:
+  forward-headers-strategy: framework
+
+spring:
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://172.16.0.89:5678/vld_smart_his}
+    username: ${DATABASE_USERNAME:postgres}
+    password: ${DATABASE_PASSWORD:vld_psql_admin}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+      naming:
+        implicit-strategy: org.springframework.boot.orm.jpa.hibernate.SpringImplicitNamingStrategy
+    properties:
+      hibernate:
+        dialect: vn.vietlife.authservice.config.CustomPostgreSQLDialect
+        default_schema: system
+  sql:
+    init:
+      mode: always
+  config:
+    import: classpath:logging.properties
+
+eureka:
+  client:
+    service-url:
+      default-zone: http://localhost:8761/eureka

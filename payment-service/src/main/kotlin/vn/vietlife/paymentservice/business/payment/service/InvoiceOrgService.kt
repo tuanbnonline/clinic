@@ -56,4 +56,9 @@ class InvoiceOrgService(
     fun getById(id: UUID): InvoiceOrg =
         invoiceOrgRepository.findById(id)
             .orElseThrow { NotFoundException("InvoiceOrg not found: $id") }
+
+    fun getDetailByInvoiceSeriesSymbol(symbol: String): InvoiceOrg =
+        invoiceOrgRepository.findByInvoiceSeriesSymbol(symbol)
+            ?: throw NotFoundException("Không tìm thấy invoice org với symbol: $symbol")
+
 }

@@ -1,5 +1,6 @@
 package vn.vietlife.customerservice.business.servicecustomercombo.dto.request
 
+import vn.vietlife.core.constant.customer.ServiceCustomerComboStatus
 import java.time.LocalDate
 import java.util.*
 
@@ -22,12 +23,6 @@ data class SearchServiceCustomerComboRequestDTO(
     var isActive: Boolean? = null,
     var serviceCustomerComboId: UUID? = null,
 )
-
-enum class ServiceCustomerComboStatus {
-    NEW,
-    EFFECTIVE,
-    EXPIRED,
-}
 
 data class ComboServiceCustomerUpdateUsageCount (
     var comboId: UUID?,

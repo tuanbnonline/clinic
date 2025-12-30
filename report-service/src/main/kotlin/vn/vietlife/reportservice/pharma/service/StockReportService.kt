@@ -6,12 +6,16 @@ import net.sf.jasperreports.engine.JasperCompileManager
 import net.sf.jasperreports.engine.JasperExportManager
 import net.sf.jasperreports.engine.JasperFillManager
 import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Service
+import vn.vietlife.reportservice.constant.ReportType
 import vn.vietlife.reportservice.form.service.CategoryReportService
 import vn.vietlife.reportservice.pharma.dto.dataobject.*
 import vn.vietlife.reportservice.pharma.repository.StockReportRepository
+import vn.vietlife.reportservice.utils.CodeGenerator
 import vn.vietlife.reportservice.utils.ExportExcel
 import vn.vietlife.reportservice.utils.NumberToVietnamese
+import vn.vietlife.reportservice.utils.ReportUtils
 import vn.vietlife.utils.mapper.toMapParams
 import java.util.*
 
@@ -21,6 +25,8 @@ import java.util.*
 class StockReportService(
     private val stockReportRepository: StockReportRepository,
     private val categoryReportService: CategoryReportService,
+    @param:Value("\${barcode.report.url}")
+    private val barcodeReportUrl: String,
 ) {
     private fun getStockSupplier(stockDocumentId: UUID): StockSupplierJasperObject {
 
@@ -179,31 +185,49 @@ class StockReportService(
 
     fun exportStockPresFee(stockDocumentId: UUID): ByteArray {
         val rs = getStockPresFee(stockDocumentId)
+
+        ReportUtils.checkReportDataNotEmpty(ReportType.STOCK_PRES_FEE, rs.details)
+
         val jrxmlPath = javaClass.getResourceAsStream("/jasper-templates/stock-document/stock-pres-fee.jrxml")
 
         val jasperReport = JasperCompileManager.compileReport(jrxmlPath)
-        val params = mutableMapOf<String, Any?>().run {
+
+        val params = mutableMapOf<String, Any?>().apply {
             this["PAYMENT_STRING"] =
                 NumberToVietnamese.readNumber(rs.general?.payment?.toLong() ?: 0)
-            this + (rs.general?.toMapParams() ?: mutableMapOf()) + categoryReportService.site()
+
+            putAll(rs.general?.toMapParams() ?: emptyMap())
+            putAll(categoryReportService.site())
+            this["PATIENT_AGE"] = rs.general?.patientAge?.toString() ?: ""
         }
+
+        CodeGenerator.generateQrAndBarcode(params, barcodeReportUrl)
+
         val dataSource = JRBeanCollectionDataSource(rs.details)
-        val jasperPrint = JasperFillManager.fillReport(jasperReport, params, dataSource)
+        val jasperPrint = JasperFillManager.fillReport(jasperReport, params + getEmployee(), dataSource)
         return JasperExportManager.exportReportToPdf(jasperPrint)
     }
 
     fun exportStockPres(stockDocumentId: UUID): ByteArray {
         val rs = getStockPres(stockDocumentId)
+
+        ReportUtils.checkReportDataNotEmpty(ReportType.STOCK_PRES, rs.details)
+
         val jrxmlPath = javaClass.getResourceAsStream("/jasper-templates/stock-document/stock-pres.jrxml")
         val jasperReport = JasperCompileManager.compileReport(jrxmlPath)
 
-        val params = mutableMapOf<String, Any?>().run {
+        val params = mutableMapOf<String, Any?>().apply {
             this["TOTAL_FINAL_PAYMENT_STRING"] =
                 NumberToVietnamese.readNumber(rs.general?.totalFinalPayment?.toLong() ?: 0)
-            this + (rs.general?.toMapParams() ?: mutableMapOf()) + categoryReportService.site()
+
+            putAll(rs.general?.toMapParams() ?: emptyMap())
+            putAll(categoryReportService.site())
         }
+
+        CodeGenerator.generateQrAndBarcode(params, barcodeReportUrl)
+
         val dataSource = JRBeanCollectionDataSource(rs.details)
-        val jasperPrint = JasperFillManager.fillReport(jasperReport, params, dataSource)
+        val jasperPrint = JasperFillManager.fillReport(jasperReport, params + getEmployee(), dataSource)
         return JasperExportManager.exportReportToPdf(jasperPrint)
     }
 
@@ -220,5 +244,9 @@ class StockReportService(
         val dataSource = JRBeanCollectionDataSource(rs.details)
         val jasperPrint = JasperFillManager.fillReport(jasperReport, params, dataSource)
         return JasperExportManager.exportReportToPdf(jasperPrint)
+    }
+
+    private fun getEmployee(): MutableMap<String, Any?> {
+        return categoryReportService.findEmployeeById()
     }
 }
