@@ -5,7 +5,7 @@ import vn.vietlife.core.config.Action
 import vn.vietlife.core.constant.admin.ResourcePolicyEffect
 import vn.vietlife.core.payload.request.AbacDecisionRequest
 import vn.vietlife.utils.exception.ForbiddenException
-import vn.vietlife.utils.feign.AbacClient
+import vn.vietlife.utils.feign.common.AbacClient
 import java.util.*
 import kotlin.reflect.KClass
 import kotlin.reflect.KProperty1

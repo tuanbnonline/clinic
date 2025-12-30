@@ -1,4 +1,4 @@
-package vn.vietlife.utils.feign
+package vn.vietlife.utils.feign.common
 
 import org.springframework.cloud.openfeign.FeignClient
 import org.springframework.web.bind.annotation.DeleteMapping

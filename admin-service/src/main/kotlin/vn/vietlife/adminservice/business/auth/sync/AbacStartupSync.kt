@@ -2,7 +2,7 @@ package vn.vietlife.adminservice.business.auth.sync
 
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Component
-import vn.vietlife.utils.feign.AbacClient
+import vn.vietlife.utils.feign.common.AbacClient
 
 @Component
 class AbacStartupSync(
