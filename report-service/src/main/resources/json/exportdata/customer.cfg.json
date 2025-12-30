@@ -1173,7 +1173,7 @@
   "whereConditions": {
     "siteId": {
       "tableAlias": "hms_patient",
-      "column": "site",
+      "column": "site_id",
       "operator": "=",
       "value": null,
       "type": "String",

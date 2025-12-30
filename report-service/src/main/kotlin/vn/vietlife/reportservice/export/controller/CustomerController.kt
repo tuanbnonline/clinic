@@ -18,7 +18,7 @@ class CustomerController(val customerService: CustomerService) {
 
     @GetMapping("/config", produces = [MediaType.APPLICATION_JSON_VALUE])
     fun getConfig(): String {
-        return customerService.getCfg()
+        return customerService.getCfg("json/exportdata/customer.cfg.json")
     }
 
     @PostMapping
