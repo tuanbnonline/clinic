@@ -11,7 +11,7 @@ import java.util.*
 
 @Comment("Lưu kết quả soi nhuộm")
 @Entity
-@Table(schema = "hms", name = "microbio_biochemical _service_test_result_detail")
+@Table(schema = "hms", name = "micro_biochemical_service_test_result_detail")
 @SQLRestriction("is_deleted = FALSE AND is_active = TRUE")
 class MicroBiochemicalServiceTestResultDetail() : SoftDeletableEntity() {
     @Id

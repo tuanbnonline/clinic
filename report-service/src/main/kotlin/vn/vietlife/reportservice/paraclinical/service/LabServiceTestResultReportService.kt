@@ -11,6 +11,7 @@ import org.springframework.http.ResponseEntity
 import org.springframework.stereotype.Service
 import vn.vietlife.core.constant.ServiceGroupCode
 import vn.vietlife.core.constant.paraclinical.DoiTuongXNSoiTrucTiep
+import vn.vietlife.core.constant.paraclinical.DoiTuongXNViSinhVat
 import vn.vietlife.reportservice.form.payload.toPdfResponse
 import vn.vietlife.reportservice.paraclinical.repository.LabJdbcClient
 import vn.vietlife.utils.RequestUtils
@@ -127,8 +128,22 @@ class LabTestResultReportService(
             it["objectName"] = DoiTuongXNSoiTrucTiep.valueOf(it["objectId"]!! as String).label
         }
         resultHeaderParams["SOI_TUOI_MAP"] = microscopyStain
-        resultHeaderParams["SOI_TUOI_DETAIL"] = JRBeanCollectionDataSource(microTestMethods as Collection<*>?)
+        resultHeaderParams["SOI_TUOI_DETAIL"] = JRBeanCollectionDataSource(microTestMethods)
 
+       val microBiochemical= labJdbcClient.findMicroBiochemicalServiceTestResultAllByResultHeaderId(resultHeaderId)
+       val microBiochemicalDetails= labJdbcClient.findAllMicroBiochemicalDetailByMicroBiochemicalId(microBiochemical["id"]!! as UUID)
+        microBiochemicalDetails.forEach {
+            it["objectName"] = DoiTuongXNViSinhVat.valueOf(it["objectId"]!! as String).label
+        }
+
+        resultHeaderParams["TINH_CHAT_VS_MAP"] = microBiochemical
+        resultHeaderParams["TINH_CHAT_VS_DETAIL"] = JRBeanCollectionDataSource(microBiochemicalDetails)
+
+        val microObservations= labJdbcClient.findAllMicroObservationServiceTestResultAllByResultHeaderId(resultHeaderId)
+        resultHeaderParams["VS_VAT_DETAIL"] = JRBeanCollectionDataSource(microObservations)
+
+        val antibiograms = labJdbcClient.findAllAntibiogramServiceTestResultAllByResultHeaderId(resultHeaderId)
+        resultHeaderParams["KHANG_SINH_DO_DETAIL"] = JRBeanCollectionDataSource(antibiograms)
         val jasperTemplate =
             this::class.java.getResourceAsStream("$DIRECTORY_PATH/phieu_kq_xn_vs.jrxml")
         val jasperReport = JasperCompileManager.compileReport(jasperTemplate)

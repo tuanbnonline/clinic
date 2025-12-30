@@ -211,4 +211,91 @@ class LabJdbcClient(val jdbcClient: JdbcClient) {
         return jdbcClient.sql(sql).param(microscopyStainId)
             .query().listOfRows()
     }
+
+    //TINH CHAT VI SINH VAT
+    fun findMicroBiochemicalServiceTestResultAllByResultHeaderId(resultHeaderId: UUID): MutableMap<String, Any> {
+        val sql =
+            """
+                SELECT 
+                 hmbstr.id,
+                 hmbstr.col1,
+                 hmbstr.col2,
+                 hmbstr.col3,
+                 hmbstr.col4,
+                 hmbstr.col5,
+                 hmbstr.col6,
+                 hmbstr.col7,
+                 hmbstr.col8,
+                 hmbstr.col9,
+                 hmbstr.col10,
+                 hmbstr.col11
+                FROM hms.micro_biochemical_service_test_result hmbstr
+                LEFT JOIN  hms.service_result_header hcsrh ON hcsrh.id=hmbstr.result_header_id AND hcsrh.is_deleted = FALSE AND hcsrh.is_active = TRUE
+                WHERE hmbstr.result_header_id = ? AND hmbstr.is_deleted = FALSE AND hmbstr.is_active = TRUE
+            """
+        return jdbcClient.sql(sql).param(resultHeaderId)
+            .query().singleRow()
+    }
+
+    fun findAllMicroBiochemicalDetailByMicroBiochemicalId(microBiochemicalId: UUID): List<MutableMap<String, Any>> {
+        val sql =
+            """
+                SELECT 
+                 hmbstsd.description,
+                 hmbstsd.object_id AS "objectId",
+                 hmbstsd.checkbox1,
+                 hmbstsd.checkbox2,
+                 hmbstsd.checkbox3,
+                 hmbstsd.checkbox4,
+                 hmbstsd.checkbox5,
+                 hmbstsd.checkbox6,
+                 hmbstsd.checkbox7,
+                 hmbstsd.checkbox8,
+                 hmbstsd.checkbox9,
+                 hmbstsd.checkbox10,
+                 hmbstsd.checkbox11
+                FROM hms.micro_biochemical_service_test_result_detail hmbstsd
+                WHERE hmbstsd.micro_biochemical_id = ? AND hmbstsd.is_deleted = FALSE AND hmbstsd.is_active = TRUE
+            """
+        return jdbcClient.sql(sql).param(microBiochemicalId)
+            .query().listOfRows()
+    }
+
+    //VI SINH VAT
+    fun findAllMicroObservationServiceTestResultAllByResultHeaderId(resultHeaderId: UUID): List<MutableMap<String, Any>> {
+        val sql =
+            """
+                SELECT 
+                 hmstr.object_name AS "objectName",
+                 hmstr.very_little AS "veryLittle",
+                 hmstr.little,
+                 hmstr.normal,
+                 hmstr.much,
+                 hmstr.very_much AS "veryMuch",
+                 hmstr.vk_ml AS "vkMl"
+                FROM hms.micro_observation_service_test_result hmstr
+                LEFT JOIN  hms.service_result_header hcsrh ON hcsrh.id=hmstr.result_header_id AND hcsrh.is_deleted = FALSE AND hcsrh.is_active = TRUE
+                WHERE hmstr.result_header_id = ? AND hmstr.is_deleted = FALSE AND hmstr.is_active = TRUE
+            """
+        return jdbcClient.sql(sql).param(resultHeaderId)
+            .query().listOfRows()
+    }
+
+    //Khang sinh do
+    fun findAllAntibiogramServiceTestResultAllByResultHeaderId(resultHeaderId: UUID): List<MutableMap<String, Any>> {
+        val sql =
+            """
+                SELECT 
+                 hastr.antibiotic_name AS "antibioticName",
+                 hastr.order1,
+                 hastr.order2,
+                 hastr.order3,
+                 hastr.order4
+                FROM hms.antibiogram_service_test_result hastr
+                LEFT JOIN  hms.service_result_header hcsrh ON hcsrh.id=hastr.result_header_id AND hcsrh.is_deleted = FALSE AND hcsrh.is_active = TRUE
+                WHERE hastr.result_header_id = ? AND hastr.is_deleted = FALSE AND hastr.is_active = TRUE
+            """
+        return jdbcClient.sql(sql).param(resultHeaderId)
+            .query().listOfRows()
+    }
 }

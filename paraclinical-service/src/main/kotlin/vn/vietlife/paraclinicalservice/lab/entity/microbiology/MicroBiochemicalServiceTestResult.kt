@@ -8,7 +8,7 @@ import vn.vietlife.paraclinicalservice.lab.entity.AbstractServiceTestResult
 
 @Comment("Lưu kết quả soi nhuộm")
 @Entity
-@Table(schema = "hms", name = "micro_biochemical _service_test_result")
+@Table(schema = "hms", name = "micro_biochemical_service_test_result")
 @SQLRestriction("is_deleted = FALSE AND is_active = TRUE")
 class MicroBiochemicalServiceTestResult() : AbstractServiceTestResult() {
     @Comment("Tính chất 1")
