@@ -104,4 +104,8 @@ class InvoiceSeriesService(
         return invoiceSeriesRepository.getDetailById(seriesId)
     }
 
+    fun getDetailBySymbol(symbol: String): InvoiceSeriesProjection {
+        return invoiceSeriesRepository.getDetailBySymbol(symbol)
+    }
+
 }

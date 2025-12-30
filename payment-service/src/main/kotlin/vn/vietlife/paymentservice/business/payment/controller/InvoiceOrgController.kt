@@ -31,4 +31,7 @@ class InvoiceOrgController(
     @GetMapping("/{id}")
     fun getById(@PathVariable id: UUID) = BaseResponse(invoiceOrgService.getById(id))
 
+    @GetMapping("detail/{symbol}")
+    fun getDetailByInvoiceSeriesSymbol(@PathVariable symbol: String) = BaseResponse(invoiceOrgService.getDetailByInvoiceSeriesSymbol(symbol))
+
 }

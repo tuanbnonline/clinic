@@ -19,4 +19,14 @@ interface PromotionMembershipCardRepository : JpaRepository<PromotionMembership,
     )
     fun findByProgramId(programId: UUID): MutableList<PromotionMembershipResponse>
 
+    @Query(
+        """
+        select pm
+        from PromotionMembership pm
+         left join MembershipCard mc on pm.membershipCardId = mc.id
+         left join MembershipSerial ms ON mc.id = ms.membershipId
+        where ms.serial = :serial
+    """
+    )
+    fun findByMembershipSerial(serial: String): PromotionMembership
 }

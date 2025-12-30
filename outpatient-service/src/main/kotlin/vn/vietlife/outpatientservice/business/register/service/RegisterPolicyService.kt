@@ -88,11 +88,14 @@ class RegisterPolicyService(
 
             val (result, refId) = when (request.typePolicy) {
                 TypePolicy.VOUCHER -> {
-                    val rs = customerClient.getAndUpdateVoucherSerial(
-                        request.refValue,
-                        request.patientId,
-                        request.registerId
-                    ).data
+//                    val rs = customerClient.getAndUpdateVoucherSerial(
+//                        request.refValue,
+//                        request.patientId,
+//                        request.registerId
+//                    ).data
+                    val rs = customerClient.getVoucherSerialBySerial(
+                        request.refValue
+                    ).data?.id
                     if (rs != null) 1L to rs else 0L to null
                 }
 
