@@ -1,0 +1,267 @@
+package vn.vietlife.customerservice.ultil
+
+import com.alibaba.excel.EasyExcel
+import com.alibaba.excel.context.AnalysisContext
+import com.alibaba.excel.read.listener.ReadListener
+import jakarta.servlet.http.HttpServletResponse
+import org.slf4j.LoggerFactory
+import java.io.ByteArrayOutputStream
+import java.io.InputStream
+import java.net.URLEncoder
+import java.nio.charset.StandardCharsets
+import com.alibaba.excel.write.handler.WriteHandler
+import com.alibaba.excel.write.metadata.style.WriteCellStyle
+import com.alibaba.excel.write.metadata.style.WriteFont
+import com.alibaba.excel.write.style.HorizontalCellStyleStrategy
+import com.alibaba.excel.write.style.column.SimpleColumnWidthStyleStrategy
+import org.apache.poi.ss.usermodel.HorizontalAlignment
+import org.apache.poi.ss.usermodel.VerticalAlignment
+import com.alibaba.excel.write.handler.SheetWriteHandler
+import com.alibaba.excel.write.metadata.holder.WriteSheetHolder
+import com.alibaba.excel.write.metadata.holder.WriteWorkbookHolder
+
+object EasyExcelUtil {
+
+    private val logger = LoggerFactory.getLogger(EasyExcelUtil::class.java)
+
+    /**
+     * Write an Excel file based on a predefined template
+     *
+     * @param templateStream InputStream of the Excel template (.xlsx)
+     * @param data           List of data objects to be filled into the Excel file
+     * @param clazz          DTO class used for Excel mapping
+     * @param sheetName      Target sheet name (default: Sheet1)
+     *
+     * @return ByteArray     Generated Excel file as byte array
+     *                       Returns null if templateStream is null or data is empty
+     */
+    fun <T : Any> writeExcelFromTemplate(
+        templateStream: InputStream?,
+        data: List<T>,
+        clazz: Class<T>,
+        sheetName: String = "Sheet1"
+    ): ByteArray? {
+
+        // Do not generate file if template is missing or data is empty
+        if (templateStream == null || data.isEmpty()) return null
+
+        // Output stream to store generated Excel file in memory
+        val outputStream = ByteArrayOutputStream()
+
+        try {
+            EasyExcel.write(outputStream, clazz)
+                .withTemplate(templateStream)
+                .sheet(sheetName)
+                .doFill(data)
+        } catch (ex: Exception) {
+            logger.error("EasyExcel.writeExcelFromTemplate failed: ${ex.message}", ex)
+            throw RuntimeException("Failed to write Excel template", ex)
+        }
+
+        // Return generated Excel file as byte array
+        return outputStream.toByteArray()
+    }
+
+    /**
+     * Write an Excel file without using a template
+     *
+     * @param data       List of data objects to be written into the Excel file
+     * @param clazz      DTO class used for Excel mapping
+     * @param sheetName  Target sheet name (default: Sheet1)
+     *
+     * @return ByteArray Generated Excel file as byte array
+     *                   Returns null if data is empty
+     */
+    fun <T : Any> writeExcel(
+        data: List<T>,
+        clazz: Class<T>,
+        sheetName: String = "Sheet1"
+    ): ByteArray? {
+
+        // Do not generate file if data is empty
+        if (data.isEmpty()) return null
+
+        // Output stream to store generated Excel file in memory
+        val outputStream = ByteArrayOutputStream()
+
+        try {
+            EasyExcel.write(outputStream, clazz)
+                .sheet(sheetName)
+                .doWrite(data)
+        } catch (ex: Exception) {
+            logger.error("EasyExcel.writeExcel failed: ${ex.message}", ex)
+            throw RuntimeException("Failed to write Excel file", ex)
+        }
+
+        // Return generated Excel file as byte array
+        return outputStream.toByteArray()
+    }
+
+    /**
+     * Write Excel file directly to HTTP response using EasyExcel.
+     *
+     * @param data      List of data objects to be written into Excel
+     * @param dataClass Class type of data object (used by EasyExcel for mapping)
+     * @param response  HttpServletResponse to stream Excel file to client
+     * @param sheetName Name of the Excel sheet (default: "Sheet1")
+     * @param fileName  Name of the exported Excel file (default: "export.xlsx")
+     */
+    fun <T : Any> writeExcelToResponse(
+        data: List<T>,
+        dataClass: Class<T>,
+        response: HttpServletResponse,
+        sheetName: String = "Sheet1",
+        fileName: String = "export.xlsx"
+    ) {
+        // Set response content type for Excel (.xlsx)
+        response.contentType =
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+        // Encode filename to support UTF-8 (Vietnamese, special characters, spaces)
+        val encodedFileName =
+            URLEncoder.encode(fileName, StandardCharsets.UTF_8.name())
+                .replace("+", "%20")
+
+        // Set Content-Disposition header to trigger file download
+        response.setHeader(
+            "Content-Disposition",
+            "attachment; filename*=UTF-8''$encodedFileName"
+        )
+
+        try {
+            // Write Excel content directly to HTTP output stream
+            // This streams data from backend to client without loading file into memory
+            EasyExcel.write(response.outputStream, dataClass)
+                .sheet(sheetName)
+                .apply {
+                    createDefaultExcelStyleHandlers().forEach { registerWriteHandler(it as WriteHandler?) }
+                    registerWriteHandler(createFreezeHeaderHandler())
+                }
+                .doWrite(data)
+
+        } catch (ex: Exception) {
+            // Log error for debugging and monitoring
+            logger.error("Failed to export Excel file: ${ex.message}", ex)
+
+            // Reset response to avoid broken file download
+            response.reset()
+            response.status = HttpServletResponse.SC_INTERNAL_SERVER_ERROR
+            response.contentType = "application/json"
+
+            // Optional: return error message to client
+            response.writer.write(
+                """{"message":"Failed to export Excel file"}"""
+            )
+        } finally {
+            // Ensure all data is flushed to client
+            response.outputStream.flush()
+        }
+    }
+
+    /**
+     * Read data from an Excel template
+     *
+     * @param templateStream InputStream of the Excel file
+     * @param clazz          DTO class used for Excel mapping
+     * @param sheetIndex     Index of the sheet to read (default: first sheet)
+     *
+     * @return List<T>       List of parsed data objects
+     */
+    fun <T : Any> readExcelFromTemplate(
+        templateStream: InputStream,
+        clazz: Class<T>,
+        sheetIndex: Int = 0
+    ): List<T> {
+
+        // Result list containing parsed Excel rows
+        val result = mutableListOf<T>()
+
+        try {
+            EasyExcel.read(
+                templateStream,
+                clazz,
+                object : ReadListener<T> {
+
+                    /**
+                     * Called for each row read from Excel
+                     */
+                    override fun invoke(data: T, context: AnalysisContext) {
+                        result.add(data)
+                    }
+
+                    /**
+                     * Called after all rows have been analyzed
+                     */
+                    override fun doAfterAllAnalysed(context: AnalysisContext) {
+                        // No post-processing needed
+                    }
+                }
+            ).sheet(sheetIndex).doRead()
+
+        } catch (ex: Exception) {
+            logger.error("EasyExcel.readExcelFromTemplate failed: ${ex.message}", ex)
+            throw RuntimeException("Failed to read Excel template", ex)
+        }
+
+        // Return parsed data list
+        return result
+    }
+
+    /**
+     * Create common EasyExcel style handlers:
+     * 1. Header + content style (font, alignment, wrap)
+     * 2. Row height strategy
+     * 3. Column set-width strategy
+     */
+    private fun createDefaultExcelStyleHandlers(): List<Any> {
+        // Header style
+        val headerStyle = WriteCellStyle().apply {
+            horizontalAlignment = HorizontalAlignment.CENTER
+            verticalAlignment = VerticalAlignment.CENTER
+            wrapped = true
+            writeFont = WriteFont().apply {
+                fontName = "Times New Roman"
+                fontHeightInPoints = 12
+                bold = true
+            }
+        }
+
+        // Content style
+        val contentStyle = WriteCellStyle().apply {
+            horizontalAlignment = HorizontalAlignment.LEFT
+            verticalAlignment = VerticalAlignment.CENTER
+            wrapped = true
+            writeFont = WriteFont().apply {
+                fontName = "Times New Roman"
+                fontHeightInPoints = 12
+            }
+        }
+
+        val horizontalCellStyleStrategy = HorizontalCellStyleStrategy(headerStyle, contentStyle)
+        val columnWidthStrategy = SimpleColumnWidthStyleStrategy(20)
+
+        return listOf(horizontalCellStyleStrategy, columnWidthStrategy)
+    }
+
+    /**
+     * WriteHandler to freeze the first row
+     */
+    private fun createFreezeHeaderHandler(freezeRows: Int = 1): SheetWriteHandler {
+        return object : SheetWriteHandler {
+            override fun beforeSheetCreate(
+                writeWorkbookHolder: WriteWorkbookHolder?,
+                writeSheetHolder: WriteSheetHolder?
+            ) {
+            }
+
+            override fun afterSheetCreate(
+                writeWorkbookHolder: WriteWorkbookHolder?,
+                writeSheetHolder: WriteSheetHolder?
+            ) {
+                writeSheetHolder?.sheet?.createFreezePane(0, freezeRows)
+            }
+        }
+    }
+
+
+}

@@ -1,5 +1,6 @@
 package vn.vietlife.customerservice.business.appointment.controller
 
+import jakarta.servlet.http.HttpServletResponse
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
@@ -57,4 +58,13 @@ class AppointmentController(
     @GetMapping("/patient-histories")
     fun getAppointmentByPatientId(@RequestParam patientId: UUID, pageable: Pageable) =
         BaseResponse(appointmentService.getAllAppointmentByPatientId(patientId, pageable))
+
+    @GetMapping("/import/template")
+    fun downloadImportTemplate(
+        searchModel: SearchAppointmentRequestDTO,
+        response: HttpServletResponse
+    ) {
+        appointmentService.downloadImportTemplate(searchModel, response)
+    }
+
 }
