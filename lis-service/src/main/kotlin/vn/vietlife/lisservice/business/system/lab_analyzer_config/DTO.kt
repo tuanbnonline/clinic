@@ -1,5 +1,6 @@
 package vn.vietlife.lisservice.business.system.lab_analyzer_config
 
+import vn.vietlife.core.constant.lis.LisTypeConnect
 import java.util.*
 
 data class LabAnalyzerConfigResult(
@@ -7,7 +8,7 @@ data class LabAnalyzerConfigResult(
     var labAnalyzerId: UUID? = null,
     var labAnalyzerLisCode: String? = null,
     var method: String? = null,
-    var typeConnect: String? = null,
+    var typeConnect: LisTypeConnect? = null,
     var port: String? = null,
     var dataBit: Int? = null,
     var stopBit: String? = null,
@@ -22,6 +23,8 @@ class CreationLabAnalyzerConfigParam
 
 
 class UpdateLabAnalyzerConfigParam(
+    val typeConnect: LisTypeConnect,
+    val ip:String?,
     val port: String?,
     val dataBit: Int?,
     val parity: String?,

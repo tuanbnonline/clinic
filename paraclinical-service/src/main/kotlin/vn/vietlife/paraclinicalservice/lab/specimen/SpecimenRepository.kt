@@ -10,7 +10,6 @@ import java.util.*
 interface SpecimenRepository : JpaRepository<Specimen, UUID> {
     fun findBySid(sid: String): Optional<Specimen>
 
-
     fun findByRegisterOrderId(registerOrderId: UUID): Optional<Specimen>
 
     @Query(

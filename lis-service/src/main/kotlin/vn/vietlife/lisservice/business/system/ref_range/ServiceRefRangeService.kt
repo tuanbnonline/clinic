@@ -1,9 +1,9 @@
 package vn.vietlife.lisservice.business.system.ref_range
 
 import org.springframework.stereotype.Service
-import vn.vietlife.lisservice.business.lis.test_result.Gender
-import vn.vietlife.lisservice.business.system.entity.ReferenceRangeValue
-import vn.vietlife.lisservice.business.system.entity.ServiceRefRange
+import vn.vietlife.lisservice.business.lab_analyzer.Gender
+import vn.vietlife.lisservice.business.entity.ReferenceRangeValue
+import vn.vietlife.lisservice.business.entity.ServiceRefRange
 import vn.vietlife.core.constant.lis.LisAbnormalFlag
 import vn.vietlife.core.constant.lis.LisTypeData
 import vn.vietlife.utils.exception.ValidationException
@@ -29,12 +29,15 @@ class ServiceRefRangeService(
         return serviceParameters?.mapNotNull {
             val ref = serviceRefRangeMap["${it.serviceId}${it.parameterId}"] ?: return@mapNotNull null
 
-            val abnormalFlag = it.value?.let { value ->
+            val abnormalFlag = it.value?.let { rawValue ->
                 when {
-                    ref.typeData != LisTypeData.NUMERIC -> if (value == ref.generateValue) LisAbnormalFlag.NORMAL else LisAbnormalFlag.HIGH
-                    ref.typeData == LisTypeData.NUMERIC && value.toFloatOrNull() != null -> getRefRange(
-                        ref, sex, age
-                    ).getFlag(value.toFloat())
+                    ref.typeData != LisTypeData.NUMERIC -> if (rawValue == ref.generateValue) LisAbnormalFlag.NORMAL else LisAbnormalFlag.HIGH
+                    ref.typeData == LisTypeData.NUMERIC -> {
+                        val value = parseValue(rawValue) ?: return@let null
+                        getRefRange(
+                            ref, sex, age
+                        ).getFlag(value)
+                    }
                     else -> null
                 }
             }
@@ -52,6 +55,13 @@ class ServiceRefRangeService(
         } ?: emptyList()
 
     }
+
+    fun parseValue(raw: String): Float? {
+        val regex = Regex("""([<>]=?)?\s*([\d.]+)""")
+        val match = regex.find(raw) ?: return null
+        return match.groupValues[2].toFloatOrNull()
+    }
+
 
     fun findAllDisplayNameTypeData(): List<Map<String, String>> {
         return LisTypeData.entries.map { entry ->
