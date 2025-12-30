@@ -1,6 +1,7 @@
 package vn.vietlife.adminservice.business.auth.entity
 
 import com.fasterxml.jackson.annotation.JsonIgnore
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import com.fasterxml.jackson.databind.JsonNode
 import io.hypersistence.utils.hibernate.type.json.JsonBinaryType
 import jakarta.persistence.*
@@ -11,11 +12,17 @@ import vn.vietlife.core.config.enum.ResourcePolicyOperatorEnumType
 import vn.vietlife.core.constant.admin.ResourcePolicyOperandSource
 import vn.vietlife.core.constant.admin.ResourcePolicyOperandType
 import vn.vietlife.core.constant.admin.ResourcePolicyOperator
-import vn.vietlife.core.payload.AbacResourcePolicyRule
 import vn.vietlife.utils.audit.BaseEntity
-import java.time.LocalDateTime
 import java.util.*
 
+@JsonIgnoreProperties(
+    value = [
+        "createdAt",
+        "createdBy",
+        "lastUpdatedAt",
+        "lastUpdatedBy"
+    ]
+)
 @Entity
 @Table(schema = "system", name = "sys_resource_policy_rule")
 class ResourcePolicyRule(
@@ -37,6 +44,8 @@ class ResourcePolicyRule(
     @Column(columnDefinition = "system.resource_policy_operand_type")
     var rightOperandType: ResourcePolicyOperandType? = null,
 
+    var rightOperandEnumGroup: String? = null,
+
     @Type(JsonBinaryType::class)
     @Column(columnDefinition = "jsonb")
     var rightOperandValue: JsonNode? = null,
@@ -47,23 +56,4 @@ class ResourcePolicyRule(
     var isActive: Boolean? = true,
     @JsonIgnore
     var isDeleted: Boolean? = false,
-    @JsonIgnore
-    override var createdAt: LocalDateTime? = null,
-    @JsonIgnore
-    override var createdBy: UUID? = null,
-    @JsonIgnore
-    override var lastUpdatedAt: LocalDateTime? = null,
-    @JsonIgnore
-    override var lastUpdatedBy: UUID? = null,
-) : BaseEntity() {
-    fun toAbacResourcePolicyRule(rule: ResourcePolicyRule) = AbacResourcePolicyRule(
-        rule.id,
-        rule.leftOperandSource,
-        rule.leftOperandAttribute,
-        rule.operator,
-        rule.rightOperandType,
-        rule.rightOperandValue,
-        rule.groupOrder,
-        rule.ruleOrder,
-    )
-}
+) : BaseEntity()
