@@ -1,10 +1,6 @@
 package vn.vietlife.reportservice.paraclinical.service
 
-import net.sf.jasperreports.engine.JREmptyDataSource
-import net.sf.jasperreports.engine.JasperCompileManager
-import net.sf.jasperreports.engine.JasperExportManager
-import net.sf.jasperreports.engine.JasperFillManager
-import net.sf.jasperreports.engine.JasperPrint
+import net.sf.jasperreports.engine.*
 import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource
 import org.modelmapper.ModelMapper
 import org.springframework.beans.factory.annotation.Value
@@ -15,6 +11,7 @@ import vn.vietlife.core.constant.paraclinical.DoiTuongXNSoiTrucTiep
 import vn.vietlife.core.constant.paraclinical.DoiTuongXNViSinhVat
 import vn.vietlife.reportservice.form.payload.toPdfResponse
 import vn.vietlife.reportservice.form.service.CategoryReportService
+import vn.vietlife.reportservice.paraclinical.dto.serviceresult.LabResultHeaderProjection
 import vn.vietlife.reportservice.paraclinical.repository.LabJdbcClient
 import vn.vietlife.reportservice.utils.CodeGenerator
 import vn.vietlife.utils.RequestUtils
@@ -23,7 +20,7 @@ import vn.vietlife.utils.exception.OperationException
 import vn.vietlife.utils.mapper.toMapParams
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
-import java.util.UUID
+import java.util.*
 
 @Service
 class LabTestResultReportService(
@@ -38,7 +35,7 @@ class LabTestResultReportService(
         val DIRECTORY_PATH = "/jasper-templates/service-result/lab"
     }
 
-    fun exportPdfTestResultByResultHeaderId(resultHeaderId: UUID): ResponseEntity<ByteArray> {
+    fun buildTestResultByResultHeaderId(resultHeaderId: UUID): Pair<JasperPrint, LabResultHeaderProjection> {
         val resultHeaderPrint = labJdbcClient.findPrintResultHeaderByResultHeaderId(resultHeaderId).orElseThrow {
             NotFoundException("resultHeaderFound", "No results header found with id $resultHeaderId")
         }
@@ -73,10 +70,48 @@ class LabTestResultReportService(
             ServiceGroupCode.XNVS -> getMicrobiologyTestResult(resultHeaderId, resultHeaderParams)
             else -> throw OperationException("serviceGroupCode.notSupport", "Dịch vụ không hổ trợ phiếu kết quả.")
         }
+        return jasperPrint to resultHeaderPrint
+    }
+
+    fun exportPdfTestResultByResultHeaderId(resultHeaderId: UUID): ResponseEntity<ByteArray> {
+        val (jasperPrint, resultHeaderPrint) = buildTestResultByResultHeaderId(resultHeaderId)
+
         var fileName = resultHeaderPrint.patientFullNameUnaccent?.replace(" ", "-")
         fileName = "${fileName}-${resultHeaderPrint.patientDateOfBirth?.year}-${resultHeaderPrint.sid}.pdf"
         return JasperExportManager.exportReportToPdf(jasperPrint).toPdfResponse(fileName)
     }
+
+    fun exportPdfRoutineTestResultByRegisterId(registerId: UUID): ResponseEntity<ByteArray> {
+        val resultHeaderIds = labJdbcClient.getAllResultHeaderByRegisterId(registerId)
+        return exportPdfTestResultByResultHeaderIds(resultHeaderIds)
+    }
+
+    fun exportPdfTestResultByResultHeaderIds(resultHeaderIds: List<UUID>): ResponseEntity<ByteArray> {
+        var mergedPrint: JasperPrint? = null
+
+        resultHeaderIds.forEach { resultHeaderId ->
+            val (print, header) =
+                buildTestResultByResultHeaderId(resultHeaderId)
+
+            if (mergedPrint == null) {
+                mergedPrint = print
+            } else {
+                mergedPrint!!.pages.addAll(print.pages)
+            }
+        }
+
+        if (mergedPrint == null) {
+            throw OperationException(
+                "report.empty",
+                "Không có dữ liệu để xuất báo cáo"
+            )
+        }
+
+        return JasperExportManager
+            .exportReportToPdf(mergedPrint)
+            .toPdfResponse("ketquaxetnghiem.pdf")
+    }
+
 
     //THUONG QUY
     fun getRoutineTestResult(
@@ -84,6 +119,7 @@ class LabTestResultReportService(
         resultHeaderParams: MutableMap<String, Any?>,
         serviceGroupCode: ServiceGroupCode
     ): JasperPrint {
+
 
         val serviceGroupCodes = listOf(
             ServiceGroupCode.XNHH,
@@ -96,9 +132,8 @@ class LabTestResultReportService(
             in serviceGroupCodes -> "phieu_kq_xn_routine.jrxml"
             else -> throw OperationException("serviceGroupCode.notSupport", "Dịch vụ không hổ trợ phiếu kết quả.")
         }
-        val jasperTemplate =
-            this::class.java.getResourceAsStream("$DIRECTORY_PATH/$jrxmlFileName")
-        val jasperReport = JasperCompileManager.compileReport(jasperTemplate)
+
+        val jasperReport = getJasperReport(jrxmlFileName)
 
         val detail = labJdbcClient.findAllRoutineServiceTestResultAllByResultHeaderId(resultHeaderId)
             .map { it.toMapParams(false) }
@@ -112,9 +147,7 @@ class LabTestResultReportService(
         resultHeaderParams.putAll(
             labJdbcClient.findAllTBHServiceTestResultAllByResultHeaderId(resultHeaderId)
         )
-        val jasperTemplate =
-            this::class.java.getResourceAsStream("$DIRECTORY_PATH/phieu_kq_xn_tbh.jrxml")
-        val jasperReport = JasperCompileManager.compileReport(jasperTemplate)
+        val jasperReport = getJasperReport("phieu_kq_xn_tbh.jrxml")
         return JasperFillManager.fillReport(jasperReport, resultHeaderParams, JREmptyDataSource())
     }
 
@@ -123,9 +156,7 @@ class LabTestResultReportService(
         resultHeaderParams.putAll(
             labJdbcClient.findAllGPBServiceTestResultAllByResultHeaderId(resultHeaderId)
         )
-        val jasperTemplate =
-            this::class.java.getResourceAsStream("$DIRECTORY_PATH/phieu_kq_xn_gpb.jrxml")
-        val jasperReport = JasperCompileManager.compileReport(jasperTemplate)
+        val jasperReport = getJasperReport("phieu_kq_xn_gpb.jrxml")
         return JasperFillManager.fillReport(jasperReport, resultHeaderParams, JREmptyDataSource())
     }
 
@@ -157,9 +188,7 @@ class LabTestResultReportService(
 
         val antibiograms = labJdbcClient.findAllAntibiogramServiceTestResultAllByResultHeaderId(resultHeaderId)
         resultHeaderParams["KHANG_SINH_DO_DETAIL"] = JRBeanCollectionDataSource(antibiograms)
-        val jasperTemplate =
-            this::class.java.getResourceAsStream("$DIRECTORY_PATH/phieu_kq_xn_vs.jrxml")
-        val jasperReport = JasperCompileManager.compileReport(jasperTemplate)
+        val jasperReport = getJasperReport("phieu_kq_xn_vs.jrxml")
         return JasperFillManager.fillReport(jasperReport, resultHeaderParams, JREmptyDataSource())
     }
 
@@ -167,4 +196,22 @@ class LabTestResultReportService(
     private fun getEmployee(): MutableMap<String, Any?> {
         return categoryReportService.findEmployeeById()
     }
+
+    private val reportCache = mutableMapOf<String, JasperReport>()
+
+    private fun getJasperReport(fileName: String): JasperReport {
+        return reportCache.getOrPut(fileName) {
+            val stream = javaClass.getResourceAsStream("$DIRECTORY_PATH/$fileName")
+                ?: throw IllegalStateException("JRXML not found: $fileName")
+            JasperCompileManager.compileReport(stream)
+        }
+    }
+
+
+    private fun buildFileName(header: LabResultHeaderProjection): String {
+        val name = header.patientFullNameUnaccent?.replace(" ", "-")
+        return "$name-${header.patientDateOfBirth?.year}-${header.sid}.pdf"
+    }
+
+
 }

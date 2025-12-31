@@ -298,4 +298,20 @@ class LabJdbcClient(val jdbcClient: JdbcClient) {
         return jdbcClient.sql(sql).param(resultHeaderId)
             .query().listOfRows()
     }
+
+    fun getAllResultHeaderByRegisterId(registerId: UUID): List<UUID> {
+        return jdbcClient.sql(
+            """
+        SELECT h.id
+        FROM hms.register r
+            JOIN hms.register_order ro on r.id = ro.register_id and ro.is_deleted = false and ro.is_active = true
+            JOIN hms.service_result_header h on ro.id = h.register_order_id and h.is_deleted = false and h.is_active = true
+        WHERE r.id = ?
+        """
+        )
+            .param(registerId)
+            .query(UUID::class.java)
+            .list()
+    }
+
 }

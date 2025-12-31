@@ -151,7 +151,10 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
             rs.user_service as userService,
             emp.full_name as userServiceName,
             rs.additional_fee as additionalFee,
-            rs.is_film as isFilm
+            rs.is_film as isFilm,
+            rs.dept_type as deptType,
+            deptType.name as deptTypeName
+            
         from hms.register_service rs
         left join system.sys_category priceType on rs.type_price_id = priceType.id and priceType.is_deleted = false
         left join system.sys_category serviceType on serviceType.id = rs.service_type_id and serviceType.is_deleted = false
@@ -160,6 +163,7 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
         left join system.sys_department dept on rs.dept_service = dept.id and dept.is_deleted = false
         left join system.sys_employee emp on rs.user_service = emp.id and emp.is_deleted = false
         left join hms.exam ex on ex.id = rs.exam_id and ex.is_deleted = false
+        left join system.sys_category deptType on deptType.id = rs.dept_type and deptType.is_deleted = false
         where rs.register_id = :registerId
         and rs.is_deleted = false
         and rs.source = cast(:#{#registerServiceSource?.name} as hms.register_service_source)
@@ -197,6 +201,7 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
     )
     fun findAllWaitingPatientService(
         serviceIds: List<UUID>,
+        deptType: UUID? = null,
         localDateNow: LocalDate = LocalDate.now(),
         pendingExecutionStatus: RegisterServiceStatus = RegisterServiceStatus.PENDING_EXECUTION,
         siteId: UUID? = null,

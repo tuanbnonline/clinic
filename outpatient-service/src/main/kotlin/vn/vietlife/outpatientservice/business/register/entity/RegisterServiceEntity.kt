@@ -79,6 +79,7 @@ class RegisterServiceEntity(
     @Type(RegisterServiceSourceEnumType::class)
     @Column(columnDefinition = "hms.register_service_source")
     var source: RegisterServiceSource? = null,
+    var deptType: UUID? = null,
 ) : BaseEntity(), HasSiteIdEntity {
     constructor(
         register: RegisterEntity,

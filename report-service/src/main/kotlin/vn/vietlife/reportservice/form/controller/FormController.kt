@@ -26,6 +26,11 @@ class FormController(
         examinationReportService.specialistExaminationResult(examNumber)
             .toPdfResponse("Kết quả khám chuyên khoa $examNumber")
 
+    @PostMapping("specialist-examination-result/register/{registerId}")
+    fun exportSpecialistExaminationResultByRegisterCode(@PathVariable registerId: UUID) =
+        examinationReportService.specialistExaminationResultByRegisterId(registerId)
+            .toPdfResponse("Kết quả khám chuyên khoa $registerId")
+
     @PostMapping("examination-result/{examNumber}")
     fun exportExaminationResult(@PathVariable examNumber: String) =
         examinationReportService.examinationResult(examNumber)

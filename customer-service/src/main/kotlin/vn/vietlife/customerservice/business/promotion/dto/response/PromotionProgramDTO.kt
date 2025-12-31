@@ -24,7 +24,8 @@ data class PromotionProgramDTO(
     var budget: BigDecimal? = null,
     var description: String? = null,
     var isActive: Boolean? = true,
-    var isDeleted: Boolean? = false
+    var isDeleted: Boolean? = false,
+    var hasCloseMember: Boolean? = false
 ) : Serializable {
     constructor(e: PromotionProgram) : this(
         e.id,

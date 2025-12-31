@@ -79,4 +79,15 @@ interface ServiceResultRepository : JpaRepository<PrintReportEntity, UUID> {
     """, nativeQuery = true
     )
     fun getServiceResultRadiology(resultRadiologyId: UUID): ServiceResultRadiologyProjection
+
+    @Query(
+        """
+        select rs.id
+        from hms.register_service rs             
+        where rs.register_id = :registerId 
+        and rs.is_deleted = false 
+        and rs.is_active = true
+    """, nativeQuery = true
+    )
+    fun getFunctionTestIdByRegisterId(registerId: UUID): List<UUID>
 }
