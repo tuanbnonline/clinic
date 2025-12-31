@@ -1,4 +1,4 @@
-package vn.vietlife.paraclinicalservice.lab.lab_lis
+package vn.vietlife.paraclinicalservice.lab.lab2lis
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import org.slf4j.Logger

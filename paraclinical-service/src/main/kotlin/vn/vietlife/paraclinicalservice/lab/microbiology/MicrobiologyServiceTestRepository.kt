@@ -13,12 +13,85 @@ import java.util.*
 interface MicrobiologyServiceTestResultRepository<T : AbstractServiceTestResult> : JpaRepository<T, UUID> {
     fun findAllByResultHeaderId(resultHeaderId: UUID): List<T>
     fun findAllByResultHeaderIdIn(resultHeaderIds: List<UUID>): List<T>
+    fun findByResultHeaderId(
+        resultHeaderId: UUID,
+    ): Optional<T>
+
     fun findByResultHeaderIdAndServiceId(
         resultHeaderId: UUID,
         serviceId: UUID
     ): Optional<T>
 }
 
+@Repository
+interface MicroscopyStainServiceTestResultRepository :
+    MicrobiologyServiceTestResultRepository<MicroscopyStainServiceTestResult> {
+    @Modifying
+    @Query(
+        """
+        UPDATE MicroscopyStainServiceTestResult SET isDeleted = TRUE
+        WHERE resultHeaderId IN :resultHeaderIds
+    """
+    )
+    fun softDeleteAllByResultHeaderIdIn(resultHeaderIds: List<UUID>)
+}
+
+@Repository
+interface MicrobiologyTestMethodRepository : JpaRepository<MicrobiologyTestMethod, UUID> {
+    fun findAllByMicroStainId(
+        microStainId: UUID
+    ): List<MicrobiologyTestMethod>
+
+    @Modifying
+    @Query("UPDATE MicrobiologyTestMethod SET isDeleted = TRUE WHERE microStainId=:microStainId")
+    fun softDeleteAllByMicroStainId(microStainId: UUID)
+
+    @Modifying
+    @Query("UPDATE MicrobiologyTestMethod SET isDeleted = TRUE WHERE microStainId IN :microStainIds")
+    fun softDeleteAllByMicroscopyStainIdIn(microStainIds: List<UUID>)
+}
+
+@Repository
+interface MicroBiochemicalServiceTestResultRepository :
+    MicrobiologyServiceTestResultRepository<MicroBiochemicalServiceTestResult> {
+    @Modifying
+    @Query(
+        """
+        UPDATE MicroBiochemicalServiceTestResult SET isDeleted = TRUE
+        WHERE resultHeaderId IN :resultHeaderIds
+    """
+    )
+    fun softDeleteAllByResultHeaderIdIn(resultHeaderIds: List<UUID>)
+}
+
+@Repository
+interface MicroBiochemicalServiceTestResultDetailRepository :
+    JpaRepository<MicroBiochemicalServiceTestResultDetail, UUID> {
+    fun findAllByMicroBiochemicalId(
+        microBiochemicalId: UUID
+    ): List<MicroBiochemicalServiceTestResultDetail>
+
+
+    @Modifying
+    @Query("UPDATE MicroBiochemicalServiceTestResultDetail SET isDeleted = TRUE WHERE microBiochemicalId IN :microBiochemicalIds")
+    fun softDeleteAllByMicroBiochemicalIdIn(microBiochemicalIds: List<UUID>)
+}
+
+// Vi SInh Vat quan sat
+@Repository
+interface MicroObservationServiceTestResultRepository :
+    MicrobiologyServiceTestResultRepository<MicroObservationServiceTestResult> {
+    @Modifying
+    @Query(
+        """
+        UPDATE MicroObservationServiceTestResult SET isDeleted = TRUE
+        WHERE resultHeaderId IN :resultHeaderIds
+    """
+    )
+    fun softDeleteAllByResultHeaderIdIn(resultHeaderIds: List<UUID>)
+}
+
+//Khang Sinh Do
 @Repository
 interface AntibiogramServiceTestResultRepository :
     MicrobiologyServiceTestResultRepository<AntibiogramServiceTestResult> {
@@ -32,59 +105,15 @@ interface AntibiogramServiceTestResultRepository :
     fun softDeleteAllByResultHeaderIdIn(resultHeaderIds: List<UUID>)
 }
 
-@Repository
-interface AntibiogramServiceTestResultDetailRepository : JpaRepository<AntibiogramServiceTestResultDetail, UUID> {
-    fun findAllByAntibiogramId(
-        antibiogramId: UUID
-    ): List<AntibiogramServiceTestResultDetail>
+//@Repository
+//interface AntibiogramServiceTestResultDetailRepository :
+//    JpaRepository<AntibiogramServiceTestResultDetail, UUID> {
+//    fun findAllByAntibiogramId(
+//        antibiogramId: UUID
+//    ): List<AntibiogramServiceTestResultDetail>
+//
+//    @Modifying
+//    @Query("UPDATE AntibiogramServiceTestResultDetail SET isDeleted = TRUE WHERE antibiogramId IN :antibiogramIds")
+//    fun softDeleteAllByAntibiogramIdIn(antibiogramIds: List<UUID>)
+//}
 
-    @Modifying
-    @Query("UPDATE AntibiogramServiceTestResultDetail SET isDeleted = TRUE WHERE antibiogramId=:antibiogramId")
-    fun softDeleteAllByAntibiogramId(antibiogramId: UUID)
-
-    @Modifying
-    @Query("UPDATE AntibiogramServiceTestResultDetail SET isDeleted = TRUE WHERE antibiogramId IN :antibiogramIds")
-    fun softDeleteAllByAntibiogramIdIn(antibiogramIds: List<UUID>)
-}
-
-@Repository
-interface CultivationServiceTestResultRepository :
-    MicrobiologyServiceTestResultRepository<CultivationServiceTestResult> {
-    @Modifying
-    @Query(
-        """
-        UPDATE CultivationServiceTestResult SET isDeleted = TRUE
-        WHERE resultHeaderId IN :resultHeaderIds
-    """
-    )
-    fun softDeleteAllByResultHeaderIdIn(resultHeaderIds: List<UUID>)
-}
-
-@Repository
-interface CultivationServiceTestResultDetailRepository : JpaRepository<CultivationServiceTestResultDetail, UUID> {
-    fun findAllByCultivationId(
-        cultivationId: UUID
-    ): List<CultivationServiceTestResultDetail>
-
-    @Modifying
-    @Query("UPDATE CultivationServiceTestResultDetail SET isDeleted = TRUE WHERE cultivationId=:cultivationId")
-    fun softDeleteAllByCultivationId(cultivationId: UUID)
-
-    @Modifying
-    @Query("UPDATE CultivationServiceTestResultDetail SET isDeleted = TRUE WHERE cultivationId IN :cultivationIds")
-    fun softDeleteAllByCultivationIdIn(cultivationIds: List<UUID>)
-}
-
-
-@Repository
-interface MicroObservationServiceTestResultRepository :
-    MicrobiologyServiceTestResultRepository<MicroObservationServiceTestResult> {
-    @Modifying
-    @Query(
-        """
-        UPDATE MicroObservationServiceTestResult SET isDeleted = TRUE
-        WHERE resultHeaderId IN :resultHeaderIds
-    """
-    )
-    fun softDeleteAllByResultHeaderIdIn(resultHeaderIds: List<UUID>)
-}

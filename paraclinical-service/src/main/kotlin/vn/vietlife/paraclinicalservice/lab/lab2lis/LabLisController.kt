@@ -1,4 +1,4 @@
-package vn.vietlife.paraclinicalservice.lab.lab_lis
+package vn.vietlife.paraclinicalservice.lab.lab2lis
 
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.web.bind.annotation.PostMapping

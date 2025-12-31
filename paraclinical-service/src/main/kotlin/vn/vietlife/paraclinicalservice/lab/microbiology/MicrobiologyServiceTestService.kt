@@ -6,10 +6,10 @@ import org.springframework.context.event.EventListener
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
-import vn.vietlife.core.constant.file.ObjectType
-import vn.vietlife.core.constant.outpatient.CultivationStatus
 import vn.vietlife.core.constant.outpatient.ServiceResultTestStatus
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
+import vn.vietlife.core.constant.paraclinical.DoiTuongXNSoiTrucTiep
+import vn.vietlife.core.constant.paraclinical.DoiTuongXNViSinhVat
 import vn.vietlife.paraclinicalservice.business.entity.ServiceResultHeader
 import vn.vietlife.paraclinicalservice.business.service.LabServiceResultHeaderService
 import vn.vietlife.paraclinicalservice.business.shared.AttachmentService
@@ -20,17 +20,19 @@ import vn.vietlife.paraclinicalservice.lab.event.MicrobiologyPrescribedServiceEv
 import vn.vietlife.paraclinicalservice.lab.shared.AbstractServiceTestResultService
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
 import vn.vietlife.utils.RequestUtils
+import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.exception.OperationException
 import vn.vietlife.utils.feign.common.OutpatientClient
 import java.util.*
 
 @Service
 class MicrobiologyServiceTestService(
+    val microscopyStainServiceTestResultRepository: MicroscopyStainServiceTestResultRepository,
+    val microbiologyTestMethodRepository: MicrobiologyTestMethodRepository,
+    val microBiochemicalServiceTestResultRepository: MicroBiochemicalServiceTestResultRepository,
+    val microBiochemicalServiceTestResultDetailRepository: MicroBiochemicalServiceTestResultDetailRepository,
     val microObservationServiceTestResultRepository: MicroObservationServiceTestResultRepository,
-    val cultivationServiceTestResultRepository: CultivationServiceTestResultRepository,
-    val cultivationServiceTestResultDetailRepository: CultivationServiceTestResultDetailRepository,
     val antibiogramServiceTestResultRepository: AntibiogramServiceTestResultRepository,
-    val antibiogramServiceTestResultDetailRepository: AntibiogramServiceTestResultDetailRepository,
     eventPublisher: ApplicationEventPublisher,
     specimenService: SpecimenService,
     labServiceResultHeaderService: LabServiceResultHeaderService,
@@ -52,90 +54,143 @@ class MicrobiologyServiceTestService(
         val prescribedServices = event.prescribedServices
         prescribedServices.forEach {
             val resultHeaderId = it.resultHeaderId
-            val microObservation =
-                modelMapper.map(it, MicroObservationServiceTestResult::class.java).apply {
+            val microscopyStain =
+                modelMapper.map(it, MicroscopyStainServiceTestResult::class.java).apply {
                     this.resultHeaderId = resultHeaderId
                     status = ServiceResultTestStatus.DRAFT
                 }
-            microObservationServiceTestResultRepository.save(microObservation)
+            microscopyStainServiceTestResultRepository.save(microscopyStain)
 
-            val cultivation = modelMapper.map(it, CultivationServiceTestResult::class.java).apply {
-                this.resultHeaderId = resultHeaderId
-                status = ServiceResultTestStatus.DRAFT
-            }
-            cultivationServiceTestResultRepository.save(cultivation)
+            microbiologyTestMethodRepository.saveAll(
+                listOf(
+                    MicrobiologyTestMethod().apply {
+                        microStainId = microscopyStain.id
+                        objectId = DoiTuongXNSoiTrucTiep.VI_KHUAN_AI_KHI
+                    },
+                    MicrobiologyTestMethod().apply {
+                        microStainId = microscopyStain.id
+                        objectId = DoiTuongXNSoiTrucTiep.VI_KHUAN_KI_KHI
+                    },
+                    MicrobiologyTestMethod().apply {
+                        microStainId = microscopyStain.id
+                        objectId = DoiTuongXNSoiTrucTiep.NAM
+                    })
+            )
 
-            val antibiogram = modelMapper.map(it, AntibiogramServiceTestResult::class.java).apply {
-                this.resultHeaderId = resultHeaderId
-                status = ServiceResultTestStatus.DRAFT
-            }
-            antibiogramServiceTestResultRepository.save(antibiogram)
+            val microBiochemical =
+                modelMapper.map(it, MicroBiochemicalServiceTestResult::class.java).apply {
+                    this.resultHeaderId = resultHeaderId
+                    status = ServiceResultTestStatus.DRAFT
+                }
+            microBiochemicalServiceTestResultRepository.save(microBiochemical)
+
+            microBiochemicalServiceTestResultDetailRepository.saveAll(
+                listOf(
+                    MicroBiochemicalServiceTestResultDetail().apply {
+                        microBiochemicalId = microBiochemical.id
+                        objectId = DoiTuongXNViSinhVat._1
+                    },
+                    MicroBiochemicalServiceTestResultDetail().apply {
+                        microBiochemicalId = microBiochemical.id
+                        objectId = DoiTuongXNViSinhVat._2
+                    }
+                )
+            )
+
+
+//            val cultivation = modelMapper.map(it, CultivationServiceTestResult::class.java).apply {
+//                this.resultHeaderId = resultHeaderId
+//                status = ServiceResultTestStatus.DRAFT
+//            }
+//            cultivationServiceTestResultRepository.save(cultivation)
+//
+//            val antibiogram = modelMapper.map(it, AntibiogramServiceTestResult::class.java).apply {
+//                this.resultHeaderId = resultHeaderId
+//                status = ServiceResultTestStatus.DRAFT
+//            }
+//            antibiogramServiceTestResultRepository.save(antibiogram)
         }
     }
 
     @EventListener
     fun onMicrobiologyPrescribedServiceDeletedEvent(event: MicrobiologyPrescribedServiceDeletedEvent) {
         val resultHeaderIds = event.prescribedServices.map { it.resultHeaderId!! }
+        microscopyStainServiceTestResultRepository.findAllByResultHeaderIdIn(resultHeaderIds).map { it.id!! }
+            .takeIf { it.isNotEmpty() }
+            ?.let {
+                microbiologyTestMethodRepository.softDeleteAllByMicroscopyStainIdIn(it)
+                microscopyStainServiceTestResultRepository.softDeleteAllByResultHeaderIdIn(resultHeaderIds)
+            }
+
+
+        microBiochemicalServiceTestResultRepository.findAllByResultHeaderIdIn(resultHeaderIds).map { it.id!! }
+            .takeIf { it.isNotEmpty() }
+            ?.let {
+                microBiochemicalServiceTestResultDetailRepository.softDeleteAllByMicroBiochemicalIdIn(it)
+                microBiochemicalServiceTestResultRepository.softDeleteAllByResultHeaderIdIn(resultHeaderIds)
+            }
+
         microObservationServiceTestResultRepository.softDeleteAllByResultHeaderIdIn(resultHeaderIds)
-
-        val cultivationIds =
-            cultivationServiceTestResultRepository.findAllByResultHeaderIdIn(resultHeaderIds).map { it.id!! }
-        cultivationServiceTestResultDetailRepository.softDeleteAllByCultivationIdIn(cultivationIds)
-        cultivationServiceTestResultRepository.softDeleteAllByResultHeaderIdIn(resultHeaderIds)
-
-        val antibiogramIds =
-            antibiogramServiceTestResultRepository.findAllByResultHeaderIdIn(resultHeaderIds).map { it.id!! }
-        antibiogramServiceTestResultDetailRepository.softDeleteAllByAntibiogramIdIn(antibiogramIds)
         antibiogramServiceTestResultRepository.softDeleteAllByResultHeaderIdIn(resultHeaderIds)
 
         labServiceResultHeaderService.softDeleteAllByResultHeaderIdIn(resultHeaderIds)
+    }
+
+    fun getMicroscopyStainByResultHeaderId(resultHeaderId: UUID): MicroscopyStainServiceTestResult {
+        return microscopyStainServiceTestResultRepository.findByResultHeaderId(resultHeaderId).orElseThrow {
+            NotFoundException("microscopyStain.notFound", "Không tìm thấy kết quả soi tươi.")
+        }
+    }
+
+    fun getMicroBiochemicalStainByResultHeaderId(resultHeaderId: UUID): MicroBiochemicalServiceTestResult {
+        return microBiochemicalServiceTestResultRepository.findByResultHeaderId(resultHeaderId).orElseThrow {
+            NotFoundException("microBiochemical.notFound", "Không tìm thấy các tính chất vi sinh vật.")
+        }
+    }
+
+    fun getAllMicroObservationByResultHeaderId(resultHeaderId: UUID): List<MicroObservationServiceTestResult> {
+        return microObservationServiceTestResultRepository.findAllByResultHeaderId(resultHeaderId)
+    }
+
+    fun getAntibiogramByResultHeaderId(resultHeaderId: UUID): List<AntibiogramServiceTestResult> {
+        return antibiogramServiceTestResultRepository.findAllByResultHeaderId(resultHeaderId)
     }
 
 
     fun findDetailByResultHeaderIdAndServiceId(
         resultHeaderId: UUID, serviceId: UUID
     ): MicrobiologyServiceTestResultResponse {
-
         val resultHeaderDTO = getResultHeader(resultHeaderId)
         val dto = modelMapper.map(resultHeaderDTO, MicrobiologyServiceTestResultResponse::class.java)
+        val microscopyStain = getMicroscopyStainByResultHeaderId(resultHeaderId)
+        dto.microscopyStain = modelMapper.map(microscopyStain, MicroscopyStain::class.java)
+        dto.microscopyStain!!.microTestMethods =
+            microbiologyTestMethodRepository.findAllByMicroStainId(microscopyStain.id!!).map {
+                modelMapper.map(it, MicroTestMethod::class.java).apply {
+                    objectName = it.objectId?.label
+                }
+            }
 
-        microObservationServiceTestResultRepository.findByResultHeaderIdAndServiceId(
-            resultHeaderId, serviceId
-        ).ifPresent {
-            dto.microObservation = modelMapper.map(it, MicroObservation::class.java)
-            dto.microObservation?.attachments =
-                attachmentService.getAllAttachmentByObjectIdAndObjectType(it.id!!, ObjectType.MICRO_OBSERVATION)
+        val microBiochemical = getMicroBiochemicalStainByResultHeaderId(resultHeaderId)
+        dto.microBiochemical = modelMapper.map(microBiochemical, MicroBiochemical::class.java)
+        dto.microBiochemical!!.details =
+            microBiochemicalServiceTestResultDetailRepository.findAllByMicroBiochemicalId(microBiochemical.id!!).map {
+                modelMapper.map(it, MicroBiochemicalDetail::class.java).apply {
+                    objectName = it.objectId?.label
+                }
+            }
+
+        dto.microObservations = getAllMicroObservationByResultHeaderId(resultHeaderId).map {
+            modelMapper.map(
+                it,
+                MicroObservation::class.java
+            )
         }
-
-        //ANTIBIOGRAM,CULTIVATION,MICRO_OBSERVATION
-        cultivationServiceTestResultRepository.findByResultHeaderIdAndServiceId(
-            resultHeaderId, serviceId
-        ).ifPresent { cultivation ->
-            dto.cultivation = modelMapper.map(cultivation, Cultivation::class.java)
-            if (dto.cultivation?.cultivationStatus == CultivationStatus.NO_GROWTH)
-                dto.cultivation?.noGrowthDuration = 48 //Không mọc sau 48h - mac dinh 48h
-            dto.cultivation?.details =
-                cultivationServiceTestResultDetailRepository.findAllByCultivationId(cultivation.id!!)
-                    .map { detail ->
-                        modelMapper.map(detail, CultivationDetail::class.java)
-                    }
-        }
-
-        antibiogramServiceTestResultRepository.findByResultHeaderIdAndServiceId(
-            resultHeaderId, serviceId
-        ).ifPresent { antibiogram ->
-            dto.antibiogram = modelMapper.map(antibiogram, Antibiogram::class.java)
-            dto.antibiogram?.details =
-                antibiogramServiceTestResultDetailRepository.findAllByAntibiogramId(antibiogram.id!!)
-                    .map { detail ->
-                        modelMapper.map(detail, AntibiogramDetail::class.java).apply {
-                            id = detail.id
-                        }
-                    }
-        }
-
+        dto.antibiograms =
+            getAntibiogramByResultHeaderId(resultHeaderId).map { modelMapper.map(it, Antibiogram::class.java) }
         return dto
     }
+
 
     @Transactional
     fun save(
@@ -146,69 +201,85 @@ class MicrobiologyServiceTestService(
         microObservationImageAttachFile: List<MultipartFile>? //ảnh soi tuoi
     ): ServiceResultHeader {
 
+        val microscopyStain =
+            getMicroscopyStainByResultHeaderId(resultHeaderId)
+        modelMapper.map(param.microscopyStain, microscopyStain)
 
-        microObservationServiceTestResultRepository.findByResultHeaderIdAndServiceId(
-            resultHeaderId, serviceId
-        ).ifPresent {
-            modelMapper.map(param.microObservation, it)
-            //1. Cần xử lý dong này trước, trường hợp khi xóa file củ , upfile mới
-            attachmentService.updateMultiAttachment(
-                it.id!!,
-                ObjectType.MICRO_OBSERVATION,
-                param.microObservation?.testResultAttachmentIds
-            )
-            //2.
-            attachmentService.uploadMultiAttachFile(
-                it.id!!,
-                ObjectType.MICRO_OBSERVATION,
-                microObservationImageAttachFile
-            )
+        val microTestMethodMap = param.microscopyStain?.microTestMethods?.associate { it.id to it }
+
+        microbiologyTestMethodRepository.findAllById(microTestMethodMap?.keys!!).forEach {
+            modelMapper.map(microTestMethodMap[it.id], it)
         }
 
-        cultivationServiceTestResultRepository.findByResultHeaderIdAndServiceId(
-            resultHeaderId, serviceId
-        ).ifPresent { cultivation ->
-            modelMapper.map(param.cultivation, cultivation)
-            cultivationServiceTestResultDetailRepository.softDeleteAllByCultivationId(cultivation.id!!)
-            param.cultivation?.details?.map { detail ->
-                modelMapper.map(detail, CultivationServiceTestResultDetail::class.java).apply {
-                    id = null
-                    cultivationId = cultivation.id
-                    quantity = detail.quantity?.toLong()
+
+        val microBiochemical =
+            getMicroBiochemicalStainByResultHeaderId(resultHeaderId)
+        modelMapper.map(param.microBiochemical, microBiochemical)
+        val microBiochemicalDetailsMap = param.microBiochemical?.details?.associate { it.id to it }
+        microBiochemicalServiceTestResultDetailRepository.findAllById(microBiochemicalDetailsMap?.keys!!).forEach {
+            modelMapper.map(microBiochemicalDetailsMap[it.id], it)
+        }
+
+
+        param.microObservations?.filter { it.id == null }
+            ?.map {
+                modelMapper.map(it, MicroObservationServiceTestResult::class.java).apply {
+                    this@apply.resultHeaderId = resultHeaderId
+                    this@apply.serviceId = serviceId
                 }
-            }?.takeIf { details ->
-                details.isNotEmpty()
-            }?.let { details ->
-                cultivationServiceTestResultDetailRepository.saveAll(details)
             }
-        }
+            .takeIf {
+                it?.isNotEmpty() ?: false
+            }?.let {
+                microObservationServiceTestResultRepository.saveAll(it)
+            }
 
-        antibiogramServiceTestResultRepository.findByResultHeaderIdAndServiceId(
-            resultHeaderId, serviceId
-        ).ifPresent { antibiogram ->
-            modelMapper.map(param.antibiogram, antibiogram)
-            antibiogramServiceTestResultDetailRepository.softDeleteAllByAntibiogramId(antibiogram.id!!)
+        param.microObservations?.filter { it.id != null }
+            .takeIf {
+                it?.isNotEmpty() ?: false
+            }?.let { microObservations ->
+                val microObservationMap = microObservations.associateBy { it.id!! }
 
-            param.antibiogram?.details?.map { detail ->
-                modelMapper.map(detail, AntibiogramServiceTestResultDetail::class.java).apply {
-                    antibiogramId = antibiogram.id
+                microObservationServiceTestResultRepository.findAllById(microObservationMap.keys).forEach {
+                    modelMapper.map(microObservationMap[it.id], it)
                 }
-            }?.takeIf { details ->
-                details.isNotEmpty()
-            }?.let { details ->
-                antibiogramServiceTestResultDetailRepository.saveAll(details)
+
             }
-        }
-        //1. Dòng này nằm đầu tên
+
+
+        param.antibiograms?.filter { it.id == null }
+            ?.map { modelMapper.map(it, AntibiogramServiceTestResult::class.java).apply {
+                this@apply.resultHeaderId = resultHeaderId
+                this@apply.serviceId = serviceId
+            } }
+            .takeIf {
+                it?.isNotEmpty() ?: false
+            }?.let {
+                antibiogramServiceTestResultRepository.saveAll(it)
+            }
+
+        param.antibiograms?.filter { it.id != null }
+            .takeIf {
+                it?.isNotEmpty() ?: false
+            }?.let { antibiograms ->
+                val antibiogramMap = antibiograms.associateBy { it.id!! }
+
+                antibiogramServiceTestResultRepository.findAllById(antibiogramMap.keys).forEach {
+                    modelMapper.map(antibiogramMap[it.id], it)
+                }
+            }
+
+
+//        //1. Dòng này nằm đầu tên
         val serviceResultHeader = saveResultHeader(resultHeaderId, param, resultHeaderAttachFile)
-        //2. Khong dao nguoc thu tu
-        val resultTemplateAttachmentIds = param.microObservation?.resultTemplateAttachmentIds
-        if (resultTemplateAttachmentIds != null && resultTemplateAttachmentIds.isNotEmpty())
-            attachmentService.copyMultiAttachment(
-                resultTemplateAttachmentIds,
-                resultHeaderId,
-                ObjectType.SERVICE_RESULT_HEADER
-            )
+//        //2. Khong dao nguoc thu tu
+//        val resultTemplateAttachmentIds = param.microscopyStain?.resultTemplateAttachmentIds
+//        if (resultTemplateAttachmentIds != null && resultTemplateAttachmentIds.isNotEmpty())
+//            attachmentService.copyMultiAttachment(
+//                resultTemplateAttachmentIds,
+//                resultHeaderId,
+//                ObjectType.SERVICE_RESULT_HEADER
+//            )
         return serviceResultHeader
     }
 
@@ -226,59 +297,34 @@ class MicrobiologyServiceTestService(
     }
 
     override fun confirmServiceTestResult(resultHeaderId: UUID, serviceId: UUID) {
-        val microObservation = microObservationServiceTestResultRepository.findByResultHeaderIdAndServiceId(
-            resultHeaderId, serviceId
-        ).orElseThrow {
-            SERVICE_TEST_RESULT_NOT_FOUND
-        }
-        microObservation.status = ServiceResultTestStatus.CONFIRM
+//        val microObservation = microObservationServiceTestResultRepository.findByResultHeaderIdAndServiceId(
+//            resultHeaderId, serviceId
+//        ).orElseThrow {
+//            SERVICE_TEST_RESULT_NOT_FOUND
+//        }
+//        microObservation.status = ServiceResultTestStatus.CONFIRM
 
-        val cultivation = cultivationServiceTestResultRepository.findByResultHeaderIdAndServiceId(
-            resultHeaderId, serviceId
-        ).orElseThrow {
-            SERVICE_TEST_RESULT_NOT_FOUND
-        }
-        cultivation.status = ServiceResultTestStatus.CONFIRM
-
-        val antibiogram = antibiogramServiceTestResultRepository.findByResultHeaderIdAndServiceId(
-            resultHeaderId, serviceId
-        ).orElseThrow {
-            SERVICE_TEST_RESULT_NOT_FOUND
-        }
-        antibiogram.status = ServiceResultTestStatus.CONFIRM
     }
 
     override fun cancelConfirmationServiceTestResult(resultHeaderId: UUID, serviceId: UUID) {
-        val microObservation = microObservationServiceTestResultRepository.findByResultHeaderIdAndServiceId(
-            resultHeaderId, serviceId
-        ).orElseThrow {
-            SERVICE_TEST_RESULT_NOT_FOUND
-        }
-        microObservation.status = ServiceResultTestStatus.DRAFT
 
-        val cultivation = cultivationServiceTestResultRepository.findByResultHeaderIdAndServiceId(
-            resultHeaderId, serviceId
-        ).orElseThrow {
-            SERVICE_TEST_RESULT_NOT_FOUND
-        }
-        cultivation.status = ServiceResultTestStatus.DRAFT
-
-        val antibiogram = antibiogramServiceTestResultRepository.findByResultHeaderIdAndServiceId(
-            resultHeaderId, serviceId
-        ).orElseThrow {
-            SERVICE_TEST_RESULT_NOT_FOUND
-        }
-        antibiogram.status = ServiceResultTestStatus.DRAFT
+//        val antibiogram = antibiogramServiceTestResultRepository.findByResultHeaderIdAndServiceId(
+//            resultHeaderId, serviceId
+//        ).orElseThrow {
+//            SERVICE_TEST_RESULT_NOT_FOUND
+//        }
+//        antibiogram.status = ServiceResultTestStatus.DRAFT
     }
 
     override fun isAllConfirmed(resultHeaderId: UUID): Boolean {
-        return listOf(
-            microObservationServiceTestResultRepository.findAllByResultHeaderId(resultHeaderId),
-            cultivationServiceTestResultRepository.findAllByResultHeaderId(resultHeaderId),
-            antibiogramServiceTestResultRepository.findAllByResultHeaderId(resultHeaderId)
-        ).all { results ->
-            results.all { it.status == ServiceResultTestStatus.CONFIRM }
-        }
+        return true;
+//        return listOf(
+//            microObservationServiceTestResultRepository.findAllByResultHeaderId(resultHeaderId),
+//            cultivationServiceTestResultRepository.findAllByResultHeaderId(resultHeaderId),
+//            antibiogramServiceTestResultRepository.findAllByResultHeaderId(resultHeaderId)
+//        ).all { results ->
+//            results.all { it.status == ServiceResultTestStatus.CONFIRM }
+//        }
     }
 
     override fun getServiceTestResultByResultHeaderIdAndServiceId(

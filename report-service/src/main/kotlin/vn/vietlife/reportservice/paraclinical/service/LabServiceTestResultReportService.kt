@@ -1,14 +1,18 @@
 package vn.vietlife.reportservice.paraclinical.service
 
+import net.sf.jasperreports.engine.JREmptyDataSource
 import net.sf.jasperreports.engine.JasperCompileManager
 import net.sf.jasperreports.engine.JasperExportManager
 import net.sf.jasperreports.engine.JasperFillManager
+import net.sf.jasperreports.engine.JasperPrint
 import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource
 import org.modelmapper.ModelMapper
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.http.ResponseEntity
 import org.springframework.stereotype.Service
 import vn.vietlife.core.constant.ServiceGroupCode
+import vn.vietlife.core.constant.paraclinical.DoiTuongXNSoiTrucTiep
+import vn.vietlife.core.constant.paraclinical.DoiTuongXNViSinhVat
 import vn.vietlife.reportservice.form.payload.toPdfResponse
 import vn.vietlife.reportservice.form.service.CategoryReportService
 import vn.vietlife.reportservice.paraclinical.repository.LabJdbcClient
@@ -17,7 +21,6 @@ import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.exception.OperationException
 import vn.vietlife.utils.mapper.toMapParams
-import java.time.Instant
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.UUID
@@ -31,13 +34,19 @@ class LabTestResultReportService(
     @param:Value("\${barcode.report.url}")
     private val barcodeReportUrl: String,
 ) {
+    companion object {
+        val DIRECTORY_PATH = "/jasper-templates/service-result/lab"
+    }
 
-    fun exportPdfRoutineTestResultByResultHeaderId(resultHeaderId: UUID): ResponseEntity<ByteArray> {
+    fun exportPdfTestResultByResultHeaderId(resultHeaderId: UUID): ResponseEntity<ByteArray> {
         val resultHeaderPrint = labJdbcClient.findPrintResultHeaderByResultHeaderId(resultHeaderId).orElseThrow {
             NotFoundException("resultHeaderFound", "No results header found with id $resultHeaderId")
         }
         val resultHeaderParams = resultHeaderPrint.toMapParams(truncateToMinute = true).toMutableMap()
+
         resultHeaderParams["LOGO"] = categoryReportService.getLogo()
+        CodeGenerator.generateQrAndBarcode(resultHeaderParams, barcodeReportUrl)
+        resultHeaderParams.putAll(getEmployee())
 
 //        val format = DateTimeFormatter.ofPattern("HH'h'mm 'ngày' dd 'tháng' MM 'năm' yyyy")
         val format = DateTimeFormatter.ofPattern("'ngày' dd 'tháng' MM 'năm' yyyy")
@@ -49,58 +58,111 @@ class LabTestResultReportService(
         resultHeaderParams["PRINTED_AT"] = LocalDateTime.now().format(dateTimeFormatter)
 
 
-        val routine = listOf(
-            ServiceGroupCode.XNHH.name,
-            ServiceGroupCode.XNNT.name,
-            ServiceGroupCode.XNSH.name,
-            ServiceGroupCode.XNMD.name,
-            ServiceGroupCode.XNDN.name
+        val serviceGroupCode = ServiceGroupCode.valueOf(resultHeaderPrint.serviceGroupCode!!)
+        val routineServiceGroups = listOf(
+            ServiceGroupCode.XNHH,
+            ServiceGroupCode.XNNT,
+            ServiceGroupCode.XNSH,
+            ServiceGroupCode.XNMD,
+            ServiceGroupCode.XNDN
         )
-
-        var detail: Any? = null
-        when (resultHeaderPrint.serviceGroupCode!!) {
-            in routine -> {
-                detail = labJdbcClient.findAllRoutineServiceTestResultAllByResultHeaderId(resultHeaderId)
-                    .map { it.toMapParams(false) }
-            }
-
-            ServiceGroupCode.XNTBH.name -> {
-                resultHeaderParams.putAll(
-                    labJdbcClient.findAllTBHServiceTestResultAllByResultHeaderId(resultHeaderId)
-                )
-            }
-
-            ServiceGroupCode.XNGPB.name -> {
-                resultHeaderParams.putAll(
-                    labJdbcClient.findAllGPBServiceTestResultAllByResultHeaderId(resultHeaderId)
-                )
-            }
+        val jasperPrint = when (serviceGroupCode) {
+            in routineServiceGroups -> getRoutineTestResult(resultHeaderId, resultHeaderParams, serviceGroupCode)
+            ServiceGroupCode.XNTBH -> getCytologyTestResult(resultHeaderId, resultHeaderParams)
+            ServiceGroupCode.XNGPB -> getPathologyTestResult(resultHeaderId, resultHeaderParams)
+            ServiceGroupCode.XNVS -> getMicrobiologyTestResult(resultHeaderId, resultHeaderParams)
+            else -> throw OperationException("serviceGroupCode.notSupport", "Dịch vụ không hổ trợ phiếu kết quả.")
         }
-
-        val fileReportName = when (resultHeaderPrint.serviceGroupCode!!) {
-            ServiceGroupCode.XNTBH.name -> "phieu_kq_xn_tbh.jrxml"
-            ServiceGroupCode.XNGPB.name -> "phieu_kq_xn_gpb.jrxml"
-            ServiceGroupCode.XNDN.name -> "phieu_kq_xn_dn.jrxml"
-            in routine -> "phieu_kq_xn_routine.jrxml"
-            else -> throw OperationException(
-                "report.ServiceGroupCode.notSupported",
-                "report for ${resultHeaderPrint.serviceGroupCode} not supported"
-            )
-        }
-        val jasperTemplate =
-            this::class.java.getResourceAsStream("/jasper-templates/service-result/lab/$fileReportName")
-        val jasperReport = JasperCompileManager.compileReport(jasperTemplate)
-
-
-        val dataSource = JRBeanCollectionDataSource(detail as Collection<*>?)
-
-        CodeGenerator.generateQrAndBarcode(resultHeaderParams, barcodeReportUrl)
-
-        val jasperPrint = JasperFillManager.fillReport(jasperReport, resultHeaderParams + getEmployee(), dataSource)
         var fileName = resultHeaderPrint.patientFullNameUnaccent?.replace(" ", "-")
         fileName = "${fileName}-${resultHeaderPrint.patientDateOfBirth?.year}-${resultHeaderPrint.sid}.pdf"
         return JasperExportManager.exportReportToPdf(jasperPrint).toPdfResponse(fileName)
     }
+
+    //THUONG QUY
+    fun getRoutineTestResult(
+        resultHeaderId: UUID,
+        resultHeaderParams: MutableMap<String, Any?>,
+        serviceGroupCode: ServiceGroupCode
+    ): JasperPrint {
+
+        val serviceGroupCodes = listOf(
+            ServiceGroupCode.XNHH,
+            ServiceGroupCode.XNNT,
+            ServiceGroupCode.XNSH,
+            ServiceGroupCode.XNMD,
+        )
+        val jrxmlFileName = when (serviceGroupCode) {
+            ServiceGroupCode.XNDN -> "phieu_kq_xn_dn.jrxml"
+            in serviceGroupCodes -> "phieu_kq_xn_routine.jrxml"
+            else -> throw OperationException("serviceGroupCode.notSupport", "Dịch vụ không hổ trợ phiếu kết quả.")
+        }
+        val jasperTemplate =
+            this::class.java.getResourceAsStream("$DIRECTORY_PATH/$jrxmlFileName")
+        val jasperReport = JasperCompileManager.compileReport(jasperTemplate)
+
+        val detail = labJdbcClient.findAllRoutineServiceTestResultAllByResultHeaderId(resultHeaderId)
+            .map { it.toMapParams(false) }
+        val dataSource = JRBeanCollectionDataSource(detail)
+
+        return JasperFillManager.fillReport(jasperReport, resultHeaderParams, dataSource)
+    }
+
+    //TE BAO HOC
+    fun getCytologyTestResult(resultHeaderId: UUID, resultHeaderParams: MutableMap<String, Any?>): JasperPrint {
+        resultHeaderParams.putAll(
+            labJdbcClient.findAllTBHServiceTestResultAllByResultHeaderId(resultHeaderId)
+        )
+        val jasperTemplate =
+            this::class.java.getResourceAsStream("$DIRECTORY_PATH/phieu_kq_xn_tbh.jrxml")
+        val jasperReport = JasperCompileManager.compileReport(jasperTemplate)
+        return JasperFillManager.fillReport(jasperReport, resultHeaderParams, JREmptyDataSource())
+    }
+
+    //GIAI PHAU BENH
+    fun getPathologyTestResult(resultHeaderId: UUID, resultHeaderParams: MutableMap<String, Any?>): JasperPrint {
+        resultHeaderParams.putAll(
+            labJdbcClient.findAllGPBServiceTestResultAllByResultHeaderId(resultHeaderId)
+        )
+        val jasperTemplate =
+            this::class.java.getResourceAsStream("$DIRECTORY_PATH/phieu_kq_xn_gpb.jrxml")
+        val jasperReport = JasperCompileManager.compileReport(jasperTemplate)
+        return JasperFillManager.fillReport(jasperReport, resultHeaderParams, JREmptyDataSource())
+    }
+
+    //-----------------------------------VI SINH---------------------------------//
+    //VI SINH SOI TUOI
+    fun getMicrobiologyTestResult(resultHeaderId: UUID, resultHeaderParams: MutableMap<String, Any?>): JasperPrint {
+        val microscopyStain = labJdbcClient.findMicroscopyStainServiceTestResultAllByResultHeaderId(resultHeaderId)
+
+        val microTestMethods = labJdbcClient.findAllMicroTestMethodByMicroscopyStainId(microscopyStain["id"]!! as UUID)
+        microTestMethods.forEach {
+            it["objectName"] = DoiTuongXNSoiTrucTiep.valueOf(it["objectId"]!! as String).label
+        }
+        resultHeaderParams["SOI_TUOI_MAP"] = microscopyStain
+        resultHeaderParams["SOI_TUOI_DETAIL"] = JRBeanCollectionDataSource(microTestMethods)
+
+        val microBiochemical = labJdbcClient.findMicroBiochemicalServiceTestResultAllByResultHeaderId(resultHeaderId)
+        val microBiochemicalDetails =
+            labJdbcClient.findAllMicroBiochemicalDetailByMicroBiochemicalId(microBiochemical["id"]!! as UUID)
+        microBiochemicalDetails.forEach {
+            it["objectName"] = DoiTuongXNViSinhVat.valueOf(it["objectId"]!! as String).label
+        }
+
+        resultHeaderParams["TINH_CHAT_VS_MAP"] = microBiochemical
+        resultHeaderParams["TINH_CHAT_VS_DETAIL"] = JRBeanCollectionDataSource(microBiochemicalDetails)
+
+        val microObservations =
+            labJdbcClient.findAllMicroObservationServiceTestResultAllByResultHeaderId(resultHeaderId)
+        resultHeaderParams["VS_VAT_DETAIL"] = JRBeanCollectionDataSource(microObservations)
+
+        val antibiograms = labJdbcClient.findAllAntibiogramServiceTestResultAllByResultHeaderId(resultHeaderId)
+        resultHeaderParams["KHANG_SINH_DO_DETAIL"] = JRBeanCollectionDataSource(antibiograms)
+        val jasperTemplate =
+            this::class.java.getResourceAsStream("$DIRECTORY_PATH/phieu_kq_xn_vs.jrxml")
+        val jasperReport = JasperCompileManager.compileReport(jasperTemplate)
+        return JasperFillManager.fillReport(jasperReport, resultHeaderParams, JREmptyDataSource())
+    }
+
 
     private fun getEmployee(): MutableMap<String, Any?> {
         return categoryReportService.findEmployeeById()
