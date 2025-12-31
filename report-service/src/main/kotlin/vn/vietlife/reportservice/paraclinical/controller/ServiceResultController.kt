@@ -24,9 +24,10 @@ class ServiceResultController(
     fun getResultRadiology(@PathVariable resultRadiologyId: UUID) =
         serviceResultReportService.exportPdfResultRadiology(resultRadiologyId).toPdfResponse("ChanDoanHinhAnh")
 
-    //PHIEU IN MIEN DICH, NUOC TIEU, HUYET HOC, SINH HOA, DI NGUYEN
     @PostMapping("/lab/{resultHeaderId}")
     fun findTestResultByResultHeaderId(@PathVariable resultHeaderId: UUID): Any? {
         return labTestResultReportService.exportPdfTestResultByResultHeaderId(resultHeaderId)
     }
+
+    
 }

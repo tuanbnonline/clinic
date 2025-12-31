@@ -35,7 +35,7 @@ class LabTestResultReportService(
     private val barcodeReportUrl: String,
 ) {
     companion object {
-        val DIRECTORY_PATH = "/jasper-templates/service-result/lab"
+        const val DIRECTORY_PATH = "/jasper-templates/service-result/lab"
     }
 
     fun exportPdfTestResultByResultHeaderId(resultHeaderId: UUID): ResponseEntity<ByteArray> {
