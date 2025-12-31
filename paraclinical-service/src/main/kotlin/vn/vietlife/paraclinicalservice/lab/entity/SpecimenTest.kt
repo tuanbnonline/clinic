@@ -2,11 +2,12 @@ package vn.vietlife.paraclinicalservice.lab.entity
 
 import io.hypersistence.utils.hibernate.type.json.JsonType
 import jakarta.persistence.*
+import org.hibernate.annotations.Comment
 import org.hibernate.annotations.SQLRestriction
 import org.hibernate.annotations.Type
-import vn.vietlife.core.config.enum.AbnormalFlagEnumType
+import vn.vietlife.core.config.enum.LisTypeDataEnumType
 import vn.vietlife.core.config.enum.SpecimenTestStatusEnumType
-import vn.vietlife.core.constant.outpatient.AbnormalFlag
+import vn.vietlife.core.constant.lis.LisAbnormalFlag
 import vn.vietlife.core.constant.outpatient.SpecimenTestStatus
 import vn.vietlife.utils.audit.BaseEntity
 import java.time.LocalDateTime
@@ -34,6 +35,10 @@ class SpecimenTest(
     var parameterId: UUID? = null,
 
     var parameterCode: String? = null,
+    @Comment("bổ sung trường specimen_test. is_executed , mặc định = 1\n" +
+            "Khi người dùng chọn chỉ số gửi ngoài => update specimen_test. is_executed = 0\n" +
+            "Khi máy chạy thì chỉ chạy những chỉ số có trường specimen_test. is_executed = 1")
+    var isExecuted: Boolean? = true,
 
     @Type(SpecimenTestStatusEnumType::class)
     @Column(columnDefinition = "hms.specimen_test_status")
@@ -44,10 +49,9 @@ class SpecimenTest(
     var resultAt: LocalDateTime? = null,
     var referenceRange: String? = null,
 
-    @Type(AbnormalFlagEnumType::class)
+    @Type(LisTypeDataEnumType::class)
     @Column(columnDefinition = "hms.abnormal_flag")
-    var abnormalFlag: AbnormalFlag? = null,
+    var abnormalFlag: LisAbnormalFlag? = null,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
-
-    ) : BaseEntity()
+) : BaseEntity()

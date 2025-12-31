@@ -3,6 +3,7 @@ package vn.vietlife.adminservice.business.category.repository
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.Query
+import org.springframework.data.repository.query.Param
 import org.springframework.stereotype.Repository
 import vn.vietlife.adminservice.business.category.dto.BaseCategory
 import vn.vietlife.adminservice.business.category.dto.CategorySearchModel
@@ -11,7 +12,6 @@ import vn.vietlife.adminservice.business.category.dto.response.CategoryDTO
 import vn.vietlife.adminservice.business.category.entity.Category
 import vn.vietlife.adminservice.business.category.entity.ServicePrice
 import java.util.*
-import org.springframework.data.repository.query.Param
 
 @Repository
 interface CategoryRepository : ICategoryHasCodeRepository<Category> {
@@ -71,6 +71,16 @@ interface CategoryRepository : ICategoryHasCodeRepository<Category> {
 
     @Query(
         """
+        SELECT new vn.vietlife.adminservice.business.category.dto.BaseCategory(c) FROM Category c
+            LEFT JOIN GroupCategory gc on c.groupId = gc.id and gc.isDeleted = false and c.isActive = true
+        WHERE c.isDeleted = false AND c.isActive = true AND gc.id = :groupId
+        ORDER BY c.orderNum ASC
+    """
+    )
+    fun findAllActiveByGroupId(groupId: UUID): List<BaseCategory>
+
+    @Query(
+        """
         select c
         from Category c
         where c.groupId = :groupId and c.code = :code and c.isDeleted = :isDeleted
@@ -83,6 +93,7 @@ interface CategoryRepository : ICategoryHasCodeRepository<Category> {
     ): List<Category>
 
     fun findByCodeAndIsDeletedFalseAndIsActiveTrue(code: String): Category?
+    fun findByCodeInAndIsDeletedFalseAndIsActiveTrue(codes: List<String>): List<Category>
 
     @Query(
         """

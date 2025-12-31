@@ -64,6 +64,7 @@ class RegisterService(
     private val fileClient: FileClient,
 ) {
 
+//    @AbacCheck(RegisterEntity::class, Action.ADD)
     fun register(dto: RegisterRequest, resource: PatientResource = PatientResource.CLINIC_SYSTEM): RegisterEntity {
         //Thong tin hanh chinh va thong tin bo sung
         //Neu co benh nhan roi thi update
@@ -153,7 +154,7 @@ class RegisterService(
         }
     }
 
-
+//    @AbacCheck(RegisterEntity::class, Action.EDIT, idPath = "id")
     fun updateRegister(
         id: UUID,
         dto: RegisterRequest,

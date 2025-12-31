@@ -6,7 +6,7 @@ import jakarta.persistence.Table
 import org.hibernate.annotations.Type
 import vn.vietlife.core.config.enum.FeeTypeExpenseEnumType
 import vn.vietlife.core.constant.payment.FeeTypeExpense
-import vn.vietlife.sercurity.resource.ResourceDef
+import vn.vietlife.utils.abac.ResourceDef
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.*

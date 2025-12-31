@@ -4,7 +4,7 @@ import jakarta.persistence.Entity
 import jakarta.persistence.Table
 import vn.vietlife.adminservice.business.category.entity.ACategory
 import vn.vietlife.adminservice.business.category.entity.ICategoryCanDelete
-import vn.vietlife.sercurity.resource.ResourceDef
+import vn.vietlife.utils.abac.ResourceDef
 import java.time.LocalDate
 import java.util.*
 

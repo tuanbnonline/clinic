@@ -17,6 +17,7 @@ class SpecimenService(
     private val specimenTestRepository: SpecimenTestRepository,
     private val jpaUtils: JpaUtils
 ) {
+    val DELIMITER = "-"
     fun saveAll(entities: List<Specimen>): List<Specimen> {
         return specimenRepository.saveAll(entities)
     }
@@ -28,6 +29,19 @@ class SpecimenService(
         return "${date}-${seq.toString().padStart(5, '0')}".also {
             jpaUtils.increaseSeqByTableName("sid")
         }
+    }
+
+    fun getFirstBarcodeBySid(sid: String): String {
+        return "${sid}${DELIMITER}1"
+    }
+
+    fun getNextBarcodeBySid(sid: String): String {
+        //suffix: 240606-00123-1,240606-00123-2 ->[1,2]
+        val specimen = findBySid(sid)
+        val max = specimen.barcode!!.map {
+            it.split(DELIMITER).getOrNull(1)?.toIntOrNull() ?: 0
+        }.maxOf { it }
+        return "${sid}${DELIMITER}${max + 1}"
     }
 
 

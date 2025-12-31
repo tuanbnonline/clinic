@@ -14,7 +14,7 @@ services:
     build:
       context: .
       dockerfile: gateway/Dockerfile
-    container_name: gateway
+    container_name: his-gateway
     ports:
       - "8888:8888"
     depends_on:
@@ -23,6 +23,7 @@ services:
       - eureka.client.serviceUrl.defaultZone=http://eureka-server:8761/eureka/
     networks:
       - microservice-net
+      - vld-network
     restart: always
 
   auth-service:
@@ -252,6 +253,24 @@ services:
       - microservice-net
     restart: always
 
+  abac-service:
+    build:
+      context: .
+      dockerfile: abac-service/Dockerfile
+    container_name: abac-service
+    ports:
+      - "8015:8015"
+    environment:
+      - eureka.client.serviceUrl.defaultZone=http://eureka-server:8761/eureka/
+      - eureka.instance.hostname=abac-service
+      - DATABASE_URL=${DATABASE_URL}
+      - DATABASE_USERNAME=${DATABASE_USERNAME}
+      - DATABASE_PASSWORD=${DATABASE_PASSWORD}
+      - REDIS_URL=${REDIS_URL}
+    networks:
+      - microservice-net
+    restart: always
+
   minio:
     image: minio/minio:latest
     container_name: minio
@@ -316,6 +335,8 @@ services:
 networks:
   microservice-net:
     driver: bridge
+  vld-network:
+    external: true
 
 volumes:
   vlg-minio:

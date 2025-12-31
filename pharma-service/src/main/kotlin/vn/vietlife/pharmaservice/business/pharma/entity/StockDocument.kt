@@ -6,7 +6,7 @@ import vn.vietlife.core.config.enum.StockDocumentStatusEnumType
 import vn.vietlife.core.config.enum.StockDocumentTypeEnumType
 import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.core.constant.pharma.StockDocumentType
-import vn.vietlife.sercurity.resource.ResourceDef
+import vn.vietlife.utils.abac.ResourceDef
 import vn.vietlife.utils.audit.BaseEntity
 import java.math.BigDecimal
 import java.time.LocalDate

@@ -6,7 +6,7 @@ import vn.vietlife.core.config.enum.RegisterOrderPaymentStatusEnumType
 import vn.vietlife.core.config.enum.RegisterOrderStatusEnumType
 import vn.vietlife.core.constant.outpatient.RegisterOrderPaymentStatus
 import vn.vietlife.core.constant.outpatient.RegisterOrderStatus
-import vn.vietlife.sercurity.resource.ResourceDef
+import vn.vietlife.utils.abac.ResourceDef
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.audit.HasSiteIdEntity
 import vn.vietlife.utils.audit.HasSiteIdEntityListener

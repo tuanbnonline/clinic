@@ -24,6 +24,9 @@ class CategoryController(
     @GetMapping("/active")
     fun findAllActiveByGroupCode(groupCode: String) = BaseResponse(categoryService.findAllActiveByGroupCode(groupCode))
 
+    @GetMapping("/active-by-group-id")
+    fun findAllActiveByGroupId(groupId: UUID) = BaseResponse(categoryService.findAllActiveByGroupId(groupId))
+
     @GetMapping("/{id}")
     fun getById(@PathVariable id: UUID) = BaseResponse(categoryService.getById(id))
 

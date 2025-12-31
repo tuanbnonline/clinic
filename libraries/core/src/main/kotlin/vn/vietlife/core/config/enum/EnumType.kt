@@ -7,9 +7,13 @@ import vn.vietlife.core.constant.customer.*
 import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.core.constant.file.StorageType
 import vn.vietlife.core.constant.lis.LisAbnormalFlag
+import vn.vietlife.core.constant.lis.LisTypeConnect
 import vn.vietlife.core.constant.lis.LisTypeData
 import vn.vietlife.core.constant.outpatient.*
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
+import vn.vietlife.core.constant.paraclinical.DoiTuongXNSoiTrucTiep
+import vn.vietlife.core.constant.paraclinical.DoiTuongXNViSinhVat
+import vn.vietlife.core.constant.paraclinical.KQKhangSinhDo
 import vn.vietlife.core.constant.paraclinical.SurgeryReportStatus
 import vn.vietlife.core.constant.payment.*
 import vn.vietlife.core.constant.pharma.*
@@ -98,8 +102,6 @@ class ExaminationStatusEnumType : PostgreSQLEnumType<ExaminationStatus>(Examinat
 
 class CultivationStatusEnumType : PostgreSQLEnumType<CultivationStatus>(CultivationStatus::class)
 
-class AbnormalFlagEnumType : PostgreSQLEnumType<AbnormalFlag>(AbnormalFlag::class)
-
 class SpecimenTestStatusEnumType : PostgreSQLEnumType<SpecimenTestStatus>(SpecimenTestStatus::class)
 
 class SpecimenStatusEnumType : PostgreSQLEnumType<SpecimenStatus>(SpecimenStatus::class)
@@ -149,7 +151,6 @@ class EmployeePartnerSaleStatusEnumType :
 class MedicineInteractionTypeEnumType : PostgreSQLEnumType<MedicineInteractionType>(MedicineInteractionType::class)
 
 class MedicineInteractionIndexEnumType : PostgreSQLEnumType<MedicineInteractionIndex>(MedicineInteractionIndex::class)
-class TypeDataEnumType : PostgreSQLEnumType<TypeData>(TypeData::class)
 
 //Customer
 class AppointmentStatusEnumType : PostgreSQLEnumType<AppointmentStatus>(AppointmentStatus::class)
@@ -168,6 +169,10 @@ class CustomerPaymentStatusEnumType : PostgreSQLEnumType<CustomerPaymentStatus>(
 //Paraclinical
 class ServiceResultHeaderStatusEnumType :
     PostgreSQLEnumType<ClsServiceResultHeaderStatus>(ClsServiceResultHeaderStatus::class)
+class DoiTuongXNSoiTrucTiepEnumType : PostgreSQLEnumType<DoiTuongXNSoiTrucTiep>(DoiTuongXNSoiTrucTiep::class)
+class DoiTuongXNViSinhVatEnumType : PostgreSQLEnumType<DoiTuongXNViSinhVat>(DoiTuongXNViSinhVat::class)
+class KQKhangSinhDoEnumType : PostgreSQLEnumType<KQKhangSinhDo>(KQKhangSinhDo::class)
+
 
 //Payment
 class FeeTypeEnumType : PostgreSQLEnumType<FeeType>(FeeType::class)
@@ -185,6 +190,7 @@ class EInvoiceStatusEnum : PostgreSQLEnumType<EInvoiceStatus>(EInvoiceStatus::cl
 //Lis
 class LisTypeDataEnumType : PostgreSQLEnumType<LisTypeData>(LisTypeData::class)
 class LisAbnormalFlagEnumType : PostgreSQLEnumType<LisAbnormalFlag>(LisAbnormalFlag::class)
+class LisTypeConnectEnumType : PostgreSQLEnumType<LisTypeConnect>(LisTypeConnect::class)
 
 class StoragePeriodBeginningStatusEnumType :
     PostgreSQLEnumType<StoragePeriodBeginningStatus>(StoragePeriodBeginningStatus::class)
@@ -192,4 +198,13 @@ class StoragePeriodBeginningStatusEnumType :
 
 class RegisterServiceSourceEnumType :
     PostgreSQLEnumType<RegisterServiceSource>(RegisterServiceSource::class)
+
+class ResourcePolicyEffectEnumType :
+    PostgreSQLEnumType<ResourcePolicyEffect>(ResourcePolicyEffect::class)
+class ResourcePolicyOperandSourceEnumType :
+    PostgreSQLEnumType<ResourcePolicyOperandSource>(ResourcePolicyOperandSource::class)
+class ResourcePolicyOperatorEnumType :
+    PostgreSQLEnumType<ResourcePolicyOperator>(ResourcePolicyOperator::class)
+class ResourcePolicyOperandTypeEnumType :
+    PostgreSQLEnumType<ResourcePolicyOperandType>(ResourcePolicyOperandType::class)
 

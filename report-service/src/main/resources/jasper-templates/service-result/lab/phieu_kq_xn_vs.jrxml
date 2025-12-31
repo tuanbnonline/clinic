@@ -1,0 +1,1152 @@
+<!-- Created with Jaspersoft Studio version 7.0.3.final using JasperReports Library version 7.0.3-41034ca841d452f3305ba55b9042260aaa1ab5dd  -->
+<jasperReport name="PHIEU_KQ_XN_ROUTINE" language="java" columnCount="1" pageWidth="420" pageHeight="595" whenNoDataType="AllSectionsNoDetail" columnWidth="380" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="93550541-e25a-4ea9-931e-e1a733e7f97d">
+	<property name="com.jaspersoft.studio.unit." value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageHeight" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.topMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.bottomMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.leftMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.rightMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnSpacing" value="pixel"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Sample DB"/>
+	<style name="base" blankWhenNull="true" fontName="Times New Roman" fontSize="9.0"/>
+	<style name="title" style="base" blankWhenNull="true" fontSize="8.0"/>
+	<style name="bold" style="base" bold="true"/>
+	<style name="small" style="base" fontSize="8.0"/>
+	<style name="th" style="base" bold="true"/>
+	<style name="cell" style="base" mode="Opaque" backcolor="#FFFFFF">
+		<box style="base">
+			<pen lineWidth="0.5"/>
+		</box>
+		<paragraph lineSpacing="Single" leftIndent="3"/>
+	</style>
+	<style name="Table_TH" mode="Opaque" backcolor="#F0F8FF">
+		<box>
+			<pen lineWidth="0.0" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="Table_CH" mode="Opaque" backcolor="#FFFFFF">
+		<box>
+			<pen lineWidth="0.0" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="Table_TD" mode="Opaque" backcolor="#FFFFFF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="checkbox" fontName="DejaVu Sans"/>
+	<style name="Table 1_TH" mode="Opaque" backcolor="#F0F8FF">
+		<box>
+			<pen lineWidth="0.0" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="Table 1_CH" mode="Opaque" backcolor="#BFE1FF">
+		<box>
+			<pen lineWidth="0.0"/>
+		</box>
+	</style>
+	<style name="Table 1_TD" mode="Opaque" backcolor="#FFFFFF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="Table 2_TH" mode="Opaque" backcolor="#F0F8FF">
+		<box>
+			<pen lineWidth="0.0" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="Table 2_CH" mode="Opaque" backcolor="#BFE1FF">
+		<box>
+			<pen lineWidth="0.0" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="Table 2_TD" mode="Opaque" backcolor="#FFFFFF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="Table 3_TH" mode="Opaque" backcolor="#F0F8FF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+			<topPen lineWidth="0.5" lineColor="#000000"/>
+			<leftPen lineWidth="0.5" lineColor="#000000"/>
+			<bottomPen lineWidth="0.5" lineColor="#000000"/>
+			<rightPen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="Table 3_CH" mode="Opaque" backcolor="rgba(191, 225, 255, 0.0)">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+			<topPen lineWidth="0.5" lineColor="#000000"/>
+			<leftPen lineWidth="0.5" lineColor="#000000"/>
+			<bottomPen lineWidth="0.5" lineColor="#000000"/>
+			<rightPen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="Table 3_TD" mode="Opaque" backcolor="#FFFFFF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+			<topPen lineWidth="0.5" lineColor="#000000"/>
+			<leftPen lineWidth="0.5" lineColor="#000000"/>
+			<bottomPen lineWidth="0.5" lineColor="#000000"/>
+			<rightPen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<dataset name="SoiTuoiDataset" uuid="1a1b7eff-f83a-4b20-86f6-89c6ac97854c">
+		<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+		<property name="com.jaspersoft.studio.data.defaultdataadapter" value="NO_DATA_ADAPTER"/>
+		<parameter name="NAM_KST_AFB" class="java.lang.String"/>
+		<parameter name="NHUOM_GRAM" class="java.lang.String"/>
+		<query language="SQL"><![CDATA[]]></query>
+		<field name="objectName" class="java.lang.String">
+			<property name="com.jaspersoft.studio.field.name" value="ID"/>
+			<property name="com.jaspersoft.studio.field.label" value="ID"/>
+			<property name="com.jaspersoft.studio.field.tree.path" value="ADDRESS"/>
+		</field>
+		<field name="cultivation" class="java.lang.Boolean">
+			<property name="com.jaspersoft.studio.field.name" value="ID"/>
+			<property name="com.jaspersoft.studio.field.label" value="ID"/>
+			<property name="com.jaspersoft.studio.field.tree.path" value="ADDRESS"/>
+		</field>
+		<field name="normalIdentify" class="java.lang.Boolean">
+			<property name="com.jaspersoft.studio.field.name" value="ID"/>
+			<property name="com.jaspersoft.studio.field.label" value="ID"/>
+			<property name="com.jaspersoft.studio.field.tree.path" value="ADDRESS"/>
+		</field>
+		<field name="phoenixIdentify" class="java.lang.Boolean">
+			<property name="com.jaspersoft.studio.field.name" value="ID"/>
+			<property name="com.jaspersoft.studio.field.label" value="ID"/>
+			<property name="com.jaspersoft.studio.field.tree.path" value="ADDRESS"/>
+		</field>
+		<field name="normalAntibiogram" class="java.lang.Boolean">
+			<property name="com.jaspersoft.studio.field.name" value="ID"/>
+			<property name="com.jaspersoft.studio.field.label" value="ID"/>
+			<property name="com.jaspersoft.studio.field.tree.path" value="ADDRESS"/>
+		</field>
+		<field name="phoenixAntibiogram" class="java.lang.Boolean">
+			<property name="com.jaspersoft.studio.field.name" value="ID"/>
+			<property name="com.jaspersoft.studio.field.label" value="ID"/>
+			<property name="com.jaspersoft.studio.field.tree.path" value="ADDRESS"/>
+		</field>
+		<field name="micAntibiogram" class="java.lang.Boolean">
+			<property name="com.jaspersoft.studio.field.name" value="ID"/>
+			<property name="com.jaspersoft.studio.field.label" value="ID"/>
+			<property name="com.jaspersoft.studio.field.tree.path" value="ADDRESS"/>
+		</field>
+	</dataset>
+	<dataset name="TinhChatViSinhVatDataset" uuid="93574921-ddfc-4771-af6c-e697c189009a">
+		<property name="com.jaspersoft.studio.data.defaultdataadapter" value="One Empty Record"/>
+		<parameter name="COL1" class="java.lang.String"/>
+		<parameter name="COL2" class="java.lang.String"/>
+		<parameter name="COL3" class="java.lang.String"/>
+		<parameter name="COL4" class="java.lang.String"/>
+		<parameter name="COL5" class="java.lang.String"/>
+		<parameter name="COL6" class="java.lang.String"/>
+		<parameter name="COL7" class="java.lang.String"/>
+		<parameter name="COL8" class="java.lang.String"/>
+		<parameter name="COL9" class="java.lang.String"/>
+		<parameter name="COL10" class="java.lang.String"/>
+		<parameter name="COL11" class="java.lang.String"/>
+		<query language="sql"><![CDATA[]]></query>
+		<field name="description" class="java.lang.String"/>
+		<field name="objectName" class="java.lang.String"/>
+		<field name="checkbox1" class="java.lang.Boolean"/>
+		<field name="checkbox2" class="java.lang.Boolean"/>
+		<field name="checkbox3" class="java.lang.Boolean"/>
+		<field name="checkbox4" class="java.lang.Boolean"/>
+		<field name="checkbox5" class="java.lang.Boolean"/>
+		<field name="checkbox6" class="java.lang.Boolean"/>
+		<field name="checkbox7" class="java.lang.Boolean"/>
+		<field name="checkbox8" class="java.lang.Boolean"/>
+		<field name="checkbox9" class="java.lang.Boolean"/>
+		<field name="checkbox10" class="java.lang.Boolean"/>
+		<field name="checkbox11" class="java.lang.Boolean"/>
+	</dataset>
+	<dataset name="ViSinhVatDataset" uuid="ecb65681-a5e7-4b05-8928-5dee34fe3324">
+		<property name="com.jaspersoft.studio.data.defaultdataadapter" value="One Empty Record"/>
+		<query language="sql"><![CDATA[]]></query>
+		<field name="objectName" class="java.lang.String"/>
+		<field name="veryLittle" class="java.lang.Boolean"/>
+		<field name="little" class="java.lang.Boolean"/>
+		<field name="normal" class="java.lang.Boolean"/>
+		<field name="much" class="java.lang.Boolean"/>
+		<field name="veryMuch" class="java.lang.Boolean"/>
+		<field name="vkMl" class="java.lang.String"/>
+	</dataset>
+	<dataset name="KhangSinhDoDataset" uuid="26ed373a-8f00-4032-8250-50f63529283b">
+		<query language="sql"><![CDATA[]]></query>
+		<field name="antibioticName" class="java.lang.String"/>
+		<field name="order1" class="java.lang.String"/>
+		<field name="order2" class="java.lang.String"/>
+		<field name="order3" class="java.lang.String"/>
+		<field name="order4" class="java.lang.String"/>
+	</dataset>
+    <parameter name="LOGO" class="java.awt.Image"/>
+	<parameter name="SITE_NAME" class="java.lang.String"/>
+	<parameter name="SITE_ADDRESS" class="java.lang.String"/>
+	<parameter name="SITE_PHONE" class="java.lang.String"/>
+	<parameter name="SITE_WEBSITE" class="java.lang.String"/>
+	<parameter name="SITE_EMAIL" class="java.lang.String"/>
+	<parameter name="RESULT_HEADER_CODE" class="java.lang.String"/>
+	<parameter name="CUSTOMER_CODE" class="java.lang.String"/>
+	<parameter name="REGISTER_CODE" class="java.lang.String"/>
+	<parameter name="PATIENT_FULL_NAME" class="java.lang.String"/>
+	<parameter name="PATIENT_DATE_OF_BIRTH" class="java.lang.String"/>
+	<parameter name="PATIENT_GENDER" class="java.lang.String"/>
+	<parameter name="PATIENT_ADDRESS" class="java.lang.String"/>
+	<parameter name="DIAGNOSIS" class="java.lang.String"/>
+	<parameter name="USER_ORDER_NAME" class="java.lang.String"/>
+	<parameter name="ORDER_AT" class="java.lang.String"/>
+	<parameter name="REGISTER_ORDER_NUMBER" class="java.lang.String"/>
+	<parameter name="COLLECTED_BY_NAME" class="java.lang.String"/>
+	<parameter name="COLLECTED_AT" class="java.lang.String"/>
+	<parameter name="REPORTED_BY_NAME" class="java.lang.String"/>
+	<parameter name="REPORTED_AT" class="java.lang.String"/>
+	<parameter name="SIGNED_AT" class="java.lang.String"/>
+	<parameter name="SIGNED_BY_NAME" class="java.lang.String"/>
+	<parameter name="NOTE" class="java.lang.String"/>
+	<parameter name="SIGNED_AT_SUMMARY" class="java.lang.String"/>
+	<parameter name="REPORTED_AT_SUMMARY" class="java.lang.String"/>
+	<parameter name="SOI_TUOI_DETAIL" class="net.sf.jasperreports.engine.data.JRBeanCollectionDataSource"/>
+	<parameter name="SOI_TUOI_MAP" class="java.util.Map"/>
+	<parameter name="TINH_CHAT_VS_DETAIL" class="net.sf.jasperreports.engine.data.JRBeanCollectionDataSource"/>
+	<parameter name="TINH_CHAT_VS_MAP" class="java.util.Map"/>
+	<parameter name="VS_VAT_DETAIL" class="net.sf.jasperreports.engine.data.JRBeanCollectionDataSource"/>
+	<parameter name="KHANG_SINH_DO_DETAIL" class="net.sf.jasperreports.engine.data.JRBeanCollectionDataSource"/>
+	<variable name="df" class="java.lang.String"/>
+	<title height="210">
+		<element kind="image" uuid="08fb78ac-7014-47d2-86ca-5bf2c7e7f992" x="0" y="0" width="95" height="40">
+			<expression><![CDATA[$P{LOGO}]]></expression>
+		</element>
+		<element kind="textField" uuid="f98e1e56-bd39-49c5-be81-60919f129c57" stretchType="ElementGroupHeight" x="120" y="0" width="260" height="15" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" bold="true" hTextAlign="Right" vTextAlign="Middle" style="base">
+			<expression><![CDATA[$P{SITE_NAME}]]></expression>
+		</element>
+		<element kind="textField" uuid="e1513a52-8db2-46b6-9c96-eea521a8a8ee" stretchType="ContainerHeight" x="120" y="9" width="260" height="15" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Right" vTextAlign="Middle" style="base">
+			<expression><![CDATA[$P{SITE_ADDRESS}]]></expression>
+		</element>
+		<element kind="textField" uuid="69201092-c2d1-4411-ae24-7f0c34f795e4" positionType="Float" x="120" y="18" width="260" height="15" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Right" vTextAlign="Middle" style="base">
+			<printWhenExpression><![CDATA[
+                $P{SITE_WEBSITE} == null || $P{SITE_WEBSITE}.isEmpty()]]></printWhenExpression>
+			<expression><![CDATA["SĐT: " + $P{SITE_PHONE}]]></expression>
+		</element>
+		<element kind="textField" uuid="cd71f371-8add-41b9-a19c-38e56847efc4" positionType="Float" x="120" y="32" width="260" height="15" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Right" vTextAlign="Middle" style="base">
+			<printWhenExpression><![CDATA[
+                $P{SITE_WEBSITE} != null && !$P{SITE_WEBSITE}.isEmpty()]]></printWhenExpression>
+			<expression><![CDATA["Web: " + $P{SITE_WEBSITE}]]></expression>
+		</element>
+		<element kind="textField" uuid="702ea492-40b1-4a68-891a-72a2845d32d6" positionType="Float" x="120" y="45" width="260" height="15" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Right" vTextAlign="Middle" style="base">
+			<expression><![CDATA["Email: " + $P{SITE_EMAIL}]]></expression>
+		</element>
+		<element kind="textField" uuid="7aa80d82-06f0-48fc-b453-5f44d177bff3" x="105" y="70" width="150" height="15" fontName="Times New Roman" fontSize="8.0" bold="false" hTextAlign="Center" vTextAlign="Middle" style="base">
+			<expression><![CDATA["KẾT QUẢ XÉT NGHIỆM"]]></expression>
+		</element>
+		<element kind="textField" uuid="2db40cd8-9dc8-4c91-b0d4-3189fa091a02" x="0" y="116" width="148" height="15" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
+			<expression><![CDATA["MÃ KH: "+$P{CUSTOMER_CODE}]]></expression>
+		</element>
+		<element kind="textField" uuid="1fd01654-d6b0-4b8c-aba3-ec8f5eefef21" x="259" y="164" width="121" height="15" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
+			<expression><![CDATA["Thời gian chỉ đinh: " + $P{ORDER_AT}]]></expression>
+		</element>
+		<element kind="textField" uuid="543b09c9-9505-41dd-814f-a606f7566e36" x="130" y="116" width="140" height="15" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="base">
+			<expression><![CDATA["Mã hồ sơ: " + $P{REGISTER_CODE}]]></expression>
+		</element>
+		<element kind="textField" uuid="111c3fe3-9f78-42f9-af99-818effbd866e" positionType="Float" x="0" y="127" width="148" height="15" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
+			<expression><![CDATA["Họ tên: " + $P{PATIENT_FULL_NAME}]]></expression>
+		</element>
+		<element kind="textField" uuid="15888776-9b63-4483-8880-d3744290ec0b" positionType="Float" x="130" y="128" width="140" height="15" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="base">
+			<expression><![CDATA["Ngày sinh: " + $P{PATIENT_DATE_OF_BIRTH}]]></expression>
+		</element>
+		<element kind="textField" uuid="f522e76c-ed8e-434d-8a56-57108577d99b" positionType="Float" x="0" y="139" width="380" height="15" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
+			<expression><![CDATA["Địa chỉ: " + $P{PATIENT_ADDRESS}]]></expression>
+		</element>
+		<element kind="textField" uuid="c0d1d5bf-6152-4662-a28c-4f7876826ce2" positionType="Float" x="0" y="151" width="380" height="15" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
+			<expression><![CDATA["Chẩn đoán: " + $P{DIAGNOSIS}]]></expression>
+		</element>
+		<element kind="textField" uuid="b0a9ae35-2c8f-49ef-92ad-7cd9ec5c4380" x="0" y="163" width="148" height="15" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
+			<expression><![CDATA["Bác sỹ chỉ định: " + $P{USER_ORDER_NAME}]]></expression>
+		</element>
+		<element kind="textField" uuid="f05624d0-1117-48d9-a773-30ba253603ef" x="130" y="164" width="130" height="15" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
+			<expression><![CDATA["Mã phiếu CD: " + $P{REGISTER_ORDER_NUMBER}]]></expression>
+		</element>
+		<element kind="textField" uuid="58e3379e-5f98-4933-ad5d-4f097515f4c7" x="0" y="174" width="148" height="15" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
+			<expression><![CDATA["Người lấy mẫu: " + $P{COLLECTED_BY_NAME}]]></expression>
+		</element>
+		<element kind="textField" uuid="b58eba4b-4c43-4e23-8024-57914dd8ba2a" x="0" y="184" width="148" height="15" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
+			<expression><![CDATA["Người nhận mẫu: "]]></expression>
+		</element>
+		<element kind="textField" uuid="2734cbe0-9484-4281-8d74-7847e74372b9" x="0" y="194" width="148" height="15" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
+			<expression><![CDATA["Thời gian trả KQ: "+$P{SIGNED_AT}]]></expression>
+		</element>
+		<element kind="textField" uuid="e3ea5416-29f3-4824-88dc-31e2627191ac" x="130" y="174" width="140" height="15" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
+			<expression><![CDATA["Thời gian lấy mẫu: " +  $P{COLLECTED_AT}]]></expression>
+		</element>
+		<element kind="textField" uuid="e1e29528-4093-4a82-ad86-e7eda04092d8" x="130" y="184" width="140" height="15" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
+			<expression><![CDATA["Thời gian nhận mẫu: "]]></expression>
+		</element>
+		<element kind="textField" uuid="adad2fd7-fbbd-4484-885b-f495ec9fb626" x="130" y="193" width="140" height="15" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
+			<expression><![CDATA["Thời gian xác nhận:"]]></expression>
+		</element>
+		<element kind="textField" uuid="95a32ba6-53b5-499a-ac4a-cacd8cb810e8" x="259" y="174" width="121" height="15" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
+			<expression><![CDATA["Tình trạng mẫu: "]]></expression>
+		</element>
+		<element kind="component" uuid="1e6e0a98-c01b-478c-a0b1-d3d842a7fca4" x="130" y="90" width="100" height="30">
+			<component kind="barcode4j:Code128" moduleWidth="1.0">
+				<codeExpression><![CDATA[$P{RESULT_HEADER_CODE}]]></codeExpression>
+			</component>
+		</element>
+		<element kind="textField" uuid="a0116924-73f8-4dad-b137-71fc994713dc" positionType="Float" x="259" y="116" width="120" height="15" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="base">
+			<expression><![CDATA["Giới tính: " + $P{PATIENT_GENDER}]]></expression>
+		</element>
+		<property name="com.jaspersoft.studio.unit.height" value="px"/>
+	</title>
+	<detail>
+		<band height="66">
+			<element kind="frame" uuid="bad7ec91-2e86-4386-9c65-261585a2b534" x="0" y="0" width="380" height="60">
+				<element kind="component" uuid="00d889ca-92a7-43d1-bf91-1ecd2cf59666" x="0" y="0" width="380" height="60" style="title">
+					<component kind="table" whenNoDataType="Blank">
+						<datasetRun uuid="7260838d-8b98-402a-b24b-ac908529abe9" subDataset="SoiTuoiDataset">
+							<dataSourceExpression><![CDATA[$P{SOI_TUOI_DETAIL}]]></dataSourceExpression>
+							<parameter name="NAM_KST_AFB">
+								<expression><![CDATA[$P{SOI_TUOI_MAP}.get("directMicroscopy")]]></expression>
+							</parameter>
+							<parameter name="NHUOM_GRAM">
+								<expression><![CDATA[$P{SOI_TUOI_MAP}.get("gramStain")]]></expression>
+							</parameter>
+						</datasetRun>
+						<column kind="single" uuid="af0a143b-1306-493c-b1f0-184e155d20fd" width="65">
+							<columnHeader height="45" rowSpan="1" style="Table_CH">
+								<property name="com.jaspersoft.studio.unit.width" value="px"/>
+							</columnHeader>
+							<detailCell height="14" style="Table_TD">
+								<element kind="textField" uuid="f6693229-0872-4821-93c2-8e1b3f1cef3f" x="0" y="0" width="65" height="14" fontName="Times New Roman" printRepeatedValues="false" vTextAlign="Middle" style="title">
+									<expression><![CDATA[$F{objectName}]]></expression>
+									<box leftPadding="2" style="title"/>
+								</element>
+								<property name="com.jaspersoft.studio.unit.width" value="px"/>
+								<property name="com.jaspersoft.studio.unit.height" value="px"/>
+							</detailCell>
+							<property name="com.jaspersoft.studio.components.table.model.column.name" value="Column1"/>
+						</column>
+						<column kind="single" uuid="8a6ccfc7-08d0-4361-8498-ee4c3f3d2224" width="41">
+							<columnHeader height="45" rowSpan="1" style="Table_CH">
+								<property name="com.jaspersoft.studio.unit.width" value="px"/>
+							</columnHeader>
+							<detailCell height="14" style="Table_TD">
+								<element kind="textField" uuid="7fa9df42-53ee-4eed-a703-05e4aed64968" x="0" y="0" width="41" height="14" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
+									<expression><![CDATA[$F{cultivation} ? "☑" : "☐"]]></expression>
+								</element>
+								<property name="com.jaspersoft.studio.unit.height" value="px"/>
+							</detailCell>
+							<property name="com.jaspersoft.studio.components.table.model.column.name" value="Column2"/>
+						</column>
+						<column kind="single" uuid="a6299661-6634-4ac2-ab88-093d64d1a91c" width="41">
+							<columnHeader height="45" rowSpan="1" style="Table_CH">
+								<property name="com.jaspersoft.studio.unit.width" value="px"/>
+							</columnHeader>
+							<detailCell height="14" style="Table_TD">
+								<element kind="textField" uuid="2453d43b-dc6e-4b7f-b2c7-ef24a8b2f525" x="0" y="0" width="41" height="14" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
+									<expression><![CDATA[$F{normalIdentify} ? "☑" : "☐"]]></expression>
+								</element>
+								<property name="com.jaspersoft.studio.unit.height" value="px"/>
+							</detailCell>
+							<property name="com.jaspersoft.studio.components.table.model.column.name" value="Column3"/>
+						</column>
+						<column kind="single" uuid="cd19a0a5-141e-4637-9658-e67d940fd937" width="41">
+							<columnHeader height="45" rowSpan="1" style="Table_CH">
+								<property name="com.jaspersoft.studio.unit.width" value="px"/>
+							</columnHeader>
+							<detailCell height="14" style="Table_TD">
+								<element kind="textField" uuid="206eef80-03ef-4f60-8f45-314efa03848a" x="0" y="0" width="41" height="14" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
+									<expression><![CDATA[$F{phoenixIdentify} ? "☑" : "☐"]]></expression>
+								</element>
+								<property name="com.jaspersoft.studio.unit.height" value="px"/>
+							</detailCell>
+							<property name="com.jaspersoft.studio.components.table.model.column.name" value="Column4"/>
+						</column>
+						<column kind="single" uuid="b7e52bec-a030-4c13-a42b-3c9036503d22" width="41">
+							<columnHeader height="45" rowSpan="1" style="Table_CH">
+								<property name="com.jaspersoft.studio.unit.width" value="px"/>
+							</columnHeader>
+							<detailCell height="14" style="Table_TD">
+								<element kind="textField" uuid="57aa645d-2486-4aaa-9f37-ea5aaec1eacb" x="0" y="0" width="41" height="14" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
+									<expression><![CDATA[$F{normalAntibiogram} ? "☑" : "☐"]]></expression>
+								</element>
+								<property name="com.jaspersoft.studio.unit.height" value="px"/>
+							</detailCell>
+							<property name="com.jaspersoft.studio.components.table.model.column.name" value="Column5"/>
+						</column>
+						<column kind="single" uuid="01500a7f-011f-456e-88a6-63ba155758d6" width="41">
+							<columnHeader height="45" rowSpan="1" style="Table_CH">
+								<property name="com.jaspersoft.studio.unit.width" value="px"/>
+							</columnHeader>
+							<detailCell height="14" style="Table_TD">
+								<element kind="textField" uuid="6ab2e475-9023-40fc-88c7-7a0fbc0282f8" x="0" y="0" width="41" height="14" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
+									<expression><![CDATA[$F{phoenixAntibiogram} ? "☑" : "☐"]]></expression>
+								</element>
+								<property name="com.jaspersoft.studio.unit.height" value="px"/>
+							</detailCell>
+							<property name="com.jaspersoft.studio.components.table.model.column.name" value="Column6"/>
+						</column>
+						<column kind="single" uuid="55663daa-837d-4cc1-adbe-c7c674adc8c9" width="41">
+							<columnHeader height="45" rowSpan="1" style="Table_CH">
+								<property name="com.jaspersoft.studio.unit.width" value="px"/>
+							</columnHeader>
+							<detailCell height="14" style="Table_TD">
+								<element kind="textField" uuid="6a3333a6-a78e-43e9-bf76-e49282bd079c" x="0" y="0" width="41" height="14" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
+									<expression><![CDATA[$F{micAntibiogram} ? "☑" : "☐"]]></expression>
+								</element>
+								<property name="com.jaspersoft.studio.unit.height" value="px"/>
+							</detailCell>
+							<property name="com.jaspersoft.studio.components.table.model.column.name" value="Column7"/>
+						</column>
+						<column kind="single" uuid="5a765ebc-0b23-43ac-9f3a-67125083538c" width="69">
+							<columnHeader height="45" rowSpan="1" style="Table_CH">
+								<element kind="frame" uuid="027bb29f-448f-4d84-b678-37ce34884f76" x="0" y="0" width="69" height="45">
+									<element kind="staticText" uuid="b2348498-e964-4631-8ab0-1e7201fdabd2" x="-311" y="0" width="65" height="15" fontName="Times New Roman" hTextAlign="Center" vTextAlign="Middle" style="title">
+										<text><![CDATA[SOI TRỰC TIẾP]]></text>
+										<property name="com.jaspersoft.studio.unit.width" value="px"/>
+										<box style="title">
+											<pen lineWidth="0.5" lineColor="#000000"/>
+										</box>
+									</element>
+									<element kind="textField" uuid="85ec85b6-74c6-4433-9ce1-206ce2db281f" stretchType="NoStretch" x="-246" y="0" width="164" height="15" fontName="Times New Roman" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle" style="title">
+										<expression><![CDATA[$P{NAM_KST_AFB}]]></expression>
+										<box style="title">
+											<pen lineWidth="0.5" lineColor="#000000"/>
+										</box>
+									</element>
+									<element kind="textField" uuid="bfd23bde-4e69-4857-a534-b3fe66cda05f" stretchType="NoStretch" x="-82" y="0" width="151" height="15" fontName="Times New Roman" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle" style="title">
+										<expression><![CDATA[$P{NHUOM_GRAM}]]></expression>
+										<property name="com.jaspersoft.studio.unit.width" value="px"/>
+										<box style="title">
+											<pen lineWidth="0.5" lineColor="#000000"/>
+										</box>
+									</element>
+									<element kind="staticText" uuid="fc4a39c4-e4a8-4e1d-9430-ded0ae4d1f78" x="-311" y="15" width="65" height="30" fontName="Times New Roman" hTextAlign="Center" vTextAlign="Middle" style="title">
+										<text><![CDATA[YÊU CẦU]]></text>
+										<box style="title">
+											<pen lineWidth="0.5" lineColor="#000000"/>
+										</box>
+									</element>
+									<element kind="staticText" uuid="372c4397-5563-48e4-9085-3b97dc4bbb90" x="-246" y="15" width="41" height="30" fontName="Times New Roman" hTextAlign="Center" vTextAlign="Middle" style="title">
+										<text><![CDATA[NUÔI
+CẤY]]></text>
+										<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
+										<box style="title">
+											<pen lineWidth="0.5" lineColor="#000000"/>
+										</box>
+									</element>
+									<element kind="staticText" uuid="083ed318-1f7b-4f09-8cce-8f3dd72673f3" x="-205" y="25" width="41" height="20" fontName="Times New Roman" hTextAlign="Center" vTextAlign="Middle" style="title">
+										<text><![CDATA[Thông
+thường ]]></text>
+										<box style="title">
+											<pen lineWidth="0.5" lineColor="#000000"/>
+										</box>
+									</element>
+									<element kind="staticText" uuid="a2370180-3109-497a-902f-622553cb9353" x="-82" y="25" width="41" height="20" fontName="Times New Roman" hTextAlign="Center" vTextAlign="Middle" style="title">
+										<text><![CDATA[Phoenix]]></text>
+										<property name="com.jaspersoft.studio.unit.width" value="px"/>
+										<box style="title">
+											<pen lineWidth="0.5" lineColor="#000000"/>
+										</box>
+									</element>
+									<element kind="staticText" uuid="1ff41ff7-165f-4e53-84fc-e70226143802" x="-123" y="15" width="123" height="10" fontName="Times New Roman" hTextAlign="Center" vTextAlign="Middle" style="title">
+										<text><![CDATA[ĐỊNH DANH]]></text>
+										<box style="title">
+											<pen lineWidth="0.5" lineColor="#000000"/>
+										</box>
+									</element>
+									<element kind="staticText" uuid="6fabbbea-9094-4131-9b9d-67180c148faa" x="-123" y="25" width="41" height="20" fontName="Times New Roman" hTextAlign="Center" vTextAlign="Middle" style="title">
+										<text><![CDATA[Thông
+thường ]]></text>
+										<property name="com.jaspersoft.studio.unit.width" value="px"/>
+										<box style="title">
+											<pen lineWidth="0.5" lineColor="#000000"/>
+										</box>
+									</element>
+									<element kind="staticText" uuid="43db9095-4fe3-4de2-aec9-2b97708328bf" x="-205" y="15" width="82" height="10" fontName="Times New Roman" hTextAlign="Center" vTextAlign="Middle" style="title">
+										<text><![CDATA[ĐỊNH DANH]]></text>
+										<property name="com.jaspersoft.studio.unit.width" value="px"/>
+										<box style="title">
+											<pen lineWidth="0.5" lineColor="#000000"/>
+										</box>
+									</element>
+									<element kind="staticText" uuid="812ef684-169d-4d3a-9f13-5105ca9f56c3" x="0" y="15" width="69" height="30" fontName="Times New Roman" hTextAlign="Center" vTextAlign="Middle" style="title">
+										<text><![CDATA[YÊU CẦU KHÁC]]></text>
+										<property name="com.jaspersoft.studio.unit.width" value="px"/>
+										<box style="title">
+											<pen lineWidth="0.5" lineColor="#000000"/>
+										</box>
+									</element>
+									<element kind="staticText" uuid="d473fa42-473e-4015-877d-cde2b042fd57" x="-41" y="25" width="41" height="20" fontName="Times New Roman" hTextAlign="Center" vTextAlign="Middle" style="title">
+										<text><![CDATA[MIC]]></text>
+										<property name="com.jaspersoft.studio.unit.width" value="px"/>
+										<box style="title">
+											<pen lineWidth="0.5" lineColor="#000000"/>
+										</box>
+									</element>
+									<element kind="staticText" uuid="ab4a5e62-7211-4012-bac5-c373d2119113" x="-164" y="25" width="41" height="20" fontName="Times New Roman" hTextAlign="Center" vTextAlign="Middle" style="title">
+										<text><![CDATA[Phoenix]]></text>
+										<box style="title">
+											<pen lineWidth="0.5" lineColor="#000000"/>
+										</box>
+									</element>
+								</element>
+								<property name="com.jaspersoft.studio.unit.width" value="px"/>
+							</columnHeader>
+							<detailCell height="14" style="Table_TD">
+								<property name="com.jaspersoft.studio.unit.height" value="px"/>
+								<box style="Table_TD">
+									<pen lineWidth="0.0"/>
+									<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+									<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+									<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+									<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+								</box>
+							</detailCell>
+							<property name="com.jaspersoft.studio.components.table.model.column.name" value="Column8"/>
+						</column>
+					</component>
+					<property name="com.jaspersoft.studio.layout" value="com.jaspersoft.studio.editor.layout.VerticalRowLayout"/>
+					<property name="com.jaspersoft.studio.table.style.table_header" value="Table_TH"/>
+					<property name="com.jaspersoft.studio.table.style.column_header" value="Table_CH"/>
+					<property name="com.jaspersoft.studio.table.style.detail" value="Table_TD"/>
+				</element>
+				<element kind="textField" uuid="32411531-7950-4f54-8dd9-e8ad62777166" stretchType="NoStretch" mode="Transparent" x="311" y="45" width="69" height="42" fontName="Times New Roman" removeLineWhenBlank="true" style="title">
+					<expression><![CDATA[$P{SOI_TUOI_MAP}.get("otherRequirements")]]></expression>
+					<property name="com.jaspersoft.studio.unit.x" value="px"/>
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					<box topPadding="2" leftPadding="2" style="title">
+						<pen lineWidth="0.5"/>
+					</box>
+				</element>
+			</element>
+		</band>
+		<band height="62">
+			<element kind="component" uuid="8d31e5e0-76de-4fc1-8d64-97fd89e84545" x="0" y="0" width="380" height="58">
+				<component kind="table">
+					<datasetRun uuid="57f05b9d-4df0-4bf3-b03d-a88339dff347" subDataset="TinhChatViSinhVatDataset">
+						<dataSourceExpression><![CDATA[$P{TINH_CHAT_VS_DETAIL}]]></dataSourceExpression>
+						<parameter name="COL1">
+							<expression><![CDATA[$P{TINH_CHAT_VS_MAP}.get("col1")]]></expression>
+						</parameter>
+						<parameter name="COL2">
+							<expression><![CDATA[$P{TINH_CHAT_VS_MAP}.get("col2")]]></expression>
+						</parameter>
+						<parameter name="COL3">
+							<expression><![CDATA[$P{TINH_CHAT_VS_MAP}.get("col3")]]></expression>
+						</parameter>
+						<parameter name="COL4">
+							<expression><![CDATA[$P{TINH_CHAT_VS_MAP}.get("col4")]]></expression>
+						</parameter>
+						<parameter name="COL5">
+							<expression><![CDATA[$P{TINH_CHAT_VS_MAP}.get("col5")]]></expression>
+						</parameter>
+						<parameter name="COL6">
+							<expression><![CDATA[$P{TINH_CHAT_VS_MAP}.get("col6")]]></expression>
+						</parameter>
+						<parameter name="COL7">
+							<expression><![CDATA[$P{TINH_CHAT_VS_MAP}.get("col7")]]></expression>
+						</parameter>
+						<parameter name="COL8">
+							<expression><![CDATA[$P{TINH_CHAT_VS_MAP}.get("col8")]]></expression>
+						</parameter>
+						<parameter name="COL9">
+							<expression><![CDATA[$P{TINH_CHAT_VS_MAP}.get("col9")]]></expression>
+						</parameter>
+						<parameter name="COL10">
+							<expression><![CDATA[$P{TINH_CHAT_VS_MAP}.get("col10")]]></expression>
+						</parameter>
+						<parameter name="COL11">
+							<expression><![CDATA[$P{TINH_CHAT_VS_MAP}.get("col11")]]></expression>
+						</parameter>
+					</datasetRun>
+					<column kind="single" uuid="6f162735-24ca-4271-b560-82a020280d30" width="91">
+						<columnHeader height="42" rowSpan="1" style="Table_CH">
+							<property name="com.jaspersoft.studio.unit.height" value="px"/>
+							<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						</columnHeader>
+						<detailCell height="13" style="Table 1_TD">
+							<element kind="textField" uuid="27c0918c-eac5-44ed-82df-36a998a95a18" x="0" y="0" width="91" height="13" fontName="Times New Roman" vTextAlign="Middle" style="title">
+								<expression><![CDATA[$F{description}]]></expression>
+								<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
+								<box leftPadding="2" style="title"/>
+							</element>
+							<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
+							<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						</detailCell>
+						<property name="com.jaspersoft.studio.components.table.model.column.name" value="Column1"/>
+					</column>
+					<column kind="single" uuid="cb818186-482c-414a-841b-fb4414088fd2" width="25">
+						<columnHeader height="42" rowSpan="1" style="Table_CH">
+							<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						</columnHeader>
+						<detailCell height="13" style="Table 1_TD">
+							<element kind="textField" uuid="6f29869d-6ee4-4737-b8c0-9aec2976eb84" x="0" y="0" width="25" height="13" fontName="Times New Roman" hTextAlign="Center" vTextAlign="Middle" style="title">
+								<expression><![CDATA[$F{objectName}]]></expression>
+							</element>
+						</detailCell>
+						<property name="com.jaspersoft.studio.components.table.model.column.name" value="Column2"/>
+					</column>
+					<column kind="single" uuid="fdad7c9d-8bc6-432b-88cb-000e1f1144ee" width="24">
+						<columnHeader height="42" rowSpan="1" style="Table_CH">
+							<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						</columnHeader>
+						<detailCell height="13" style="Table 1_TD">
+							<element kind="textField" uuid="7510abac-dfc4-4cc4-818a-97879e723720" x="0" y="0" width="24" height="13" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
+								<expression><![CDATA[$F{checkbox1} ? "☑" : "☐"]]></expression>
+							</element>
+							<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						</detailCell>
+						<property name="com.jaspersoft.studio.components.table.model.column.name" value="Column3"/>
+					</column>
+					<column kind="single" uuid="3b6316f2-4016-450b-be0a-72544a863aab" width="24">
+						<columnHeader height="42" rowSpan="1" style="Table_CH">
+							<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						</columnHeader>
+						<detailCell height="13" style="Table 1_TD">
+							<element kind="textField" uuid="82384f45-d27c-4bff-bdca-5199847c63c4" x="0" y="0" width="24" height="13" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
+								<expression><![CDATA[$F{checkbox2} ? "☑" : "☐"]]></expression>
+							</element>
+							<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						</detailCell>
+						<property name="com.jaspersoft.studio.components.table.model.column.name" value="Column4"/>
+					</column>
+					<column kind="single" uuid="d17f1ae2-4abd-434d-94c6-5506532f51d6" width="24">
+						<columnHeader height="42" rowSpan="1" style="Table_CH">
+							<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						</columnHeader>
+						<detailCell height="13" style="Table 1_TD">
+							<element kind="textField" uuid="5c010309-6c8a-417c-bf64-7d2fee44e093" x="0" y="0" width="24" height="13" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
+								<expression><![CDATA[$F{checkbox3} ? "☑" : "☐"]]></expression>
+							</element>
+							<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						</detailCell>
+						<property name="com.jaspersoft.studio.components.table.model.column.name" value="Column5"/>
+					</column>
+					<column kind="single" uuid="bb033ce1-f330-4056-80a6-884cfed89b29" width="24">
+						<columnHeader height="42" rowSpan="1" style="Table_CH">
+							<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						</columnHeader>
+						<detailCell height="13" style="Table 1_TD">
+							<element kind="textField" uuid="8da3c539-884b-4fb4-9f37-c0af8d1ccedb" x="0" y="0" width="24" height="13" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
+								<expression><![CDATA[$F{checkbox4} ? "☑" : "☐"]]></expression>
+							</element>
+							<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						</detailCell>
+						<property name="com.jaspersoft.studio.components.table.model.column.name" value="Column6"/>
+					</column>
+					<column kind="single" uuid="d04aa168-f218-4fe8-bbf8-66ff2e67458c" width="24">
+						<columnHeader height="42" rowSpan="1" style="Table_CH">
+							<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						</columnHeader>
+						<detailCell height="13" style="Table 1_TD">
+							<element kind="textField" uuid="28dc00b6-7e98-4615-8ade-bf67b71b395c" x="0" y="0" width="24" height="13" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
+								<expression><![CDATA[$F{checkbox5} ? "☑" : "☐"]]></expression>
+							</element>
+							<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						</detailCell>
+						<property name="com.jaspersoft.studio.components.table.model.column.name" value="Column7"/>
+					</column>
+					<column kind="single" uuid="537c8c2b-8313-4f8c-8525-fd90213438bc" width="24">
+						<columnHeader height="42" rowSpan="1" style="Table_CH">
+							<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						</columnHeader>
+						<detailCell height="13" style="Table 1_TD">
+							<element kind="textField" uuid="89b00303-d058-4adf-9431-a4fdfea38a33" x="0" y="0" width="24" height="13" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
+								<expression><![CDATA[$F{checkbox6} ? "☑" : "☐"]]></expression>
+							</element>
+							<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						</detailCell>
+						<property name="com.jaspersoft.studio.components.table.model.column.name" value="Column8"/>
+					</column>
+					<column kind="single" uuid="7321363b-84ee-4423-8010-ab153889ab75" width="24">
+						<columnHeader height="42" rowSpan="1" style="Table_CH">
+							<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						</columnHeader>
+						<detailCell height="13" style="Table 1_TD">
+							<element kind="textField" uuid="2f326181-d50a-4db1-9496-76fec35fb906" x="0" y="0" width="24" height="13" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
+								<expression><![CDATA[$F{checkbox7} ? "☑" : "☐"]]></expression>
+							</element>
+							<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						</detailCell>
+						<property name="com.jaspersoft.studio.components.table.model.column.name" value="Column9"/>
+					</column>
+					<column kind="single" uuid="25dbac35-af68-4c11-a3e1-88e5e87d26e7" width="24">
+						<columnHeader height="42" rowSpan="1" style="Table_CH">
+							<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						</columnHeader>
+						<detailCell height="13" style="Table 1_TD">
+							<element kind="textField" uuid="f69300e0-083c-4556-a315-092dcb8ce3e3" x="0" y="0" width="24" height="13" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
+								<expression><![CDATA[$F{checkbox8} ? "☑" : "☐"]]></expression>
+							</element>
+							<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						</detailCell>
+						<property name="com.jaspersoft.studio.components.table.model.column.name" value="Column10"/>
+					</column>
+					<column kind="single" uuid="9724a967-0bd9-41fa-8259-b6e6d5596a7d" width="24">
+						<columnHeader height="42" rowSpan="1" style="Table_CH">
+							<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						</columnHeader>
+						<detailCell height="13" style="Table 1_TD">
+							<element kind="textField" uuid="c2eee07d-33af-4d44-ba42-b63ee112c8c0" x="0" y="0" width="24" height="13" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
+								<expression><![CDATA[$F{checkbox9} ? "☑" : "☐"]]></expression>
+							</element>
+							<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						</detailCell>
+						<property name="com.jaspersoft.studio.components.table.model.column.name" value="Column11"/>
+					</column>
+					<column kind="single" uuid="fb20a366-d24d-4e01-90ee-963f50b1b7c6" width="24">
+						<columnHeader height="42" rowSpan="1" style="Table_CH">
+							<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						</columnHeader>
+						<detailCell height="13" style="Table 1_TD">
+							<element kind="textField" uuid="35ec09f0-7008-4ba6-9dbb-fc5bc564ae1e" x="0" y="0" width="24" height="13" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
+								<expression><![CDATA[$F{checkbox10} ? "☑" : "☐"]]></expression>
+							</element>
+							<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						</detailCell>
+						<property name="com.jaspersoft.studio.components.table.model.column.name" value="Column12"/>
+					</column>
+					<column kind="single" uuid="8ab2a3ba-cc29-4cf7-b17d-94c511d846eb" width="24">
+						<columnHeader height="42" rowSpan="1" style="Table_CH">
+							<element kind="frame" uuid="bf0fee60-a25b-4579-b3ff-3184c8f6b8cd" x="0" y="0" width="24" height="42">
+								<element kind="staticText" uuid="8a77e025-b668-41b0-8dae-d980897cb966" x="-265" y="15" width="25" height="27" fontName="Times New Roman" hTextAlign="Center" vTextAlign="Middle" style="title">
+									<text><![CDATA[Vi sinh 
+vật]]></text>
+									<property name="com.jaspersoft.studio.unit.width" value="px"/>
+									<box style="title">
+										<pen lineWidth="0.5" lineColor="#000000"/>
+									</box>
+								</element>
+								<element kind="staticText" uuid="ec1263a0-89e7-4bb3-bf54-14e7ae348fb7" x="-240" y="15" width="264" height="14" fontName="Times New Roman" hTextAlign="Center" vTextAlign="Middle" style="title">
+									<text><![CDATA[Tính chất sinh vật hóa học]]></text>
+									<box style="title">
+										<pen lineWidth="0.5" lineColor="#000000"/>
+									</box>
+								</element>
+								<element kind="staticText" uuid="96b576d5-58ac-4dc1-a45f-c95774aa545d" x="-356" y="15" width="91" height="27" fontName="Times New Roman" hTextAlign="Center" vTextAlign="Middle" style="title">
+									<text><![CDATA[Đặc điểm]]></text>
+									<property name="com.jaspersoft.studio.unit.width" value="px"/>
+									<box style="title">
+										<pen lineWidth="0.5" lineColor="#000000"/>
+									</box>
+								</element>
+								<element kind="staticText" uuid="df9c7211-9484-4a10-8fec-eb222ababe30" x="-356" y="0" width="380" height="15" fontName="Times New Roman" hTextAlign="Center" vTextAlign="Middle" style="title">
+									<text><![CDATA[KẾT QUẢ]]></text>
+									<property name="com.jaspersoft.studio.unit.width" value="px"/>
+									<property name="com.jaspersoft.studio.unit.x" value="pixel"/>
+									<box style="title">
+										<pen lineWidth="0.5" lineColor="#000000"/>
+									</box>
+								</element>
+								<element kind="textField" uuid="dfbc27a9-5309-4615-9cda-fb8bd752d7ab" key="" x="-240" y="29" width="24" height="13" fontName="Times New Roman" hTextAlign="Center" vTextAlign="Middle" style="title">
+									<expression><![CDATA[$P{COL1}]]></expression>
+									<property name="com.jaspersoft.studio.unit.width" value="px"/>
+									<property name="com.jaspersoft.studio.unit.height" value="px"/>
+									<box style="title">
+										<pen lineWidth="0.5"/>
+									</box>
+								</element>
+								<element kind="textField" uuid="524f3850-669f-4fb4-aaba-db1bebea510d" key="" x="-216" y="29" width="24" height="13" fontName="Times New Roman" hTextAlign="Center" vTextAlign="Middle" style="title">
+									<expression><![CDATA[$P{COL2}]]></expression>
+									<property name="com.jaspersoft.studio.unit.width" value="px"/>
+									<property name="com.jaspersoft.studio.unit.height" value="px"/>
+									<box style="title">
+										<pen lineWidth="0.5"/>
+									</box>
+								</element>
+								<element kind="textField" uuid="373c9dca-cf88-4108-861e-d0ccdcad2a6b" key="" x="-192" y="29" width="24" height="13" fontName="Times New Roman" hTextAlign="Center" vTextAlign="Middle" style="title">
+									<expression><![CDATA[$P{COL3}]]></expression>
+									<property name="com.jaspersoft.studio.unit.width" value="px"/>
+									<property name="com.jaspersoft.studio.unit.height" value="px"/>
+									<box style="title">
+										<pen lineWidth="0.5"/>
+									</box>
+								</element>
+								<element kind="textField" uuid="46fb59e8-4eb5-4926-bd5d-cc7f74923d8e" key="" x="-168" y="29" width="24" height="13" fontName="Times New Roman" hTextAlign="Center" vTextAlign="Middle" style="title">
+									<expression><![CDATA[$P{COL4}]]></expression>
+									<property name="com.jaspersoft.studio.unit.width" value="px"/>
+									<property name="com.jaspersoft.studio.unit.height" value="px"/>
+									<box style="title">
+										<pen lineWidth="0.5"/>
+									</box>
+								</element>
+								<element kind="textField" uuid="bc931425-890f-4f3c-849b-022c1baf738b" key="" x="-144" y="29" width="24" height="13" fontName="Times New Roman" hTextAlign="Center" vTextAlign="Middle" style="title">
+									<expression><![CDATA[$P{COL5}]]></expression>
+									<property name="com.jaspersoft.studio.unit.width" value="px"/>
+									<property name="com.jaspersoft.studio.unit.height" value="px"/>
+									<box style="title">
+										<pen lineWidth="0.5"/>
+									</box>
+								</element>
+								<element kind="textField" uuid="e66cb8e3-1676-4558-9f47-4d08730bf0db" key="" x="-120" y="29" width="24" height="13" fontName="Times New Roman" hTextAlign="Center" vTextAlign="Middle" style="title">
+									<expression><![CDATA[$P{COL6}]]></expression>
+									<property name="com.jaspersoft.studio.unit.width" value="px"/>
+									<property name="com.jaspersoft.studio.unit.height" value="px"/>
+									<box style="title">
+										<pen lineWidth="0.5"/>
+									</box>
+								</element>
+								<element kind="textField" uuid="51f0f4f4-0ae4-48c6-a6d8-bd2a804d4127" key="" x="-96" y="29" width="24" height="13" fontName="Times New Roman" hTextAlign="Center" vTextAlign="Middle" style="title">
+									<expression><![CDATA[$P{COL7}]]></expression>
+									<property name="com.jaspersoft.studio.unit.width" value="px"/>
+									<property name="com.jaspersoft.studio.unit.height" value="px"/>
+									<box style="title">
+										<pen lineWidth="0.5"/>
+									</box>
+								</element>
+								<element kind="textField" uuid="714feb32-832f-4a51-a601-0e476f839377" key="" x="-72" y="29" width="24" height="13" fontName="Times New Roman" hTextAlign="Center" vTextAlign="Middle" style="title">
+									<expression><![CDATA[$P{COL8}]]></expression>
+									<property name="com.jaspersoft.studio.unit.width" value="px"/>
+									<property name="com.jaspersoft.studio.unit.height" value="px"/>
+									<box style="title">
+										<pen lineWidth="0.5"/>
+									</box>
+								</element>
+								<element kind="textField" uuid="e2fef266-e2eb-4769-aade-e9ded43ac053" key="" x="-48" y="29" width="24" height="13" fontName="Times New Roman" hTextAlign="Center" vTextAlign="Middle" style="title">
+									<expression><![CDATA[$P{COL9}]]></expression>
+									<property name="com.jaspersoft.studio.unit.width" value="px"/>
+									<property name="com.jaspersoft.studio.unit.height" value="px"/>
+									<box style="title">
+										<pen lineWidth="0.5"/>
+									</box>
+								</element>
+								<element kind="textField" uuid="539e287b-597c-47f9-adde-c7a12b50c9db" key="" x="-24" y="29" width="24" height="13" fontName="Times New Roman" hTextAlign="Center" vTextAlign="Middle" style="title">
+									<expression><![CDATA[$P{COL10}]]></expression>
+									<property name="com.jaspersoft.studio.unit.width" value="px"/>
+									<property name="com.jaspersoft.studio.unit.height" value="px"/>
+									<box style="title">
+										<pen lineWidth="0.5"/>
+									</box>
+								</element>
+								<element kind="textField" uuid="a335d29e-59c9-4750-be3b-bd05cc7ebafa" key="" x="0" y="29" width="24" height="13" fontName="Times New Roman" hTextAlign="Center" vTextAlign="Middle" style="title">
+									<expression><![CDATA[$P{COL11}]]></expression>
+									<property name="com.jaspersoft.studio.unit.width" value="px"/>
+									<property name="com.jaspersoft.studio.unit.height" value="px"/>
+									<box style="title">
+										<pen lineWidth="0.5"/>
+									</box>
+								</element>
+							</element>
+							<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						</columnHeader>
+						<detailCell height="13" style="Table 1_TD">
+							<element kind="textField" uuid="c4bfcba9-39a6-4347-82a7-052c711e15b3" x="0" y="0" width="24" height="13" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
+								<expression><![CDATA[$F{checkbox11} ? "☑" : "☐"]]></expression>
+							</element>
+							<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						</detailCell>
+						<property name="com.jaspersoft.studio.components.table.model.column.name" value="Column13"/>
+					</column>
+				</component>
+				<property name="com.jaspersoft.studio.layout" value="com.jaspersoft.studio.editor.layout.VerticalRowLayout"/>
+				<property name="com.jaspersoft.studio.table.style.table_header" value="Table 1_TH"/>
+				<property name="com.jaspersoft.studio.table.style.column_header" value="Table 1_CH"/>
+				<property name="com.jaspersoft.studio.table.style.detail" value="Table 1_TD"/>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			</element>
+		</band>
+		<band height="45">
+			<element kind="component" uuid="a5dd72bf-7a8b-4051-8d38-ebf1ece1f1a4" mode="Transparent" x="0" y="3" width="380" height="42">
+				<component kind="table">
+					<datasetRun uuid="efda6898-d24a-4991-b616-b25562f0ea0e" subDataset="ViSinhVatDataset">
+						<dataSourceExpression><![CDATA[$P{VS_VAT_DETAIL}]]></dataSourceExpression>
+					</datasetRun>
+					<column kind="single" uuid="97a524c4-fab2-495c-aaa9-d96d786ed455" width="15">
+						<columnHeader height="26" rowSpan="1" style="Table_CH">
+							<element kind="staticText" uuid="f6636273-1910-443f-96ad-4e8fc2750227" x="0" y="0" width="15" height="26" fontName="Times New Roman" hTextAlign="Center" vTextAlign="Middle" style="base">
+								<text><![CDATA[Stt]]></text>
+								<box style="base">
+									<pen lineWidth="0.5"/>
+								</box>
+							</element>
+							<property name="com.jaspersoft.studio.unit.width" value="px"/>
+							<property name="com.jaspersoft.studio.unit.height" value="px"/>
+							<box style="Table_CH">
+								<pen lineWidth="0.25"/>
+							</box>
+						</columnHeader>
+						<detailCell height="13" style="Table 2_TD">
+							<element kind="textField" uuid="41d7663b-531f-42a4-a4f1-ea89a8a79a2d" key="" x="0" y="0" width="15" height="13" fontName="Times New Roman" hTextAlign="Center" vTextAlign="Middle" style="title">
+								<expression><![CDATA[$V{REPORT_COUNT}]]></expression>
+							</element>
+							<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						</detailCell>
+						<property name="com.jaspersoft.studio.components.table.model.column.name" value="Column1"/>
+					</column>
+					<column kind="single" uuid="f692a3d9-1b58-4756-a30c-3ee672a6294a" width="181">
+						<columnHeader height="26" rowSpan="1" style="Table_CH">
+							<element kind="staticText" uuid="26f8d707-d35d-4b8d-b353-6ad2579f435b" x="0" y="0" width="181" height="26" fontName="Times New Roman" hTextAlign="Center" vTextAlign="Middle" style="base">
+								<text><![CDATA[Vi sinh vật]]></text>
+								<box style="base">
+									<pen lineWidth="0.5"/>
+								</box>
+							</element>
+							<property name="com.jaspersoft.studio.unit.width" value="px"/>
+							<box style="Table_CH">
+								<pen lineWidth="0.25"/>
+							</box>
+						</columnHeader>
+						<detailCell height="13" style="Table 2_TD">
+							<element kind="textField" uuid="3eae3f8f-5bc3-4cee-928a-98678b5388c4" key="" x="0" y="0" width="181" height="13" fontName="Times New Roman" textAdjust="StretchHeight" hTextAlign="Left" vTextAlign="Middle" style="title">
+								<expression><![CDATA[$F{objectName}]]></expression>
+								<box leftPadding="2" style="title"/>
+							</element>
+						</detailCell>
+						<property name="com.jaspersoft.studio.components.table.model.column.name" value="Column2"/>
+					</column>
+					<column kind="single" uuid="250995f5-3f4b-47f8-bddb-f4e4e65c0dfc" width="25">
+						<columnHeader height="26" rowSpan="1" style="Table_CH">
+							<property name="com.jaspersoft.studio.unit.width" value="px"/>
+							<box style="Table_CH">
+								<pen lineWidth="0.0"/>
+							</box>
+						</columnHeader>
+						<detailCell height="13" style="Table 2_TD">
+							<element kind="textField" uuid="5d9b9970-fe88-44fd-9529-f5a72020a03e" x="0" y="0" width="25" height="13" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
+								<expression><![CDATA[$F{veryLittle} ? "☑" : "☐"]]></expression>
+							</element>
+						</detailCell>
+						<property name="com.jaspersoft.studio.components.table.model.column.name" value="Column3"/>
+					</column>
+					<column kind="single" uuid="547e0f1b-fb28-4d7f-a758-eb966787bd3f" width="21">
+						<columnHeader height="26" rowSpan="1" style="Table_CH">
+							<property name="com.jaspersoft.studio.unit.height" value="px"/>
+							<property name="com.jaspersoft.studio.unit.width" value="px"/>
+							<box style="Table_CH">
+								<pen lineWidth="0.0"/>
+							</box>
+						</columnHeader>
+						<detailCell height="13" style="Table 2_TD">
+							<element kind="textField" uuid="118a1b48-eda0-4946-ac03-e477963c0f36" x="0" y="0" width="21" height="13" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
+								<expression><![CDATA[$F{little} ? "☑" : "☐"]]></expression>
+							</element>
+						</detailCell>
+						<property name="com.jaspersoft.studio.components.table.model.column.name" value="Column4"/>
+					</column>
+					<column kind="single" uuid="8bcc4ab3-0b2a-4611-b627-94231c770e06" width="28">
+						<columnHeader height="26" rowSpan="1" style="Table_CH">
+							<property name="com.jaspersoft.studio.unit.height" value="px"/>
+							<property name="com.jaspersoft.studio.unit.width" value="px"/>
+							<box style="Table_CH">
+								<pen lineWidth="0.0"/>
+							</box>
+						</columnHeader>
+						<detailCell height="13" style="Table 2_TD">
+							<element kind="textField" uuid="bcd248c3-6f73-4e87-bdff-213bb8c1a994" x="0" y="0" width="28" height="13" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
+								<expression><![CDATA[$F{normal} ? "☑" : "☐"]]></expression>
+							</element>
+						</detailCell>
+						<property name="com.jaspersoft.studio.components.table.model.column.name" value="Column5"/>
+					</column>
+					<column kind="single" uuid="ccc86f83-7bd9-4af4-b2ad-98d8e20d1c56" width="28">
+						<columnHeader height="26" rowSpan="1" style="Table_CH">
+							<property name="com.jaspersoft.studio.unit.width" value="px"/>
+							<box style="Table_CH">
+								<pen lineWidth="0.0"/>
+							</box>
+						</columnHeader>
+						<detailCell height="13" style="Table 2_TD">
+							<element kind="textField" uuid="5ec08d9b-d083-46ea-b745-7eed1cce6695" x="0" y="0" width="28" height="13" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
+								<expression><![CDATA[$F{much} ? "☑" : "☐"]]></expression>
+							</element>
+						</detailCell>
+						<property name="com.jaspersoft.studio.components.table.model.column.name" value="Column6"/>
+					</column>
+					<column kind="single" uuid="68e95c1f-6f36-4bc3-ba5b-a1721ddf19b6" width="47">
+						<columnHeader height="26" rowSpan="1" style="Table_CH">
+							<element kind="frame" uuid="fcdb39e3-9292-4ec9-9a28-98f5c89958fe" x="0" y="0" width="47" height="26" style="base">
+								<element kind="staticText" uuid="1e087cd3-fb6d-42b7-9ffb-54a306f79e7c" x="-102" y="13" width="25" height="13" fontName="Times New Roman" hTextAlign="Center" vTextAlign="Middle" style="base">
+									<text><![CDATA[Rất ít]]></text>
+									<box style="base">
+										<pen lineWidth="0.5"/>
+									</box>
+								</element>
+								<element kind="staticText" uuid="726241ac-52ba-4507-8d4d-04b5b0834f61" x="-77" y="13" width="21" height="13" fontName="Times New Roman" hTextAlign="Center" vTextAlign="Middle" style="base">
+									<text><![CDATA[Ít]]></text>
+									<box style="base">
+										<pen lineWidth="0.5"/>
+									</box>
+								</element>
+								<element kind="staticText" uuid="48652e73-34eb-4dc0-8cd6-c542c7fd20ef" x="-56" y="13" width="28" height="13" fontName="Times New Roman" hTextAlign="Center" vTextAlign="Middle" style="base">
+									<text><![CDATA[Vừa]]></text>
+									<box style="base">
+										<pen lineWidth="0.5"/>
+									</box>
+								</element>
+								<element kind="staticText" uuid="c9458893-2136-4488-bb11-859c3eb2a976" x="-28" y="13" width="28" height="13" fontName="Times New Roman" hTextAlign="Center" vTextAlign="Middle" style="base">
+									<text><![CDATA[Nhiều]]></text>
+									<box style="base">
+										<pen lineWidth="0.5"/>
+									</box>
+								</element>
+								<element kind="staticText" uuid="77995669-d29a-4588-b1ec-5015c7c97f16" x="0" y="13" width="47" height="13" fontName="Times New Roman" hTextAlign="Center" vTextAlign="Middle" style="base">
+									<text><![CDATA[Quá nhiều]]></text>
+									<box style="base">
+										<pen lineWidth="0.5"/>
+									</box>
+								</element>
+								<element kind="staticText" uuid="14e71d0a-2804-4853-b5f5-2a292a264f3a" x="-102" y="0" width="149" height="13" fontName="Times New Roman" hTextAlign="Center" vTextAlign="Middle" style="base">
+									<text><![CDATA[Tỉ lệ mọc]]></text>
+									<property name="com.jaspersoft.studio.unit.height" value="px"/>
+									<box style="base">
+										<pen lineWidth="0.5"/>
+									</box>
+								</element>
+							</element>
+							<property name="com.jaspersoft.studio.unit.width" value="px"/>
+							<box style="Table_CH">
+								<pen lineWidth="0.0"/>
+							</box>
+						</columnHeader>
+						<detailCell height="13" style="Table 2_TD">
+							<element kind="textField" uuid="d263d70b-536b-4ba3-9cac-434714d37d84" x="0" y="0" width="47" height="13" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
+								<expression><![CDATA[$F{veryMuch} ? "☑" : "☐"]]></expression>
+							</element>
+						</detailCell>
+						<property name="com.jaspersoft.studio.components.table.model.column.name" value="Column7"/>
+					</column>
+					<column kind="single" uuid="e7ca39be-4c72-45cd-8574-648f8a1ca82f" width="35">
+						<columnHeader height="26" rowSpan="1" style="Table_CH">
+							<element kind="staticText" uuid="be7b94e0-014e-4bb6-be16-5219849a1e98" x="0" y="0" width="35" height="26" fontName="Times New Roman" hTextAlign="Center" vTextAlign="Middle" style="base">
+								<text><![CDATA[Vk/ml]]></text>
+								<box style="base">
+									<pen lineWidth="0.5"/>
+								</box>
+							</element>
+							<property name="com.jaspersoft.studio.unit.height" value="px"/>
+							<property name="com.jaspersoft.studio.unit.width" value="px"/>
+							<box style="Table_CH">
+								<pen lineWidth="0.25"/>
+							</box>
+						</columnHeader>
+						<detailCell height="13" style="Table 2_TD">
+							<element kind="textField" uuid="8870141c-d3e7-46c7-8e11-ae6d39685673" key="" x="0" y="0" width="35" height="13" fontName="Times New Roman" hTextAlign="Right" vTextAlign="Middle" style="title">
+								<expression><![CDATA[$F{vkMl}]]></expression>
+								<box leftPadding="0" rightPadding="2" style="title"/>
+							</element>
+						</detailCell>
+						<property name="com.jaspersoft.studio.components.table.model.column.name" value="Column8"/>
+					</column>
+				</component>
+				<property name="com.jaspersoft.studio.layout" value="com.jaspersoft.studio.editor.layout.VerticalRowLayout"/>
+				<property name="com.jaspersoft.studio.table.style.table_header" value="Table 2_TH"/>
+				<property name="com.jaspersoft.studio.table.style.column_header" value="Table 2_CH"/>
+				<property name="com.jaspersoft.studio.table.style.detail" value="Table 2_TD"/>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			</element>
+		</band>
+		<band height="38">
+			<element kind="component" uuid="4b5f97d2-05a1-4490-8952-bf575f61a0f1" x="0" y="7" width="380" height="29">
+				<component kind="table">
+					<datasetRun uuid="1bebc343-7617-42c3-b177-5f00234f995d" subDataset="KhangSinhDoDataset">
+						<dataSourceExpression><![CDATA[$P{KHANG_SINH_DO_DETAIL}]]></dataSourceExpression>
+					</datasetRun>
+					<column kind="single" uuid="3c7d9cc7-cab8-4b4f-9119-3b5f8d40f721" width="220">
+						<columnHeader height="13" rowSpan="1" style="Table 3_CH">
+							<element kind="staticText" uuid="836bbec7-221f-49a1-94c3-e532d97a3bfd" x="0" y="0" width="220" height="13" fontName="Times New Roman" fontSize="8.0" hTextAlign="Center" vTextAlign="Middle" style="title">
+								<text><![CDATA[Kháng sinh]]></text>
+							</element>
+							<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						</columnHeader>
+						<detailCell height="13" style="Table 3_TD">
+							<element kind="textField" uuid="63c43972-22ec-48fc-9fbb-7e3f2f9a4430" stretchType="ContainerHeight" x="0" y="0" width="220" height="13" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="title">
+								<expression><![CDATA[$F{antibioticName}]]></expression>
+								<box leftPadding="2" style="title"/>
+							</element>
+							<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						</detailCell>
+						<property name="com.jaspersoft.studio.components.table.model.column.name" value="Column1"/>
+					</column>
+					<column kind="single" uuid="05e0c45e-ef84-4dbc-9aec-258e38adf38a" width="40">
+						<columnHeader height="13" rowSpan="1" style="Table 3_CH">
+							<element kind="staticText" uuid="2e7b85d7-2c09-4ae6-8e29-55807aae3d5f" x="0" y="0" width="40" height="13" fontName="Times New Roman" fontSize="8.0" hTextAlign="Center" vTextAlign="Middle" style="title">
+								<text><![CDATA[1]]></text>
+							</element>
+							<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						</columnHeader>
+						<detailCell height="13" style="Table 3_TD">
+							<element kind="textField" uuid="24951c59-95cc-4f8f-bb20-e6e42c7fbfc7" x="0" y="0" width="40" height="13" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle" style="title">
+								<expression><![CDATA[$F{order1}]]></expression>
+							</element>
+						</detailCell>
+						<property name="com.jaspersoft.studio.components.table.model.column.name" value="Column2"/>
+					</column>
+					<column kind="single" uuid="515d1f7a-d2be-4034-9868-ccf4e239af29" width="40">
+						<columnHeader height="13" rowSpan="1" style="Table 3_CH">
+							<element kind="staticText" uuid="844f08ab-8bc8-4fbc-b98c-d9d4233379bd" x="0" y="0" width="40" height="13" fontName="Times New Roman" fontSize="8.0" hTextAlign="Center" vTextAlign="Middle" style="title">
+								<text><![CDATA[2]]></text>
+							</element>
+							<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						</columnHeader>
+						<detailCell height="13" style="Table 3_TD">
+							<element kind="textField" uuid="5c3306ae-83de-44fb-93ea-cc8898950940" x="0" y="0" width="40" height="13" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle" style="title">
+								<expression><![CDATA[$F{order2}]]></expression>
+							</element>
+						</detailCell>
+						<property name="com.jaspersoft.studio.components.table.model.column.name" value="Column3"/>
+					</column>
+					<column kind="single" uuid="5342fb2c-bef9-4716-8a0f-1a5619c46d58" width="40">
+						<columnHeader height="13" rowSpan="1" style="Table 3_CH">
+							<element kind="staticText" uuid="67113db9-4d74-4877-9533-0b5a12330450" x="0" y="0" width="40" height="13" fontName="Times New Roman" fontSize="8.0" hTextAlign="Center" vTextAlign="Middle" style="title">
+								<text><![CDATA[3]]></text>
+							</element>
+							<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						</columnHeader>
+						<detailCell height="13" style="Table 3_TD">
+							<element kind="textField" uuid="dcee1f79-573e-405f-a189-ff216a452158" x="0" y="0" width="40" height="13" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle" style="title">
+								<expression><![CDATA[$F{order3}]]></expression>
+							</element>
+						</detailCell>
+						<property name="com.jaspersoft.studio.components.table.model.column.name" value="Column4"/>
+					</column>
+					<column kind="single" uuid="6a518676-0412-4939-a49e-32ab08735129" width="40">
+						<columnHeader height="13" rowSpan="1" style="Table 3_CH">
+							<element kind="staticText" uuid="7b872412-f490-482d-903d-a5de2b28ed6f" x="0" y="0" width="40" height="13" fontName="Times New Roman" fontSize="8.0" hTextAlign="Center" vTextAlign="Middle" style="title">
+								<text><![CDATA[4]]></text>
+							</element>
+							<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						</columnHeader>
+						<detailCell height="13" style="Table 3_TD">
+							<element kind="textField" uuid="bfe199ac-dc4b-486d-a733-15215f6428bb" x="0" y="0" width="40" height="13" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle" style="title">
+								<expression><![CDATA[$F{order4}]]></expression>
+							</element>
+						</detailCell>
+						<property name="com.jaspersoft.studio.components.table.model.column.name" value="Column5"/>
+					</column>
+				</component>
+				<property name="com.jaspersoft.studio.layout" value="com.jaspersoft.studio.editor.layout.VerticalRowLayout"/>
+				<property name="com.jaspersoft.studio.table.style.table_header" value="Table 3_TH"/>
+				<property name="com.jaspersoft.studio.table.style.column_header" value="Table 3_CH"/>
+				<property name="com.jaspersoft.studio.table.style.detail" value="Table 3_TD"/>
+			</element>
+		</band>
+	</detail>
+	<summary height="87">
+		<element kind="frame" uuid="2afec633-c86e-4a50-8d14-bb5c0ef2cd5c" x="0" y="0" width="380" height="87">
+			<element kind="textField" uuid="d3f1b71b-9599-4cc6-832d-fd0f8f540b69" stretchType="ElementGroupBottom" x="0" y="0" width="125" height="15" fontName="Times New Roman" textAdjust="ScaleFont" pattern="HH'h'mm 'ngày' dd 'tháng' MM 'năm' yyyy" hTextAlign="Center" vTextAlign="Middle" style="base">
+				<expression><![CDATA[$P{SIGNED_AT_SUMMARY}]]></expression>
+			</element>
+			<element kind="textField" uuid="d9794c03-80d2-47f8-937e-ac55174e515b" stretchType="ElementGroupBottom" x="255" y="15" width="125" height="25" fontName="Times New Roman" hTextAlign="Center" vTextAlign="Middle">
+				<expression><![CDATA["KĨ THUẬT VIÊN XÉT NGHIỆM"]]></expression>
+			</element>
+			<element kind="textField" uuid="81fb6829-da01-49a7-a272-c89282c05996" stretchType="ElementGroupBottom" x="255" y="72" width="125" height="15" fontName="Times New Roman" textAdjust="ScaleFont" hTextAlign="Center" vTextAlign="Middle" style="base">
+				<expression><![CDATA[$P{REPORTED_BY_NAME}]]></expression>
+			</element>
+			<element kind="textField" uuid="24d602df-7041-4476-a163-dd952c047160" stretchType="ElementGroupBottom" x="0" y="8" width="125" height="25" fontName="Times New Roman" hTextAlign="Center" vTextAlign="Middle" style="base">
+				<expression><![CDATA["BÁC SỸ XÉT NGHIỆM"]]></expression>
+			</element>
+			<element kind="textField" uuid="7ab26974-90f3-4d79-8cc2-effbb48cbd13" stretchType="ElementGroupBottom" x="0" y="72" width="125" height="15" fontName="Times New Roman" textAdjust="ScaleFont" hTextAlign="Center" vTextAlign="Middle" style="base">
+				<expression><![CDATA[$P{SIGNED_BY_NAME}]]></expression>
+			</element>
+			<element kind="textField" uuid="740cff1f-f92a-4ffe-a937-346905577aee" stretchType="ElementGroupBottom" x="255" y="0" width="125" height="15" fontName="Times New Roman" textAdjust="ScaleFont" pattern="HH'h'mm 'ngày' dd 'tháng' MM 'năm' yyyy" hTextAlign="Center" vTextAlign="Middle" style="base">
+				<expression><![CDATA[$P{REPORTED_AT_SUMMARY}]]></expression>
+			</element>
+		</element>
+		<property name="com.jaspersoft.studio.layout" value="com.jaspersoft.studio.editor.layout.FreeLayout"/>
+		<property name="com.jaspersoft.studio.unit.height" value="px"/>
+	</summary>
+</jasperReport>

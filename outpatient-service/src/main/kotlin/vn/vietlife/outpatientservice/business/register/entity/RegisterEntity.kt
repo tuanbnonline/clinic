@@ -6,6 +6,8 @@ import vn.vietlife.core.config.enum.RegisterStatusEnumType
 import vn.vietlife.core.constant.outpatient.RegisterStatus
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterEntityProjection
+import vn.vietlife.utils.abac.AbacAttribute
+import vn.vietlife.utils.abac.ResourceDef
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.audit.HasSiteIdEntity
 import vn.vietlife.utils.audit.HasSiteIdEntityListener
@@ -13,6 +15,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
 
+@ResourceDef(code = "REGISTER", name = "Hồ sơ tiếp nhận")
 @Entity
 @Table(schema = "hms", name = "register")
 @EntityListeners(HasSiteIdEntityListener::class)
@@ -23,7 +26,9 @@ class RegisterEntity(
     var id: UUID? = null,
     override var siteId: UUID? = null,
     var index: Long? = null,
+    @AbacAttribute("Mã hồ sơ")
     var code: String? = null,
+    @AbacAttribute(description = "Bệnh nhân")
     var patientId: UUID? = null,
     var age: Long? = null,
     var monthOld: Long? = null,

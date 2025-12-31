@@ -15,9 +15,13 @@ import vn.vietlife.core.constant.customer.*
 import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.core.constant.file.StorageType
 import vn.vietlife.core.constant.lis.LisAbnormalFlag
+import vn.vietlife.core.constant.lis.LisTypeConnect
 import vn.vietlife.core.constant.lis.LisTypeData
 import vn.vietlife.core.constant.outpatient.*
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
+import vn.vietlife.core.constant.paraclinical.DoiTuongXNSoiTrucTiep
+import vn.vietlife.core.constant.paraclinical.DoiTuongXNViSinhVat
+import vn.vietlife.core.constant.paraclinical.KQKhangSinhDo
 import vn.vietlife.core.constant.payment.*
 import vn.vietlife.core.constant.pharma.InventoryCheckStatus
 import vn.vietlife.core.constant.pharma.StockDocumentStatus
@@ -39,7 +43,6 @@ class EnumSyncConfig(
         "system.map_type_fee_cancel_return" to MapTypeFeeCancelReturn::class.java,
         "hms.appointment_status" to AppointmentStatus::class.java,
         "hms.membership_card_status" to MembershipCardStatus::class.java,
-        "hms.membership_card_status" to MembershipCardStatus::class.java,
         "hms.membership_serial_status" to MembershipSerialStatus::class.java,
         "hms.voucher_status" to VoucherStatus::class.java,
         "hms.voucher_serial_status" to VoucherSerialStatus::class.java,
@@ -54,19 +57,22 @@ class EnumSyncConfig(
         "hms.fee_type_expense" to FeeTypeExpense::class.java,
         "hms.cultivation_status" to CultivationStatus::class.java,
         "hms.specimen_test_status" to SpecimenTestStatus::class.java,
-        "hms.abnormal_flag" to AbnormalFlag::class.java,
         "hms.specimen_status" to SpecimenStatus::class.java,
         "hms.fee_status" to FeeStatus::class.java,
-        "hms.type_data" to TypeData::class.java,
+        "hms.type_data" to LisTypeData::class.java,
         "lis.type_data" to LisTypeData::class.java,
-        "system.type_data" to LisTypeData::class.java,
+        "hms.abnormal_flag" to LisAbnormalFlag::class.java,
         "lis.abnormal_flag" to LisAbnormalFlag::class.java,
+        "lis.type_connect" to LisTypeConnect::class.java,
         "system.employee_partner_sale_status" to EmployeePartnerSaleStatus::class.java,
         "system.medicine_interaction_type" to MedicineInteractionType::class.java,
         "system.medicine_interaction_index" to MedicineInteractionIndex::class.java,
         "system.period_type" to PeriodType::class.java,
         "hms.register_service_status" to RegisterServiceStatus::class.java,
         "hms.cls_service_result_header_status" to ClsServiceResultHeaderStatus::class.java,
+        "hms.doi_tuong_xn_soi_truc_tiep" to DoiTuongXNSoiTrucTiep::class.java,
+        "hms.doi_tuong_xn_vi_sinh_vat" to DoiTuongXNViSinhVat::class.java,
+        "hms.kq_khang_sinh_do" to KQKhangSinhDo::class.java,
         "hms.invoice_header_status" to InvoiceHeaderStatus::class.java,
         "hms.treatment_plan" to TreatmentPlan::class.java,
         "hms.register_order_status" to RegisterOrderStatus::class.java,
@@ -79,6 +85,10 @@ class EnumSyncConfig(
         "hms.exam_prescription_status" to ExamPrescriptionStatus::class.java,
         "hms.register_service_source" to RegisterServiceSource::class.java,
         "hms.stock_document_status" to StockDocumentStatus::class.java,
+        "system.resource_policy_effect" to ResourcePolicyEffect::class.java,
+        "system.resource_policy_operand_source" to ResourcePolicyOperandSource::class.java,
+        "system.resource_policy_operand_type" to ResourcePolicyOperandType::class.java,
+        "system.resource_policy_operator" to ResourcePolicyOperator::class.java,
     )
 
 
