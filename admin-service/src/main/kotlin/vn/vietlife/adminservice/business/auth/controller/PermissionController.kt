@@ -1,12 +1,9 @@
 package vn.vietlife.adminservice.business.auth.controller
 
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RestController
-import vn.vietlife.adminservice.business.auth.service.PermissionService
 //import vn.vietlife.adminservice.business.auth.service.UserRolePermissionService
+import org.springframework.web.bind.annotation.*
+import vn.vietlife.adminservice.business.auth.dto.request.CustomUserPermissionRequest
+import vn.vietlife.adminservice.business.auth.service.PermissionService
 import vn.vietlife.utils.payload.BaseResponse
 import java.util.*
 
@@ -37,4 +34,17 @@ class PermissionController(
     @GetMapping("user-menu-actions")
     fun getUserRoleMenuAction(userId: UUID, menuId: UUID) =
         BaseResponse(permissionService.getUserRoleMenuAction(userId, menuId))
+    
+    /**
+     * Tạo/cập nhật custom permissions cho user
+     * Custom permissions sẽ ghi đè default permissions từ role
+     * 
+     * Ví dụ:
+     * - Role có permissions: VIEW, EDIT, DELETE
+     * - Custom permissions: VIEW, ADD (chỉ có VIEW và ADD)
+     * - Kết quả: User chỉ có VIEW và ADD (không có EDIT, DELETE từ role)
+     */
+    @PostMapping("custom-user-permissions")
+    fun saveCustomUserPermissions(@RequestBody request: CustomUserPermissionRequest) =
+        BaseResponse(permissionService.saveCustomUserPermissions(request))
 }

@@ -17,6 +17,7 @@ import vn.vietlife.adminservice.business.category.service.ACategoryService
 import vn.vietlife.adminservice.business.category.service.impl.ActionService
 import vn.vietlife.adminservice.business.category.service.impl.UserService
 import vn.vietlife.core.constant.user.UserType
+import vn.vietlife.utils.RequestUtils
 import java.util.*
 
 @Service
@@ -27,7 +28,8 @@ class PermissionService(
     private val userRoleMenuActionService: UserRoleMenuActionService,
     private val userService: UserService,
     private val actionService: ActionService,
-    private val redissonClient: RedissonClient
+    private val redissonClient: RedissonClient,
+    private val requestUtils: RequestUtils,
 ) : ACategoryService<Permission>(
     repository,
     objectMapper
@@ -75,10 +77,12 @@ class PermissionService(
 
         userRoleMenuActionRepository.saveAll(userRoleMenuActions)
         roleMenuActionRepository.saveAll(roleMenuActions)
+        val siteId = requestUtils.getSiteId()
         val userMenus = userRoleMenuActions.map {
             mutableMapOf(
                 UserRoleMenuAction::userId.name to it.userId,
                 UserRoleMenuAction::menuId.name to it.menuId,
+                "siteId" to siteId,
             )
         }
 
@@ -106,6 +110,61 @@ class PermissionService(
             }
         }
         return userRoleMenuActionRepository.findByUserIdAndMenuId(userId, menuId)
+    }
+
+    /**
+     * Tạo/cập nhật custom permissions cho user
+     * Custom permissions sẽ ghi đè default permissions từ role
+     * 
+     * Logic:
+     * 1. Xóa tất cả custom permissions cũ cho (userId, roleId, menuId)
+     * 2. Tạo custom permissions mới từ actionCodes
+     * 3. Invalidate cache
+     */
+    @Transactional
+    fun saveCustomUserPermissions(request: vn.vietlife.adminservice.business.auth.dto.request.CustomUserPermissionRequest) {
+        val actionMap = actionService.getAllActions().associateBy { it.code }
+        
+        // 1. Xóa custom permissions cũ cho (userId, roleId, menuId)
+        val existingCustom = userRoleMenuActionRepository.findAll()
+            .filter { 
+                it.userId == request.userId 
+                    && it.roleId == request.roleId 
+                    && it.menuId == request.menuId 
+                    && it.isCustom 
+            }
+        userRoleMenuActionRepository.deleteAll(existingCustom)
+        
+        // 2. Tạo custom permissions mới
+        val newCustomPermissions = request.actionCodes
+            .mapNotNull { actionCode ->
+                val action = actionMap[actionCode] ?: return@mapNotNull null
+                UserRoleMenuAction(
+                    userId = request.userId,
+                    roleId = request.roleId,
+                    menuId = request.menuId,
+                    actionId = action.id!!,
+                    isActive = request.isActive,
+                    isCustom = true  // ✅ Đánh dấu là custom permission
+                )
+            }
+        
+        if (newCustomPermissions.isNotEmpty()) {
+            userRoleMenuActionRepository.saveAll(newCustomPermissions)
+        }
+        
+        // 3. Invalidate cache
+        val siteId = requestUtils.getSiteId()
+        val userMenus = listOf(
+            mutableMapOf(
+                "userId" to request.userId,
+                "menuId" to request.menuId,
+                "siteId" to siteId
+            )
+        )
+        
+        val topic = redissonClient.getTopic(PERMISSION_MENU_CACHE_INVALIDATE_TOPIC)
+        topic.publish(objectMapper.writeValueAsString(userMenus))
     }
 
 }

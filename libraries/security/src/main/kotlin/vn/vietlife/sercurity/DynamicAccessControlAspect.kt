@@ -11,6 +11,7 @@ import vn.vietlife.core.config.Permission
 import vn.vietlife.core.constant.user.UserType
 import vn.vietlife.sercurity.service.CacheAsidePermissionMenuService
 import vn.vietlife.sercurity.service.DatabaseSecurityService
+import vn.vietlife.sercurity.strategy.PermissionCheckStrategyFactory
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.ForbiddenException
 
@@ -20,7 +21,8 @@ class DynamicAccessControlAspect(
     val requestUtils: RequestUtils,
     val cacheAsidePermissionMenuService: CacheAsidePermissionMenuService,
     val databaseSecurityService: DatabaseSecurityService,
-    val securityJDBCClient: SecurityJDBCClient
+    val securityJDBCClient: SecurityJDBCClient,
+    val strategyFactory: PermissionCheckStrategyFactory
 ) {
     private val logger = LoggerFactory.getLogger(this::class.java)
     val forbidden =
@@ -70,15 +72,24 @@ class DynamicAccessControlAspect(
             }.toSet(),
             strict = effectiveAnnotation.strict,
         )
-        val securityService =
-            if (effectiveAnnotation.dataSource == DataSource.DATABASE) databaseSecurityService
-            else
-                if (cacheAsidePermissionMenuService.isCacheL2Alive)
-                    cacheAsidePermissionMenuService
-                else
-                    databaseSecurityService
-
-        val isPermitted = securityService.verifyByMergeUserMenuAction(param)
+        
+        // Use strategy-based permission checking (configurable)
+        val isPermitted = if (effectiveAnnotation.dataSource == DataSource.DATABASE) {
+            // For DATABASE source, use strategy directly
+            val strategy = strategyFactory.getStrategy()
+            strategy.verify(param)
+        } else {
+            // For CACHE source, use existing cache service (which internally uses strategy if needed)
+            // For now, keep backward compatibility with existing cache service
+            if (cacheAsidePermissionMenuService.isCacheL2Alive) {
+                cacheAsidePermissionMenuService.verifyByMergeUserMenuAction(param)
+            } else {
+                // Fallback to strategy when cache is down
+                val strategy = strategyFactory.getStrategy()
+                strategy.verify(param)
+            }
+        }
+        
         if (!isPermitted)
             throw forbidden
         // gọi method gốc
