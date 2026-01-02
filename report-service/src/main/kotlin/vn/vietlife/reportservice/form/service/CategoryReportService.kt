@@ -5,6 +5,7 @@ import vn.vietlife.reportservice.form.payload.projection.EmployeeProjection
 import vn.vietlife.reportservice.form.repository.CategoryRepository
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.mapper.toMapParams
+import java.awt.Image
 import javax.imageio.ImageIO
 
 
@@ -33,7 +34,7 @@ class CategoryReportService(
         return qrParams
     }
 
-    fun getLogo(): java.awt.Image? {
+    fun getLogo(): Image? {
         val fileUrl = javaClass.getResource("/assets/logo-vietlife-clinic.png")
         return fileUrl?.let { ImageIO.read(it) }
     }

@@ -29,5 +29,7 @@ class ServiceResultController(
         return labTestResultReportService.exportPdfTestResultByResultHeaderId(resultHeaderId)
     }
 
-    
+    @PostMapping("/lab/register/{registerId}")
+    fun findTestResultByRegisterId(@PathVariable registerId: UUID) =
+        labTestResultReportService.exportPdfRoutineTestResultByRegisterId(registerId)
 }

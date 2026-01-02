@@ -37,6 +37,7 @@ class LabJdbcClient(val jdbcClient: JdbcClient) {
                     se_user_order.full_name AS userOrderName,
                     hro.created_at AS orderAt,
                     hro.register_order_number AS registerOrderNumber,
+                    hro.is_out_service AS isOutService,
                     
                     se_collected_by.full_name AS collectedByName,
                     hs.collected_at AS collectedAt,
@@ -306,4 +307,26 @@ class LabJdbcClient(val jdbcClient: JdbcClient) {
         return jdbcClient.sql(sql).param(resultHeaderId)
             .query().listOfRows()
     }
+
+    fun getAllResultHeaderByRegisterId(registerId: UUID): List<UUID> {
+        return jdbcClient.sql(
+            """
+        SELECT h.id
+        FROM hms.register r
+            JOIN hms.register_order ro on r.id = ro.register_id and ro.is_deleted = false and ro.is_active = true
+            JOIN hms.service_result_header h on ro.id = h.register_order_id and h.is_deleted = false and h.is_active = true
+            JOIN system.sys_service_group serviceGroup on h.service_group_id = serviceGroup.id and serviceGroup.is_deleted = false
+            JOIN system.sys_category serviceType on serviceGroup.type_id = serviceType.id and serviceType.is_deleted = false 
+        WHERE r.id = :registerId
+        AND h.status = cast(:status as hms.cls_service_result_header_status)
+        AND serviceType.code = :serviceTypeCode
+        """
+        )
+            .param("registerId", registerId)
+            .param("status", ClsServiceResultHeaderStatus.COMPLETE.name)
+            .param("serviceTypeCode", ServiceGroupTypeCode.XN.name)
+            .query(UUID::class.java)
+            .list()
+    }
+
 }

@@ -478,4 +478,16 @@ WHERE e.exam_number = :examNumber
     """, nativeQuery = true
     )
     fun findReferralHospitalization(examNumber: String): ReferralHospitalizationProjection
+
+    @Query(
+        """
+        select e.exam_number
+        from hms.exam e
+            left join hms.register r on r.id = e.register_id and r.is_deleted = false and r.is_active = true 
+        where r.id = :registerId
+        and r.is_deleted = false
+        and r.is_active = true
+    """, nativeQuery = true
+    )
+    fun findExamNumberByRegisterId(registerId: UUID): List<String>
 }

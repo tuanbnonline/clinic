@@ -600,16 +600,18 @@ class RegisterServiceService(
         return registerServiceRepository.findByRegisterIdOrderByCreatedAtDesc(registerId)
     }
 
-    fun getWaitingPatientService(serviceId: UUID): List<PatientWaitingServiceProjection> {
+    fun getWaitingPatientService(serviceId: UUID, deptType: UUID?): List<PatientWaitingServiceProjection> {
         return registerServiceRepository.findAllWaitingPatientService(
             serviceIds = listOf(serviceId),
+            deptType = deptType,
             siteId = requestUtils.getSiteId()
         )
     }
 
-    fun getWaitingPatientServices(serviceIds: List<UUID>): List<PatientWaitingServiceProjection> {
+    fun getWaitingPatientServices(serviceIds: List<UUID>, deptType: UUID?): List<PatientWaitingServiceProjection> {
         return registerServiceRepository.findAllWaitingPatientService(
             serviceIds = serviceIds,
+            deptType = deptType,
             siteId = requestUtils.getSiteId()
         )
     }
@@ -964,6 +966,7 @@ class RegisterServiceService(
             additionalFee = registerServiceInfo.additionalFee ?: BigDecimal.ZERO,
             source = RegisterServiceSource.REGISTER,
             isFilm = registerServiceInfo.isFilm,
+            deptType = registerServiceInfo.deptType,
         )
 
         registerServiceEntity.apply {
