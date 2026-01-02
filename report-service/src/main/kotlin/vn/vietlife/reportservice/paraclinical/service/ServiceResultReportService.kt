@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import vn.vietlife.core.constant.FILE_PUBLIC_PREFIX
 import vn.vietlife.core.constant.file.ObjectType
+import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.reportservice.form.service.CategoryReportService
 import vn.vietlife.reportservice.paraclinical.dto.serviceresult.ServiceResultFunctionTestData
 import vn.vietlife.reportservice.paraclinical.dto.serviceresult.ServiceResultRadiologyData
@@ -80,12 +81,14 @@ class ServiceResultReportService(
     }
 
     fun exportPdfResultFunctionTests(
-        serviceResultFunctionTestId: List<UUID>
+        serviceResultFunctionTestIds: List<UUID>
     ): ByteArray {
-
+        if (serviceResultFunctionTestIds.isEmpty()) {
+            return ByteArray(0)
+        }
         var mergedPrint: JasperPrint? = null
 
-        serviceResultFunctionTestId.forEach { id ->
+        serviceResultFunctionTestIds.forEach { id ->
             val print = buildFunctionTestPrint(id)
 
             if (mergedPrint == null) {
@@ -106,7 +109,11 @@ class ServiceResultReportService(
         registerId: UUID,
     ): ByteArray {
 
-        val serviceResultFunctionTestIds = serviceResultRepository.getFunctionTestIdByRegisterId(registerId)
+        val serviceResultFunctionTestIds = serviceResultRepository.getFunctionTestIdByRegisterId(
+            registerId,
+            status = null,
+            registerServiceStatus = RegisterServiceStatus.EXECUTED,
+        )
         return exportPdfResultFunctionTests(serviceResultFunctionTestIds)
     }
 
@@ -175,7 +182,9 @@ class ServiceResultReportService(
     fun exportPdfResultRadiology(
         resultRadiologyIds: List<UUID>
     ): ByteArray {
-
+        if (resultRadiologyIds.isEmpty()) {
+            return ByteArray(0)
+        }
         var mergedPrint: JasperPrint? = null
 
         resultRadiologyIds.forEach { id ->
@@ -195,7 +204,11 @@ class ServiceResultReportService(
     fun exportPdfResultRadiologyByRegisterId(
         registerId: UUID
     ): ByteArray {
-        val resultRadiologyIds = emptyList<UUID>()
+        val resultRadiologyIds = serviceResultRepository.getResultRadiologyIdsByRegisterIdAndStatus(
+            registerId,
+            status = null,
+            registerServiceStatus = RegisterServiceStatus.EXECUTED
+        )
 
         return exportPdfResultRadiology(resultRadiologyIds)
 

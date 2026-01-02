@@ -2,6 +2,8 @@ package vn.vietlife.reportservice.paraclinical.repository
 
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
+import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
+import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.reportservice.form.entity.PrintReportEntity
 import vn.vietlife.reportservice.paraclinical.dto.serviceresult.ServiceResultFunctionTestProjection
 import vn.vietlife.reportservice.paraclinical.dto.serviceresult.ServiceResultRadiologyProjection
@@ -82,12 +84,40 @@ interface ServiceResultRepository : JpaRepository<PrintReportEntity, UUID> {
 
     @Query(
         """
-        select rs.id
-        from hms.register_service rs             
-        where rs.register_id = :registerId 
-        and rs.is_deleted = false 
+                select rsr.id
+        from hms.register r
+            join hms.register_service rs on r.id = rs.register_id and rs.is_deleted = false and rs.is_active = true
+            join hms.service_result_header h on h.register_service_id = rs.id and h.is_deleted = false and h.is_active = true
+            join hms.service_result_function_test rsr on rsr.result_header_id = h.id
+        where r.id = :registerId
+        and (coalesce(:#{#status},null) is null or h.status = cast(:#{#status?.name} as hms.cls_service_result_header_status))
+        and (coalesce(:#{#registerServiceStatus},null) is null or rs.status = cast(:#{#registerServiceStatus?.name} as hms.register_service_status))
+        and rs.is_deleted = false
         and rs.is_active = true
     """, nativeQuery = true
     )
-    fun getFunctionTestIdByRegisterId(registerId: UUID): List<UUID>
+    fun getFunctionTestIdByRegisterId(
+        registerId: UUID,
+        status: ClsServiceResultHeaderStatus?,
+        registerServiceStatus: RegisterServiceStatus?
+    ): List<UUID>
+
+    @Query(
+        """
+        select rsr.id
+        from hms.register r
+            join hms.register_service rs on r.id = rs.register_id and rs.is_deleted = false and rs.is_active = true
+            join hms.service_result_header h on h.register_service_id = rs.id and h.is_deleted = false and h.is_active = true
+            join hms.service_result_radiology rsr on rsr.result_header_id = h.id and rsr.is_deleted = false and rsr.is_active = true
+        where r.id = :registerId
+        and (coalesce(:#{#status},null) is null or h.status = cast(:#{#status?.name} as hms.cls_service_result_header_status))
+        and (coalesce(:#{#registerServiceStatus},null) is null or rs.status = cast(:#{#registerServiceStatus?.name} as hms.register_service_status))
+        and rs.is_deleted = false
+        and rs.is_active = true
+    """, nativeQuery = true
+    )
+    fun getResultRadiologyIdsByRegisterIdAndStatus(
+        registerId: UUID, status: ClsServiceResultHeaderStatus?,
+        registerServiceStatus: RegisterServiceStatus?
+    ): List<UUID>
 }

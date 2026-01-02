@@ -35,7 +35,10 @@ class LabTestResultReportService(
         val DIRECTORY_PATH = "/jasper-templates/service-result/lab"
     }
 
-    fun buildTestResultByResultHeaderId(resultHeaderId: UUID): Pair<JasperPrint, LabResultHeaderProjection> {
+    fun buildTestResultByResultHeaderId(
+        resultHeaderId: UUID,
+        throwException: Boolean = true
+    ): Pair<JasperPrint?, LabResultHeaderProjection> {
         val resultHeaderPrint = labJdbcClient.findPrintResultHeaderByResultHeaderId(resultHeaderId).orElseThrow {
             NotFoundException("resultHeaderFound", "No results header found with id $resultHeaderId")
         }
@@ -68,7 +71,10 @@ class LabTestResultReportService(
             ServiceGroupCode.XNTBH -> getCytologyTestResult(resultHeaderId, resultHeaderParams)
             ServiceGroupCode.XNGPB -> getPathologyTestResult(resultHeaderId, resultHeaderParams)
             ServiceGroupCode.XNVS -> getMicrobiologyTestResult(resultHeaderId, resultHeaderParams)
-            else -> throw OperationException("serviceGroupCode.notSupport", "Dịch vụ không hổ trợ phiếu kết quả.")
+            else -> if (throwException) throw OperationException(
+                "serviceGroupCode.notSupport",
+                "Dịch vụ không hổ trợ phiếu kết quả."
+            ) else null
         }
         return jasperPrint to resultHeaderPrint
     }
@@ -89,22 +95,20 @@ class LabTestResultReportService(
     fun exportPdfTestResultByResultHeaderIds(resultHeaderIds: List<UUID>): ResponseEntity<ByteArray> {
         var mergedPrint: JasperPrint? = null
 
-        resultHeaderIds.forEach { resultHeaderId ->
-            val (print, header) =
-                buildTestResultByResultHeaderId(resultHeaderId)
+        for (resultHeaderId in resultHeaderIds) {
+            val (print, result) =
+                buildTestResultByResultHeaderId(resultHeaderId, false)
+            if (result.isOutService == true || print == null) continue
 
-            if (mergedPrint == null) {
-                mergedPrint = print
-            } else {
-                mergedPrint!!.pages.addAll(print.pages)
-            }
+            mergedPrint =
+                mergedPrint?.apply {
+                    pages.addAll(print.pages)
+                } ?: print
         }
 
+
         if (mergedPrint == null) {
-            throw OperationException(
-                "report.empty",
-                "Không có dữ liệu để xuất báo cáo"
-            )
+            return ByteArray(0).toPdfResponse("ketquaxetnghiem.pdf")
         }
 
         return JasperExportManager
@@ -207,11 +211,6 @@ class LabTestResultReportService(
         }
     }
 
-
-    private fun buildFileName(header: LabResultHeaderProjection): String {
-        val name = header.patientFullNameUnaccent?.replace(" ", "-")
-        return "$name-${header.patientDateOfBirth?.year}-${header.sid}.pdf"
-    }
 
 
 }

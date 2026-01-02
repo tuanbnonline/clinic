@@ -19,7 +19,6 @@ import vn.vietlife.reportservice.utils.ReportUtils
 import vn.vietlife.utils.jpa.JpaUtils
 import vn.vietlife.utils.mapper.toMapParams
 import java.io.ByteArrayOutputStream
-import java.io.InputStream
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -545,7 +544,6 @@ class ExaminationReportService(
             this::class.java.getResourceAsStream("/jasper-templates/specialist-examination-result.jrxml")
         val jasperReport = JasperCompileManager.compileReport(jasperTemplate)
         val siteParams = categoryReportService.site()
-        val logo = (siteParams["LOGO"] as? InputStream)?.readAllBytes()
         var mergedPrint: JasperPrint? = null
 
 
@@ -563,9 +561,7 @@ class ExaminationReportService(
 
             val jasperPrint =
                 JasperFillManager.fillReport(jasperReport, (siteParams.run {
-                    HashMap(this).apply {
-                        this["LOGO"] = logo?.inputStream()
-                    }
+                    HashMap(this)
                 } + examinationResultParams), JREmptyDataSource())
 
             // Gộp vào mergedPrint
