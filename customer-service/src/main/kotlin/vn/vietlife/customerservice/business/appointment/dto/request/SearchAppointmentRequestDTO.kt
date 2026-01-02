@@ -14,4 +14,5 @@ data class SearchAppointmentRequestDTO(
     var timeAppointmentFrom: LocalDate? = null,
     var timeAppointmentTo: LocalDate? = null,
     var siteId: UUID? = null,
+    var empDoctorId: UUID? = null,
 )

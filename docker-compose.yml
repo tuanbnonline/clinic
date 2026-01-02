@@ -14,7 +14,7 @@ services:
     build:
       context: .
       dockerfile: gateway/Dockerfile
-    container_name: gateway
+    container_name: his-gateway
     ports:
       - "8888:8888"
     depends_on:

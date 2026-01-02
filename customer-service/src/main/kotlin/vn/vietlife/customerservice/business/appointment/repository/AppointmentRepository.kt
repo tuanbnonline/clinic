@@ -72,6 +72,17 @@ interface AppointmentRepository : JpaRepository<Appointment, UUID> {
         and (coalesce(:#{#search.timeAppointmentFrom},null) is null or date(apm.time_appointment) >= :#{#search.timeAppointmentFrom} )
         and (coalesce(:#{#search.timeAppointmentTo},null) is null or date(apm.time_appointment) <= :#{#search.timeAppointmentTo} )
         and (coalesce(:#{#search.siteId},null) is null or apm.site_id = :#{#search.siteId} )
+        and (
+            coalesce(:#{#search.empDoctorId}, null) is null
+            or exists (
+                select 1
+                from hms.appointment_detail ad
+                where ad.appointment_id = apm.id
+                  and ad.emp_service = :#{#search.empDoctorId}
+                  and ad.is_deleted = false
+                  and ad.is_active = true
+            )
+        )
     """, countQuery = """
         select count(1)
         from hms.appointments apm
@@ -84,6 +95,17 @@ interface AppointmentRepository : JpaRepository<Appointment, UUID> {
         and (coalesce(:#{#search.timeAppointmentFrom},null) is null or date(apm.time_appointment) >= :#{#search.timeAppointmentFrom} )
         and (coalesce(:#{#search.timeAppointmentTo},null) is null or date(apm.time_appointment) <= :#{#search.timeAppointmentTo} )
         and (coalesce(:#{#search.siteId},null) is null or apm.site_id = :#{#search.siteId} )       
+        and (
+            coalesce(:#{#search.empDoctorId}, null) is null
+            or exists (
+                select 1
+                from hms.appointment_detail ad
+                where ad.appointment_id = apm.id
+                  and ad.emp_service = :#{#search.empDoctorId}
+                  and ad.is_deleted = false
+                  and ad.is_active = true
+            )
+        )
     """,
         nativeQuery = true
     )

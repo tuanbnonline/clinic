@@ -1,11 +1,13 @@
 package vn.vietlife.customerservice.business.appointment.service
 
+import jakarta.servlet.http.HttpServletResponse
 import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.customer.AppointmentStatus
+import vn.vietlife.customerservice.business.appointment.dto.import.AppointmentListDTO
 import vn.vietlife.customerservice.business.appointment.dto.request.AppointmentRequestDTO
 import vn.vietlife.customerservice.business.appointment.dto.request.AppointmentRequestDetailDTO
 import vn.vietlife.customerservice.business.appointment.dto.request.SearchAppointmentRequestDTO
@@ -14,7 +16,11 @@ import vn.vietlife.customerservice.business.appointment.dto.response.Appointment
 import vn.vietlife.customerservice.business.appointment.dto.response.projection.AppointmentProjection
 import vn.vietlife.customerservice.business.appointment.entity.Appointment
 import vn.vietlife.customerservice.business.appointment.entity.AppointmentDetail
+import vn.vietlife.customerservice.business.appointment.exception.AppointmentNotFoundException
 import vn.vietlife.customerservice.business.appointment.repository.AppointmentRepository
+import vn.vietlife.customerservice.ultil.DateFormat
+import vn.vietlife.customerservice.ultil.EasyExcelUtil
+import vn.vietlife.customerservice.ultil.GenericMapper
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.number.NumberService
 import java.time.LocalDateTime
@@ -115,5 +121,61 @@ class AppointmentService(
     fun getAllAppointmentByPatientId(patientId: UUID, pageable: Pageable): Page<AppointmentProjection> {
         return appointmentRepository.getAppointmentByCustomerId(patientId, pageable)
     }
+
+    fun downloadImportTemplate(
+        searchModel: SearchAppointmentRequestDTO,
+        response: HttpServletResponse
+    ) {
+        val appointmentProjectionList =
+            appointmentRepository.search(searchModel, Pageable.unpaged()).content
+
+        if (appointmentProjectionList.isEmpty()) {
+            throw AppointmentNotFoundException(
+                "appointmentIsEmpty",
+                "Không có Danh sách lịch hẹn"
+            )
+        }
+
+        EasyExcelUtil.writeExcelToResponse(
+            data = mapToDTOList(appointmentProjectionList),
+            dataClass = AppointmentListDTO::class.java,
+            response = response,
+            sheetName = "appointment_list",
+            fileName = "appointment_list.xlsx"
+        )
+    }
+
+    fun mapToDTOList(
+        list: List<AppointmentProjection>
+    ): List<AppointmentListDTO> {
+
+        return GenericMapper.mapList(list) { projection, index ->
+            AppointmentListDTO(
+                index = index,
+                status = projection.getStatus().toLabel(),
+                resourceName = projection.getResourceName(),
+                customerName = projection.getCustomerName(),
+                dateOfBirth = DateFormat.formatDate(projection.getDateOfBirth()),
+                genderName = projection.getGenderName(),
+                customerPhone = projection.getCustomerPhone(),
+                pricePurchase = projection.getServiceDoctor(),
+                timeBooking = DateFormat.formatDateTime(projection.getTimeBooking()),
+                timeAppointment = DateFormat.formatDateTime(projection.getTimeAppointment()),
+                timeAccept = DateFormat.formatDateTime(projection.getTimeAccept()),
+                note = projection.getNote(),
+                empReceivedName = projection.getEmpReceivedName()
+            )
+        }
+    }
+
+    private val STATUS_LABEL_MAP = mapOf(
+        AppointmentStatus.CREATING to "Tạo mới",
+        AppointmentStatus.CONFIRMED to "Đã xác nhận",
+        AppointmentStatus.COMPLETED to "Hoàn thành",
+        AppointmentStatus.CANCELED to "Hủy"
+    )
+
+    fun AppointmentStatus?.toLabel(): String =
+        this?.let { STATUS_LABEL_MAP[it] } ?: ""
 
 }
