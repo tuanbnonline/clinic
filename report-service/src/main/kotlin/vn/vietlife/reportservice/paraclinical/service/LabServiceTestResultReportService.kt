@@ -32,7 +32,7 @@ class LabTestResultReportService(
     private val barcodeReportUrl: String,
 ) {
     companion object {
-        const val DIRECTORY_PATH = "/jasper-templates/service-result/lab"
+        const val JRXML_DIRECTORY_PATH = "/jasper-templates/service-result/lab"
     }
 
     fun buildTestResultByResultHeaderId(
@@ -40,7 +40,7 @@ class LabTestResultReportService(
         throwException: Boolean = true
     ): Pair<JasperPrint?, LabResultHeaderProjection> {
         val resultHeaderPrint = labJdbcClient.findPrintResultHeaderByResultHeaderId(resultHeaderId).orElseThrow {
-            NotFoundException("resultHeaderFound", "No results header found with id $resultHeaderId")
+            NotFoundException("resultHeaderFound", "Không tìm thấy phiếu kết quả $resultHeaderId")
         }
         val resultHeaderParams = resultHeaderPrint.toMapParams(truncateToMinute = true).toMutableMap()
 
@@ -117,7 +117,7 @@ class LabTestResultReportService(
     }
 
 
-    //THUONG QUY
+    //THUONG QUY: HUYET HOC, NUOC TIEU, SINH HOA, MIEN DICH, DI NGUYEN
     fun getRoutineTestResult(
         resultHeaderId: UUID,
         resultHeaderParams: MutableMap<String, Any?>,
@@ -205,7 +205,7 @@ class LabTestResultReportService(
 
     private fun getJasperReport(fileName: String): JasperReport {
         return reportCache.getOrPut(fileName) {
-            val stream = javaClass.getResourceAsStream("$DIRECTORY_PATH/$fileName")
+            val stream = javaClass.getResourceAsStream("$JRXML_DIRECTORY_PATH/$fileName")
                 ?: throw IllegalStateException("JRXML not found: $fileName")
             JasperCompileManager.compileReport(stream)
         }
