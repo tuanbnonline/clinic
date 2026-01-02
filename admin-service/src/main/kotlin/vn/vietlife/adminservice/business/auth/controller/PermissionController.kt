@@ -47,4 +47,11 @@ class PermissionController(
     @PostMapping("custom-user-permissions")
     fun saveCustomUserPermissions(@RequestBody request: CustomUserPermissionRequest) =
         BaseResponse(permissionService.saveCustomUserPermissions(request))
+    
+    /**
+     * Cleanup duplicate records trong sys_user_role_menu_action
+     * Giữ lại 1 record cho mỗi key (userId, roleId, menuId, actionId)
+     */
+    @PostMapping("cleanup-duplicates")
+    fun cleanupDuplicates() = BaseResponse(permissionService.cleanupDuplicates())
 }

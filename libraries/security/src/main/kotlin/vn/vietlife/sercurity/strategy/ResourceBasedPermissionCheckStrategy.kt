@@ -91,6 +91,8 @@ class ResourceBasedPermissionCheckStrategy(
     ): List<UserMenuActionProjection> {
         return jdbcClient.sql("""
             SELECT DISTINCT
+                surma.id,              
+                surma.role_id,
                 surma.user_id,
                 surma.menu_id,
                 surma.action_id
