@@ -4,11 +4,13 @@ import jakarta.persistence.*
 import org.hibernate.annotations.Type
 import vn.vietlife.core.config.enum.ScopeEnumType
 import vn.vietlife.core.constant.Scope
+import vn.vietlife.utils.abac.ResourceDef
 import vn.vietlife.utils.audit.BaseEntity
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.*
 
+@ResourceDef(code = "PRICE_POLICY", name = "Chính sách giá")
 @Entity
 @Table(schema = "hms", name = "price_policy")
 class PricePolicy(

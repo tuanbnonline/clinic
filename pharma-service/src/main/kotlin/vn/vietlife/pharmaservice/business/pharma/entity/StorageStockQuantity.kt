@@ -1,15 +1,13 @@
 package vn.vietlife.pharmaservice.business.pharma.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
+import vn.vietlife.utils.abac.ResourceDef
 import vn.vietlife.utils.audit.BaseEntity
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.*
 
+@ResourceDef(code = "STORAGE_STOCK_QUANTITY", name = "Tồn kho")
 @Entity
 @Table(schema = "hms", name = "storage_stock_quantity")
 class StorageStockQuantity(

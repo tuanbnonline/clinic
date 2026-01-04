@@ -1,16 +1,13 @@
 package vn.vietlife.adminservice.business.category.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.EntityListeners
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
+import vn.vietlife.utils.abac.ResourceDef
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.audit.HasSiteIdEntity
 import vn.vietlife.utils.audit.HasSiteIdEntityListener
 import java.util.*
 
+@ResourceDef(code = "STORAGE_PARENT", name = "Kho cha")
 @Entity
 @Table(schema = "system", name = "sys_storage_parent")
 @EntityListeners(HasSiteIdEntityListener::class)

@@ -1,9 +1,11 @@
 package vn.vietlife.adminservice.business.category.entity
 
 import jakarta.persistence.*
+import vn.vietlife.utils.abac.ResourceDef
 import vn.vietlife.utils.audit.BaseEntity
 import java.util.*
 
+@ResourceDef(code = "SUPPLIER", name = "Nhà cung cấp")
 @Entity
 @Table(schema = "system", name = "sys_supplier_general")
 class Supplier(

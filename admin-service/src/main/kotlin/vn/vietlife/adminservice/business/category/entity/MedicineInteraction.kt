@@ -8,9 +8,11 @@ import vn.vietlife.core.config.enum.MedicineInteractionIndexEnumType
 import vn.vietlife.core.config.enum.MedicineInteractionTypeEnumType
 import vn.vietlife.core.constant.admin.MedicineInteractionIndex
 import vn.vietlife.core.constant.admin.MedicineInteractionType
+import vn.vietlife.utils.abac.ResourceDef
 import vn.vietlife.utils.audit.BaseEntity
 import java.util.*
 
+@ResourceDef(code = "MEDICINE_INTERACTION", name = "Tương tác thuốc")
 @Entity
 @Table(schema = "system", name = "sys_medicine_interaction")
 @MedicineInteractionConstraint

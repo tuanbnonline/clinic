@@ -3,8 +3,10 @@ package vn.vietlife.adminservice.business.auth.entity
 import com.fasterxml.jackson.annotation.JsonIgnore
 import jakarta.persistence.*
 import vn.vietlife.adminservice.business.category.entity.ICategory
+import vn.vietlife.utils.abac.ResourceDef
 import java.util.*
 
+@ResourceDef(code = "RESOURCE_ATTRIBUTE", name = "Thuộc tính resource")
 @Entity
 @Table(schema = "system", name = "sys_resource_attribute")
 class ResourceAttribute(

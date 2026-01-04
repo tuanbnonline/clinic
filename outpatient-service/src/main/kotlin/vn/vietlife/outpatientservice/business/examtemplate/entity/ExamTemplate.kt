@@ -1,9 +1,11 @@
 package vn.vietlife.outpatientservice.business.examtemplate.entity
 
 import jakarta.persistence.*
+import vn.vietlife.utils.abac.ResourceDef
 import vn.vietlife.utils.audit.BaseEntity
 import java.util.*
 
+@ResourceDef(code = "EXAM_TEMPLATE", name = "Kết quả mẫu phiếu khám")
 @Entity
 @Table(schema = "hms", name = "exam_template")
 class ExamTemplate(

@@ -42,7 +42,9 @@ enum class Action {
     PRINT,
     /** Đồng bộ dữ liệu */
     SYNC,
-    
+    /** Áp dụng */
+    APPLY,
+
     // ========== WORKFLOW ==========
     /** Phê duyệt */
     APPROVE,
@@ -58,6 +60,8 @@ enum class Action {
     EXECUTE,
     /** Phát hành kết quả (ra ngoài) */
     RELEASE,
+    /** Hủy bỏ xác nhận */
+    CANCEL_CONFIRMATION,
     
     // ========== BUSINESS OPERATIONS ==========
     /** Xuất thuốc (pharma-specific) */

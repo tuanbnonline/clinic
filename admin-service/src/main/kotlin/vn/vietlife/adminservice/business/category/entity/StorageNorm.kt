@@ -2,9 +2,11 @@ package vn.vietlife.adminservice.business.category.entity
 
 import jakarta.persistence.*
 import vn.vietlife.adminservice.business.category.dto.request.StorageNormData
+import vn.vietlife.utils.abac.ResourceDef
 import vn.vietlife.utils.audit.BaseEntity
 import java.util.*
 
+@ResourceDef(code = "STORAGE_NORM", name = "Định mức kho")
 @Entity
 @Table(schema = "system", name = "sys_storage_norm")
 class StorageNorm(
