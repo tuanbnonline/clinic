@@ -1,15 +1,12 @@
 package vn.vietlife.adminservice.business.category.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.Table
-import jakarta.persistence.Id
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Transient
+import jakarta.persistence.*
+import vn.vietlife.utils.abac.ResourceDef
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.exception.ErrorCode
-import java.util.UUID
+import java.util.*
 
+@ResourceDef(code = "STORAGE_PHARMA", name = "Dược kho")
 @Entity
 @Table(schema = "system", name = "sys_storage_pharma")
 @ErrorCode("SSP")

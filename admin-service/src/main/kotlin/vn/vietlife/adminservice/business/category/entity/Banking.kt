@@ -1,10 +1,12 @@
 package vn.vietlife.adminservice.business.category.entity
 
 import jakarta.persistence.*
+import vn.vietlife.utils.abac.ResourceDef
 import vn.vietlife.utils.audit.BaseEntity
 import java.util.*
 import kotlin.jvm.Transient
 
+@ResourceDef(code = "BANKING", name = "Ngân hàng")
 @Entity
 @Table(name = "sys_banking")
 class Banking(

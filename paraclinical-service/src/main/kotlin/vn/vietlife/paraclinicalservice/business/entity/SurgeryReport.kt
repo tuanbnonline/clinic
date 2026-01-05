@@ -4,11 +4,13 @@ import jakarta.persistence.*
 import org.hibernate.annotations.Type
 import vn.vietlife.core.config.enum.SurgeryReportStatusEnumType
 import vn.vietlife.core.constant.paraclinical.SurgeryReportStatus
+import vn.vietlife.utils.abac.ResourceDef
 import vn.vietlife.utils.audit.BaseEntity
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
 
+@ResourceDef(code = "SURGERY_REPORT", name = "Báo cáo phẫu thuật")
 @Entity
 @Table(schema = "hms", name = "surgery_report")
 class SurgeryReport(

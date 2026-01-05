@@ -7,9 +7,11 @@ import org.hibernate.annotations.Formula
 import org.hibernate.annotations.Type
 import vn.vietlife.core.config.enum.ResourcePolicyEffectEnumType
 import vn.vietlife.core.constant.admin.ResourcePolicyEffect
+import vn.vietlife.utils.abac.ResourceDef
 import vn.vietlife.utils.audit.BaseEntity
 import java.util.*
 
+@ResourceDef(code = "RESOURCE_POLICY", name = "Chính sách phân quyền")
 @JsonIgnoreProperties(
     value = [
         "createdAt",

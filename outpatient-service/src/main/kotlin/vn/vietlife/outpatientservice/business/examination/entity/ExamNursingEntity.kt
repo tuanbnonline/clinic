@@ -5,9 +5,11 @@ import org.hibernate.annotations.Type
 import vn.vietlife.core.config.enum.ExamNursingStatusEnumType
 import vn.vietlife.core.constant.ExamNursingStatus
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamNursingResponse
+import vn.vietlife.utils.abac.ResourceDef
 import vn.vietlife.utils.audit.BaseEntity
 import java.util.*
 
+@ResourceDef(code = "NURSING", name = "Điều dưỡng chăm sóc")
 @Entity
 @Table(schema = "hms", name = "exam_nursing")
 data class ExamNursingEntity(

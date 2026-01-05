@@ -6,11 +6,13 @@ import vn.vietlife.core.config.enum.ExaminationDocTypeEnumType
 import vn.vietlife.core.config.enum.ExaminationStatusEnumType
 import vn.vietlife.core.constant.outpatient.ExaminationDocType
 import vn.vietlife.core.constant.outpatient.ExaminationStatus
+import vn.vietlife.utils.abac.ResourceDef
 import vn.vietlife.utils.audit.BaseEntity
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
 
+@ResourceDef(code = "EXAMINATION", name = "Khám bệnh")
 @Entity
 @Table(schema = "hms", name = "exam")
 data class ExamEntity(

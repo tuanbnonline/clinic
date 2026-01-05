@@ -7,6 +7,7 @@ import vn.vietlife.core.constant.payment.InvoiceHeaderStatus
 import vn.vietlife.paymentservice.business.payment.constant.CURRENCY_VND
 import vn.vietlife.paymentservice.business.payment.constant.INVOICE_TYPE_ADD_VALUE
 import vn.vietlife.paymentservice.business.payment.constant.PAYMENT_METHOD
+import vn.vietlife.utils.abac.ResourceDef
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.feign.dto.request.payment.IInvoiceHeader
 import vn.vietlife.utils.feign.dto.request.payment.InvoiceHeaderFeignRequest
@@ -16,6 +17,7 @@ import java.math.BigDecimal
 import java.time.LocalDateTime
 import java.util.*
 
+@ResourceDef(code = "INVOICE_HEADER", name = "Cấp hóa đơn")
 @Entity
 @Table(schema = "hms", name = "invoice_header")
 class InvoiceHeader(

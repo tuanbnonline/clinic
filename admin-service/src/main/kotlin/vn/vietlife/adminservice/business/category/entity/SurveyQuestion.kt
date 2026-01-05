@@ -6,8 +6,10 @@ import jakarta.persistence.Table
 import org.hibernate.annotations.Type
 import vn.vietlife.core.config.enum.QuestionTypeEnumType
 import vn.vietlife.core.constant.admin.QuestionType
+import vn.vietlife.utils.abac.ResourceDef
 import java.util.*
 
+@ResourceDef(code = "SURVEY_QUESTION", name = "Câu hỏi khảo sát")
 @Entity
 @Table(schema = "system", name = "sys_survey_question")
 class SurveyQuestion(

@@ -1,23 +1,17 @@
 package vn.vietlife.adminservice.business.category.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.EnumType
-import jakarta.persistence.Enumerated
-import jakarta.persistence.Table
-import jakarta.persistence.Id
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Transient
-import jakarta.persistence.Column
+import jakarta.persistence.*
 import org.hibernate.annotations.Type
 import vn.vietlife.core.config.enum.StoragePeriodBeginningStatusEnumType
 import vn.vietlife.core.constant.admin.StoragePeriodBeginningStatus
+import vn.vietlife.utils.abac.ResourceDef
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.exception.ErrorCode
 import java.math.BigDecimal
 import java.time.LocalDate
-import java.util.UUID
+import java.util.*
 
+@ResourceDef(code = "STORAGE_PERIOD_BEGINNING", name = "Tồn đầu kỳ kho")
 @Entity
 @Table(schema = "system", name = "sys_storage_period_beginning")
 @ErrorCode("SSPB")

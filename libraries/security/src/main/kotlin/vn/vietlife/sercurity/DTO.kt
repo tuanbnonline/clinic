@@ -32,7 +32,8 @@ class RoleMenuActionProjection(
 
 class UserMenu(
     val userId: UUID,
-    val menuId: UUID
+    val menuId: UUID,
+    val siteId: UUID? = null,
 )
 
 class UserMenuActionProjection(

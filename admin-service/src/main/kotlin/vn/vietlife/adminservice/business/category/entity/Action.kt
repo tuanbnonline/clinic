@@ -1,8 +1,10 @@
 package vn.vietlife.adminservice.business.category.entity
 
 import jakarta.persistence.*
+import vn.vietlife.utils.abac.ResourceDef
 import java.util.*
 
+@ResourceDef(code = "ACTION", name = "Hành động")
 @Entity
 @Table(schema = "system", name = "sys_action")
 class Action(

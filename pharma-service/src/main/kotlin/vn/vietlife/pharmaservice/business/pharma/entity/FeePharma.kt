@@ -3,6 +3,7 @@ package vn.vietlife.pharmaservice.business.pharma.entity
 import jakarta.persistence.*
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockpres.PayPresRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentProjection
+import vn.vietlife.utils.abac.ResourceDef
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.audit.HasSiteIdEntity
 import vn.vietlife.utils.audit.HasSiteIdEntityListener
@@ -11,6 +12,7 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.util.*
 
+@ResourceDef(code = "FEE_PHARMA", name = "Phiếu thu dược")
 @Entity
 @Table(schema = "hms", name = "fee_pharma")
 @EntityListeners(value = [HasSiteIdEntityListener::class])

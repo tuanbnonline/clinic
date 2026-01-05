@@ -11,6 +11,7 @@ import vn.vietlife.adminservice.business.category.service.ACategoryService
 @Service
 class RoleService(
     override val repository: RoleRepository, objectMapper: ObjectMapper,
+    private val userRoleMenuActionService: UserRoleMenuActionService
 ) : ACategoryService<Role>(
     repository,
     objectMapper
@@ -23,5 +24,12 @@ class RoleService(
             throw CategoryDuplicateCodeException("duplicateCode", "Duplicate category code")
         }
         return true
+    }
+    
+    override fun afterAudit(entity: Role) {
+        // Sync permissions khi Role được tạo/cập nhật
+        // Role thay đổi sẽ ảnh hưởng đến RolePermission → RoleMenuAction và UserRoleMenuAction
+        println("[RoleService] afterAudit: Syncing permissions for roleId=${entity.id}, code=${entity.code}")
+        userRoleMenuActionService.syncUserRoleMenuActions()
     }
 }

@@ -7,4 +7,5 @@ import java.util.*
 
 interface RolePermissionRepository : JpaRepository<RolePermission, UUID> {
     fun findByIdRoleId(roleId: UUID): List<RolePermission>
+    fun findByIdPermissionId(permissionId: UUID): List<RolePermission>
 }

@@ -11,11 +11,11 @@ class RoleMenuActionResponse(
     val actionId: UUID,
     val action: String?,
 ) {
-    constructor(roleMenuAction: RoleMenuAction, action: Action) : this(
+    constructor(roleMenuAction: RoleMenuAction, action: Action?) : this(
         id = roleMenuAction.id,
         roleId = roleMenuAction.roleId,
         menuId = roleMenuAction.menuId,
         actionId = roleMenuAction.actionId,
-        action = action.code
+        action = action?.code
     )
 }
