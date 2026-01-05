@@ -83,14 +83,14 @@ interface ServiceDeptRepository : ICategoryRepository<ServiceDept> {
 
     @Query(
         """
-       select new vn.vietlife.adminservice.business.category.dto.BaseCategory(deptType)
+      select new vn.vietlife.adminservice.business.category.dto.BaseCategory(d)
        from ServiceDept sd
        join Department d on sd.deptId = d.id and d.isActive = true and d.isDeleted = false
        join Service s on sd.serviceId = s.id and s.isActive = true and s.isDeleted = false
        join Category deptType on d.typeId = deptType.id and deptType.isDeleted = false and deptType.isActive = true
        where d.siteId = :siteId
        and s.id = :serviceId
-       group by deptType.id
+       and deptType.code = 'KV'
     """
     )
     fun findDepartmentTypeByService(siteId: UUID, serviceId: UUID): List<BaseCategory>

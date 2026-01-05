@@ -56,6 +56,7 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
             left join system.sys_employee doctor on ex.doctor_id = doctor.id and doctor.is_deleted = false and doctor.is_active = true 
             left join system.sys_department dept on ex.dept_id = dept.id and dept.is_deleted = false and dept.is_active = true 
             left join system.sys_employee e on r.register_emp_id = e.id and e.is_deleted = false and e.is_active = true
+            left join system.sys_category visitType on r.visit_type = visitType.id and visitType.is_deleted = false and visitType.is_active = true
         where 
             (coalesce(:#{#searchModel.fullName},null) is null or lower(p.full_name) like concat('%',lower(:#{#searchModel.fullName}),'%') )
         and (coalesce(:#{#searchModel.registerCode},null) is null or lower(r.code) like concat('%',lower(:#{#searchModel.registerCode}),'%') )
@@ -70,6 +71,7 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
         and (coalesce(:#{#searchModel.registerDateFromDate},null) is null or date(r.register_date) >= :#{#searchModel.registerDateFromDate} )
         and (coalesce(:#{#searchModel.registerDateToDate},null) is null or date(r.register_date) <= :#{#searchModel.registerDateToDate} )
         and (coalesce(:#{#searchModel.registerEmpId},null) is null or r.register_emp_id = :#{#searchModel.registerEmpId} )
+        and (coalesce(:#{#searchModel.visitType},null) is null or r.visit_type in (:#{#searchModel.visitType} ))
         and (coalesce(:siteId,null) is null or r.site_id = :siteId )
         and r.is_deleted = false
         and r.is_active = true
@@ -94,6 +96,7 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
         and (coalesce(:#{#searchModel.registerDateFromDate},null) is null or r.register_date >= :#{#searchModel.registerDateFromDate} )
         and (coalesce(:#{#searchModel.registerDateToDate},null) is null or r.register_date <= :#{#searchModel.registerDateToDate} )
         and (coalesce(:#{#searchModel.registerEmpId},null) is null or r.register_emp_id = :#{#searchModel.registerEmpId} )
+        and (coalesce(:#{#searchModel.visitType},null) is null or r.visit_type in (:#{#searchModel.visitType} ))
         and (coalesce(:siteId,null) is null or r.site_id = :siteId )
         and r.is_deleted = false
         and r.is_active = true

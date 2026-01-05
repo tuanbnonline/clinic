@@ -2,8 +2,11 @@ package vn.vietlife.core.constant.pharma
 
 
 enum class StockDocumentStatus {
-    //Tạo mới
+    //Tạm
     DRAFT,
+
+    //Tạo mới
+    CREATED,
 
     //Chờ xuất
     WAITING_EXPORT,
