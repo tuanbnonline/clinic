@@ -4,8 +4,8 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
+import vn.vietlife.core.constant.CategoryGroupCode
 import vn.vietlife.customerservice.business.promotion.dto.request.SearchPromotionProgramDTO
-import vn.vietlife.customerservice.business.promotion.dto.response.PromotionProgramDTO
 import vn.vietlife.customerservice.business.promotion.dto.response.PromotionProgramProjection
 import vn.vietlife.customerservice.business.promotion.entity.PromotionProgram
 import java.util.*
@@ -13,18 +13,74 @@ import java.util.*
 interface PromotionProgramRepository : JpaRepository<PromotionProgram, UUID> {
 
     @Query(
-        """
-        select new vn.vietlife.customerservice.business.promotion.dto.response.PromotionProgramDTO(pp)
-        from PromotionProgram pp
-        where (coalesce(:#{#search.programName},null) is null or lower(function('unaccent',pp.name) ) like concat('%',lower(function('unaccent',:#{#search.programName})),'%'))
-        and (coalesce(:#{#search.isActive},null) is null or pp.isActive = :#{#search.isActive})
-        and (coalesce(:#{#search.siteId},null) is null or pp.siteId = :#{#search.siteId})
-        and (coalesce(:#{#search.typeId},null) is null or pp.typeId = :#{#search.typeId})
-        and (coalesce(:#{#search.programId},null) is null or pp.id = :#{#search.programId})
-        and pp.isDeleted = false
-    """
+        value = """
+        SELECT 
+            pp.id                    AS id,
+            pp.name                  AS name,
+            pp.is_active             AS isActive,
+            pp.site_id               AS siteId,
+            pp.type_id               AS typeId,
+            pp.is_deleted            AS isDeleted,
+            
+            pp.id as id,
+            pp.type_id as typeId,
+            pp.code as code,
+            pp.name as name,
+            pp.site_id as siteId,
+            pp.effective_date as effectiveDate,
+            pp.expire_date as expireDate,
+            pp.max_usage as maxUsage,
+            pp.only_voucher as onlyVoucher,
+            pp.only_membershipcard as onlyMembershipcard,
+            pp.employee_id as employeeId,
+            pp.budget as budget,
+            pp.description as description,
+            pp.is_active as isActive,
+            pp.is_deleted as isDeleted,
+            EXISTS (
+                SELECT 1
+                FROM hms.promotion_membership pm
+                    left join hms.membership_card mc on pm.membership_card_id = mc.id
+                    left join system.sys_category closeMember on mc.type = closeMember.id and closeMember.is_active = true and closeMember.is_deleted = false
+                WHERE pm.program_id = pp.id
+                and closeMember.code = :#{#closeMemberCode.code}
+            )                        AS hasCloseMember
+        FROM hms.promotion_program pp
+        WHERE 
+            (coalesce(:#{#search.programName},null) IS NULL 
+                OR unaccent(lower(pp.name)) 
+                   LIKE concat('%', unaccent(lower(:#{#search.programName})), '%'))
+        AND (coalesce(:#{#search.isActive},null) IS NULL 
+                OR pp.is_active = :#{#search.isActive})
+        AND (coalesce(:#{#search.siteId},null) IS NULL 
+                OR pp.site_id = :#{#search.siteId})
+        AND (coalesce(:#{#search.typeId},null) IS NULL 
+                OR pp.type_id = :#{#search.typeId})
+        AND (coalesce(:#{#search.programId},null) IS NULL 
+                OR pp.id = :#{#search.programId})
+        AND pp.is_deleted = false
+        ORDER BY pp.id DESC
+    """,
+        countQuery = """
+        SELECT COUNT(1)
+        FROM hms.promotion_program pp
+        WHERE (coalesce(:#{#search.programName},null) IS NULL OR lower(unaccent(pp.name)) LIKE concat('%', lower(unaccent(:#{#search.programName})), '%'))
+        AND (coalesce(:#{#search.isActive},null) IS NULL 
+                OR pp.is_active = :#{#search.isActive})
+        AND (coalesce(:#{#search.siteId},null) IS NULL 
+                OR pp.site_id = :#{#search.siteId})
+        AND (coalesce(:#{#search.typeId},null) IS NULL 
+                OR pp.type_id = :#{#search.typeId})
+        AND (coalesce(:#{#search.programId},null) IS NULL 
+                OR pp.id = :#{#search.programId})
+        AND pp.is_deleted = false
+    """,
+        nativeQuery = true
     )
-    fun search(search: SearchPromotionProgramDTO, pageable: Pageable): Page<PromotionProgramDTO>
+    fun search(
+        search: SearchPromotionProgramDTO, pageable: Pageable,
+        closeMemberCode: CategoryGroupCode = CategoryGroupCode.CLOSE_MEMBER
+    ): Page<PromotionProgramProjection>
 
     @Query(
         """

@@ -1,15 +1,13 @@
 package vn.vietlife.reportservice.paraclinical.service
 
-import net.sf.jasperreports.engine.JREmptyDataSource
-import net.sf.jasperreports.engine.JasperCompileManager
-import net.sf.jasperreports.engine.JasperExportManager
-import net.sf.jasperreports.engine.JasperFillManager
+import net.sf.jasperreports.engine.*
 import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import vn.vietlife.core.constant.FILE_PUBLIC_PREFIX
 import vn.vietlife.core.constant.file.ObjectType
+import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.reportservice.form.service.CategoryReportService
 import vn.vietlife.reportservice.paraclinical.dto.serviceresult.ServiceResultFunctionTestData
 import vn.vietlife.reportservice.paraclinical.dto.serviceresult.ServiceResultRadiologyData
@@ -30,6 +28,34 @@ class ServiceResultReportService(
     @param:Value("\${barcode.report.url}")
     private val barcodeReportUrl: String,
 ) {
+    private val functionTestReport by lazy {
+        val stream = javaClass.getResourceAsStream(
+            "/jasper-templates/service-result/service-result-function-test.jrxml"
+        ) ?: throw IllegalStateException("JRXML not found")
+
+        JasperCompileManager.compileReport(stream)
+    }
+
+
+    private fun buildFunctionTestPrint(
+        serviceResultFunctionTestId: UUID
+    ): JasperPrint {
+        val rs = getResultFunctionTest(serviceResultFunctionTestId)
+
+        val params = mutableMapOf<String, Any?>().apply {
+            putAll(categoryReportService.site())
+            rs.data?.toMapParams()?.let { putAll(it) }
+            put("PATH_PREFIX", "${requestUtils.host}${FILE_PUBLIC_PREFIX}")
+        }
+
+        CodeGenerator.generateQrAndBarcode(params, barcodeReportUrl)
+        return JasperFillManager.fillReport(
+            functionTestReport,
+            params,
+            JREmptyDataSource()
+        )
+    }
+
 
     private fun getResultFunctionTest(serviceResultFunctionTestId: UUID): ServiceResultFunctionTestData {
         val rs = serviceResultRepository.getServiceResultFunctionTest(serviceResultFunctionTestId)
@@ -50,19 +76,45 @@ class ServiceResultReportService(
     }
 
     fun exportPdfResultFunctionTest(serviceResultFunctionTestId: UUID): ByteArray {
-        val jrxml = javaClass.getResourceAsStream("/jasper-templates/service-result/service-result-function-test.jrxml")
-        val jasperReport = JasperCompileManager.compileReport(jrxml)
-        val rs = getResultFunctionTest(serviceResultFunctionTestId)
-
-        val params = mutableMapOf<String, Any?>().also {
-            it.putAll(categoryReportService.site())
-            rs.data?.toMapParams()?.let { it1 -> it.putAll(it1) }
-            it["PATH_PREFIX"] = "${requestUtils.host}${FILE_PUBLIC_PREFIX}"
-
-        }
-        CodeGenerator.generateQrAndBarcode(params, barcodeReportUrl)
-        val jasperPrint = JasperFillManager.fillReport(jasperReport, params + getEmployee(), JREmptyDataSource())
+        val jasperPrint = buildFunctionTestPrint(serviceResultFunctionTestId)
         return JasperExportManager.exportReportToPdf(jasperPrint)
+    }
+
+    fun exportPdfResultFunctionTests(
+        serviceResultFunctionTestIds: List<UUID>
+    ): ByteArray {
+        if (serviceResultFunctionTestIds.isEmpty()) {
+            return ByteArray(0)
+        }
+        var mergedPrint: JasperPrint? = null
+
+        serviceResultFunctionTestIds.forEach { id ->
+            val print = buildFunctionTestPrint(id)
+
+            if (mergedPrint == null) {
+                mergedPrint = print
+            } else {
+                mergedPrint!!.pages.addAll(print.pages)
+            }
+        }
+
+        if (mergedPrint == null) {
+            return ByteArray(0)
+        }
+
+        return JasperExportManager.exportReportToPdf(mergedPrint)
+    }
+
+    fun exportPdfResultFunctionTestsByRegisterId(
+        registerId: UUID,
+    ): ByteArray {
+
+        val serviceResultFunctionTestIds = serviceResultRepository.getFunctionTestIdByRegisterId(
+            registerId,
+            status = null,
+            registerServiceStatus = RegisterServiceStatus.EXECUTED,
+        )
+        return exportPdfResultFunctionTests(serviceResultFunctionTestIds)
     }
 
 
@@ -84,25 +136,84 @@ class ServiceResultReportService(
         )
     }
 
-    fun exportPdfResultRadiology(resultRadiologyId: UUID): ByteArray {
-        val jrxml = javaClass.getResourceAsStream("/jasper-templates/service-result/service-result-radiology.jrxml")
-        val jasperReport = JasperCompileManager.compileReport(jrxml)
+    private fun buildRadiologyPrint(
+        resultRadiologyId: UUID
+    ): JasperPrint {
+
+        val jrxml =
+            javaClass.getResourceAsStream(
+                "/jasper-templates/service-result/service-result-radiology.jrxml"
+            )
+
+        val jasperReport =
+            JasperCompileManager.compileReport(jrxml)
+
         val rs = getResultRadiology(resultRadiologyId)
 
-        val dataSource = JRBeanCollectionDataSource(rs.attachments)
-
-        val params = mutableMapOf<String, Any?>().also {
-            it.putAll(categoryReportService.site())
-            rs.data?.toMapParams()?.let { it1 -> it.putAll(it1) }
-            it["PATH_PREFIX"] = "${requestUtils.host}${FILE_PUBLIC_PREFIX}"
+        val params = mutableMapOf<String, Any?>().apply {
+            putAll(categoryReportService.site())
+            rs.data?.toMapParams()?.let { putAll(it) }
+            putAll(getEmployee())
+            put("PATH_PREFIX", "${requestUtils.host}${FILE_PUBLIC_PREFIX}")
         }
 
         CodeGenerator.generateQrAndBarcode(params, barcodeReportUrl)
 
-        val jasperPrint = JasperFillManager.fillReport(jasperReport, params + getEmployee(), dataSource)
-        return JasperExportManager.exportReportToPdf(jasperPrint)
+        val dataSource =
+            JRBeanCollectionDataSource(rs.attachments)
+
+        return JasperFillManager.fillReport(
+            jasperReport,
+            params,
+            dataSource
+        )
+    }
+
+
+    fun exportPdfResultRadiology(resultRadiologyId: UUID): ByteArray {
+        val jasperPrint =
+            buildRadiologyPrint(resultRadiologyId)
+
+        return JasperExportManager
+            .exportReportToPdf(jasperPrint)
 
     }
+
+    fun exportPdfResultRadiology(
+        resultRadiologyIds: List<UUID>
+    ): ByteArray {
+        if (resultRadiologyIds.isEmpty()) {
+            return ByteArray(0)
+        }
+        var mergedPrint: JasperPrint? = null
+
+        resultRadiologyIds.forEach { id ->
+            val print = buildRadiologyPrint(id)
+
+            if (mergedPrint == null) {
+                mergedPrint = print
+            } else {
+                mergedPrint!!.pages.addAll(print.pages)
+            }
+        }
+
+        return JasperExportManager
+            .exportReportToPdf(mergedPrint!!)
+    }
+
+    fun exportPdfResultRadiologyByRegisterId(
+        registerId: UUID
+    ): ByteArray {
+        val resultRadiologyIds = serviceResultRepository.getResultRadiologyIdsByRegisterIdAndStatus(
+            registerId,
+            status = null,
+            registerServiceStatus = RegisterServiceStatus.EXECUTED
+        )
+
+        return exportPdfResultRadiology(resultRadiologyIds)
+
+    }
+
 
     private fun getEmployee(): MutableMap<String, Any?> {
         return categoryReportService.findEmployeeById()

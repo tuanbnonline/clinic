@@ -4,6 +4,7 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
+import vn.vietlife.core.constant.CategoryGroupCode
 import vn.vietlife.core.constant.customer.MembershipSerialStatus
 import vn.vietlife.customerservice.business.promotion.dto.projection.MembershipSerialProjection
 import vn.vietlife.customerservice.business.promotion.dto.request.SearchCardSerialRequest
@@ -85,10 +86,13 @@ interface MembershipCardSerialRepository : JpaRepository<MembershipSerial, UUID>
         and (coalesce(:#{#search.serial},null) is null or lower(ms.serial) like concat('%', lower(:#{#search.serial}),'%') )
         and (coalesce(:#{#search.customerId},null) is null or mcm.customer_id = :#{#search.customerId})
         and (coalesce(:#{#search.membershipSerialId},null) is null or ms.id = :#{#search.membershipSerialId} )
-        and membershipType.code = 'CLOSE_MEMBER'
+        and membershipType.code = :#{#closeMemberCode.code}
     """, nativeQuery = true
     )
-    fun searchCloseMemberCard(search: SearchCardSerialRequest, pageable: Pageable): Page<MembershipSerialProjection>
+    fun searchCloseMemberCard(
+        search: SearchCardSerialRequest, pageable: Pageable,
+        closeMemberCode: CategoryGroupCode = CategoryGroupCode.CLOSE_MEMBER
+    ): Page<MembershipSerialProjection>
 
     fun findByIdAndIsDeleted(id: UUID, isDeleted: Boolean = false): MembershipSerial?
 

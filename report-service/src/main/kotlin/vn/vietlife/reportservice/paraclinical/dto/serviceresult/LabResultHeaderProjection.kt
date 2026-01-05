@@ -2,7 +2,7 @@ package vn.vietlife.reportservice.paraclinical.dto.serviceresult
 
 import java.time.LocalDate
 import java.time.LocalDateTime
-import java.util.UUID
+import java.util.*
 
 
 class LabResultHeaderProjection {
@@ -30,6 +30,7 @@ class LabResultHeaderProjection {
     var userOrderName: String? = null //bs chi dinh
     var orderAt: LocalDateTime? = null //thoi gian chi dinh
     var registerOrderNumber: String? = null //so phieu chi dinh
+    var isOutService: Boolean? = null //so phieu chi dinh
 
     var collectedByName: String? = null //nguoi lay mau
     var sid: String? = null //nguoi lay mau

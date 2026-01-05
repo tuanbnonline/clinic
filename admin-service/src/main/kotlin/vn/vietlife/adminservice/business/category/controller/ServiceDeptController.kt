@@ -1,10 +1,6 @@
 package vn.vietlife.adminservice.business.category.controller
 
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.*
 import vn.vietlife.adminservice.business.category.dto.ServiceGroupDeptSearchRequest
 import vn.vietlife.adminservice.business.category.entity.ServiceDept
 import vn.vietlife.adminservice.business.category.service.impl.ServiceDeptService
@@ -27,4 +23,10 @@ class ServiceDeptController(private val serviceDeptService: ServiceDeptService) 
 
     @GetMapping("/department/by-service")
     fun getDepartmentByService(serviceId: UUID) = BaseResponse(serviceDeptService.getDepartmentByService(serviceId))
+
+    @GetMapping("/department-type/by-service")
+    fun getDepartmentTypeByService(serviceId: UUID) =
+        BaseResponse(serviceDeptService.getDepartmentTypeByService(serviceId))
+
+
 }

@@ -30,7 +30,7 @@ import java.util.*
 class ExaminationReportService(
     private val categoryReportService: CategoryReportService,
     private val examinationReportRepository: ExaminationReportRepository,
-    protected val jpaUtils: JpaUtils,
+    private val jpaUtils: JpaUtils,
     @param:Value("\${barcode.report.url}")
     private val barcodeReportUrl: String,
 ) {
@@ -537,6 +537,49 @@ class ExaminationReportService(
         return JasperExportManager.exportReportToPdf(jasperPrint)
     }
 
+    //Lịch sử khám bệnh nhân theo registerCode
+    fun specialistExaminationResultByRegisterId(registerId: UUID): ByteArray {
+
+        val jasperTemplate =
+            this::class.java.getResourceAsStream("/jasper-templates/specialist-examination-result.jrxml")
+        val jasperReport = JasperCompileManager.compileReport(jasperTemplate)
+        val siteParams = categoryReportService.site()
+        var mergedPrint: JasperPrint? = null
+
+
+        val examNumbers = examinationReportRepository.findExamNumberByRegisterId(registerId)
+        examNumbers.forEachIndexed { _, examNumber ->
+            val specialistExaminationResult = examinationReportRepository.findSpecialistExaminationResult(examNumber)
+            val examinationResultParams = specialistExaminationResult.toMapParams()
+                .toMutableMap()
+            examinationResultParams["TREATMENT_PLAN"] =
+                specialistExaminationResult.treatmentPlan?.let {
+                    TreatmentPlan.getLabel(it).toString()
+                } ?: ""
+
+            CodeGenerator.generateQrAndBarcode(examinationResultParams, barcodeReportUrl)
+
+            val jasperPrint =
+                JasperFillManager.fillReport(jasperReport, (siteParams.run {
+                    HashMap(this)
+                } + examinationResultParams), JREmptyDataSource())
+
+            // Gộp vào mergedPrint
+            if (mergedPrint == null) {
+                mergedPrint = jasperPrint
+            } else {
+                mergedPrint!!.pages.addAll(jasperPrint.pages)
+            }
+        }
+
+        // Nếu không có dữ liệu → trả về mảng rỗng
+        if (mergedPrint == null) return ByteArray(0)
+
+        // Xuất ra PDF dạng ByteArray (không ghi file)
+        return JasperExportManager.exportReportToPdf(mergedPrint)
+    }
+
+
     private fun resolveDiagnosis(params: MutableMap<String, Any?>) {
         val isPrimary = (params["EXAM_DOC_TYPE"] as? ExaminationDocType) == ExaminationDocType.PRIMARY
         params["DIAGNOSIS"] = if (isPrimary) params["PRELIMINARY_DIAGNOSIS"] else ""
@@ -555,5 +598,6 @@ class ExaminationReportService(
     private fun getEmployee(): MutableMap<String, Any?> {
         return categoryReportService.findEmployeeById()
     }
+
 
 }
