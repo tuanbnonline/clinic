@@ -1,5 +1,6 @@
 package vn.vietlife.paymentservice.business.merchant.dto.request
 
+import com.fasterxml.jackson.annotation.JsonIgnore
 import jakarta.validation.constraints.NotNull
 import java.time.LocalDateTime
 import java.util.*
@@ -15,7 +16,9 @@ data class CreateQRRequest(
     //MB
     var terminalId: String? = null,
     var isUpdate: Boolean = false,
+    @JsonIgnore
     var referenceLabelTime: LocalDateTime? = null,
+    @JsonIgnore
     var referenceLabelCode: String? = null,
 
     )

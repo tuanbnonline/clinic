@@ -3,6 +3,7 @@ package vn.vietlife.paymentservice.integration.mb.qr
 import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.stereotype.Component
 import vn.vietlife.paymentservice.business.merchant.dto.request.CreateQRRequest
+import vn.vietlife.paymentservice.business.merchant.dto.request.RefundQRRequest
 import vn.vietlife.paymentservice.business.merchant.dto.response.CreateQRResponse
 import vn.vietlife.paymentservice.integration.bank.enum.BankType
 import vn.vietlife.paymentservice.integration.bank.qr.BankQrClient
@@ -25,7 +26,7 @@ class MBQrClient(
         val mbCreateQRRequest = MBCreateQRFeignRequest(
             terminalID = request.terminalId,
             transactionAmount = request.transactionAmount,
-            referenceLabelTime = request.referenceLabelTime?.format(DateTimeFormatter.ofPattern("yyMMddHHmm")),
+            referenceLabelTime = request.referenceLabelTime?.format(DateTimeFormatter.ofPattern("yyMMddHHmmSS")),
             referenceLabelCode = request.referenceLabelCode,
             isUpdate = if (request.isUpdate) 1 else 0,
         )
@@ -50,5 +51,9 @@ class MBQrClient(
             accountQR = response.data?.accountQR,
             qrCode = response.data?.qrcode!!,
         )
+    }
+
+    override fun refundQr(request: RefundQRRequest): CreateQRResponse {
+        TODO("Not yet implemented")
     }
 }

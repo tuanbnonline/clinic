@@ -1,4 +1,4 @@
-package vn.vietlife.paymentservice.business.merchant.sse.payload
+package vn.vietlife.paymentservice.business.merchant.dto.request
 
 data class PaymentStatusEvent(
     val transactionId: String? = null,

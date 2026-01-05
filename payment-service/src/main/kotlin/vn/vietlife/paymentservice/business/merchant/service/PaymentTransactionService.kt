@@ -1,0 +1,60 @@
+package vn.vietlife.paymentservice.business.merchant.service
+
+import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
+import vn.vietlife.core.constant.payment.PaymentTransactionType
+import vn.vietlife.paymentservice.business.merchant.entity.PaymentTransaction
+import vn.vietlife.paymentservice.business.merchant.exception.PaymentTransactionException
+import vn.vietlife.paymentservice.business.merchant.repository.PaymentTransactionRepository
+import vn.vietlife.utils.RequestUtils
+import vn.vietlife.utils.jpa.JpaUtils
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.*
+
+@Service
+@Transactional
+class PaymentTransactionService(
+    private val paymentTransactionRepository: PaymentTransactionRepository,
+    private val requestUtils: RequestUtils,
+    private val jpaUtils: JpaUtils,
+) {
+
+    fun savePaymentTransaction(paymentTransaction: PaymentTransaction) =
+        paymentTransactionRepository.save(paymentTransaction.apply {
+            code = generateCode(paymentTransaction.type)
+        })
+
+    fun getAllPaymentTransactions() = paymentTransactionRepository.findAll()
+
+    fun getPaymentTransactionById(id: UUID) = paymentTransactionRepository.findById(id).orElseThrow {
+        PaymentTransactionException(
+            "notFound", "Không tìm thấy giao dịch"
+        )
+    }
+
+    fun getPaymentTransactionByCode(code: String) = paymentTransactionRepository.findByCode(code).orElseThrow {
+        PaymentTransactionException(
+            "notFound", "Không tìm thấy giao dịch"
+        )
+    }
+
+    fun generateCode(type: PaymentTransactionType): String {
+        val now = LocalDate.now()
+        val dateCode = now.format(DateTimeFormatter.ofPattern("yyMMdd"))
+        val fixCode = when (type) {
+            PaymentTransactionType.SERVICE -> PaymentTransactionType.SERVICE.prefix
+            PaymentTransactionType.PHARMA -> PaymentTransactionType.PHARMA.prefix
+        }
+        val tableName = when (type) {
+            PaymentTransactionType.SERVICE -> "payment_transaction_service"
+            PaymentTransactionType.PHARMA -> "payment_transaction_pharma"
+        }
+        val seq: String = "${jpaUtils.getCurrentSeqByTableName(tableName)}".padStart(4, '0')
+        return "${fixCode}${dateCode}${seq}".also {
+            jpaUtils.increaseSeqByTableName(tableName)
+        }
+    }
+
+
+}

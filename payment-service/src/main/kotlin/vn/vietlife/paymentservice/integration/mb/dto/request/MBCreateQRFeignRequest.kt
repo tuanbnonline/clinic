@@ -26,6 +26,7 @@ data class MBCreateQRFeignRequest(
     //gồm số và chữ cái ko dấu
     var referenceLabelCode: String? = null,
     var transactionPurpose: String? = null,
+    //QR duration
     var activeDuration: Number = 2,
     var addInfo: List<AdditionalData>? = null,
     var customerName: String? = null,
