@@ -1,4 +1,4 @@
-package vn.vietlife.paraclinicalservice.lab.pending_specimen_collection
+package vn.vietlife.paraclinicalservice.lab.pendingorder
 
 import vn.vietlife.core.constant.Scope
 import vn.vietlife.core.constant.outpatient.RegisterOrderPaymentStatus
@@ -7,7 +7,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
 
-class PendingSpecimenCollectionSearch(
+class PendingOrderSearch(
     var sid: String? = null,
     var registerCode: String? = null,
     var pid: String? = null,
@@ -32,13 +32,30 @@ class PendingSpecimenCollectionSearch(
         }
 }
 
-interface PendingSpecimenCollectionSearchResponse {
-    val sid: String?
-    val registerCode: String?
+class PendingRegisterResponse {
+    var registerId: UUID? = null
+    var registerCode: String? = null
+    var patientName: String? = null
+    var dateOfBirth: LocalDate? = null
+    var phoneNumber: String? = null
+    var fullAddress: String? = null
+    var orders: List<PendingOrderProjection>? = listOf()
+}
+
+interface PendingRegisterProjection {
+    val registerId: UUID?
+    var registerCode: String?
     val patientName: String?
     val dateOfBirth: LocalDate?
     val phoneNumber: String?
     val fullAddress: String?
+    val lastOrderAt: LocalDateTime?
+}
+
+interface PendingOrderProjection {
+    val sid: String?
+    val registerId: UUID?
+    val registerCode: String?
     val registerOrderId: String?
     val registerOrderNumber: String?
     val outService: Boolean?
