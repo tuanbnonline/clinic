@@ -33,19 +33,29 @@ class DatabaseSecurityService(val securityJDBCClient: SecurityJDBCClient) : Data
     //Check theo Merge Action
     override fun verifyByMergeUserMenuAction(param: VerifyActionParam): Boolean {
         //Merge cac ACTION duoc cap phep voi Role cua USER tren MENU
-        val userRoleMenuActions = securityJDBCClient.mergeAllActionByMenuIdAndUserId(param.menuId, param.userId)
+        val userRoleMenuActions =
+            securityJDBCClient.mergeAllActionByMenuIdAndUserId(param.menuId, param.userId, param.siteId)
 
         if (userRoleMenuActions.isEmpty())
             return false
 
-        val dynamicActions = userRoleMenuActions.map { it.actionId }.toSet()
+        val userActionIds = userRoleMenuActions.mapNotNull { it.actionId }.toSet()
 
-        val allActions = securityJDBCClient.findAllActions().associateBy { it.code }
+        val allActionsByCode = securityJDBCClient.findAllActions()
+            .filter { it.code != null && it.id != null }
+            .associateBy { it.code!! }
 
-        val actions = param.staticActions.mapNotNull { allActions[it]?.id } - dynamicActions
+        val requiredActionIds = param.staticActions.mapNotNull { allActionsByCode[it]?.id }.toSet()
+        // If some action codes are unknown -> deny (misconfiguration)
+        if (requiredActionIds.size != param.staticActions.size) return false
 
-        val isPermitted = actions.isEmpty()
-        return isPermitted
+        return if (param.strict) {
+            // strict: must match exactly
+            userActionIds == requiredActionIds
+        } else {
+            // non-strict: must contain all required
+            userActionIds.containsAll(requiredActionIds)
+        }
     }
 
 }

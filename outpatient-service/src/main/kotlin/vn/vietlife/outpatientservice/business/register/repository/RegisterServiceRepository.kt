@@ -163,7 +163,7 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
         left join system.sys_department dept on rs.dept_service = dept.id and dept.is_deleted = false
         left join system.sys_employee emp on rs.user_service = emp.id and emp.is_deleted = false
         left join hms.exam ex on ex.id = rs.exam_id and ex.is_deleted = false
-        left join system.sys_category deptType on deptType.id = rs.dept_type and deptType.is_deleted = false
+        left join system.sys_department deptType on deptType.id = rs.dept_type and deptType.is_deleted = false
         where rs.register_id = :registerId
         and rs.is_deleted = false
         and rs.source = cast(:#{#registerServiceSource?.name} as hms.register_service_source)

@@ -33,4 +33,5 @@ interface RegisterProjection {
     fun getIsPaid(): Boolean? = null
     fun getRegisterEmpId(): UUID? = null
     fun getRegisterEmpName(): String? = null
+    fun getVisitTypeName(): String? = null
 }

@@ -5,10 +5,12 @@ import org.hibernate.annotations.Type
 import vn.vietlife.adminservice.business.category.dto.request.StorageUserData
 import vn.vietlife.core.config.enum.StorageRoleEnumType
 import vn.vietlife.core.constant.admin.StorageRole
+import vn.vietlife.utils.abac.ResourceDef
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.exception.ErrorCode
 import java.util.*
 
+@ResourceDef(code = "STORAGE_USER", name = "Người dùng kho")
 @Entity
 @Table(schema = "system", name = "sys_storage_user")
 @ErrorCode("SU")

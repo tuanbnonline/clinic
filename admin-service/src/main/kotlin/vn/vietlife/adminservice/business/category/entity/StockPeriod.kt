@@ -4,11 +4,13 @@ import jakarta.persistence.*
 import org.hibernate.annotations.Type
 import vn.vietlife.core.config.enum.PeriodTypeEnumType
 import vn.vietlife.core.constant.admin.PeriodType
+import vn.vietlife.utils.abac.ResourceDef
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.exception.ErrorCode
 import java.time.LocalDate
 import java.util.*
 
+@ResourceDef(code = "STOCK_PERIOD", name = "Kỳ tồn kho")
 @Entity
 @Table(schema = "system", name = "sys_stock_period")
 @ErrorCode("SSP")

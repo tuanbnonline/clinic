@@ -1,10 +1,11 @@
 package vn.vietlife.paraclinicalservice.business.entity
 
 import jakarta.persistence.*
+import vn.vietlife.utils.abac.ResourceDef
 import vn.vietlife.utils.audit.SoftDeletableEntity
 import java.util.*
 
-
+@ResourceDef(code = "PARACLI_RESULT_TEMPLATE", name = "Mẫu kết quả cận lâm sàng")
 @Entity
 @Table(schema = "hms", name = "paracli_result_template")
 class ParacliResultTemplate(

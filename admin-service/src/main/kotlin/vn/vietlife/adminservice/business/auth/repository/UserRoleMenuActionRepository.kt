@@ -26,5 +26,19 @@ interface UserRoleMenuActionRepository : JpaRepository<UserRoleMenuAction, UUID>
     """)
     fun findByUserIdAndMenuId(userId: UUID, menuId: UUID): List<UserRoleMenuActionResponse>
 
+    /**
+     * Tìm tất cả UserRoleMenuAction cho một site cụ thể
+     * ✅ Tối ưu: Join với UserRole để filter theo siteId ngay từ DB
+     */
+    @Query("""
+        SELECT urma
+        FROM UserRoleMenuAction urma
+        INNER JOIN UserRole ur 
+            ON ur.userId = urma.userId 
+            AND ur.roleId = urma.roleId
+        WHERE ur.siteId = :siteId
+    """)
+    fun findBySiteId(siteId: UUID): List<UserRoleMenuAction>
+
 
 }

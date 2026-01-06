@@ -7,6 +7,7 @@ import vn.vietlife.adminservice.business.auth.dto.response.PermissionDTO
 import vn.vietlife.adminservice.business.auth.entity.Permission
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.repository.ICategoryHasCodeRepository
+import java.util.*
 
 interface PermissionRepository : ICategoryHasCodeRepository<Permission> {
     @Query(
@@ -30,4 +31,14 @@ interface PermissionRepository : ICategoryHasCodeRepository<Permission> {
     """
     )
     fun findAllActive(): List<PermissionDTO>
+    
+    @Query(
+        """
+        SELECT p FROM Permission p
+        WHERE p.resourceId = :resourceId 
+            AND p.isDeleted = false 
+            AND p.isActive = true
+    """
+    )
+    fun findByResourceIdAndIsDeletedFalseAndIsActiveTrue(resourceId: UUID): List<Permission>
 }

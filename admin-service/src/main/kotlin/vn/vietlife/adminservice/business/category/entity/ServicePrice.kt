@@ -2,9 +2,11 @@ package vn.vietlife.adminservice.business.category.entity
 
 import jakarta.persistence.Entity
 import jakarta.persistence.Table
+import vn.vietlife.utils.abac.ResourceDef
 import java.time.LocalDate
 import java.util.*
 
+@ResourceDef(code = "SERVICE_PRICE", name = "Bảng giá dịch vụ")
 @Entity
 @Table(schema = "system", name = "sys_service_price")
 class ServicePrice(

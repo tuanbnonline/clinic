@@ -3,11 +3,13 @@ package vn.vietlife.customerservice.business.surveyanswer.entity
 import jakarta.persistence.*
 import org.hibernate.annotations.ColumnDefault
 import org.jetbrains.annotations.NotNull
+import vn.vietlife.utils.abac.ResourceDef
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.exception.ErrorCode
 import java.time.LocalDateTime
 import java.util.*
 
+@ResourceDef(code = "SURVEY_RESPONSE", name = "Phản hồi khảo sát")
 @Entity
 @Table(schema = "hms", name = "survey_response")
 @ErrorCode("SSR")

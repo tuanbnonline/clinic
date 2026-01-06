@@ -4,8 +4,10 @@ import jakarta.persistence.*
 import org.hibernate.annotations.Type
 import vn.vietlife.core.config.enum.DepartmentStorageEnumType
 import vn.vietlife.core.constant.DepartmentStorageType
+import vn.vietlife.utils.abac.ResourceDef
 import java.util.*
 
+@ResourceDef(code = "DEPARTMENT_STORAGE", name = "Kho phòng ban")
 @Entity
 @Table(schema = "system", name = "sys_department_storage")
 data class DepartmentStorage(

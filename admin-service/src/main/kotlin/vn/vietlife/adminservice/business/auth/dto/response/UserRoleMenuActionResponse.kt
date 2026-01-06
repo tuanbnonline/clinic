@@ -12,12 +12,12 @@ data class UserRoleMenuActionResponse(
     val actionId: UUID,
     val action: String?
 ) {
-    constructor(userRoleMenuAction: UserRoleMenuAction, action: Action) : this(
+    constructor(userRoleMenuAction: UserRoleMenuAction, action: Action?) : this(
         id = userRoleMenuAction.id,
         userId = userRoleMenuAction.userId,
         roleId = userRoleMenuAction.roleId,
         menuId = userRoleMenuAction.menuId,
         actionId = userRoleMenuAction.actionId,
-        action = action.code,
+        action = action?.code,
     )
 }
