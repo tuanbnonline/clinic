@@ -70,6 +70,7 @@ interface FeePrintRes {
     var dateOfBirth: String?
     var phoneNumber: String?
     var registerDate: String?
+    var feePrint: String?
 }
 
 interface FeeDetailPrintRes {

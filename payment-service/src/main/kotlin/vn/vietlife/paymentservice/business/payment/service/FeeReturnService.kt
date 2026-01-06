@@ -36,7 +36,6 @@ class FeeReturnService(
     @Transactional
     fun saveFeeReturn(dto: FeeReturnRequest?): HmsFeeReturn {
         try {
-//            val siteCode = "RT.AA"
             val siteCode = "RT." + requestUtils.getSiteId()?.let { jpaUtils.getSiteById(it) }?.code
             val tableName = "fee_return"
             val code = hmsFeeGenerateSeqService.generateCodeByTableName(siteCode, tableName)

@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.paymentservice.business.payment.dto.request.invoices.InvoiceHeaderSearchModel
 import vn.vietlife.paymentservice.business.payment.dto.request.invoices.InvoiceOrgSearchRequest
+import vn.vietlife.paymentservice.business.payment.dto.response.BuyerResponse
 import vn.vietlife.paymentservice.business.payment.dto.response.InvoiceHeaderSearchDataModel
 import vn.vietlife.paymentservice.business.payment.dto.response.InvoiceOrgSearchResponse
 import vn.vietlife.paymentservice.business.payment.entity.InvoiceHeader
@@ -47,4 +48,25 @@ WHERE 1 = 1
         nativeQuery = true
     )
     fun search(search: InvoiceHeaderSearchModel, pageable: Pageable): Page<InvoiceHeaderSearchDataModel>
+
+    @Query(
+        """
+    SELECT ih.buyer_address           AS buyerAddress,
+       ih.buyer_bank              AS buyerBank,
+       ih.buyer_tax_code          AS buyerTaxCode,
+       ih.buyer_bank_account      AS buyerBankAccount,
+       ih.buyer_citizen_id_number AS buyerCitizenIdNumber,
+       ih.buyer_email             AS buyerEmail,
+       ih.buyer_name              AS buyerName,
+       ih.buyer_phone             AS buyerPhone
+    FROM hms.invoice_header ih
+         LEFT JOIN hms.invoice_fee ife ON ih.id = ife.invoice_id
+         LEFT JOIN hms.fee f ON ife.fee_id = f.id
+    WHERE f.pid = :patientId
+    ORDER BY ih.created_at DESC
+    LIMIT 1;
+    """,
+        nativeQuery = true
+    )
+    fun getInfoBuyerByPatientId(patientId: UUID): BuyerResponse?
 }

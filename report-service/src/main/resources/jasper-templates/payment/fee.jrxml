@@ -42,6 +42,8 @@
     <parameter name="feeDate" class="java.lang.String"/>
     <parameter name="feePaymentDoc" class="java.lang.String"/>
     <parameter name="feeDiscount" class="java.lang.String"/>
+    <parameter name="feePrint" class="java.lang.String"/>
+    <parameter name="countFeeCancelOfRegister" class="java.lang.Long"/>
     <field name="serviceName" class="java.lang.String"/>
     <field name="price" class="java.math.BigDecimal"/>
     <field name="quantity" class="java.lang.Integer"/>
@@ -295,13 +297,35 @@
                  fontSize="8.0" italic="true" hTextAlign="Left">
             <expression><![CDATA[$P{patientLeftover}]]></expression>
         </element>
-        <element kind="staticText" uuid="f772413c-bbfc-4a5a-86de-292fe0457223" x="0" y="205" width="400" height="15"
-                 fontSize="8.0" bold="true" hTextAlign="Center">
-            <text><![CDATA[Chi xuất hóa đơn trong ngày]]></text>
+
+        <!-- Element 1: Hiển thị có điều kiện -->
+        <element kind="textField" uuid="f772413c-bbfc-4a5a-86de-292fe0457223"
+                 x="0" y="205" width="400" height="15"
+                 fontSize="9.0" hTextAlign="Center"
+                 removeLineWhenBlank="true"
+                 positionType="Float">
+            <printWhenExpression>
+                <![CDATA[$P{countFeeCancelOfRegister} != null && $P{countFeeCancelOfRegister}.longValue() > 0]]>
+            </printWhenExpression>
+            <expression>
+                <![CDATA[$P{feePrint} + " - Số lần in: " + String.valueOf($P{countFeeCancelOfRegister}.longValue() + 1L)]]>
+            </expression>
         </element>
-        <element kind="staticText" uuid="f772413c-bbfc-4a5a-86de-292fe0457223" x="0" y="220" width="400" height="12"
-                 fontSize="8.0" hTextAlign="Center">
-            <text><![CDATA[Tax invoice will be issued within same day ]]></text>
+
+        <!-- Element 2: Tự động dồn lên -->
+        <element kind="staticText" uuid="a1b2c3d4-e5f6-4a5a-86de-292fe0457224"
+                 x="0" y="220" width="400" height="15"
+                 fontSize="8.0" bold="true" hTextAlign="Center"
+                 positionType="Float">
+            <text><![CDATA[Chỉ xuất hóa đơn trong ngày]]></text>
+        </element>
+
+        <!-- Element 3: Tự động dồn lên -->
+        <element kind="staticText" uuid="b2c3d4e5-f6a1-4a5a-86de-292fe0457225"
+                 x="0" y="235" width="400" height="12"
+                 fontSize="8.0" hTextAlign="Center"
+                 positionType="Float">
+            <text><![CDATA[Tax invoice will be issued within same day]]></text>
         </element>
     </summary>
 </jasperReport>

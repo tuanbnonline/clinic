@@ -18,6 +18,7 @@ import vn.vietlife.paymentservice.business.payment.dto.request.invoices.InvoiceD
 import vn.vietlife.paymentservice.business.payment.dto.request.invoices.InvoiceHeaderSearchModel
 import vn.vietlife.paymentservice.business.payment.dto.request.invoices.InvoiceRequest
 import vn.vietlife.paymentservice.business.payment.dto.request.invoices.InvoiceRequestModel
+import vn.vietlife.paymentservice.business.payment.dto.response.BuyerResponse
 import vn.vietlife.paymentservice.business.payment.dto.response.InvoiceHeaderSearchDataModel
 import vn.vietlife.paymentservice.business.payment.entity.InvoiceHeader
 import vn.vietlife.paymentservice.business.payment.repository.FeeRepository
@@ -386,5 +387,9 @@ class InvoiceHeaderService(
 
     fun getInvoiceSeries(invoiceSeriesId: UUID): FeignResponse<InvoiceSeriesDetailFeignResponse> {
         return adminClient.getInvoiceDetailById(invoiceSeriesId)
+    }
+
+    fun getInfoBuyerByPatientId(patientId: UUID): BuyerResponse? {
+        return invoiceHeaderRepository.getInfoBuyerByPatientId(patientId)
     }
 }
