@@ -7,13 +7,10 @@ import java.util.*
 data class ExamPrescriptionDetailRequest(
     var priceType: UUID? = null,
     var itemId: UUID? = null,
-    var morningFrequencyQuantity: Int? = null,
     var morningDosageFrequencyId: UUID? = null,
     var morningQtyPerDosage: Int? = null,
-    var noonFrequencyQuantity: Int? = null,
     var noonDosageFrequencyId: UUID? = null,
     var noonQtyPerDosage: Int? = null,
-    var eveningFrequencyQuantity: Int? = null,
     var eveningDosageFrequencyId: UUID? = null,
     var eveningQtyPerDosage: Int? = null,
     var unitUse: UUID? = null,
