@@ -4,10 +4,12 @@ import jakarta.persistence.*
 import org.hibernate.annotations.Type
 import vn.vietlife.core.config.enum.ScopeEnumType
 import vn.vietlife.core.constant.Scope
+import vn.vietlife.utils.abac.ResourceDef
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.exception.ErrorCode
 import java.util.*
 
+@ResourceDef(code = "PHARMA_STANDARD", name = "Định mức vật tư tiêu hao")
 @Entity
 @Table(schema = "hms", name = "service_pharma_standard")
 @ErrorCode("SPS")

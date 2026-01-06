@@ -1,10 +1,12 @@
 package vn.vietlife.adminservice.business.category.entity
 
 import jakarta.persistence.*
+import vn.vietlife.utils.abac.ResourceDef
 import vn.vietlife.utils.audit.BaseEntity
 import java.time.LocalDate
 import java.util.*
 
+@ResourceDef(code = "EMPLOYEE_PARTNER_ORG", name = "Đối tác tổ chức nhân viên")
 @Entity
 @Table(schema = "system", name = "sys_employee_partner_org")
 class EmployeePartnerOrg(

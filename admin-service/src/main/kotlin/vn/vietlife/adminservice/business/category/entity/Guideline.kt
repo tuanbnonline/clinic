@@ -3,8 +3,10 @@ package vn.vietlife.adminservice.business.category.entity
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.Table
+import vn.vietlife.utils.abac.ResourceDef
 import java.util.*
 
+@ResourceDef(code = "GUIDELINE", name = "Hướng dẫn")
 @Entity
 @Table(schema = "system", name = "sys_guideline")
 data class Guideline(

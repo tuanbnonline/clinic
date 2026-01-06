@@ -1,9 +1,11 @@
 package vn.vietlife.outpatientservice.business.register.entity
 
 import jakarta.persistence.*
+import vn.vietlife.utils.abac.ResourceDef
 import vn.vietlife.utils.audit.BaseEntity
 import java.util.*
 
+@ResourceDef(code = "VITAL_SIGN", name = "Sinh hiệu")
 @Entity
 @Table(schema = "hms", name = "vital_sign")
 data class VitalSignEntity(

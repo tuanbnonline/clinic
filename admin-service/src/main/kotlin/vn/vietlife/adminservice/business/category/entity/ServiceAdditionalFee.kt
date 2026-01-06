@@ -3,10 +3,12 @@ package vn.vietlife.adminservice.business.category.entity
 import jakarta.persistence.Entity
 import jakarta.persistence.Id
 import jakarta.persistence.Table
+import vn.vietlife.utils.abac.ResourceDef
 import vn.vietlife.utils.audit.BaseEntity
 import java.math.BigDecimal
 import java.util.*
 
+@ResourceDef(code = "SERVICE_ADDITIONAL_FEE", name = "Phí bổ sung dịch vụ")
 @Entity
 @Table(schema = "system", name = "sys_service_additional_fee")
 class ServiceAdditionalFee(

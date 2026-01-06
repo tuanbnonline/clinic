@@ -1,11 +1,13 @@
 package vn.vietlife.outpatientservice.business.register.entity
 
 import jakarta.persistence.*
+import vn.vietlife.utils.abac.ResourceDef
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.exception.ErrorCode
 import java.time.LocalDate
 import java.util.*
 
+@ResourceDef(code = "PATIENT_RELATIVES", name = "Người thân bệnh nhân")
 @Entity
 @Table(schema = "hms", name = "patient_relatives")
 @ErrorCode("PRE")

@@ -7,6 +7,7 @@ data class RegisterSearchModel(
     var fullName: String? = null,
     var registerCode: String? = null,
     var patientCode: String? = null,
+    var patientId: UUID? = null,
     var fromDateOfBirth: LocalDate? = null,
     var toDateOfBirth: LocalDate? = null,
     var gender: UUID? = null,
@@ -16,4 +17,5 @@ data class RegisterSearchModel(
     var requestType: UUID? = null,
     var registerDateFromDate: LocalDate? = null,
     var registerDateToDate: LocalDate? = null,
+    var visitType: List<UUID>? = null,
 )

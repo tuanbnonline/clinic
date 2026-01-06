@@ -13,7 +13,6 @@ import org.springframework.context.event.EventListener
 import org.springframework.stereotype.Component
 import vn.vietlife.sercurity.*
 import java.time.Duration
-import java.util.*
 
 
 @Component
@@ -28,8 +27,9 @@ class CacheAsidePermissionMenuService(
 ) : DataSourceSecurityService, InitializingBean {
     val logger = LoggerFactory.getLogger(this::class.java)
     val PERMISSION_MENU_CACHE_INVALIDATE_TOPIC = "permission-menu-cache-invalidate"
-    val CACHE_L1_KEY_FORMAT = "user:%s%s" //caffeine  user:{userId}{menuId}
-    val CACHE_L2_KEY_FORMAT = "user:%s" //Redis user:{userId}
+    val CACHE_L1_KEY_FORMAT = "perm:%s:%s:%s" // caffeine perm:{userId}:{siteId}:{menuId}
+    val CACHE_L2_KEY_FORMAT = "perm:%s" // Redis Hash key perm:{userId}
+    val CACHE_L2_FIELD_FORMAT = "%s:%s" // field {siteId}:{menuId}
     var _isCacheL2Alive = false
 
     val isCacheL2Alive: Boolean
@@ -57,15 +57,30 @@ class CacheAsidePermissionMenuService(
                 json,
                 object : TypeReference<List<UserMenu>>() {})
 
-            val cacheL1Keys = userMenus.map { CACHE_L1_KEY_FORMAT.format(it.userId, it.menuId) }
-            caffeineCache.invalidateAll(cacheL1Keys)
+            // Invalidate L1 keys (site-aware). If siteId missing (older publisher), invalidate all L1 keys for that userId.
+            val l1KeysExact = userMenus
+                .filter { it.siteId != null }
+                .map { CACHE_L1_KEY_FORMAT.format(it.userId, it.siteId, it.menuId) }
+            if (l1KeysExact.isNotEmpty()) {
+                caffeineCache.invalidateAll(l1KeysExact)
+            }
 
-            val cacheL2Keys = userMenus.map { CACHE_L2_KEY_FORMAT.format(it.userId) }
+            val legacyUserIds = userMenus.filter { it.siteId == null }.map { it.userId }.toSet()
+            if (legacyUserIds.isNotEmpty()) {
+                val keysToInvalidate = caffeineCache.asMap().keys.filter { key ->
+                    legacyUserIds.any { uid -> key.startsWith("perm:$uid:") }
+                }
+                caffeineCache.invalidateAll(keysToInvalidate)
+            }
+
+            // Invalidate L2 (per user). We keep a single hash per user, so delete the entire hash for safety.
+            val cacheL2Keys = userMenus.map { CACHE_L2_KEY_FORMAT.format(it.userId) }.distinct()
             cacheL2Keys.forEach { cacheL2Key ->
-                val rMap = redissonClient.getMap<UUID, Set<String>>(cacheL2Key)
+                val rMap = redissonClient.getMap<String, Set<String>>(cacheL2Key)
                 rMap.delete()
             }
-            logger.info("Invalidated local cache for userIds: $userMenus")
+
+            logger.info("Invalidated permission cache for userMenus: $userMenus")
         }
     }
 
@@ -75,12 +90,12 @@ class CacheAsidePermissionMenuService(
             return false//forbidden
         val staticActions = param.staticActions
         val isPermitted = if (param.strict) {
-            //ACTION cau hinh match ACTION PERMISSION
-            val actions = staticActions - dynamicActions
-            actions.isEmpty()
-        } else
-        //  ACTION PERMISSION ton tai in ACTION cau hinh
+            // strict: must match exactly
+            dynamicActions == staticActions
+        } else {
+            // non-strict (default): must contain all required
             dynamicActions.containsAll(staticActions)
+        }
         return isPermitted
     }
 
@@ -91,15 +106,16 @@ class CacheAsidePermissionMenuService(
     fun getCacheL1(param: VerifyActionParam): Set<String>? {
         //Check L1
         return caffeineCache.getIfPresent(
-            CACHE_L1_KEY_FORMAT.format(param.userId, param.menuId)
+            CACHE_L1_KEY_FORMAT.format(param.userId, param.siteId, param.menuId)
         )
     }
 
     fun getCacheL2(param: VerifyActionParam): Set<String>? {
         //Check L2
-        val rMap = redissonClient.getMap<UUID, Set<String>>(CACHE_L2_KEY_FORMAT.format(param.userId))
-        return rMap.get(param.menuId)?.let {
-            caffeineCache.put(CACHE_L1_KEY_FORMAT.format(param.userId, param.menuId), it)
+        val rMap = redissonClient.getMap<String, Set<String>>(CACHE_L2_KEY_FORMAT.format(param.userId))
+        val fieldKey = CACHE_L2_FIELD_FORMAT.format(param.siteId, param.menuId)
+        return rMap.get(fieldKey)?.let {
+            caffeineCache.put(CACHE_L1_KEY_FORMAT.format(param.userId, param.siteId, param.menuId), it)
             it
         }
     }
@@ -128,21 +144,22 @@ class CacheAsidePermissionMenuService(
                 val actions = securityJDBCClient.findAllActions().associateBy { it.id }
 
             val dynamicActions = securityJDBCClient.mergeAllActionByMenuIdAndUserId(
-                param.menuId, param.userId
+                param.menuId, param.userId, param.siteId
             ).mapNotNull {
                     actions[it.actionId!!]?.code
                 }.toSet()
                 if (dynamicActions.isEmpty()) return@withLock dynamicActions
 
-                caffeineCache.put(CACHE_L1_KEY_FORMAT.format(param.userId, param.menuId), dynamicActions)
+                caffeineCache.put(CACHE_L1_KEY_FORMAT.format(param.userId, param.siteId, param.menuId), dynamicActions)
 
                 //Khi bạn gọi rMap.put(field, value) (hoặc fastPut) trên Redisson RMap / RMapCache:
                 //Nếu Redis key (tên map) chưa tồn tại → Redis sẽ tạo key này.
                 //Field và value bạn truyền sẽ được lưu dưới dạng field/value của hash.
                 //Nghĩa là chỉ cần set 1 field, Redis tự động tạo key map nếu chưa có.
                 val l2Key = CACHE_L2_KEY_FORMAT.format(param.userId)
-                val rMap = redissonClient.getMap<UUID, Set<String>>(l2Key)
-                val success = rMap.fastPut(param.menuId, dynamicActions)
+                val rMap = redissonClient.getMap<String, Set<String>>(l2Key)
+                val fieldKey = CACHE_L2_FIELD_FORMAT.format(param.siteId, param.menuId)
+                val success = rMap.fastPut(fieldKey, dynamicActions)
                 if (!success) {
                     logger.error("Can't fastPut Redis action menu: $l2Key")
                 }

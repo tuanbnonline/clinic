@@ -4,9 +4,11 @@ import jakarta.persistence.*
 import org.hibernate.annotations.Type
 import vn.vietlife.core.config.enum.AdministrativeDivisionTypeEnumType
 import vn.vietlife.core.constant.admin.AdministrativeDivisionType
+import vn.vietlife.utils.abac.ResourceDef
 import vn.vietlife.utils.audit.BaseEntity
 import java.util.*
 
+@ResourceDef(code = "ADMINISTRATIVE_DIVISION", name = "Đơn vị hành chính")
 @Entity
 @Table(schema = "system", name = "sys_administrative_division")
 class AdministrativeDivision(

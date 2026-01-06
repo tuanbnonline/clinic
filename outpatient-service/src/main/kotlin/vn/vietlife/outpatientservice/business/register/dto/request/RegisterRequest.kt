@@ -160,6 +160,8 @@ data class RegisterServiceInformation(
     var serviceTypeName: String? = null,
     var deptService: UUID? = null,
     var deptServiceName: String? = null,
+    var deptType: UUID? = null,
+    var deptTypeName: String? = null,
     var priceTypeId: UUID? = null,
     var priceTypeName: String? = null,
     @field:NotNull

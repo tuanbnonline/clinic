@@ -78,7 +78,11 @@ class RequestUtils(
     fun getDepartmentId(): UUID? = getMetadata()?.departmentId
     fun getStorageId(): UUID? = getMetadata()?.storageId
     fun getEmployeeId(): UUID? = getMetadata()?.employeeId
-    fun getMenuId(): UUID? = getMetadata()?.menuId
+    /**
+     * Prefer `X-Metadata.menuId` (base64 JSON) when present, but remain backward-compatible
+     * with clients/gateway that only send `X-Menu-Id`.
+     */
+    fun getMenuId(): UUID? = getMetadata()?.menuId ?: getHeader("X-Menu-Id")?.toUuidOrNull()
     fun getTraceId(): UUID? = getHeader("X-Trace-Id")?.toUuidOrNull()
 }
 

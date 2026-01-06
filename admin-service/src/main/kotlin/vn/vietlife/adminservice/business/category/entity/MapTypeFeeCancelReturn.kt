@@ -4,9 +4,11 @@ import jakarta.persistence.*
 import org.hibernate.annotations.Type
 import vn.vietlife.core.config.enum.MapTypeFeeCancelReturnEnumType
 import vn.vietlife.core.constant.admin.MapTypeFeeCancelReturn
+import vn.vietlife.utils.abac.ResourceDef
 import java.util.*
 
 
+@ResourceDef(code = "MAP_TYPE_FEE_CANCEL_RETURN", name = "Ánh xạ loại hủy/hoàn phí")
 @Entity
 @Table(schema = "system", name = "sys_map_type_fee_cancel_return")
 class MapTypePaymentCancelReturn(

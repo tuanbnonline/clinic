@@ -6,7 +6,6 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.customerservice.business.promotion.dto.request.PromotionProgramRequestDTO
 import vn.vietlife.customerservice.business.promotion.dto.request.SearchPromotionProgramDTO
-import vn.vietlife.customerservice.business.promotion.dto.response.PromotionProgramDTO
 import vn.vietlife.customerservice.business.promotion.dto.response.PromotionProgramProjection
 import vn.vietlife.customerservice.business.promotion.entity.PromotionProgram
 import vn.vietlife.customerservice.business.promotion.exception.PromotionProgramDuplicateCodeException
@@ -19,7 +18,7 @@ class PromotionProgramService(
     private val promotionProgramRepository: PromotionProgramRepository,
     private val modelMapper: ModelMapper
 ) {
-    fun search(search: SearchPromotionProgramDTO, pageable: Pageable): Page<PromotionProgramDTO> {
+    fun search(search: SearchPromotionProgramDTO, pageable: Pageable): Page<PromotionProgramProjection> {
         return promotionProgramRepository.search(search, pageable)
     }
 

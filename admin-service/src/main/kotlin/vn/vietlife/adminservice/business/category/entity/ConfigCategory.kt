@@ -3,8 +3,10 @@ package vn.vietlife.adminservice.business.category.entity
 import io.hypersistence.utils.hibernate.type.json.JsonBinaryType
 import jakarta.persistence.*
 import org.hibernate.annotations.Type
+import vn.vietlife.utils.abac.ResourceDef
 import java.util.*
 
+@ResourceDef(code = "CONFIG_CATEGORY", name = "Cấu hình danh mục")
 @Entity
 @Table(schema = "system", name = "sys_config_category")
 class ConfigCategory(

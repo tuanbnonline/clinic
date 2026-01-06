@@ -26,4 +26,5 @@ interface PromotionProgramProjection {
     fun getIsDeleted(): Boolean?
     fun getSiteName(): String?
     fun getTypeName(): String?
+    fun getHasCloseMember(): Boolean?
 }

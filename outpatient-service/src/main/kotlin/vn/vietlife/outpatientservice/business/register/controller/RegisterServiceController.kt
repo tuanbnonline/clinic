@@ -9,13 +9,7 @@ import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
-import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceCoordinationRequest
-import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceDeptRequest
-import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceFunctionalTestRequest
-import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.SearchOtherMedicalServiceOrdersListRequest
-import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.SearchRegisterServiceRequest
-import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.UpdateRegisterOrderRequest
-import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.StatusOtherMedicalServiceOrdersListRequest
+import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.*
 import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceStatistics
 import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
 import vn.vietlife.outpatientservice.business.register.service.RegisterServiceService
@@ -44,12 +38,17 @@ class RegisterServiceController(
     ) = BaseResponse(registerServiceService.updateLstRegisterService(lstRegisterService))
 
     @GetMapping("/waiting-patient")
-    fun getWaitingPatientService(@RequestParam serviceId: UUID) =
-        BaseResponse(registerServiceService.getWaitingPatientService(serviceId))
+    fun getWaitingPatientService(
+        @RequestParam serviceId: UUID,
+        @RequestParam(required = false) deptType: UUID? = null
+    ) =
+        BaseResponse(registerServiceService.getWaitingPatientService(serviceId, deptType))
 
     @GetMapping("/waiting-patient-services")
-    fun getWaitingPatientServices(@RequestParam serviceIds: List<UUID>) =
-        BaseResponse(registerServiceService.getWaitingPatientServices(serviceIds))
+    fun getWaitingPatientServices(
+        @RequestParam serviceIds: List<UUID>,
+        @RequestParam(required = false) deptType: UUID? = null
+    ) = BaseResponse(registerServiceService.getWaitingPatientServices(serviceIds, deptType))
 
     @GetMapping("/{registerId}/prescribed")
     fun getStandalonePrescribedServices(@PathVariable registerId: UUID) =
