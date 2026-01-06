@@ -680,7 +680,7 @@ where rs.is_active = true
             p.phone_number as phoneNumber,
             sys_service.name as serviceName,
             rs.register_order_number as registerOrderNumber,
-            emp_user_order.name as empUserOrderName,
+            emp_user_order.full_name as empUserOrderName,
             rs.created_at as registerServiceCreateAt,
             rs.status as registerServiceStatus,
             rs.fee_status AS registerServiceFeeStatus,
@@ -700,22 +700,21 @@ where rs.is_active = true
             LEFT JOIN system.sys_employee emp_user_order ON emp_user_order.id = rs.user_order
             LEFT JOIN hms.fee fee on fee.id = rs.fee_id
             LEFT JOIN system.sys_employee emp_user_confirm ON emp_user_confirm.id = rs.user_confirm
+            LEFT JOIN system.sys_service_group ssg ON ssg.id = rs.service_group_id
+            LEFT JOIN system.sys_category cate_resource_service_type ON cate_resource_service_type.id = ssg.type_id
         WHERE rs.is_active = TRUE
             AND rs.is_deleted = FALSE
             AND p.is_active = TRUE
             AND p.is_deleted = FALSE
-            AND rs.service_group_id IN (
-                (select ssg.id
-                     from system.sys_service_group ssg
-                     where ssg.type_id not in (:#{#search.serviceTypeIds})
-                )
-            )
+            AND cate_resource_service_type.code NOT IN (:#{#search.serviceTypeCodes})
             AND (coalesce(:#{#search.patientCode}, null) is null or unaccent(p.code) ilike concat('%',unaccent(:#{#search.patientCode}),'%')  )
             AND (coalesce(:#{#search.registerCode}, null) is null or unaccent(r.code) ilike concat('%',unaccent(:#{#search.registerCode}),'%')  )
             AND (coalesce(:#{#search.patientFullName}, null) is null or unaccent(p.full_name) ilike concat('%',unaccent(:#{#search.patientFullName}),'%')  )
             AND (coalesce(:#{#search.serviceId}, null) is null or rs.service_id = :#{#search.serviceId})
             AND (coalesce(:#{#search.userOrderName}, null) is null or unaccent(emp_user_order.full_name) ilike concat('%',unaccent(:#{#search.userOrderName}),'%')  )
             AND (coalesce(:#{#search.feeStatus}, null) IS NULL OR rs.fee_status = cast(:#{#search.feeStatus?.name } as hms.fee_status))
+            AND (coalesce(:#{#search.fromRegisterServiceCreatedAt},null) is null or rs.created_at >= :#{#search.fromRegisterServiceCreatedAt} )
+            AND (coalesce(:#{#search.toRegisterServiceCreatedAt},null) is null or rs.created_at <= :#{#search.toRegisterServiceCreatedAt} )
     """, nativeQuery = true
     )
     fun searchOtherMedicalServiceOrdersList(search: SearchOtherMedicalServiceOrdersListRequest, pageable: Pageable):
