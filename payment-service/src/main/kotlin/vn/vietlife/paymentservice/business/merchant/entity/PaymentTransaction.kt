@@ -10,7 +10,9 @@ import java.time.LocalDateTime
 import java.util.*
 
 @Entity
-@Table(schema = "hms", name = "payment_transaction")
+@Table(
+    schema = "hms", name = "payment_transaction",
+)
 class PaymentTransaction(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -22,8 +24,11 @@ class PaymentTransaction(
     var refId: UUID? = null,
     @Column(columnDefinition = "hms.payment_transaction_status")
     @Type(PaymentTransactionStatusEnumType::class)
-    var status: PaymentTransactionStatus = PaymentTransactionStatus.INIT,
+    var status: PaymentTransactionStatus = PaymentTransactionStatus.CREATED,
 
     var time: LocalDateTime = LocalDateTime.now(),
+
+    @Column(columnDefinition = "jsonb")
+    var extraInfo: String? = null,
 ) {
 }

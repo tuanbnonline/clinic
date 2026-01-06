@@ -20,11 +20,18 @@ class MBQrClient(
     private val tokenProvider: MBTokenProvider,
     private val props: MBProperties,
 ) : BankQrClient {
+    //Active duration theo đơn vị phút, quy định MB
+    private val activeDuration = 2
+
+    private val terminalId = "VIETLIFE19"
+
     override fun getBankType(): BankType = BankType.MB
 
     override fun createQr(request: CreateQRRequest): CreateQRResponse {
+
         val mbCreateQRRequest = MBCreateQRFeignRequest(
-            terminalID = request.terminalId,
+            activeDuration = activeDuration,
+            terminalID = request.terminalId ?: terminalId,
             transactionAmount = request.transactionAmount,
             referenceLabelTime = request.referenceLabelTime?.format(DateTimeFormatter.ofPattern("yyMMddHHmmSS")),
             referenceLabelCode = request.referenceLabelCode,
@@ -50,6 +57,8 @@ class MBQrClient(
         return CreateQRResponse(
             accountQR = response.data?.accountQR,
             qrCode = response.data?.qrcode!!,
+            activeDuration = activeDuration * 60,
+            referenceLabelCode = request.referenceLabelCode!!
         )
     }
 

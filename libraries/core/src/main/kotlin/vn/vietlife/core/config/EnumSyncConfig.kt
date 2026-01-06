@@ -90,6 +90,7 @@ class EnumSyncConfig(
         "system.resource_policy_operand_type" to ResourcePolicyOperandType::class.java,
         "system.resource_policy_operator" to ResourcePolicyOperator::class.java,
         "hms.payment_transaction_type" to PaymentTransactionType::class.java,
+        "hms.payment_transaction_status" to PaymentTransactionStatus::class.java,
     )
 
 

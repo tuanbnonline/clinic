@@ -5,3 +5,6 @@ import vn.vietlife.utils.exception.AppException
 
 open class PaymentTransactionException(code: String, message: String, data: Any? = null) :
     AppException(code, message, data, clazz = PaymentTransaction::class.java)
+
+open class PaymentTransactionNotFoundException(code: String, message: String, data: Any? = null) :
+    PaymentTransactionException(code, message, data)

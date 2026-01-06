@@ -2,19 +2,25 @@ package vn.vietlife.core.constant.payment
 
 enum class PaymentTransactionStatus {
 
-    INIT,               // Tạo transaction nhưng chưa gọi cổng thanh toán
+    CREATED,               // Tạo transaction nhưng chưa gọi cổng thanh toán
 
     // Đang xử lý
+    //Trạng thái lâu nhất
     PENDING,            // Đã gửi sang payment gateway, chờ kết quả
 
     // Thành công
+    //FINAL
+    // đã nhận webhook
     SUCCESS,            // Thanh toán thành công
 
     // Thất bại
+    //FINAL
+    //Lỗi từ gateway
     FAILED,             // Thanh toán thất bại (sai OTP, không đủ tiền, v.v.)
 
     // Hủy
-    CANCELED,           // User chủ động hủy
+    //FINAL
+    CANCELED,           // User chủ động hủy hoặc hệ thống hủy
 
     // Quá hạn
     EXPIRED,            // QR / session hết hạn

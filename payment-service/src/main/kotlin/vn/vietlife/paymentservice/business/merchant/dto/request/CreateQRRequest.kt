@@ -7,10 +7,8 @@ import java.util.*
 
 data class CreateQRRequest(
     var clientMessageId: UUID = UUID.randomUUID(),
-
-
     var feeId: UUID? = null,
-    var feePharmaId: UUID? = null,
+    var psdId: UUID? = null,
     @field:NotNull
     var transactionAmount: Number? = null,
     //MB
@@ -18,7 +16,7 @@ data class CreateQRRequest(
     var isUpdate: Boolean = false,
     @JsonIgnore
     var referenceLabelTime: LocalDateTime? = null,
-    @JsonIgnore
     var referenceLabelCode: String? = null,
 
-    )
+    var additionalData: MutableMap<String, Any>
+)

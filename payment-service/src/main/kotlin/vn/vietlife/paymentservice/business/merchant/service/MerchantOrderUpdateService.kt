@@ -44,7 +44,10 @@ class MerchantOrderUpdateService(
 
     fun handlePharmaUpdateOrder(pharmaTransaction: PaymentTransaction): MerchantOrderUpdateResponse {
         //Update feePharma
-        val feePharmaId = pharmaTransaction.refId
+        val psdId = pharmaTransaction.refId
+
+
+
 
         return MerchantOrderUpdateResponse(
             resCode = "00",

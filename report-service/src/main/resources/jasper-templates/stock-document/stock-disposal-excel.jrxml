@@ -35,7 +35,7 @@
     <field name="quantity" class="java.lang.Double"/>
     <field name="priceCost" class="java.math.BigDecimal"/>
     <field name="totalCostValue" class="java.math.BigDecimal"/>
-    <field name="reasonName" class="java.math.BigDecimal"/>
+    <field name="reasonName" class="java.lang.String"/>
     <background splitType="Stretch"/>
     <title height="104" splitType="Stretch">
         <element kind="staticText" uuid="7a9ba546-04bd-4d26-be17-9b2442d20234" x="171" y="10" width="342" height="20"

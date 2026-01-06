@@ -2,13 +2,16 @@ package vn.vietlife.paymentservice.business.merchant.service
 
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import vn.vietlife.core.constant.payment.PaymentTransactionStatus
 import vn.vietlife.core.constant.payment.PaymentTransactionType
 import vn.vietlife.paymentservice.business.merchant.entity.PaymentTransaction
 import vn.vietlife.paymentservice.business.merchant.exception.PaymentTransactionException
+import vn.vietlife.paymentservice.business.merchant.exception.PaymentTransactionNotFoundException
 import vn.vietlife.paymentservice.business.merchant.repository.PaymentTransactionRepository
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.jpa.JpaUtils
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.*
 
@@ -20,24 +23,60 @@ class PaymentTransactionService(
     private val jpaUtils: JpaUtils,
 ) {
 
+
     fun savePaymentTransaction(paymentTransaction: PaymentTransaction) =
-        paymentTransactionRepository.save(paymentTransaction.apply {
-            code = generateCode(paymentTransaction.type)
-        })
+        paymentTransactionRepository.save(paymentTransaction)
 
     fun getAllPaymentTransactions() = paymentTransactionRepository.findAll()
 
     fun getPaymentTransactionById(id: UUID) = paymentTransactionRepository.findById(id).orElseThrow {
-        PaymentTransactionException(
+        PaymentTransactionNotFoundException(
             "notFound", "Không tìm thấy giao dịch"
         )
     }
 
     fun getPaymentTransactionByCode(code: String) = paymentTransactionRepository.findByCode(code).orElseThrow {
-        PaymentTransactionException(
+        PaymentTransactionNotFoundException(
             "notFound", "Không tìm thấy giao dịch"
         )
     }
+
+    //Đã có ràng buộc code duy nhất trong entity
+    fun getOrCreate(
+        code: String,
+        refId: UUID,
+        type: PaymentTransactionType,
+        time: LocalDateTime
+    ): PaymentTransaction {
+
+        val existing = findByCodeOrRefId(code, refId)
+
+        return when {
+            existing == null -> paymentTransactionRepository.save(
+                PaymentTransaction(
+                    code = code,
+                    refId = refId,
+                    type = type,
+                    status = PaymentTransactionStatus.CREATED,
+                    time = time
+                )
+            )
+
+            existing.status == PaymentTransactionStatus.SUCCESS ->
+                throw PaymentTransactionException(
+                    "alreadySuccess",
+                    "Giao dịch đã thành công"
+                )
+
+            else -> existing
+        }
+    }
+
+
+    fun findByCodeOrRefId(code: String, refId: UUID): PaymentTransaction? {
+        return paymentTransactionRepository.findByCodeAndRefId(code, refId)
+    }
+
 
     fun generateCode(type: PaymentTransactionType): String {
         val now = LocalDate.now()

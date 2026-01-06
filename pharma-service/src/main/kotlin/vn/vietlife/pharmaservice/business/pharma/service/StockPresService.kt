@@ -32,7 +32,6 @@ import vn.vietlife.pharmaservice.business.pharma.entity.*
 import vn.vietlife.pharmaservice.business.pharma.exception.StockDocumentPresException
 import vn.vietlife.pharmaservice.business.pharma.exception.StockDocumentPresNotFoundException
 import vn.vietlife.pharmaservice.business.pharma.repository.*
-import vn.vietlife.saga.SagaOrchestratorBuilder
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.FeignException
 import vn.vietlife.utils.feign.common.AdminClient
@@ -983,30 +982,12 @@ class StockPresService(
 
     }
 
-    fun payByQr(): Any {
-        data class PayByQrContext(
-            val context: Any? = null,
+    fun payByQr(psdId: UUID): Any {
+        return payPresById(
+            PayPresRequest(
+                psdIds = listOf(psdId),
+            )
         )
-
-        val context = PayByQrContext().apply { }
-        val saga = SagaOrchestratorBuilder<PayByQrContext>()
-            .step(
-                name = "PayByQrStep1",
-                action = { println(it.toString() + "Action") },
-                compensate = { println(it.toString() + "Compensate") },
-            )
-            .step(
-                name = "PayByQrStep2",
-                action = {
-                    println(it.toString() + "Action2")
-                    throw Exception()
-                },
-                compensate = { println(it.toString() + "Compensate2") },
-            )
-            .build()
-        saga.execute(context)
-
-        return context
     }
 
 }
