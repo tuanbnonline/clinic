@@ -304,8 +304,8 @@ class StorageStockQuantityService(
         storageStockQuantityRepository.saveAll(toSave)
     }
 
-    fun findPharmaRemainStorage(keyword: String?, storageId: UUID) =
-        storageStockQuantityRepository.findPharmaRemainStorage(StringFormat.addWildcards(keyword), storageId)
+    fun findPharmaRemainStorage(keyword: String?, storageId: UUID, remain: Boolean) =
+        storageStockQuantityRepository.findPharmaRemainStorage(StringFormat.addWildcards(keyword), storageId, remain)
 
     fun getAllByStorageIdAndPharmaIds(request: GetAllByStorageAndPharmaIdsRequest): List<StorageStockQuantity> {
         return storageStockQuantityRepository.getAllByStorageIdAndPharmaIds(request)

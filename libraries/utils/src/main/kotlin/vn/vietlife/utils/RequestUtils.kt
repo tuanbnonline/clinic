@@ -83,6 +83,7 @@ class RequestUtils(
      * with clients/gateway that only send `X-Menu-Id`.
      */
     fun getMenuId(): UUID? = getMetadata()?.menuId ?: getHeader("X-Menu-Id")?.toUuidOrNull()
+    fun getResourceCode(): String? = getMetadata()?.resourceCode ?: getHeader("X-Resource-Code")
     fun getTraceId(): UUID? = getHeader("X-Trace-Id")?.toUuidOrNull()
 }
 
@@ -91,7 +92,8 @@ data class RequestMetadata(
     val storageId: UUID?,
     val employeeId: UUID?,
     val menuId: UUID?,
-    val siteCode: String?
+    val siteCode: String?,
+    val resourceCode: String?
 )
 
 class RequestPOJO {

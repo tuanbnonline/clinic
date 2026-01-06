@@ -238,5 +238,14 @@ interface ServiceRepository : ICategoryHasCodeRepository<Service> {
     """
     )
     fun searchHasPrice(searchModel: SearchModel, pageable: Pageable, siteId: UUID): Page<ServiceDTO>
-    fun id(id: UUID): MutableList<Service>
+
+    @Query(
+        """
+        SELECT s FROM Service s
+            JOIN ServiceGroup sg ON sg.id = s.serviceGroupId AND sg.isDeleted = FALSE AND sg.isActive = TRUE
+            JOIN Category c ON sg.typeId = c.id AND c.isDeleted = false AND c.isActive = TRUE
+        WHERE c.code = :serviceTypeCode AND (unaccent(s.code) ILIKE unaccent(:keyword) OR unaccent(s.name) ILIKE unaccent(:keyword))
+    """
+    )
+    fun findByServiceTypeCode(keyword: String, serviceTypeCode: String): List<Service>
 }

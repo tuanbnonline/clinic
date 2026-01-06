@@ -23,6 +23,10 @@ open class ExamConclusionPayload(
     var transferSiteId: UUID? = null,
     var facilityId: UUID? = null,
     var collaboratingDoctorId: UUID? = null,
+    var surgery: Boolean? = false,
+    var surgeryServiceId: UUID? = null,
+    var surgeryDate: LocalDate? = null,
+    var surgeryFacilityId: UUID? = null,
     var note: String? = null,
     var icds: List<ExamIcdResponse>? = ArrayList(),
 ) {
@@ -39,6 +43,10 @@ open class ExamConclusionPayload(
         transferSiteId = examConclusion.transferSiteId,
         facilityId = examConclusion.facilityId,
         collaboratingDoctorId = examConclusion.collaboratingDoctorId,
+        surgery = examConclusion.surgery,
+        surgeryServiceId = examConclusion.surgeryServiceId,
+        surgeryDate = examConclusion.surgeryDate,
+        surgeryFacilityId = examConclusion.surgeryFacilityId,
         note = examConclusion.note,
         icds
     )
@@ -62,6 +70,10 @@ fun ExamConclusionPayload.toResponse(
     response.collaboratingDoctorId = this.collaboratingDoctorId
     response.icds = this.icds
     response.note = this.note
+    response.surgery = this.surgery
+    response.surgeryServiceId = this.surgeryServiceId
+    response.surgeryDate = this.surgeryDate
+    response.surgeryFacilityId = this.surgeryFacilityId
     return response
 }
 
@@ -83,5 +95,9 @@ fun ExamConclusionPayload.toRequest(
     request.collaboratingDoctorId = this.collaboratingDoctorId
     request.icds = this.icds
     request.note = this.note
+    request.surgery = this.surgery
+    request.surgeryServiceId = this.surgeryServiceId
+    request.surgeryDate = this.surgeryDate
+    request.surgeryFacilityId = this.surgeryFacilityId
     return request
 }
