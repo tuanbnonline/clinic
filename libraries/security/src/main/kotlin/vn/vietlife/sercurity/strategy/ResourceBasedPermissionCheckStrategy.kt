@@ -5,6 +5,7 @@ import org.springframework.stereotype.Component
 import vn.vietlife.sercurity.SecurityJDBCClient
 import vn.vietlife.sercurity.UserMenuActionProjection
 import vn.vietlife.sercurity.VerifyActionParam
+import vn.vietlife.utils.RequestUtils
 import java.util.*
 
 /**
@@ -16,7 +17,8 @@ import java.util.*
 @Component
 class ResourceBasedPermissionCheckStrategy(
     private val jdbcClient: JdbcClient,
-    private val securityJDBCClient: SecurityJDBCClient
+    private val securityJDBCClient: SecurityJDBCClient,
+    private val requestUtils: RequestUtils
 ) : PermissionCheckStrategy {
     
     override fun supports(param: VerifyActionParam): Boolean {
@@ -26,8 +28,17 @@ class ResourceBasedPermissionCheckStrategy(
     }
     
     override fun verify(param: VerifyActionParam): Boolean {
-        // 1. Get resourceId from menuId
-        val resourceId = getResourceIdFromMenuId(param.menuId) ?: return false
+        // ✅ Ưu tiên: Lấy resourceCode trực tiếp từ request
+        val resourceCode = requestUtils.getResourceCode()
+        
+        // 1. Get resourceId: ưu tiên từ resourceCode, fallback từ menuId
+        val resourceId = if (resourceCode != null) {
+            // ✅ Nếu có resourceCode, query resourceId từ code (1 query)
+            getResourceIdFromCode(resourceCode)
+        } else {
+            // ⚠️ Fallback: Lấy từ menuId (2 queries: menu -> resource)
+            getResourceIdFromMenuId(param.menuId)
+        } ?: return false
         
         // 2. Get user actions for this resource
         val userResourceActions = mergeAllActionByResourceIdAndUserId(
@@ -62,9 +73,27 @@ class ResourceBasedPermissionCheckStrategy(
     }
     
     /**
-     * Get resourceId from menuId
+     * Get resourceId from resourceCode (direct lookup)
      */
-    private fun getResourceIdFromMenuId(menuId: UUID): UUID? {
+    private fun getResourceIdFromCode(resourceCode: String): UUID? {
+        return jdbcClient.sql("""
+            SELECT id 
+            FROM system.sys_resource 
+            WHERE code = :resourceCode 
+              AND is_deleted = FALSE 
+              AND is_active = TRUE
+        """.trimIndent())
+            .param("resourceCode", resourceCode)
+            .query(UUID::class.java)
+            .optional()
+            .orElse(null)
+    }
+    
+    /**
+     * Get resourceId from menuId (fallback method)
+     */
+    private fun getResourceIdFromMenuId(menuId: UUID?): UUID? {
+        if (menuId == null) return null
         return jdbcClient.sql("""
             SELECT resource_id 
             FROM system.sys_menu 
