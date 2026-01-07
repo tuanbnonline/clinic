@@ -239,6 +239,43 @@ open class PermissionService(
     }
 
     /**
+     * Lấy danh sách actions của user cho một resource cụ thể
+     * ✅ Resource-based: Check permission theo Resource thay vì Menu
+     * 
+     * @param userId User ID
+     * @param resourceCode Resource code (ví dụ: "USER", "ROLE")
+     * @return Danh sách action codes (ví dụ: ["VIEW", "ADD", "EDIT"])
+     */
+    fun getUserResourceActions(userId: UUID, resourceCode: String): List<String> {
+        val user = userService.getById(userId)
+        
+        // System admin có tất cả actions
+        if (user.userType == UserType.SYSTEM_ADMIN) {
+            return actionService.getAllActions().mapNotNull { it.code }
+        }
+        
+        // Tìm Resource theo code
+        val resource = resourceRepository.findByCode(resourceCode)
+        if (resource == null || resource.id == null) {
+            println("[PermissionService] getUserResourceActions: Resource not found with code=$resourceCode")
+            return emptyList()
+        }
+        
+        // Lấy UserRoleMenuAction theo resourceId
+        val userRoleMenuActions = userRoleMenuActionRepository.findByUserIdAndResourceId(userId, resource.id!!)
+        
+        // Extract unique action codes
+        val actionCodes = userRoleMenuActions
+            .mapNotNull { it.action }
+            .distinct()
+            .sorted()
+        
+        println("[PermissionService] getUserResourceActions: userId=$userId, resourceCode=$resourceCode, resourceId=${resource.id}, found ${actionCodes.size} action(s): $actionCodes")
+        
+        return actionCodes
+    }
+
+    /**
      * Tạo/cập nhật custom permissions cho user
      * Custom permissions sẽ ghi đè default permissions từ role
      * 

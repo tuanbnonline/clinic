@@ -17,4 +17,7 @@ class FacilityController(
 
     @GetMapping("by-cooperate")
     fun getCooperate() = BaseResponse(facilityService.getCooperate())
+
+    @GetMapping("search")
+    fun search(keyword: String) = BaseResponse(facilityService.search(keyword))
 }

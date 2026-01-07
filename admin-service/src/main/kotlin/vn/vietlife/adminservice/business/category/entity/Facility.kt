@@ -5,7 +5,7 @@ import jakarta.persistence.Table
 import vn.vietlife.utils.abac.ResourceDef
 import java.util.*
 
-@ResourceDef(code = "FACILITY", name = "Cơ sở hợp tác")
+@ResourceDef(code = "FACILITY", name = "Cơ sở y tế")
 @Entity
 @Table(schema = "system", name = "sys_facility")
 class Facility(

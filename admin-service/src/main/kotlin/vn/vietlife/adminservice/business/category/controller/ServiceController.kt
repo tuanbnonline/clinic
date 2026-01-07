@@ -56,4 +56,8 @@ class ServiceController(
 
     @GetMapping("/by-group")
     fun getByGroup(serviceGroupId: UUID) = BaseResponse(serviceService.getByGroup(serviceGroupId))
+
+    @GetMapping("/by-service-group-type")
+    fun getByServiceGroupType(keyword: String, serviceGroupType: String) =
+        BaseResponse(serviceService.getByServiceGroupType(keyword, serviceGroupType))
 }

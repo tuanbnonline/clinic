@@ -112,8 +112,8 @@ class StorageStockQuantityController(
         BaseResponse(storageStockQuantityService.updateStorageStockQuantity(body))
 
     @GetMapping("/pharma-remain-storage")
-    fun findPharmaRemainStorage(keyword: String?, storageId: UUID) =
-        BaseResponse(storageStockQuantityService.findPharmaRemainStorage(keyword, storageId))
+    fun findPharmaRemainStorage(keyword: String?, storageId: UUID, remain: Boolean) =
+        BaseResponse(storageStockQuantityService.findPharmaRemainStorage(keyword, storageId, remain))
 
     @PostMapping("/get-all-by-storage-and-pharma-ids")
     fun getAllByStorageIdAndPharmaIds(@RequestBody request: GetAllByStorageAndPharmaIdsRequest) = BaseResponse(

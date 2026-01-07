@@ -28,6 +28,10 @@ data class ExamConclusionEntity(
     var transferSiteId: UUID? = null,
     var facilityId: UUID? = null,
     var collaboratingDoctorId: UUID? = null,
+    var surgery: Boolean? = false,
+    var surgeryServiceId: UUID? = null,
+    var surgeryDate: LocalDate? = null,
+    var surgeryFacilityId: UUID? = null,
     var note: String? = null,
 ) : BaseEntity() {
 }
