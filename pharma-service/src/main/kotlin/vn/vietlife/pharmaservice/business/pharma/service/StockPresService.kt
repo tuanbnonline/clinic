@@ -592,8 +592,9 @@ class StockPresService(
             )
         }
         // Tạo invoice header và phát hành ở đây
-
-        saveInvoiceHeader(fee, request, details)
+        if (request.isIssueInvoice) {
+            saveInvoiceHeader(fee, request, details)
+        }
     }
 
     private fun saveInvoiceHeader(
@@ -982,12 +983,5 @@ class StockPresService(
 
     }
 
-    fun payByQr(psdId: UUID): Any {
-        return payPresById(
-            PayPresRequest(
-                psdIds = listOf(psdId),
-            )
-        )
-    }
 
 }

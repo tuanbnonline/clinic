@@ -41,7 +41,8 @@ class QRService(
                 code = code,
                 refId = request.feeId ?: request.psdId!!,
                 type = paymentTransactionType,
-                time = now
+                time = now,
+                data = request.data,
             )
 
         val qrResponse = qrClientFactory.get(bankType).createQr(

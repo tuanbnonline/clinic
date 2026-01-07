@@ -1,5 +1,6 @@
 package vn.vietlife.paymentservice.business.merchant.service
 
+import com.fasterxml.jackson.databind.JsonNode
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.payment.PaymentTransactionStatus
@@ -46,7 +47,8 @@ class PaymentTransactionService(
         code: String,
         refId: UUID,
         type: PaymentTransactionType,
-        time: LocalDateTime
+        time: LocalDateTime,
+        data: JsonNode? = null,
     ): PaymentTransaction {
 
         val existing = findByCodeOrRefId(code, refId)
@@ -58,7 +60,8 @@ class PaymentTransactionService(
                     refId = refId,
                     type = type,
                     status = PaymentTransactionStatus.CREATED,
-                    time = time
+                    time = time,
+                    data = data,
                 )
             )
 
@@ -68,13 +71,16 @@ class PaymentTransactionService(
                     "Giao dịch đã thành công"
                 )
 
-            else -> existing
+            else -> existing.apply {
+                this.data = data
+                paymentTransactionRepository.save(this)
+            }
         }
     }
 
 
     fun findByCodeOrRefId(code: String, refId: UUID): PaymentTransaction? {
-        return paymentTransactionRepository.findByCodeAndRefId(code, refId)
+        return paymentTransactionRepository.findByCodeOrRefId(code, refId)
     }
 
 

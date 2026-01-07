@@ -1,7 +1,10 @@
 package vn.vietlife.paymentservice.business.merchant.entity
 
+import com.fasterxml.jackson.databind.JsonNode
 import jakarta.persistence.*
+import org.hibernate.annotations.JdbcTypeCode
 import org.hibernate.annotations.Type
+import org.hibernate.type.SqlTypes
 import vn.vietlife.core.config.enum.PaymentTransactionStatusEnumType
 import vn.vietlife.core.config.enum.PaymentTransactionTypeEnumType
 import vn.vietlife.core.constant.payment.PaymentTransactionStatus
@@ -29,6 +32,7 @@ class PaymentTransaction(
     var time: LocalDateTime = LocalDateTime.now(),
 
     @Column(columnDefinition = "jsonb")
-    var extraInfo: String? = null,
+    @JdbcTypeCode(SqlTypes.JSON)
+    var data: JsonNode? = null,
 ) {
 }

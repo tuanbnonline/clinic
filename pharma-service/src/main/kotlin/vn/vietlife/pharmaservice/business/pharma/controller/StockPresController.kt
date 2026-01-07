@@ -138,6 +138,4 @@ class StockPresController(
     @DeleteMapping("/declined-pending-preses")
     fun removePendingPres() = BaseResponse(stockPresService.declinedPendingPreses())
 
-    @PostMapping("/pay-by-qr/{feePharmaId}")
-    fun payByQr(@PathVariable feePharmaId: UUID) = BaseResponse(stockPresService.payByQr(feePharmaId))
 }
