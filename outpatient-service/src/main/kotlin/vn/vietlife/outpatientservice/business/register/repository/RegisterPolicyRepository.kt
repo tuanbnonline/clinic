@@ -137,4 +137,45 @@ WHERE rp.register_id = :registerId
         siteId: UUID?,
         paymentStatus: CustomerPaymentStatus = CustomerPaymentStatus.PAID
     ): List<RegisterPolicyEntity>
+
+    @Query(
+        """
+        select  
+                case when rp.type_policy = cast(:typePolicyCombo as register_type_policy) then rp.ref_id
+                    else null
+                end as comboId,
+                case when rp.type_policy = cast(:typePolicyVoucher as register_type_policy) then rp.ref_id
+                    else null
+                end as voucherId,
+                case when rp.type_policy = cast(:typePolicyCard as register_type_policy) then rp.ref_id
+                    else null
+                end as memberCardId,
+                case when rp.type_policy = cast(:typePolicyProgram as register_type_policy) then rp.ref_id
+                    else null
+                end as promotionId,
+                case when rp.type_policy = cast(:typePolicyPrice as register_type_policy) then rp.ref_id
+                    else null
+                end as pricePolicyId,
+                case when rp.type_policy = cast(:typePolicyVoucher as register_type_policy) 
+                        then vs.serial
+                    when rp.type_policy = cast(:typePolicyCard as register_type_policy) 
+                    then ms.serial
+                    else null
+                end as refValue
+         from hms.register_policy rp
+            left join hms.voucher_serial vs on rp.ref_id = vs.id
+            left join hms.membership_serial ms on rp.ref_id = ms.id
+         where rp.appointment_id = :appointmentId
+    """, nativeQuery = true
+    )
+    fun findAllByAppointmentId(
+        appointmentId: UUID,
+        typePolicyCombo: String = RegisterTypePolicy.SERVICE_COMBO.name,
+        typePolicyVoucher: String = RegisterTypePolicy.VOUCHER.name,
+        typePolicyCard: String = RegisterTypePolicy.MEMBERSHIP_CARD.name,
+        typePolicyProgram: String = RegisterTypePolicy.PROMOTION_PROGRAM.name,
+        typePolicyPrice: String = RegisterTypePolicy.PRICE_POLICY.name,
+    ): MutableList<RegisterPolicyProjection>
+
+    fun deleteAllByAppointmentId(appointmentId: UUID)
 }

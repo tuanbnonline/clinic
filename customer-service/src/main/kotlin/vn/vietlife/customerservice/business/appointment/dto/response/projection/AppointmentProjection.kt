@@ -42,4 +42,5 @@ interface AppointmentProjection {
     fun getServiceDoctor(): String?
     fun getAppointmentResult(): Boolean?
     fun getDoctorNames(): String?
+    fun getCustomerSocialChannelId(): UUID?
 }

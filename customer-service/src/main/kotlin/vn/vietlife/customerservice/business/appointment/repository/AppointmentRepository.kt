@@ -5,6 +5,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.core.constant.customer.AppointmentStatus
+import vn.vietlife.customerservice.business.appointment.dto.request.CountAppointmentDTO
 import vn.vietlife.customerservice.business.appointment.dto.request.SearchAppointmentRequestDTO
 import vn.vietlife.customerservice.business.appointment.dto.response.projection.AppointmentProjection
 import vn.vietlife.customerservice.business.appointment.entity.Appointment
@@ -184,4 +185,20 @@ interface AppointmentRepository : JpaRepository<Appointment, UUID> {
         apmStatusCreating: AppointmentStatus = AppointmentStatus.CREATING,
         apmStatusCanceled: AppointmentStatus = AppointmentStatus.CANCELED
     ): Page<AppointmentProjection>
+
+    @Query(
+        """
+        select count(a.id) as countId
+        from hms.appointments a
+            left join hms.appointment_detail ad on a.id = ad.appointment_id and a.is_deleted = false and a.is_active = true
+        where (coalesce(:#{#request.appointmentId},null) is null or a.id != :#{#request.appointmentId})
+        and ad.service_id = :#{#request.serviceId}
+        and ad.emp_service = :#{#request.empService}
+        and to_char(a.time_appointment, 'YYYY-MM-DD HH24:MI') = to_char(to_timestamp(:#{#request.timeAppointment}, 
+                    'YYYY-MM-DD"T"HH24:MI:SS'), 'YYYY-MM-DD HH24:MI')
+        and ad.is_deleted = false
+        and ad.is_active = true
+    """, nativeQuery = true
+    )
+    fun countAppointmentCheckingTimeAppointment(request: CountAppointmentDTO): Int
 }
