@@ -100,10 +100,6 @@ class StockPresController(
     @PostMapping("/un-declined")
     fun unDeclined(@RequestBody body: DispensePresRequestDTO) = BaseResponse(stockPresService.unDeclined(body))
 
-    //Tao stock document/stock document detail/... tu don thuoc bac sy ke
-    @PostMapping("/create-stock-by-pres")
-    fun createStockByPres(@RequestBody body: ExamPrescriptionFeignRequest) =
-        BaseResponse(stockPresService.createStockByPres(body))
 
     //Thanh toán
     @PostMapping("/pay")
@@ -137,5 +133,9 @@ class StockPresController(
 
     @DeleteMapping("/declined-pending-preses")
     fun removePendingPres() = BaseResponse(stockPresService.declinedPendingPreses())
+
+
+    @GetMapping("/{id}/summary-detail")
+    fun getSummaryDetailByPsdId(@PathVariable id: UUID) = BaseResponse(stockPresService.getSummaryDetailByPsdId(id))
 
 }

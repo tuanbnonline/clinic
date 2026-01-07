@@ -4,30 +4,30 @@ import vn.vietlife.adminservice.business.category.entity.*
 import java.util.*
 
 open class BaseCategory(
-    open val id: UUID? = null,
-    open val code: String? = null,
-    open val name: String? = null,
-    open val orderNum: Int? = null,
-    val parentId: UUID? = null,
+    open var id: UUID? = null,
+    open var code: String? = null,
+    open var name: String? = null,
+    open var orderNum: Int? = null,
+    var parentId: UUID? = null,
 
-    val siteId: UUID? = null,
-    val isDefault: Boolean = false,
+    var siteId: UUID? = null,
+    var isDefault: Boolean = false,
     //Category
-    val groupId: UUID? = null,
+    var groupId: UUID? = null,
 
     //Service
-    val serviceGroupId: UUID? = null,
-    val isOutService: Boolean? = null,
+    var serviceGroupId: UUID? = null,
+    var isOutService: Boolean? = null,
 
     //Service group
-    val typeId: UUID? = null,
+    var typeId: UUID? = null,
 
     //Menu
-    val icon: String? = null,
-    val path: String? = null,
-    val treePath: String? = null,
-    val component: String? = null,
-    val menuGroupId: UUID? = null,
+    var icon: String? = null,
+    var path: String? = null,
+    var treePath: String? = null,
+    var component: String? = null,
+    var menuGroupId: UUID? = null,
 ) {
     constructor(category: Category) : this(
         id = category.id,
@@ -78,5 +78,21 @@ open class BaseCategory(
         code = category.code,
         name = category.name,
         orderNum = category.orderNum,
-    )
+    ) {
+        when (category) {
+            is Category -> {
+                parentId = category.parentId
+                isDefault = category.isDefault
+                groupId = category.groupId
+            }
+
+            is Department -> {
+                parentId = category.parentId
+                siteId = category.siteId
+                path = category.path
+            }
+        }
+    }
+
+
 }

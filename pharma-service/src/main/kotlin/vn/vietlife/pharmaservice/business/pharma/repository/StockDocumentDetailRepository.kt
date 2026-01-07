@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentDetailDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.*
+import vn.vietlife.pharmaservice.business.pharma.dto.response.stockpres.StockPresDetailItemProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetail
 import java.util.*
 
@@ -285,4 +286,27 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, UUI
 
 
     fun findByPsdIdAndIsDeletedFalseAndIsActiveTrue(psdId: UUID): List<StockDocumentDetail>
+
+    @Query(
+        """
+        select
+            p.name as pharmaName,
+            sdd.pharma_id as pharmaId,
+           c.name as unitName,
+           sum(sdp.quantity) as quantity,
+           max(sdd.pre_quantity) as preQuantity,
+           string_agg(sdp.guide_user_text,', ') as guideUserText,
+           string_agg(sdp.note,', ') as note
+        from hms.pharma_stock_document sd
+                 join hms.pharma_stock_document_detail sdd on sd.id = sdd.psd_id and sdd.is_deleted = false and sdd.is_active = true
+                 join hms.pharma_stock_document_patient sdp on sdp.psd_detail_id = sdd.id and sdd.is_deleted = false and sdd.is_active = true
+                 left join system.sys_pharma p on p.id = sdp.pharma_id and p.is_deleted = false and p.is_active = true
+                 left join system.sys_category c on p.unit_use_id = c.id and c.is_deleted = false and c.is_active = true
+        where sd.is_active = true
+          and sd.is_deleted = false
+          and sd.id = :psdId
+        group by sdd.pharma_id,p.id,c.id
+    """, nativeQuery = true
+    )
+    fun getSummaryDetailByPsdId(psdId: UUID): List<StockPresDetailItemProjection>
 }
