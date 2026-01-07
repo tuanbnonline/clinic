@@ -8,7 +8,7 @@ import vn.vietlife.sercurity.resource.ResourceRegistryService
 class InitService(
     private val resourceRegistryService: ResourceRegistryService,
     private val userRoleMenuActionService: UserRoleMenuActionService,
-    private val menuResourceSyncService: MenuResourceSyncService
+//    private val menuResourceSyncService: MenuResourceSyncService
 ) {
     @PostConstruct
     fun init() {
@@ -16,7 +16,7 @@ class InitService(
         resourceRegistryService.registerResources()
         
         // Bước 2: Đồng bộ Resource cho Menu (map menu code -> resource code -> gán resourceId cho menu)
-        menuResourceSyncService.syncResourcesForMenus()
+//        menuResourceSyncService.syncResourcesForMenus()
         
         // Bước 3: Đồng bộ UserRoleMenuActions (tính toán permissions từ Role và User)
         userRoleMenuActionService.syncUserRoleMenuActions()

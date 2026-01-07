@@ -3,10 +3,13 @@ package vn.vietlife.pharmaservice.business.pharma.dto.response.projection
 import java.util.*
 
 interface PharmaStorageStockRemainProjection {
-    fun getPharmaId(): UUID?
-    fun getPharmaCode(): String?
-    fun getPharmaName(): String?
-    fun getRemainQuantity(): Double?
-    fun getUnitUseId(): UUID?
-    fun getRouteId(): UUID?
+    var pharmaId: UUID?
+    var pharmaCode: String?
+    var pharmaName: String?
+    var remainQuantity: Double?
+    var unitUseId: UUID?
+    var routeId: UUID?
+    var activePharmaIngredient: String?
+    var strength: String?
+    var packaging: String?
 }

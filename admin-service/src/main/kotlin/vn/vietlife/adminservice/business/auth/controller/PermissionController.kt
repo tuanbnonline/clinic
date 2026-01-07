@@ -36,6 +36,20 @@ class PermissionController(
         BaseResponse(permissionService.getUserRoleMenuAction(userId, menuId))
     
     /**
+     * Lấy danh sách actions của user cho một resource cụ thể
+     * ✅ Resource-based: Check permission theo Resource thay vì Menu
+     * 
+     * @param userId User ID
+     * @param resourceCode Resource code (ví dụ: "USER", "ROLE")
+     * @return Danh sách action codes (ví dụ: ["VIEW", "ADD", "EDIT"])
+     */
+    @GetMapping("user/{userId}/resource/{resourceCode}/actions")
+    fun getUserResourceActions(
+        @PathVariable userId: UUID,
+        @PathVariable resourceCode: String
+    ) = BaseResponse(permissionService.getUserResourceActions(userId, resourceCode))
+    
+    /**
      * Tạo/cập nhật custom permissions cho user
      * Custom permissions sẽ ghi đè default permissions từ role
      * 
