@@ -1,5 +1,6 @@
 package vn.vietlife.adminservice.business.category.entity
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.Table
@@ -9,6 +10,14 @@ import vn.vietlife.core.constant.Scope
 import vn.vietlife.utils.abac.ResourceDef
 import java.util.*
 
+@JsonIgnoreProperties(
+    value = [
+        "createdAt",
+        "createdBy",
+        "lastUpdatedAt",
+        "lastUpdatedBy"
+    ]
+)
 @ResourceDef(code = "SERVICE", name = "Danh mục dịch vụ")
 @Entity
 @Table(schema = "system", name = "sys_service")

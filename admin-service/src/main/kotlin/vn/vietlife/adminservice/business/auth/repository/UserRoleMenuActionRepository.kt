@@ -40,5 +40,25 @@ interface UserRoleMenuActionRepository : JpaRepository<UserRoleMenuAction, UUID>
     """)
     fun findBySiteId(siteId: UUID): List<UserRoleMenuAction>
 
+    /**
+     * Tìm tất cả UserRoleMenuAction cho một resource cụ thể
+     * ✅ Resource-based: Join với Menu để filter theo resourceId
+     * ✅ Tối ưu: Join với UserRole để filter theo siteId ngay từ DB
+     */
+    @Query("""
+        SELECT DISTINCT new vn.vietlife.adminservice.business.auth.dto.response.UserRoleMenuActionResponse(urma, a)
+        FROM UserRoleMenuAction urma
+            LEFT JOIN Action a ON urma.actionId = a.id
+            INNER JOIN Menu m ON urma.menuId = m.id
+            INNER JOIN UserRole ur 
+                ON ur.userId = urma.userId 
+                AND ur.roleId = urma.roleId
+        WHERE m.resourceId = :resourceId 
+            AND urma.userId = :userId
+            AND urma.isActive = TRUE
+        ORDER BY urma.actionId, urma.isCustom DESC
+    """)
+    fun findByUserIdAndResourceId(userId: UUID, resourceId: UUID): List<UserRoleMenuActionResponse>
+
 
 }

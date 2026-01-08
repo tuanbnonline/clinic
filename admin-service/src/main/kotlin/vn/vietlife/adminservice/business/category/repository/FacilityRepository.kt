@@ -54,4 +54,12 @@ interface FacilityRepository : ICategoryHasCodeRepository<Facility> {
     fun findCooperate(
         typeFacilityCode: FixedCategoryCode = FixedCategoryCode.COOPERATE_CODE,
     ): List<BaseCategory>
+
+    @Query(
+        """
+        SELECT f FROM Facility f
+        WHERE unaccent(f.name) ILIKE :keyword AND f.isDeleted = FALSE AND f.isActive = TRUE
+    """
+    )
+    fun search(keyword: String): List<Facility>
 }
