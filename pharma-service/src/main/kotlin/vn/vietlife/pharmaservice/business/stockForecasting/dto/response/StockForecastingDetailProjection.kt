@@ -21,4 +21,8 @@ interface StockForecastingDetailProjection {
     fun getCreatedBy(): String?
     fun getLastUpdatedAt(): LocalDateTime?
     fun getLastUpdatedBy(): String?
+    val latestSupplier: UUID?
+    val latestSupplierName: String?
+    val latestPrice: Double?
+    val subjunctiveAmount: Double?
 }

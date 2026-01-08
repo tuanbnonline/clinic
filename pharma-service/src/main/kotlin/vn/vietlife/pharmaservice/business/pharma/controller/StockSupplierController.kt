@@ -43,4 +43,8 @@ class StockSupplierController(
     @PostMapping("/{id}/cancel")
     fun cancel(@PathVariable id: UUID) =
         BaseResponse(stockSupplierService.cancel(id))
+
+
+    @GetMapping("/pharma-latest-supply")
+    fun getPharmaLatestSupply(pharmaId: UUID) = BaseResponse(stockSupplierService.getPharmaLatestSupply(pharmaId))
 }

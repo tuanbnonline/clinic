@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentDetailDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.*
 import vn.vietlife.pharmaservice.business.pharma.dto.response.stockpres.StockPresDetailItemProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.stocksupplier.PharmaLastestSupplyProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetail
 import java.util.*
 
@@ -309,4 +310,22 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, UUI
     """, nativeQuery = true
     )
     fun getSummaryDetailByPsdId(psdId: UUID): List<StockPresDetailItemProjection>
+
+
+    @Query(
+        """
+        select  psd.supplier_id as latestSupplier,
+                suppier.name as latestSupplierName,
+                psdd.price_cost as latestPrice ,
+                psdd.total_cost_value as subjunctiveAmount
+        from hms.pharma_stock_document_detail psdd
+            join hms.pharma_stock_document psd on psdd.psd_id = psd.id and psd.is_deleted = false and psd.is_active = true
+            left join system.sys_supplier_general suppier on psd.supplier_id = suppier.id and suppier.is_deleted = false and suppier.is_active = true
+        where psdd.pharma_id = :pharmaId
+        and psd.purpose_id = :purposeId
+        order by psd.date desc
+        limit 1
+    """, nativeQuery = true
+    )
+    fun getPharmaLatestSupply(pharmaId: UUID, purposeId: UUID): PharmaLastestSupplyProjection
 }
