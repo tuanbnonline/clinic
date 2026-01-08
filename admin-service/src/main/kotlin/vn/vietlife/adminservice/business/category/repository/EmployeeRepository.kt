@@ -96,6 +96,51 @@ interface EmployeeRepository : ICategoryHasCodeRepository<Employee> {
                 WHERE eps.is_deleted = false
                   AND eps.is_active = true
                 ORDER BY eps.partner_id, eps.start_date DESC
+            ),
+            revenue AS (
+                SELECT
+                    e.id AS employee_id,
+            
+                    SUM(
+                        CASE
+                            WHEN exam.doctor_id <> e.id
+                             AND register_service.user_service <> e.id
+                            THEN fee_detail.fee_total_amount
+                            ELSE 0
+                        END
+                    ) AS assignedRevenue,
+            
+                    SUM(
+                        CASE
+                            WHEN exam.doctor_id = e.id
+                             AND register_service.user_service = e.id
+                            THEN fee_detail.fee_total_amount
+                            ELSE 0
+                        END
+                    ) AS additionalRevenue,
+            
+                    SUM(
+                        CASE
+                            WHEN exam.doctor_id = e.id
+                              OR register_service.user_service = e.id
+                            THEN fee_detail.fee_total_amount
+                            ELSE 0
+                        END
+                    ) AS actualRevenue
+            
+                FROM system.sys_employee e
+                LEFT JOIN hms.register ON register.resource_user = e.id
+                LEFT JOIN hms.register_service
+                       ON register_service.service_id = register.id
+                LEFT JOIN hms.fee_detail
+                       ON fee_detail.fee_item_id = register_service.id
+                LEFT JOIN hms.exam
+                       ON exam.register_id = register.id
+            
+                WHERE e.is_deleted = false
+                  AND e.is_active = true
+            
+                GROUP BY e.id
             )
             SELECT e.id               AS employeeId,
                    e.code             AS employeeCode,
@@ -112,7 +157,10 @@ interface EmployeeRepository : ICategoryHasCodeRepository<Employee> {
                    e.date_of_work     AS dateOfWork,
                    e.end_date_of_work AS endDateOfWork,
                    sale.id            AS saleId,
-                   sale.full_name     AS saleName
+                   sale.full_name     AS saleName,
+                   COALESCE(r.assignedRevenue, 0)   AS assignedRevenue,
+                   COALESCE(r.additionalRevenue, 0) AS additionalRevenue,
+                   COALESCE(r.actualRevenue, 0)     AS actualRevenue
             FROM system.sys_employee e
                      JOIN system.sys_category hrGroup
                           ON e.hr_group_id = hrGroup.id AND hrGroup.is_deleted = false AND hrGroup.is_active = true
@@ -122,6 +170,7 @@ interface EmployeeRepository : ICategoryHasCodeRepository<Employee> {
                      LEFT JOIN system.sys_department d ON e.department_id = d.id AND d.is_deleted = false AND d.is_active = true
                      LEFT JOIN system.sys_site s ON e.site_id = s.id AND s.is_deleted = false AND s.is_active = true
                      LEFT JOIN latest_sale sale ON sale.partner_id = e.id
+                     LEFT JOIN revenue r ON r.employee_id = e.id
             WHERE hrGroup.code = :hrGroupCode
             AND proTitle.code = :proTitleCode
               AND e.code ILIKE :code
@@ -138,6 +187,51 @@ interface EmployeeRepository : ICategoryHasCodeRepository<Employee> {
             WHERE eps.is_deleted = false
               AND eps.is_active = true
             ORDER BY eps.partner_id, eps.start_date DESC
+        ),
+        revenue AS (
+                SELECT
+                    e.id AS employee_id,
+            
+                    SUM(
+                        CASE
+                            WHEN exam.doctor_id <> e.id
+                             AND register_service.user_service <> e.id
+                            THEN fee_detail.fee_total_amount
+                            ELSE 0
+                        END
+                    ) AS assignedRevenue,
+            
+                    SUM(
+                        CASE
+                            WHEN exam.doctor_id = e.id
+                             AND register_service.user_service = e.id
+                            THEN fee_detail.fee_total_amount
+                            ELSE 0
+                        END
+                    ) AS additionalRevenue,
+            
+                    SUM(
+                        CASE
+                            WHEN exam.doctor_id = e.id
+                              OR register_service.user_service = e.id
+                            THEN fee_detail.fee_total_amount
+                            ELSE 0
+                        END
+                    ) AS actualRevenue
+            
+                FROM system.sys_employee e
+                LEFT JOIN hms.register ON register.resource_user = e.id
+                LEFT JOIN hms.register_service
+                       ON register_service.service_id = register.id
+                LEFT JOIN hms.fee_detail
+                       ON fee_detail.fee_item_id = register_service.id
+                LEFT JOIN hms.exam
+                       ON exam.register_id = register.id
+            
+                WHERE e.is_deleted = false
+                  AND e.is_active = true
+            
+                GROUP BY e.id
         )
         SELECT COUNT(e.id)
         FROM system.sys_employee e
@@ -149,6 +243,7 @@ interface EmployeeRepository : ICategoryHasCodeRepository<Employee> {
                  LEFT JOIN system.sys_department d ON e.department_id = d.id AND d.is_deleted = false AND d.is_active = true
                  LEFT JOIN system.sys_site s ON e.site_id = s.id AND s.is_deleted = false AND s.is_active = true
                  LEFT JOIN latest_sale sale ON sale.partner_id = e.id
+                 LEFT JOIN revenue r ON r.employee_id = e.id
         WHERE hrGroup.code = :hrGroupCode
             AND proTitle.code = :proTitleCode
           AND e.code ILIKE :code

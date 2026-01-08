@@ -1,6 +1,7 @@
 package vn.vietlife.adminservice.business.category.dto.response
 
 import com.fasterxml.jackson.annotation.JsonInclude
+import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.*
 
@@ -28,4 +29,7 @@ interface CollaboratingDoctorProjection {
     var educationLevel: String?
     var orgName: String?
     var saleEmployeeName: String?
+    var assignedRevenue: BigDecimal?
+    var additionalRevenue: BigDecimal?
+    var actualRevenue: BigDecimal?
 }
