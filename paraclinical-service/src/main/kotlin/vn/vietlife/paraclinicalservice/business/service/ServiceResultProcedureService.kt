@@ -3,6 +3,8 @@ package vn.vietlife.paraclinicalservice.business.service
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import vn.vietlife.core.constant.CategoryGroupCode
+import vn.vietlife.core.constant.FixedCategoryCode
 import vn.vietlife.core.constant.ServiceType
 import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
@@ -10,14 +12,18 @@ import vn.vietlife.paraclinicalservice.business.dto.projection.RegisterServicePr
 import vn.vietlife.paraclinicalservice.business.dto.request.SurgeryProcedureResultRequest
 import vn.vietlife.paraclinicalservice.business.dto.response.SurgeryProcedureResultResponse
 import vn.vietlife.paraclinicalservice.business.entity.ServiceResultHeader
+import vn.vietlife.paraclinicalservice.business.entity.ServiceResultProcUser
 import vn.vietlife.paraclinicalservice.business.entity.ServiceResultProcedure
 import vn.vietlife.paraclinicalservice.business.exception.ServiceResultHeaderException
 import vn.vietlife.paraclinicalservice.business.exception.ServiceResultProcedureException
 import vn.vietlife.paraclinicalservice.business.exception.ServiceResultProcedureNotFoundException
 import vn.vietlife.paraclinicalservice.business.repository.ServiceResultProcedureRepository
 import vn.vietlife.utils.RequestUtils
+import vn.vietlife.utils.feign.common.AdminClient
 import vn.vietlife.utils.feign.common.FileClient
 import vn.vietlife.utils.feign.common.OutpatientClient
+import vn.vietlife.utils.feign.dto.request.CategorySearchModel
+import vn.vietlife.utils.feign.dto.response.CategoryFeignResponseDTO
 import vn.vietlife.utils.feign.dto.response.feign.RegisterServiceFeignResponse
 import java.time.LocalDateTime
 import java.util.*
@@ -31,6 +37,7 @@ class ServiceResultProcedureService(
     private val requestUtils: RequestUtils,
     private val fileClient: FileClient,
     private val outpatientClient: OutpatientClient,
+    private val adminClient: AdminClient,
 ) {
 
     fun getById(id: UUID): ServiceResultProcedure {
@@ -54,9 +61,7 @@ class ServiceResultProcedureService(
 
     fun getByRegisterServiceIdDetail(registerServiceId: UUID): SurgeryProcedureResultResponse? {
         val general = serviceResultProcedureRepository.findByRegisterServiceIdDetail(registerServiceId)
-        val users =
-            general?.let { serviceResultProcUserService.findByServiceResultProcUserId(it.getId()) }
-                ?: mutableListOf()
+        val users = serviceResultProcUserService.findByRegisterServiceId(registerServiceId) ?: mutableListOf()
         val attachment =
             general?.getId()?.let {
                 try {
@@ -177,7 +182,7 @@ class ServiceResultProcedureService(
 
         serviceResultProcedureRepository.save(existedProcedure)
 
-        serviceResultProcUserService.deleteAllByServiceResultProcId(existedProcedure.id!!)
+        serviceResultProcUserService.deleteAllByServiceDetailId(existedProcedure.serviceDetailId!!)
 
         serviceResultProcUserService.saveAll(
             request.users.map {
@@ -302,7 +307,7 @@ class ServiceResultProcedureService(
             //save result procedure
             val serviceResultProcedure = ServiceResultProcedure(
                 resultHeaderId = resultHeader.id,
-                serviceDetailId = registerService?.serviceId,
+                serviceDetailId = general.registerServiceId,
                 startTime = general.startTime,
                 endTime = general.endTime,
                 anesthesiaType = general.anesthesiaTypeId,
@@ -313,7 +318,7 @@ class ServiceResultProcedureService(
             serviceResultProcedureRepository.save(serviceResultProcedure)
 
             //save result proc user
-            serviceResultProcUserService.deleteAllByServiceResultProcId(serviceResultProcedure.id!!)
+            serviceResultProcUserService.deleteAllByServiceDetailId(general.registerServiceId)
             serviceResultProcUserService.saveAll(request.users.map {
                 it.toServiceProcUser(
                     serviceResultProcId = serviceResultProcedure.id!!,
@@ -339,4 +344,28 @@ class ServiceResultProcedureService(
             throw ServiceResultHeaderException("generalInfoNull", "Thông tin chung không tồn tại")
         }
     }
+
+    fun createPrimaryDoctor(registerServiceId: UUID, doctorId: UUID): ServiceResultProcUser {
+        return serviceResultProcUserService.save(
+            ServiceResultProcUser(
+                serviceDetailId = registerServiceId,
+                employeeId = doctorId,
+                roleId = getPrimaryDoctorCategoryId().id
+            )
+        )
+    }
+
+    fun getPrimaryDoctorCategoryId(): CategoryFeignResponseDTO {
+        return adminClient.search(
+            searchModel = CategorySearchModel(
+                groupCode = CategoryGroupCode.SURGERY_ROLE.code,
+                code = FixedCategoryCode.PRIMARY_DOCTOR.code,
+            ), 1, 0
+        ).takeIf {
+            it.status == HttpStatus.OK.value()
+        }?.data?.content?.firstOrNull()
+            ?: throw IllegalStateException("Không tìm thấy id cho danh mục bác sĩ chính")
+    }
+
+
 }

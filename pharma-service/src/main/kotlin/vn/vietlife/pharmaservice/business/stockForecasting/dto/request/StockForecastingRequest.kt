@@ -63,7 +63,7 @@ data class StockForecastingDetailRequest(
     @field:Min(0)
     var quantityApproved: Double? = null,
 
-    val lastestSupplier: UUID? = null,
-    val lastestPrice: Double? = null,
+    val latestSupplier: UUID? = null,
+    val latestPrice: Double? = null,
     val subjunctiveAmount: Double? = null,
 )

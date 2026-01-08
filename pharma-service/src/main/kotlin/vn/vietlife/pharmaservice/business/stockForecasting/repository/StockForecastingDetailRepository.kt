@@ -29,12 +29,13 @@ interface StockForecastingDetailRepository : JpaRepository<StockForecastingDetai
         sfd.last_updated_at as lastUpdatedAt,
         sfd.last_updated_by as lastUpdatedBy,
         sfd.latest_supplier as latestSupplier,
-        sfd.latest_supplier_name as latestSupplierName,
+        supplier.name as latestSupplierName,
         sfd.latest_price as latestPrice,
         sfd.subjunctive_amount as subjunctiveAmount
         from hms.stock_forecasting_detail sfd
             left join system.sys_pharma sp on sfd.pharma_id = sp.id and sp.is_deleted = false
             left join system.sys_category unit on sfd.unit_id = unit.id and unit.is_deleted = false
+            left join system.sys_supplier_general supplier on supplier.id = sfd.latest_supplier and supplier.is_deleted = false and supplier.is_active=true
         where sfd.stock_forecasting_id = :stockForecastingId
     """, nativeQuery = true
     )

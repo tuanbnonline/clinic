@@ -74,4 +74,9 @@ interface RegisterServiceProjection {
     fun getUnitName(): String?
     fun getIsPrimaryExamination(): Boolean?
     fun getIsFilm(): Boolean?
+
+    fun getPrimaryDoctorName(): String?
+    fun getPrimaryNurseName(): String?
+    fun getUserOrderName(): String?
+    fun getUnregisteredConsumable(): Boolean?
 }
