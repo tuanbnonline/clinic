@@ -47,7 +47,13 @@ class DynamicAccessControlAspect(
         val userId = requestUtils.getUserId()
         val menuId = requestUtils.getMenuId()
         val siteId = requestUtils.getSiteId()
-        if (userId == null || siteId == null || menuId == null)
+        val resourceCode = requestUtils.getResourceCode()
+        
+        if (userId == null || siteId == null)
+            throw forbidden
+        
+        // ✅ Allow if either menuId or resourceCode is present (resource-based check doesn't require menuId)
+        if (menuId == null && resourceCode == null)
             throw forbidden
 
         val userType = securityJDBCClient.findUserType(userId) ?: throw forbidden
@@ -65,8 +71,13 @@ class DynamicAccessControlAspect(
         if (effectiveAnnotation == null)
             throw forbidden
 
+        // ✅ Log resourceCode nếu có (optional, for debugging)
+        if (resourceCode != null) {
+            logger.debug("Checking permission with resourceCode: $resourceCode, menuId: $menuId, userId: $userId")
+        }
+
         val param = VerifyActionParam(
-            userId, menuId, siteId,
+            userId, menuId!!, siteId,
             effectiveAnnotation.actions.map {
                 it.name
             }.toSet(),

@@ -16,6 +16,7 @@ import vn.vietlife.adminservice.business.category.repository.ServiceRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
 import vn.vietlife.core.constant.FixedCategoryCode
 import vn.vietlife.utils.RequestUtils
+import vn.vietlife.utils.string.StringFormat
 import java.util.*
 import vn.vietlife.adminservice.business.category.entity.Service as ServiceEntity
 
@@ -100,4 +101,7 @@ class ServiceService(
             }
         }
     }
+
+    fun getByServiceGroupType(keyword: String, serviceGroupType: String) =
+        repository.findByServiceTypeCode(StringFormat.addWildcards(keyword), serviceGroupType)
 }

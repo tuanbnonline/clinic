@@ -340,19 +340,25 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, U
 
     @Query(
         """
-         SELECT p.id AS pharmaId,
-                p.code AS pharmaCode,
-                p.name AS pharmaName,
-                p.route_id AS routeId,
-                p.unit_use_id AS unitUseId,
-                COALESCE(SUM(ssq.quantity), 0) AS remainQuantity
-            FROM system.sys_pharma p
-                LEFT JOIN hms.storage_stock_quantity ssq ON p.id = ssq.pharma_id AND ssq.storage_id = :storageId
-        WHERE unaccent(p.name) ilike unaccent(:keyword)
-        GROUP BY p.id, p.code, p.name
+            SELECT pharma.* FROM (
+                 SELECT p.id AS pharmaId,
+                        p.code AS pharmaCode,
+                        p.name AS pharmaName,
+                        p.route_id AS routeId,
+                        p.unit_use_id AS unitUseId,
+                        p.active_pharma_ingredient AS activePharmaIngredient,
+                        p.strength AS strength,
+                        p.packaging AS packaging,
+                        COALESCE(SUM(ssq.quantity), 0) AS remainQuantity
+                    FROM system.sys_pharma p
+                        LEFT JOIN hms.storage_stock_quantity ssq ON p.id = ssq.pharma_id AND ssq.storage_id = :storageId
+                WHERE (unaccent(p.code) ilike unaccent(:keyword) OR unaccent(p.name) ilike unaccent(:keyword))
+                GROUP BY p.id, p.code, p.name
+            ) pharma
+            WHERE :remain = FALSE OR pharma.remainQuantity > 0
     """, nativeQuery = true
     )
-    fun findPharmaRemainStorage(keyword: String, storageId: UUID): List<PharmaStorageStockRemainProjection>
+    fun findPharmaRemainStorage(keyword: String, storageId: UUID, remain: Boolean): List<PharmaStorageStockRemainProjection>
 
 
     @Query(
