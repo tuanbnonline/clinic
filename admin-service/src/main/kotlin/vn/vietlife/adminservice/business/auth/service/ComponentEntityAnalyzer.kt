@@ -32,7 +32,7 @@ object ComponentEntityAnalyzer {
         "DEPARTMENT_MANAGEMENT" to "DEPARTMENT", // CategoryApiService.saveCategory('DEPARTMENT', ...) -> /common/category/DEPARTMENT -> Department entity
         "DEPARTMENT_MANAGEMENT.NEW" to "DEPARTMENT",
         "DEPARTMENT_MANAGEMENT.EDIT" to "DEPARTMENT",
-        "DEPARTMENT_STORAGE" to "DEPARTMENT",
+        "DEPARTMENT_STORAGE" to "DEPARTMENT_STORAGE",
         "NEW_DEPARTMENT" to "DEPARTMENT", // New department -> Department entity
         "EDIT_DEPARTMENT" to "DEPARTMENT", // Edit department -> Department entity
         

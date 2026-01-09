@@ -6,7 +6,7 @@ import vn.vietlife.utils.abac.ResourceDef
 import vn.vietlife.utils.audit.SoftDeletableEntity
 import java.util.*
 
-@ResourceDef(code = "SERVICE_PARAMETER", name = "Tham số dịch vụ LIS")
+@ResourceDef(code = "SERVICE_PARAMETER", name = "Chỉ tiêu xét nghiệm")
 @Entity
 @Table(schema = "system", name = "service_parameter")
 @SQLRestriction("is_deleted = FALSE AND is_active = TRUE")

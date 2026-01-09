@@ -7,6 +7,8 @@ plugins {
     id("io.spring.dependency-management") version "1.1.7"
 }
 
+val springCloudVersion by extra("2024.0.1")
+
 group = "vn.vietlife"
 version = "0.0.1-SNAPSHOT"
 
@@ -19,6 +21,7 @@ configurations.all {
 dependencies {
     implementation(project(":libraries:utils"))
     implementation(project(":libraries:core"))
+    implementation(project(":libraries:security"))
     implementation(project(":libraries:audit-util"))
     implementation(project(":libraries:mq-kafka"))
     implementation(project(":libraries:cache-redis"))
@@ -58,4 +61,10 @@ tasks.withType<KotlinCompile> {
 
 tasks.withType<Test> {
     useJUnitPlatform()
+}
+
+dependencyManagement {
+    imports {
+        mavenBom("org.springframework.cloud:spring-cloud-dependencies:$springCloudVersion")
+    }
 }

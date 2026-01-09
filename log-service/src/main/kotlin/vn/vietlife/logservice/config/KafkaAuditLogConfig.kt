@@ -27,10 +27,35 @@ class KafkaAuditLogConfig {
             this.containerProperties.pollTimeout = props.pollTimeout!! // poll timeout (ms)
         }
     }
+
+    @Bean
+    fun actionLogListenerContainerFactory(
+        consumerFactory: ConsumerFactory<String, Any>,
+        props: ActionLogListenerProperties
+    ): ConcurrentKafkaListenerContainerFactory<String, Any> {
+
+        //Set batch size riêng cho topic action-log
+        val configProps = mapOf(ConsumerConfig.MAX_POLL_RECORDS_CONFIG to props.maxPollRecords)
+        consumerFactory.updateConfigs(configProps) //chỉ an toàn nếu consumerFactory là DefaultKafkaConsumerFactory dùng riêng
+
+        return ConcurrentKafkaListenerContainerFactory<String, Any>().apply {
+            this.consumerFactory = consumerFactory     // gán consumer factory đã chỉnh sửa
+            this.isBatchListener = true                // bật batch mode để listener nhận List<Any>
+            this.setConcurrency(props.concurrency!!)  // số luồng parallel riêng cho action-log
+            this.containerProperties.pollTimeout = props.pollTimeout!! // poll timeout (ms)
+        }
+    }
 }
 
 @ConfigurationProperties(prefix = "kafka.consumer.audit-log.listener")
 class AuditLogListenerProperties {
+    var maxPollRecords: Int? = null   // batch size
+    var concurrency: Int? = null      // số thread
+    var pollTimeout: Long? = null     // poll timeout ms
+}
+
+@ConfigurationProperties(prefix = "kafka.consumer.action-log.listener")
+class ActionLogListenerProperties {
     var maxPollRecords: Int? = null   // batch size
     var concurrency: Int? = null      // số thread
     var pollTimeout: Long? = null     // poll timeout ms

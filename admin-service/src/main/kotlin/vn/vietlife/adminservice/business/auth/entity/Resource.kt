@@ -5,7 +5,7 @@ import vn.vietlife.adminservice.business.category.entity.ICategory
 import vn.vietlife.utils.abac.ResourceDef
 import java.util.*
 
-@ResourceDef(code = "RESOURCE", name = "Tài nguyên")
+@ResourceDef(code = "RESOURCE", name = "Đối tượng nghiệp vụ")
 @Entity
 @Table(
     schema = "system", name = "sys_resource", uniqueConstraints = [
