@@ -36,7 +36,7 @@ class QRService(
         val code = request.referenceLabelCode
             ?: paymentTransactionService.generateCode(paymentTransactionType)
 
-        val paymentTransaction =
+        val (paymentTransaction, isCreate) =
             paymentTransactionService.getOrCreate(
                 code = code,
                 refId = request.feeId ?: request.psdId!!,
@@ -44,6 +44,8 @@ class QRService(
                 time = now,
                 data = request.data,
             )
+
+        request.isUpdate = !isCreate
 
         val qrResponse = qrClientFactory.get(bankType).createQr(
             request.copy(

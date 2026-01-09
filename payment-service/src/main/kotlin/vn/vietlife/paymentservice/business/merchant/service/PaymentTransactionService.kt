@@ -49,12 +49,13 @@ class PaymentTransactionService(
         type: PaymentTransactionType,
         time: LocalDateTime,
         data: JsonNode? = null,
-    ): PaymentTransaction {
+    ): Pair<PaymentTransaction, Boolean> {
 
         val existing = findByCodeOrRefId(code, refId)
 
-        return when {
-            existing == null -> paymentTransactionRepository.save(
+        // 1. Chưa tồn tại → tạo mới
+        if (existing == null) {
+            val created = paymentTransactionRepository.save(
                 PaymentTransaction(
                     code = code,
                     refId = refId,
@@ -64,19 +65,24 @@ class PaymentTransactionService(
                     data = data,
                 )
             )
-
-            existing.status == PaymentTransactionStatus.SUCCESS ->
-                throw PaymentTransactionException(
-                    "alreadySuccess",
-                    "Giao dịch đã thành công"
-                )
-
-            else -> existing.apply {
-                this.data = data
-                paymentTransactionRepository.save(this)
-            }
+            return created to true
         }
+
+        // 2. Đã thành công → không cho phép
+        if (existing.status == PaymentTransactionStatus.SUCCESS) {
+            throw PaymentTransactionException(
+                "alreadySuccess",
+                "Giao dịch đã thành công"
+            )
+        }
+
+        // 3. Đã tồn tại nhưng chưa success → update data
+        existing.data = data
+        val updated = paymentTransactionRepository.save(existing)
+
+        return updated to false
     }
+
 
 
     fun findByCodeOrRefId(code: String, refId: UUID): PaymentTransaction? {
