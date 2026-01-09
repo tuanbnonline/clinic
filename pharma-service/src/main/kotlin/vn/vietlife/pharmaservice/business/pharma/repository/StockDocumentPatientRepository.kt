@@ -57,4 +57,5 @@ interface StockDocumentPatientRepository : JpaRepository<StockDocumentPatient, U
     )
     fun getStockDocumentPatientsByPsdId(psdId: UUID): List<StockPresDetailItemProjection>
 
+
 }

@@ -83,12 +83,13 @@ interface ServiceDeptRepository : ICategoryRepository<ServiceDept> {
 
     @Query(
         """
-      select new vn.vietlife.adminservice.business.category.dto.BaseCategory(d)
+      select new vn.vietlife.adminservice.business.category.dto.BaseCategory(pd)
        from ServiceDept sd
        join Department d on sd.deptId = d.id and d.isActive = true and d.isDeleted = false
        join Service s on sd.serviceId = s.id and s.isActive = true and s.isDeleted = false
-       join Category deptType on d.typeId = deptType.id and deptType.isDeleted = false and deptType.isActive = true
-       where d.siteId = :siteId
+       left join Department pd on d.parentId = pd.id and pd.isActive = TRUE and pd.isDeleted = false
+       join Category deptType on pd.typeId = deptType.id and deptType.isDeleted = false and deptType.isActive = true
+       where pd.siteId = :siteId 
        and s.id = :serviceId
        and deptType.code = 'KV'
     """

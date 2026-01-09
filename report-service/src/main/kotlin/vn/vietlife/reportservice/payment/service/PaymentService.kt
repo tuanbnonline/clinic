@@ -146,6 +146,11 @@ class PaymentService(
         val dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
         val feeDate = feeItem.feeDate?.format(dateFormatter) ?: ""
 
+        //ktra xem hồ sơ đã từng hủy thanh toán chưa để render thêm thông tin
+        val currentDateTime = LocalDateTime.now()
+        val feePrint = currentDateTime.format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"))
+        val countFeeCancelOfRegister = paymentRepository.getCountFeeCancelOfRegister(registerId)
+
         val params = hashMapOf<String, Any?>(
             "siteName" to (feeItem.siteName ?: ""),
             "siteAddress" to (feeItem.siteAddress ?: ""),
@@ -168,6 +173,8 @@ class PaymentService(
             // BỎ "lstService" khỏi params
             "logo" to categoryReportService.getLogo(),
             "REGISTER_CODE" to (feeItem.registerCode ?: ""),
+            "feePrint" to (feePrint ?: ""),
+            "countFeeCancelOfRegister" to (countFeeCancelOfRegister)
         )
 
         CodeGenerator.generateQrAndBarcode(params, barcodeReportUrl)

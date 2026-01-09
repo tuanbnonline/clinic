@@ -47,4 +47,8 @@ interface BuyerResponse {
     val buyerEmail: String?
     val buyerPhone: String?
     val buyerCitizenIdNumber: String?
+    val buyerAddress: String?
+    val buyerBank: String?
+    val buyerTaxCode: String?
+    val buyerBankAccount: String?
 }

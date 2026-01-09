@@ -9,14 +9,16 @@ import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.validation.annotation.Validated
-import vn.vietlife.core.constant.admin.InvoiceType
 import vn.vietlife.core.constant.payment.InvoiceHeaderStatus
-import vn.vietlife.paymentservice.business.payment.constant.*
+import vn.vietlife.paymentservice.business.payment.constant.CURRENCY_VND
+import vn.vietlife.paymentservice.business.payment.constant.INVOICE_TYPE_ADD_VALUE
+import vn.vietlife.paymentservice.business.payment.constant.PAYMENT_METHOD
 import vn.vietlife.paymentservice.business.payment.dto.request.fee.FeeModel
 import vn.vietlife.paymentservice.business.payment.dto.request.invoices.InvoiceDetailModel
 import vn.vietlife.paymentservice.business.payment.dto.request.invoices.InvoiceHeaderSearchModel
 import vn.vietlife.paymentservice.business.payment.dto.request.invoices.InvoiceRequest
 import vn.vietlife.paymentservice.business.payment.dto.request.invoices.InvoiceRequestModel
+import vn.vietlife.paymentservice.business.payment.dto.response.BuyerResponse
 import vn.vietlife.paymentservice.business.payment.dto.response.InvoiceHeaderSearchDataModel
 import vn.vietlife.paymentservice.business.payment.entity.InvoiceHeader
 import vn.vietlife.paymentservice.business.payment.repository.FeeRepository
@@ -57,45 +59,49 @@ class InvoiceHeaderService(
 
     val logger = LoggerFactory.getLogger(this::class.java)
 
-    fun createInvoiceHeaderWhenPayment(feeModel: FeeModel): InvoiceHeader {
-        val invoiceTypeAddValue = InvoiceType.ADDED_VALUE
-        val categoryCode = CATEGORY_CODE_01
-        val groupCategoryCode = GROUP_CATEGORY_CODE_INVOICE_ORG
-        val invoiceSeries =
-            adminClient.getInvoiceSeriesByTypeAndIssueUnit(invoiceTypeAddValue, categoryCode, groupCategoryCode)
-        val invoiceOrg = invoiceSeries.data?.invoiceOrgId?.let { invoiceOrgRepository.findById(it) }?.orElseThrow()
-        val invoiceHeader = InvoiceHeader().apply {
-            invoiceSerial = "${invoiceSeries.data?.invoiceType?.value.orEmpty()}${invoiceSeries.data?.symbol.orEmpty()}"
-            invoiceType = INVOICE_TYPE_ADD_VALUE
-            currency = CURRENCY_VND
-            exchangeRate = BigDecimal(1)
-            paymentMethod = PAYMENT_METHOD
-            buyerTaxCode = feeModel.buyerTaxCode
-            buyerName = feeModel.buyerName
-            buyerEmail = feeModel.buyerEmail
-            buyerPhone = feeModel.buyerPhone
-            buyerAddress = feeModel.buyerAddress
-            buyerBank = feeModel.buyerBank
-            buyerBankAccount = feeModel.buyerBankAccount
-            buyerCitizenIdNumber = feeModel.buyerCitizenIdNumber
-            subTotalAmount = feeModel.totalPayment
-            totalVatAmount = BigDecimal(0)
-            discountAmount = feeModel.discount ?: BigDecimal.ZERO
-            grandTotal = (subTotalAmount ?: BigDecimal.ZERO)
-                .add(totalVatAmount ?: BigDecimal.ZERO)
-                .subtract(discountAmount ?: BigDecimal.ZERO)
-            amountInWords = NumberToVietnameseCurrency.read(grandTotal)
-            status = InvoiceHeaderStatus.DRAFT
+    fun createInvoiceHeaderWhenPayment(feeModel: FeeModel): InvoiceHeader? {
+        var invoiceHeader: InvoiceHeader? = null
+        if (feeModel.isIssueInvoice) {
+            val invoiceSeries =
+                adminClient.getInvoiceDetailBySymbol(feeModel.invoiceSeriesSymbol!!)
+            val invoiceOrg = invoiceSeries.data?.invoiceOrgId?.let { invoiceOrgRepository.findById(it) }?.orElseThrow()
+            invoiceHeader = InvoiceHeader().apply {
+//            invoiceSerial = "${invoiceSeries.data?.invoiceType?.value.orEmpty()}_${invoiceSeries.data?.symbol.orEmpty()}"
+                invoiceSerial = feeModel.invoiceSeriesSymbol
+                seriesId = invoiceSeries.data?.seriesId
+                invoiceType = INVOICE_TYPE_ADD_VALUE
+                currency = CURRENCY_VND
+                exchangeRate = BigDecimal(1)
+                paymentMethod = PAYMENT_METHOD
+                buyerTaxCode = feeModel.buyerTaxCode
+                buyerName = feeModel.buyerName
+                buyerEmail = feeModel.buyerEmail
+                buyerPhone = feeModel.buyerPhone
+                buyerAddress = feeModel.buyerAddress
+                buyerBank = feeModel.buyerBank
+                buyerBankAccount = feeModel.buyerBankAccount
+                buyerCitizenIdNumber = feeModel.buyerCitizenIdNumber
+                subTotalAmount = feeModel.totalPayment
+                totalVatAmount = BigDecimal(0)
+                discountAmount = feeModel.discount ?: BigDecimal.ZERO
+                grandTotal = (subTotalAmount ?: BigDecimal.ZERO)
+                    .add(totalVatAmount ?: BigDecimal.ZERO)
+                    .subtract(discountAmount ?: BigDecimal.ZERO)
+                amountInWords = NumberToVietnameseCurrency.read(grandTotal)
+                status = InvoiceHeaderStatus.DRAFT
 
-            //seller được lấy theo thông tin từ org_id từ quyển biên lai
-            sellerTaxCode = invoiceOrg?.code
-            sellerName = invoiceOrg?.name
-            sellerAddress = invoiceOrg?.orgAddress
-            sellerPhone = invoiceOrg?.phoneNumber
-            sellerBankAccount = invoiceOrg?.bankNumber
-            sellerEmail = invoiceOrg?.email
+                //seller được lấy theo thông tin từ org_id từ quyển biên lai
+                sellerTaxCode = invoiceOrg?.code
+                sellerName = invoiceOrg?.name
+                sellerAddress = invoiceOrg?.orgAddress
+                sellerPhone = invoiceOrg?.phoneNumber
+                sellerBankAccount = invoiceOrg?.bankNumber
+                sellerEmail = invoiceOrg?.email
+            }
+            invoiceHeaderRepository.save(invoiceHeader)
         }
-        return invoiceHeaderRepository.save(invoiceHeader)
+
+        return invoiceHeader
     }
 
     fun search(search: InvoiceHeaderSearchModel, pageable: Pageable): Page<InvoiceHeaderSearchDataModel> {
@@ -381,5 +387,9 @@ class InvoiceHeaderService(
 
     fun getInvoiceSeries(invoiceSeriesId: UUID): FeignResponse<InvoiceSeriesDetailFeignResponse> {
         return adminClient.getInvoiceDetailById(invoiceSeriesId)
+    }
+
+    fun getInfoBuyerByPatientId(patientId: UUID): BuyerResponse? {
+        return invoiceHeaderRepository.getInfoBuyerByPatientId(patientId)
     }
 }

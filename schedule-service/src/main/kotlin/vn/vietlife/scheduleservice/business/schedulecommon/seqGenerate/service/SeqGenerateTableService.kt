@@ -14,7 +14,9 @@ class SeqGenerateTableService(
             "register",
             "service_result_header_cdha",
             "service_result_header_pttt",
-            "service_result_header_tdcn"
+            "service_result_header_tdcn",
+            "payment_transaction_pharma",
+            "payment_transaction_service",
         )
 
 

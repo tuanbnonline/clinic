@@ -47,7 +47,8 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
             r.register_emp_id as registerEmpId,
             e.full_name as registerEmpName,
             r.register_note as note,
-            p.id as patientId
+            p.id as patientId,
+            visitType.name as visitTypeName
         from hms.register r
             join hms.patient p on r.patient_id = p.id
             left join system.sys_category c on p.gender = c.id and c.is_deleted = false and c.is_active = true
@@ -71,7 +72,7 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
         and (coalesce(:#{#searchModel.registerDateFromDate},null) is null or date(r.register_date) >= :#{#searchModel.registerDateFromDate} )
         and (coalesce(:#{#searchModel.registerDateToDate},null) is null or date(r.register_date) <= :#{#searchModel.registerDateToDate} )
         and (coalesce(:#{#searchModel.registerEmpId},null) is null or r.register_emp_id = :#{#searchModel.registerEmpId} )
-        and (coalesce(:#{#searchModel.visitType},null) is null or r.visit_type in (:#{#searchModel.visitType} ))
+        and (:#{#searchModel.visitTypeNull} or r.visit_type in (:#{#searchModel.visitType} ))
         and (coalesce(:siteId,null) is null or r.site_id = :siteId )
         and r.is_deleted = false
         and r.is_active = true
@@ -96,7 +97,7 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
         and (coalesce(:#{#searchModel.registerDateFromDate},null) is null or r.register_date >= :#{#searchModel.registerDateFromDate} )
         and (coalesce(:#{#searchModel.registerDateToDate},null) is null or r.register_date <= :#{#searchModel.registerDateToDate} )
         and (coalesce(:#{#searchModel.registerEmpId},null) is null or r.register_emp_id = :#{#searchModel.registerEmpId} )
-        and (coalesce(:#{#searchModel.visitType},null) is null or r.visit_type in (:#{#searchModel.visitType} ))
+        and (:#{#searchModel.visitTypeNull} or r.visit_type in (:#{#searchModel.visitType} ))
         and (coalesce(:siteId,null) is null or r.site_id = :siteId )
         and r.is_deleted = false
         and r.is_active = true
@@ -331,7 +332,23 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
          4 as numberOfOutPatient,
          2  as numberOfInPatient,
          9  as totalPrescription,
-         10  as totalRetailPres
+         10  as totalRetailPres,
+         register.register_date as lastVisitDate,
+         CASE
+          WHEN register.register_date IS NULL THEN NULL
+          ELSE current_date - register.register_date::date
+         END AS daysSinceLastVisit
+         from hms.patient patient
+            LEFT JOIN LATERAL (
+                select register.register_date
+                from hms.register register
+                where register.patient_id = patient.id
+                  and register.is_deleted = false
+                  and register.is_active = true
+                order by register.register_date desc
+                limit 1
+             ) register on true
+         where patient.id = :patientId
     """, nativeQuery = true
     )
     fun getSummaryByPatientId(patientId: UUID): SummaryPatientProjection

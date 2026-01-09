@@ -22,4 +22,8 @@ class StockForecastingDetail(
     var usedQuantity: Double? = null,
     var quantityApproved: Double? = null,
 
+    var latestSupplier: UUID? = null,
+    var latestPrice: Double? = null,
+    var subjunctiveAmount: Double? = null,
+
     ) : BaseEntity()

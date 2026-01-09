@@ -14,6 +14,17 @@ class ActionController(
     private val actionService: ActionService,
 ) {
 
+    /**
+     * Sync actions từ FE (deprecated - chỉ dùng để backward compatibility)
+     * Khuyến nghị: Sử dụng syncFromEnum() thay vì endpoint này
+     */
     @PostMapping("/sync")
     fun syncActions(@RequestBody actions: List<Action>) = BaseResponse(actionService.syncActions(actions))
+
+    /**
+     * Sync actions từ BE enum (recommended)
+     * BE enum Action là source of truth
+     */
+    @PostMapping("/sync-from-enum")
+    fun syncActionsFromEnum() = BaseResponse(actionService.syncActionsFromEnum())
 }

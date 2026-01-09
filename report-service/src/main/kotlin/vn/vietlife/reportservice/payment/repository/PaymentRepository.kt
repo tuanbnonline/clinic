@@ -1379,4 +1379,19 @@ ORDER BY r.created_at DESC
         """, nativeQuery = true
     )
     fun getDataReportVoucherDetail(): List<ReportVoucherDetailDataModel>
+
+    @Query(
+        """
+       SELECT COUNT(DISTINCT fc.id)
+from hms.fee_cancel fc
+         INNER JOIN hms.register_service rs ON fc.register_id = rs.register_id
+         INNER JOIN hms.fee_cancel_detail fcd ON rs.id = fcd.cancel_item
+where fc.register_id = :registerId
+  AND rs.is_active = TRUE
+  AND rs.is_deleted = FALSE
+    """, nativeQuery = true
+    )
+    fun getCountFeeCancelOfRegister(
+        registerId: UUID?
+    ): Long
 }

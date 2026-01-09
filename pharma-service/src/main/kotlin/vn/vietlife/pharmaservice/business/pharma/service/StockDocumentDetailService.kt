@@ -10,6 +10,7 @@ import vn.vietlife.pharmaservice.business.pharma.dto.DistributedBatchPharma
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentDetailDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.StockDocumentDetailRequestDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentDetailProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.stocksupplier.PharmaLastestSupplyProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetail
 import vn.vietlife.pharmaservice.business.pharma.exception.StockDocumentNotFoundException
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentDetailRepository
@@ -116,5 +117,9 @@ class StockDocumentDetailService(
         }.run {
             stockDocumentDetailRepository.saveAll(this)
         }
+    }
+
+    fun getPharmaLatestSupply(pharmaId: UUID, purposeId: UUID): PharmaLastestSupplyProjection {
+        return stockDocumentDetailRepository.getPharmaLatestSupply(pharmaId, purposeId)
     }
 }

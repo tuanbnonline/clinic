@@ -18,4 +18,8 @@ data class RegisterSearchModel(
     var registerDateFromDate: LocalDate? = null,
     var registerDateToDate: LocalDate? = null,
     var visitType: List<UUID>? = null,
-)
+) {
+    fun isVisitTypeNull(): Boolean {
+        return visitType == null
+    }
+}

@@ -20,7 +20,6 @@ class MBController(
 
     @PostMapping("merchant-order-update")
     fun notificationTransaction(@RequestBody request: MBBankMerchantOrderUpdateRequest): MerchantOrderUpdateResponse {
-        logger.info(request.toString())
         return merchantOrderUpdateService.updateOrder(request)
     }
 

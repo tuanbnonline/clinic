@@ -39,7 +39,8 @@ interface AdminClient {
     @GetMapping("/api/v1/category/search")
     fun search(
         @SpringQueryMap searchModel: CategorySearchModel,
-        pageable: Pageable,
+        @RequestParam pageNumber: Int,
+        @RequestParam pageSize: Int,
     ): FeignResponsePage<CategoryFeignResponseDTO>
 
     @GetMapping("api/v1/administrative-division/{id}")

@@ -30,5 +30,7 @@ data class AppointmentRequestDTO(
     var status: AppointmentStatus? = null,
     var timeAccept: LocalDateTime? = null,
 
-    var services: List<AppointmentRequestDetailDTO>? = null
+    var services: List<AppointmentRequestDetailDTO>? = null,
+    var customerSocialChannelId: String? = null,
+    var registerPoliciesInfo: RegisterPoliciesRequestDTO = RegisterPoliciesRequestDTO()
 )

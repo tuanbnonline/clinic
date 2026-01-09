@@ -32,4 +32,7 @@ class CategoryController(
 
     @GetMapping("/code/{code}")
     fun getByCode(@PathVariable code: String) = BaseResponse(categoryService.getByCode(code))
+
+    @GetMapping("/active/by-parent")
+    fun findByNameAndParentId(groupCode: String, parentId: UUID) = BaseResponse(categoryService.findByNameAndParentId(groupCode, parentId))
 }

@@ -1,5 +1,7 @@
 package vn.vietlife.adminservice.business.category.dto.request
 
+import jakarta.validation.Valid
+import jakarta.validation.constraints.NotNull
 import java.io.Serializable
 import java.util.*
 
@@ -7,6 +9,7 @@ import java.util.*
  * DTO for {@link vn.vietlife.adminservice.business.category.entity.Supplier}
  */
 data class SupplierRequestDTO(
+    @field:Valid
     val general: SupplierGeneralRequestDTO = SupplierGeneralRequestDTO(),
     val contacts: List<SupplierContactRequestDTO> = mutableListOf(),
     val goods: SupplierGoodRequestDTO = SupplierGoodRequestDTO(),
@@ -14,6 +17,7 @@ data class SupplierRequestDTO(
 
 data class SupplierGeneralRequestDTO(
     var code: String? = null,
+    @field:NotNull
     var name: String? = null,
     var isWholeSale: Boolean? = false,
     var type: UUID? = null,
@@ -26,6 +30,7 @@ data class SupplierGeneralRequestDTO(
     var orgEmail: String? = null,
     var orgWebsite: String? = null,
     var registNumber: String? = null,
+    @field:NotNull
     var taxCode: String? = null,
     var taxAuthority: UUID? = null,
     var bankName: String? = null,
@@ -41,7 +46,7 @@ data class SupplierGeneralRequestDTO(
     var accSwSupplierCode: String? = null,
     var accSwSupplierName: String? = null,
 
-)
+    )
 
 data class SupplierContactRequestDTO(
     var id: UUID? = null,

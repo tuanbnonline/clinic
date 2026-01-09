@@ -17,4 +17,6 @@ data class SearchStockDocumentPresDTO(
     @JsonIgnore
     var purposeIds: List<UUID>? = null,
     var storageId: UUID? = null,
+    var phoneNumber: String? = null,
+    var address: String? = null,
 )

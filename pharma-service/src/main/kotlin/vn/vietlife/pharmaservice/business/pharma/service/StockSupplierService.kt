@@ -14,6 +14,7 @@ import vn.vietlife.pharmaservice.business.pharma.dto.request.stocksupplier.Searc
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stocksupplier.StockSupplierRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockSupplierDetailItemProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.stocksupplier.PharmaLastestSupplyProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.stocksupplier.StockSupplierDetailResponse
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetail
@@ -314,5 +315,12 @@ class StockSupplierService(
             }
 
         })
+    }
+
+    fun getPharmaLatestSupply(pharmaId: UUID): PharmaLastestSupplyProjection {
+        val purposeId =
+            getPurposeIdByCode(stockDocPurposeNMNCCCode)
+                ?: throw RuntimeException("Không tìm thấy mục đích chứng từ phiếu nhập nhà cung cấp")
+        return stockDocumentDetailService.getPharmaLatestSupply(pharmaId, purposeId)
     }
 }
