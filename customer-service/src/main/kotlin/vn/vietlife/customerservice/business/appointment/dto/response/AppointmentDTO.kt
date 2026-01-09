@@ -2,6 +2,7 @@ package vn.vietlife.customerservice.business.appointment.dto.response
 
 import vn.vietlife.core.constant.customer.AppointmentStatus
 import vn.vietlife.customerservice.business.appointment.dto.response.projection.AppointmentProjection
+import vn.vietlife.customerservice.business.appointment.dto.response.projection.RegisterPolicyProjection
 import vn.vietlife.customerservice.business.appointment.entity.Appointment
 import java.io.Serializable
 import java.time.LocalDate
@@ -40,6 +41,8 @@ data class AppointmentDTO(
     var status: AppointmentStatus? = AppointmentStatus.CREATING,
     var timeAccept: LocalDateTime? = null,
     var isActive: Boolean? = true,
+    var customerSocialChannelId: UUID? = null,
+    var registerPoliciesInfo: RegisterPoliciesResponseInformation = RegisterPoliciesResponseInformation(),
 
     var services: List<AppointmentDetailDTO>? = null,
 ) : Serializable {
@@ -68,6 +71,7 @@ data class AppointmentDTO(
         status = apm.status,
         timeAccept = apm.timeAccept,
         isActive = apm.isActive,
+        customerSocialChannelId = apm.customerSocialChannelId,
     )
 
     constructor(projection: AppointmentProjection) : this(
@@ -94,6 +98,7 @@ data class AppointmentDTO(
         note = projection.getNote(),
         timeAccept = projection.getTimeAccept(),
         isActive = projection.getIsActive(),
+        customerSocialChannelId = projection.getCustomerSocialChannelId(),
     ) {
         genderName = projection.getGenderName()
         empReceivedName = projection.getEmpReceivedName()
@@ -101,3 +106,12 @@ data class AppointmentDTO(
         status = projection.getStatus()
     }
 }
+
+
+data class RegisterPoliciesResponseInformation(
+    var promotions: MutableList<RegisterPolicyProjection> = mutableListOf(),
+    var vouchers: MutableList<RegisterPolicyProjection> = mutableListOf(),
+    var memberCards: MutableList<RegisterPolicyProjection> = mutableListOf(),
+    var combos: MutableList<RegisterPolicyProjection> = mutableListOf(),
+    var pricePolicies: MutableList<RegisterPolicyProjection> = mutableListOf(),
+)

@@ -4,9 +4,11 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
+import org.springframework.data.repository.query.Param
 import vn.vietlife.customerservice.business.promotion.dto.request.SearchMembershipCardDTO
 import vn.vietlife.customerservice.business.promotion.dto.response.MembershipCardProjection
 import vn.vietlife.customerservice.business.promotion.dto.response.MembershipCardResponse
+import vn.vietlife.customerservice.business.promotion.dto.response.MembershipHistoryTotalProjectionDTO
 import vn.vietlife.customerservice.business.promotion.entity.MembershipCard
 import java.util.*
 
@@ -56,4 +58,17 @@ interface MembershipCardRepository : JpaRepository<MembershipCard, UUID> {
         isActive: Boolean = true,
         isDeleted: Boolean = false
     ): MembershipCard?
+
+    @Query("""
+        SELECT 
+          SUM(membership_history.total) AS totalCustomerPay,
+          SUM(membership_history.discount) AS totalCustomerDiscount
+        FROM hms.membership_history membership_history
+        WHERE membership_history.membership_card_id = :membershipCardId
+        AND membership_history.is_deleted = FALSE
+    """, nativeQuery = true)
+    fun getTotalAmount(
+        @Param("membershipCardId") membershipCardId: UUID
+    ): MembershipHistoryTotalProjectionDTO
+
 }

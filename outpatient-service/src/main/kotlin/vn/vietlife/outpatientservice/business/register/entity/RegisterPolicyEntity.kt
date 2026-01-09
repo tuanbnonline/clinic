@@ -29,4 +29,5 @@ class RegisterPolicyEntity(
     var typePolicy: RegisterTypePolicy? = null,
     var refId: UUID? = null,
     var refValue: String? = null,
+    var appointmentId: UUID? = null,
 ) : BaseEntity(), HasSiteIdEntity

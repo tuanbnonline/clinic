@@ -1,6 +1,7 @@
 package vn.vietlife.outpatientservice.business.register.dto.response.projection
 
 import java.math.BigDecimal
+import java.time.LocalDateTime
 
 interface SummaryPatientProjection {
     fun getTotalPaymentOfServiceCombo(): BigDecimal?
@@ -13,4 +14,6 @@ interface SummaryPatientProjection {
 
     fun getTotalPrescription(): Int?
     fun getTotalRetailPres(): Int?
+    fun getLastVisitDate(): LocalDateTime?
+    fun getDaysSinceLastVisit(): Int?
 }

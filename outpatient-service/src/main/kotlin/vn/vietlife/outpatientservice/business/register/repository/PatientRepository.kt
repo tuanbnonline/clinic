@@ -80,11 +80,21 @@ interface PatientRepository : JpaRepository<PatientEntity, UUID> {
                p.religion_id         as religionId,
                p.career_id           as careerId,
                p.work_place_address  as workPlaceAddress,
-               p.created_at  as created_at
+               p.created_at  as created_at,
+               register.register_date as registerDate
         from hms.patient p
                  left join system.sys_site site on p.site_id = site.id and site.is_deleted = false and site.is_active = true
                  left join system.sys_category gender
                            on p.gender = gender.id and gender.is_deleted = false and gender.is_active = true
+                 LEFT JOIN LATERAL (
+                    select r.register_date
+                    from hms.register r
+                    where r.patient_id = p.id
+                      and r.is_deleted = false
+                      and r.is_active = true
+                    order by r.register_date desc
+                    limit 1
+                 ) register on true
         where (coalesce(:#{#searchModel.pid},null) is null or lower(p.code) like concat('%',lower(:#{#searchModel.pid}),'%'))
         and (coalesce(:#{#searchModel.fullName},null) is null or lower(unaccent(p.full_name)) like concat('%',lower(unaccent(:#{#searchModel.fullName})),'%'))
         and (coalesce(:#{#searchModel.dateOfBirth},null) is null or p.date_of_birth = :#{#searchModel.dateOfBirth} )
@@ -97,7 +107,36 @@ interface PatientRepository : JpaRepository<PatientEntity, UUID> {
         and (coalesce(:#{#searchModel.dateOfBirthFrom},null) is null or p.date_of_birth >= :#{#searchModel.dateOfBirthFrom})
         and (coalesce(:#{#searchModel.dateOfBirthTo},null) is null or p.date_of_birth <= :#{#searchModel.dateOfBirthTo})
         and p.is_active = true and p.is_deleted = false
-    """, nativeQuery = true
+    """,
+    countQuery = """
+        select count(p.id)
+        from hms.patient p
+                 left join system.sys_site site on p.site_id = site.id and site.is_deleted = false and site.is_active = true
+                 left join system.sys_category gender
+                           on p.gender = gender.id and gender.is_deleted = false and gender.is_active = true
+                 LEFT JOIN LATERAL (
+                    select r.register_date
+                    from hms.register r
+                    where r.patient_id = p.id
+                      and r.is_deleted = false
+                      and r.is_active = true
+                    order by r.register_date desc
+                    limit 1
+                 ) register on true
+        where (coalesce(:#{#searchModel.pid},null) is null or lower(p.code) like concat('%',lower(:#{#searchModel.pid}),'%'))
+        and (coalesce(:#{#searchModel.fullName},null) is null or lower(unaccent(p.full_name)) like concat('%',lower(unaccent(:#{#searchModel.fullName})),'%'))
+        and (coalesce(:#{#searchModel.dateOfBirth},null) is null or p.date_of_birth = :#{#searchModel.dateOfBirth} )
+        and (coalesce(:#{#searchModel.phoneNumber},null) is null or lower(p.phone_number) like concat('%',lower(:#{#searchModel.phoneNumber}),'%'))
+        and (coalesce(:#{#searchModel.gender},null) is null or p.gender = :#{#searchModel.gender})
+        and (coalesce(:#{#searchModel.fullAddress},null) is null or lower(p.full_address) like concat('%',lower(:#{#searchModel.fullAddress}),'%'))
+        and (coalesce(:#{#searchModel.site},null) is null or p.site = :#{#searchModel.site})
+        and (coalesce(:#{#searchModel.createdFrom},null) is null or p.created_at >= :#{#searchModel.createdFrom})
+        and (coalesce(:#{#searchModel.createdTo},null) is null or p.created_at <= :#{#searchModel.createdTo})
+        and (coalesce(:#{#searchModel.dateOfBirthFrom},null) is null or p.date_of_birth >= :#{#searchModel.dateOfBirthFrom})
+        and (coalesce(:#{#searchModel.dateOfBirthTo},null) is null or p.date_of_birth <= :#{#searchModel.dateOfBirthTo})
+        and p.is_active = true and p.is_deleted = false
+    """,
+        nativeQuery = true
     )
     fun searchCustomer(searchModel: PatientSearchRequestDTO, pageable: Pageable): Page<CustomerProjection>
 
@@ -111,7 +150,8 @@ interface PatientRepository : JpaRepository<PatientEntity, UUID> {
             religion.name as religionName,
             career.name as careerName,
             idDocType.name as idDocTypeName,
-            idDocType.code as idDocTypeCode
+            idDocType.code as idDocTypeCode,
+            membership_card.name as membershipCardName
         from hms.patient p
             left join system.sys_category gender on p.gender = gender.id and gender.is_deleted = false and gender.is_active = true
             left join system.sys_category national on p.national_id = national.id and national.is_deleted = false and national.is_active = true
@@ -119,6 +159,9 @@ interface PatientRepository : JpaRepository<PatientEntity, UUID> {
             left join system.sys_category religion on p.religion_id = religion.id and religion.is_deleted = false and religion.is_active = true
             left join system.sys_category career on p.career_id = career.id and career.is_deleted = false and career.is_active = true
             left join system.sys_category idDocType on p.id_doc_type = idDocType.id and idDocType.is_deleted = false and idDocType.is_active = true
+            left join hms.membership_serial on p.id = membership_serial.customer_id and membership_serial.is_deleted = false
+            left join hms.membership_publish on membership_publish.id = membership_serial.membership_publish_id
+            left join hms.membership_card on membership_card.id = membership_publish.membership_id and membership_card.is_deleted = false and membership_card.is_active = true
         where p.id = :id
     """, nativeQuery = true
     )
