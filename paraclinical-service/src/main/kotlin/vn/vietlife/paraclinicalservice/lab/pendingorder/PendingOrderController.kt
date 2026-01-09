@@ -1,4 +1,4 @@
-package vn.vietlife.paraclinicalservice.lab.pending_specimen_collection
+package vn.vietlife.paraclinicalservice.lab.pendingorder
 
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.GetMapping
@@ -15,17 +15,17 @@ import java.util.UUID
 @RestController
 @RequestMapping("${ENDPOINT_PREFIX}${LAB_RESOURCE}/pending-specimen-collection")
 //@Permission(dataSource = DataSource.DATABASE, Action.VIEW, Action.EDIT, Action.DELETE)
-class PendingSpecimenCollectionController(val pendingSpecimenCollectionService: PendingSpecimenCollectionService) {
+class PendingOrderController(val pendingOrderService: PendingOrderService) {
     //Cho tiep nhan mau
     @GetMapping("/search")
     fun search(
-        searchModel: PendingSpecimenCollectionSearch, pageable: Pageable
-    ) = BaseResponse(pendingSpecimenCollectionService.search(searchModel, pageable))
+        searchModel: PendingOrderSearch, pageable: Pageable
+    ) = BaseResponse(pendingOrderService.search(searchModel, pageable))
 
     //Chuyen XN sang gui ngoai
     @PostMapping("/{registerOrderId}/move-send-out")
     fun moveRegisterOrderSendOut(
         @PathVariable registerOrderId: UUID
-    ) = BaseResponse(pendingSpecimenCollectionService.moveRegisterOrderSendOut(registerOrderId))
+    ) = BaseResponse(pendingOrderService.moveRegisterOrderSendOut(registerOrderId))
 
 }
