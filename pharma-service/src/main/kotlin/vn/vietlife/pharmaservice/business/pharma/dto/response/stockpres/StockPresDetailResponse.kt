@@ -1,5 +1,6 @@
 package vn.vietlife.pharmaservice.business.pharma.dto.response.stockpres
 
+import com.fasterxml.jackson.annotation.JsonInclude
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.*
@@ -25,6 +26,7 @@ data class StockPresDetailResponse(
     var items: List<StockPresDetailItemProjection>? = mutableListOf(),
 )
 
+@JsonInclude(JsonInclude.Include.NON_NULL)
 interface StockPresDetailItemProjection {
     fun getId(): UUID?
     fun getPharmaId(): UUID?
@@ -45,4 +47,5 @@ interface StockPresDetailItemProjection {
     fun getTotalPurchaseValue(): BigDecimal?
     fun getGuideUserText(): String?
     fun getNote(): String?
+    fun getPreQuantity(): Double?
 }

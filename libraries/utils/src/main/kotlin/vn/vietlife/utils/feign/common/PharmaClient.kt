@@ -44,4 +44,7 @@ interface PharmaClient {
 
     @DeleteMapping("/api/v1/stock-pres/delete-pharma-from-pres")
     fun deletePharmaFromPres(@RequestBody request: DeletePharmaFromPresRequest): FeignResponse<Any>
+
+    @PostMapping("/api/v1/stock-pres/pay")
+    fun payPres(@RequestBody request: PayPresFeignRequest): FeignResponse<Any>
 }

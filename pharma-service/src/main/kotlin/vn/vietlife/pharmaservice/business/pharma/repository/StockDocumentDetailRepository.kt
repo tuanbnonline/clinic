@@ -6,6 +6,8 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentDetailDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.*
+import vn.vietlife.pharmaservice.business.pharma.dto.response.stockpres.StockPresDetailItemProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.stocksupplier.PharmaLastestSupplyProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetail
 import java.util.*
 
@@ -285,4 +287,45 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, UUI
 
 
     fun findByPsdIdAndIsDeletedFalseAndIsActiveTrue(psdId: UUID): List<StockDocumentDetail>
+
+    @Query(
+        """
+        select
+            p.name as pharmaName,
+            sdd.pharma_id as pharmaId,
+           c.name as unitName,
+           sum(sdp.quantity) as quantity,
+           max(sdd.pre_quantity) as preQuantity,
+           string_agg(sdp.guide_user_text,', ') as guideUserText,
+           string_agg(sdp.note,', ') as note
+        from hms.pharma_stock_document sd
+                 join hms.pharma_stock_document_detail sdd on sd.id = sdd.psd_id and sdd.is_deleted = false and sdd.is_active = true
+                 join hms.pharma_stock_document_patient sdp on sdp.psd_detail_id = sdd.id and sdd.is_deleted = false and sdd.is_active = true
+                 left join system.sys_pharma p on p.id = sdp.pharma_id and p.is_deleted = false and p.is_active = true
+                 left join system.sys_category c on p.unit_use_id = c.id and c.is_deleted = false and c.is_active = true
+        where sd.is_active = true
+          and sd.is_deleted = false
+          and sd.id = :psdId
+        group by sdd.pharma_id,p.id,c.id
+    """, nativeQuery = true
+    )
+    fun getSummaryDetailByPsdId(psdId: UUID): List<StockPresDetailItemProjection>
+
+
+    @Query(
+        """
+        select  psd.supplier_id as latestSupplier,
+                suppier.name as latestSupplierName,
+                psdd.price_cost as latestPrice ,
+                psdd.total_cost_value as subjunctiveAmount
+        from hms.pharma_stock_document_detail psdd
+            join hms.pharma_stock_document psd on psdd.psd_id = psd.id and psd.is_deleted = false and psd.is_active = true
+            left join system.sys_supplier_general suppier on psd.supplier_id = suppier.id and suppier.is_deleted = false and suppier.is_active = true
+        where psdd.pharma_id = :pharmaId
+        and psd.purpose_id = :purposeId
+        order by psd.date desc
+        limit 1
+    """, nativeQuery = true
+    )
+    fun getPharmaLatestSupply(pharmaId: UUID, purposeId: UUID): PharmaLastestSupplyProjection
 }

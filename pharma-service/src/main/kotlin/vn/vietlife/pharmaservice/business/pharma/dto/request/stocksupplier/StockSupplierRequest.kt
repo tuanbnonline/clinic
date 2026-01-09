@@ -1,5 +1,8 @@
 package vn.vietlife.pharmaservice.business.pharma.dto.request.stocksupplier
 
+import jakarta.validation.Valid
+import jakarta.validation.constraints.Max
+import jakarta.validation.constraints.Min
 import jakarta.validation.constraints.NotNull
 import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.core.constant.pharma.StockDocumentType
@@ -42,6 +45,7 @@ data class StockSupplierRequest(
     var purposeId: UUID? = null,
     var stockDocumentRef: UUID? = null,
     var storageOutId: UUID? = null,
+    @field:Valid
     var stockSupplierDetails: List<StockSupplierDetailRequest> = emptyList(),
 
     ) {
@@ -86,14 +90,20 @@ data class StockSupplierDetailRequest(
     var unitId: UUID? = null,
     var pharmaResourceId: UUID? = null,
     var quantity: Long? = null,
+    @field:NotNull
     var batchNumber: String? = null,
     var expireDate: LocalDate? = null,
     var importNumber: String? = null,
-
+    @field:NotNull
     var registerNumber: String? = null,
     //Don gia mua
+    @field:NotNull
+    @field:Min(value = 0)
     var pricePurchase: BigDecimal? = null,
     //Ty le thue
+    @field:NotNull
+    @field:Min(value = 0)
+    @field:Max(value = 100)
     var vatRate: Double? = null,
 
     //Tỷ lệ thuế suất khác

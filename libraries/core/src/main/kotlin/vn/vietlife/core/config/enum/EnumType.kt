@@ -10,11 +10,7 @@ import vn.vietlife.core.constant.lis.LisAbnormalFlag
 import vn.vietlife.core.constant.lis.LisTypeConnect
 import vn.vietlife.core.constant.lis.LisTypeData
 import vn.vietlife.core.constant.outpatient.*
-import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
-import vn.vietlife.core.constant.paraclinical.DoiTuongXNSoiTrucTiep
-import vn.vietlife.core.constant.paraclinical.DoiTuongXNViSinhVat
-import vn.vietlife.core.constant.paraclinical.KQKhangSinhDo
-import vn.vietlife.core.constant.paraclinical.SurgeryReportStatus
+import vn.vietlife.core.constant.paraclinical.*
 import vn.vietlife.core.constant.payment.*
 import vn.vietlife.core.constant.pharma.*
 import vn.vietlife.core.constant.user.Platform
@@ -112,7 +108,8 @@ class RegisterOrderStatusEnumType : PostgreSQLEnumType<RegisterOrderStatus>(Regi
 
 class TreatmentPlanEnumType : PostgreSQLEnumType<TreatmentPlan>(TreatmentPlan::class)
 
-class RegisterOrderPaymentStatusEnumType : PostgreSQLEnumType<RegisterOrderPaymentStatus>(RegisterOrderPaymentStatus::class)
+class RegisterOrderPaymentStatusEnumType :
+    PostgreSQLEnumType<RegisterOrderPaymentStatus>(RegisterOrderPaymentStatus::class)
 
 //Pharma
 class StockForecastStatusEnumType : PostgreSQLEnumType<StockForecastStatus>(StockForecastStatus::class)
@@ -169,6 +166,7 @@ class CustomerPaymentStatusEnumType : PostgreSQLEnumType<CustomerPaymentStatus>(
 //Paraclinical
 class ServiceResultHeaderStatusEnumType :
     PostgreSQLEnumType<ClsServiceResultHeaderStatus>(ClsServiceResultHeaderStatus::class)
+
 class DoiTuongXNSoiTrucTiepEnumType : PostgreSQLEnumType<DoiTuongXNSoiTrucTiep>(DoiTuongXNSoiTrucTiep::class)
 class DoiTuongXNViSinhVatEnumType : PostgreSQLEnumType<DoiTuongXNViSinhVat>(DoiTuongXNViSinhVat::class)
 class KQKhangSinhDoEnumType : PostgreSQLEnumType<KQKhangSinhDo>(KQKhangSinhDo::class)
@@ -186,6 +184,8 @@ class FeeTypeExpenseEnumType : PostgreSQLEnumType<FeeTypeExpense>(FeeTypeExpense
 class InvoiceHeaderStatusEnumType : PostgreSQLEnumType<InvoiceHeaderStatus>(InvoiceHeaderStatus::class)
 class DiscountReasonCodeEnum : PostgreSQLEnumType<DiscountReasonCode>(DiscountReasonCode::class)
 class EInvoiceStatusEnum : PostgreSQLEnumType<EInvoiceStatus>(EInvoiceStatus::class)
+class PaymentTransactionTypeEnumType : PostgreSQLEnumType<PaymentTransactionType>(PaymentTransactionType::class)
+class PaymentTransactionStatusEnumType : PostgreSQLEnumType<PaymentTransactionStatus>(PaymentTransactionStatus::class)
 
 //Lis
 class LisTypeDataEnumType : PostgreSQLEnumType<LisTypeData>(LisTypeData::class)
@@ -201,10 +201,13 @@ class RegisterServiceSourceEnumType :
 
 class ResourcePolicyEffectEnumType :
     PostgreSQLEnumType<ResourcePolicyEffect>(ResourcePolicyEffect::class)
+
 class ResourcePolicyOperandSourceEnumType :
     PostgreSQLEnumType<ResourcePolicyOperandSource>(ResourcePolicyOperandSource::class)
+
 class ResourcePolicyOperatorEnumType :
     PostgreSQLEnumType<ResourcePolicyOperator>(ResourcePolicyOperator::class)
+
 class ResourcePolicyOperandTypeEnumType :
     PostgreSQLEnumType<ResourcePolicyOperandType>(ResourcePolicyOperandType::class)
 

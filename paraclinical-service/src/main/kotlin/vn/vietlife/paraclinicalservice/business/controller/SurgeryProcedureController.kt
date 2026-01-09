@@ -38,8 +38,8 @@ class SurgeryProcedureController(
     @PostMapping("/confirm")
     fun confirmAndSaveSurgeryProcedureResult(@Validated @ModelAttribute request: SurgeryProcedureResultRequest) =
         BaseResponse(
-        serviceResultProcedureService.confirmAndSaveSurgeryProcedureResult(request)
-    )
+            serviceResultProcedureService.confirmAndSaveSurgeryProcedureResult(request)
+        )
 
     @PutMapping("/{id}")
     fun updateSurgeryProcedureResult(
@@ -84,6 +84,11 @@ class SurgeryProcedureController(
     @PostMapping("/{registerServiceId}/confirm-execute")
     fun confirmExecute(@PathVariable registerServiceId: UUID) = BaseResponse(
         serviceResultProcedureService.confirmExecute(registerServiceId)
+    )
+
+    @PostMapping("/{registerServiceId}/primary-doctor")
+    fun createPrimaryDoctor(@PathVariable registerServiceId: UUID, @RequestParam doctorId: UUID) = BaseResponse(
+        serviceResultProcedureService.createPrimaryDoctor(registerServiceId, doctorId)
     )
 
 }

@@ -874,7 +874,16 @@ class RegisterServiceService(
     }
 
     fun search(search: SearchRegisterServiceRequest, pageable: Pageable): Page<RegisterServiceProjection> {
-        return registerServiceRepository.search(search, pageable)
+        return when (search.searchSource) {
+            SearchRegisterServiceRequest.SearchSource.SURGERY_PROCEDURE -> registerServiceRepository.searchSurgeryProcedure(
+                search,
+                pageable
+            )
+
+            null -> registerServiceRepository.search(search, pageable)
+        }
+
+
     }
 
     fun findByIdDetail(id: UUID): RegisterServiceProjection {

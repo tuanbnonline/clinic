@@ -24,4 +24,11 @@ data class SearchRegisterServiceRequest(
     var serviceTypeCode: String? = null,
     var serviceId: UUID? = null,
     var date: LocalDate? = null,
-)
+
+    var searchSource: SearchSource? = null,
+) {
+    enum class SearchSource {
+        SURGERY_PROCEDURE
+    }
+
+}
