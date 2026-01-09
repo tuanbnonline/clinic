@@ -23,9 +23,9 @@ class RegisterOrderReportService(
 
     ) {
 
-    fun exportLabRegisterOrderPdf(registerId: UUID): ByteArray {
-        val first = registerOrderReportJDBCClient.findRegisterOrderInfo(registerId).firstOrNull()
-        val details = registerOrderReportJDBCClient.findRegisterOrderServices(registerId)
+    fun exportLabRegisterOrderPdf(registerId: UUID, registerOrderIds: List<UUID>): ByteArray {
+        val first = registerOrderReportJDBCClient.findRegisterOrderInfo(registerId, registerOrderIds).firstOrNull()
+        val details = registerOrderReportJDBCClient.findRegisterOrderServices(registerId, registerOrderIds)
         val jrxml = javaClass.getResourceAsStream("/jasper-templates/phieu-dv-xn-tong-hop.jrxml")
         val jasperReport = JasperCompileManager.compileReport(jrxml)
         val site = categoryReportService.site()
