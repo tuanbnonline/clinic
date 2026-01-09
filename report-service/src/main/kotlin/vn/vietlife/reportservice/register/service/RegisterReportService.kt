@@ -33,7 +33,7 @@ class RegisterReportService(
         )
     }
 
-    fun exportLabRegisterOrderPdf(registerId: UUID): ByteArray {
+    fun exportRegisterPdf(registerId: UUID): ByteArray {
         val rs = getRegister(registerId)
         ReportUtils.checkReportDataNotEmpty(ReportType.REGISTER, rs.details)
         val jrxml = javaClass.getResourceAsStream("/jasper-templates/register/register.jrxml")
