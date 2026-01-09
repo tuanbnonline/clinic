@@ -70,6 +70,6 @@ interface VoucherRepository : JpaRepository<Voucher, UUID> {
         AND voucher_history.is_deleted = FALSE
     """, nativeQuery = true)
     fun getTotalAmount(
-        @Param("voucherId") voucherCardId: UUID
+        @Param("voucherId") voucherId: UUID
     ): VoucherHistoryTotalProjectionDTO
 }
