@@ -10,6 +10,7 @@ import vn.vietlife.adminservice.business.category.exception.CategoryDuplicateCod
 import vn.vietlife.adminservice.business.category.repository.ActionRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
 import java.util.*
+import vn.vietlife.core.config.Action as ActionEnum
 
 @Service
 class ActionService(
@@ -31,7 +32,7 @@ class ActionService(
     fun getAllActions() = repository.findAllByIsDeleted(false)
 
     @Transactional
-    fun syncActions(actions: List<Action>) {
+    fun syncActions(actions: List<Action>): List<Action> {
         val savedActions = repository.findAll().associateBy { it.code }
         val actionsToSave = mutableListOf<Action>()
 
@@ -79,10 +80,81 @@ class ActionService(
             }
 
         if (actionsToSave.isNotEmpty()) {
-            repository.saveAll(actionsToSave)
+            return repository.saveAll(actionsToSave)
         }
+        return listOf()
     }
 
     fun getById(actionId: UUID): Action = repository.findById(actionId)
         .orElseThrow { ActionNotFoundException("actionNotFound", "Action $actionId not found") }
+
+    /**
+     * Sync actions từ enum Action (BE) vào DB
+     * BE enum là source of truth cho actions
+     * @return Số lượng actions đã được sync
+     */
+    @Transactional
+    fun syncActionsFromEnum(): List<Action> {
+        println("[ActionService] syncActionsFromEnum: Starting sync from Action enum...")
+
+        val enumActions = ActionEnum.entries.map { actionEnum ->
+            Action(
+                code = actionEnum.name,
+                name = getActionName(actionEnum),
+                isActive = true,
+                isDeleted = false
+            )
+        }
+
+        println("[ActionService] syncActionsFromEnum: Found ${enumActions.size} actions in enum")
+        val savedActions = syncActions(enumActions)
+        println("[ActionService] syncActionsFromEnum: Sync completed")
+
+        return savedActions
+    }
+
+    /**
+     * Map enum Action → Vietnamese name
+     * Dựa vào comment trong enum Action
+     */
+    private fun getActionName(action: ActionEnum): String {
+        return when (action) {
+            // ========== CRUD CƠ BẢN ==========
+            ActionEnum.VIEW -> "Xem"
+            ActionEnum.ADD -> "Thêm mới"
+            ActionEnum.EDIT -> "Chỉnh sửa"
+            ActionEnum.DELETE -> "Xóa"
+
+            // ========== QUẢN LÝ ==========
+            ActionEnum.CONFIG -> "Cấu hình"
+            ActionEnum.EXPORT -> "Xuất dữ liệu"
+            ActionEnum.IMPORT -> "Nhập dữ liệu"
+            ActionEnum.PRINT -> "In phiếu"
+            ActionEnum.SYNC -> "Đồng bộ dữ liệu"
+            ActionEnum.APPLY -> "Áp dụng"
+
+            // ========== WORKFLOW ==========
+            ActionEnum.APPROVE -> "Phê duyệt"
+            ActionEnum.REJECT -> "Từ chối"
+            ActionEnum.CONFIRM -> "Xác nhận"
+            ActionEnum.CANCEL -> "Hủy bỏ"
+            ActionEnum.FINISH -> "Hoàn thành"
+            ActionEnum.EXECUTE -> "Thực hiện"
+            ActionEnum.RELEASE -> "Phát hành"
+            ActionEnum.CANCEL_CONFIRMATION -> "Hủy xác nhận"
+
+            // ========== BUSINESS OPERATIONS ==========
+            ActionEnum.DISPENSE -> "Xuất thuốc"
+            ActionEnum.DECLINE -> "Từ chối đơn thuốc"
+            ActionEnum.PAY -> "Thanh toán"
+            ActionEnum.PUBLISH -> "Phát hành hóa đơn"
+            ActionEnum.RETURN -> "Hoàn trả"
+
+            // ========== QUẢN LÝ DỮ LIỆU ==========
+            ActionEnum.RESTORE -> "Khôi phục"
+            ActionEnum.DUPLICATE -> "Sao chép"
+            ActionEnum.REVERT -> "Hoàn nguyên"
+            ActionEnum.ARCHIVE -> "Lưu trữ"
+        }
+    }
 }

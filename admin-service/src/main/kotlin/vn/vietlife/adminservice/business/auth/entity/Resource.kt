@@ -2,8 +2,10 @@ package vn.vietlife.adminservice.business.auth.entity
 
 import jakarta.persistence.*
 import vn.vietlife.adminservice.business.category.entity.ICategory
+import vn.vietlife.utils.abac.ResourceDef
 import java.util.*
 
+@ResourceDef(code = "RESOURCE", name = "Tài nguyên")
 @Entity
 @Table(
     schema = "system", name = "sys_resource", uniqueConstraints = [
