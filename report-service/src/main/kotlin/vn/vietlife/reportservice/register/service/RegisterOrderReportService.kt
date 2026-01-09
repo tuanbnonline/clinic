@@ -1,0 +1,42 @@
+package vn.vietlife.reportservice.register.service
+
+import jakarta.transaction.Transactional
+import net.sf.jasperreports.engine.JREmptyDataSource
+import net.sf.jasperreports.engine.JasperCompileManager
+import net.sf.jasperreports.engine.JasperExportManager
+import net.sf.jasperreports.engine.JasperFillManager
+import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource
+import org.springframework.beans.factory.annotation.Value
+import org.springframework.stereotype.Service
+import vn.vietlife.reportservice.form.service.CategoryReportService
+import vn.vietlife.reportservice.register.repository.RegisterOrderReportJDBCClient
+import vn.vietlife.reportservice.utils.CodeGenerator
+import java.util.*
+
+@Service
+@Transactional
+class RegisterOrderReportService(
+    private val registerOrderReportJDBCClient: RegisterOrderReportJDBCClient,
+    private val categoryReportService: CategoryReportService,
+    @param:Value("\${barcode.report.url}")
+    private val barcodeReportUrl: String,
+
+    ) {
+
+    fun exportRegisterPdf(registerId: UUID): ByteArray {
+        val first = registerOrderReportJDBCClient.findRegisterOrderInfo(registerId).firstOrNull()
+        val details = registerOrderReportJDBCClient.findRegisterOrderServices(registerId)
+        val jrxml = javaClass.getResourceAsStream("/jasper-templates/phieu-dv-xn-tong-hop.jrxml")
+        val jasperReport = JasperCompileManager.compileReport(jrxml)
+        val site = categoryReportService.site()
+        val params: MutableMap<String, Any?> = ((first ?: mapOf()) + site).toMutableMap()
+        params["DETAIL"] = JRBeanCollectionDataSource(details)
+        CodeGenerator.generateQrAndBarcode(params, barcodeReportUrl)
+        val jasperPrint = JasperFillManager.fillReport(jasperReport, params + getEmployee(), JREmptyDataSource())
+        return JasperExportManager.exportReportToPdf(jasperPrint)
+    }
+
+    private fun getEmployee(): MutableMap<String, Any?> {
+        return categoryReportService.findEmployeeById()
+    }
+}

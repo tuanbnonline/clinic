@@ -6,6 +6,7 @@ import net.sf.jasperreports.engine.JasperExportManager
 import net.sf.jasperreports.engine.JasperFillManager
 import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource
 import org.springframework.beans.factory.annotation.Value
+import org.springframework.http.ResponseEntity
 import org.springframework.stereotype.Service
 import vn.vietlife.reportservice.constant.ReportType
 import vn.vietlife.reportservice.form.service.CategoryReportService
@@ -32,7 +33,7 @@ class RegisterReportService(
         )
     }
 
-    fun exportRegisterPdf(registerId: UUID): ByteArray {
+    fun exportLabRegisterOrderPdf(registerId: UUID): ByteArray {
         val rs = getRegister(registerId)
         ReportUtils.checkReportDataNotEmpty(ReportType.REGISTER, rs.details)
         val jrxml = javaClass.getResourceAsStream("/jasper-templates/register/register.jrxml")

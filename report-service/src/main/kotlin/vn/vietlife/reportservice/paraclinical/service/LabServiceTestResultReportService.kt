@@ -142,8 +142,8 @@ class LabTestResultReportService(
         val detail = labJdbcClient.findAllRoutineServiceTestResultAllByResultHeaderId(resultHeaderId)
             .map { it.toMapParams(false) }
         val dataSource = JRBeanCollectionDataSource(detail)
-
-        return JasperFillManager.fillReport(jasperReport, resultHeaderParams, dataSource)
+        resultHeaderParams["ROUTINE_DETAIL"] = dataSource
+        return JasperFillManager.fillReport(jasperReport, resultHeaderParams, JREmptyDataSource())
     }
 
     //TE BAO HOC
