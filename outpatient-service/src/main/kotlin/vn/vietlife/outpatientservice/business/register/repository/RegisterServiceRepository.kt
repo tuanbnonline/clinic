@@ -362,7 +362,11 @@ WHERE rs.is_active = TRUE
        COALESCE(e.full_name, '')             AS resourceUser,
        rs.status                             AS status,
        rs.fee_status                         AS feeStatus,
-       rs.is_film                            AS film
+       rs.is_film                            AS film,
+       (CASE 
+           WHEN cmu.register_service_id IS NOT NULL THEN TRUE 
+           ELSE FALSE 
+       END)                                  AS hasMaterialsUsed
 
 FROM hms.register_service rs
          LEFT JOIN hms.register r ON r.id = rs.register_id
@@ -378,6 +382,7 @@ FROM hms.register_service rs
          LEFT JOIN system.sys_category resource_visit
                    ON r.resource_visit = resource_visit.id AND resource_visit.code = 'CR03'
          LEFT JOIN system.sys_employee e ON r.resource_user = e.id AND r.resource_visit = resource_visit.id AND resource_visit.code = 'CR03'
+         LEFT JOIN hms.cls_materials_used cmu ON cmu.register_service_id = rs.id
 WHERE rs.is_active = TRUE
   AND rs.is_deleted = FALSE
   AND r.is_active = TRUE

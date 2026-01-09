@@ -1,14 +1,5 @@
 <!-- Created with Jaspersoft Studio version 7.0.3.final using JasperReports Library version 7.0.3-41034ca841d452f3305ba55b9042260aaa1ab5dd  -->
-<jasperReport name="KetQuaChanDoanHinhAnh" language="java" columnCount="3" printOrder="Horizontal" pageWidth="420" pageHeight="595" whenNoDataType="AllSectionsNoDetail" columnWidth="121" columnSpacing="8" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" whenResourceMissingType="Empty" uuid="93550541-e25a-4ea9-931e-e1a733e7f97d">
-	<property name="com.jaspersoft.studio.unit." value="pixel"/>
-	<property name="com.jaspersoft.studio.unit.pageHeight" value="pixel"/>
-	<property name="com.jaspersoft.studio.unit.pageWidth" value="pixel"/>
-	<property name="com.jaspersoft.studio.unit.topMargin" value="pixel"/>
-	<property name="com.jaspersoft.studio.unit.bottomMargin" value="pixel"/>
-	<property name="com.jaspersoft.studio.unit.leftMargin" value="pixel"/>
-	<property name="com.jaspersoft.studio.unit.rightMargin" value="pixel"/>
-	<property name="com.jaspersoft.studio.unit.columnWidth" value="pixel"/>
-	<property name="com.jaspersoft.studio.unit.columnSpacing" value="pixel"/>
+<jasperReport name="KetQuaChanDoanHinhAnh" language="java" columnCount="4" printOrder="Horizontal" pageWidth="420" pageHeight="595" orientation="Landscape" whenNoDataType="AllSectionsNoDetail" columnWidth="89" columnSpacing="8" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" whenResourceMissingType="Empty" uuid="93550541-e25a-4ea9-931e-e1a733e7f97d">
 	<property name="net.sf.jasperreports.text.field.blank.when.null" value="true"/>
 	<template><![CDATA["jasper-templates/default.jrtx"]]></template>
 	<parameter name="LOGO" class="java.awt.Image"/>
@@ -124,8 +115,8 @@
 		<property name="com.jaspersoft.studio.unit.height" value="px"/>
 	</title>
 	<detail>
-		<band height="70" splitType="Stretch">
-			<element kind="image" uuid="9784da85-3b7c-44c9-bbca-eec20df4d3eb" x="0" y="0" width="120" height="70" scaleImage="RetainShape" onErrorType="Blank" linkType="None" linkTarget="Self" lazy="true" hImageAlign="Center" vImageAlign="Middle">
+		<band height="80" splitType="Stretch">
+			<element kind="image" uuid="9784da85-3b7c-44c9-bbca-eec20df4d3eb" x="0" y="0" width="85" height="70" scaleImage="RetainShape" onErrorType="Blank" linkType="None" linkTarget="Self" lazy="true" hImageAlign="Center" vImageAlign="Middle">
 				<expression><![CDATA[new java.net.URL($P{PATH_PREFIX} + $F{storagePath})]]></expression>
 			</element>
 			<property name="com.jaspersoft.studio.layout" value="com.jaspersoft.studio.editor.layout.FreeLayout"/>

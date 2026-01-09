@@ -7,6 +7,7 @@ import vn.vietlife.paymentservice.business.payment.dto.request.invoices.InvoiceR
 import vn.vietlife.paymentservice.business.payment.service.InvoiceHeaderService
 import vn.vietlife.utils.feign.dto.request.payment.feepharma.FeePharmaInvoicerHeaderRequest
 import vn.vietlife.utils.payload.BaseResponse
+import java.util.*
 
 @RestController
 @RequestMapping("/api/v1/invoice-header")
@@ -28,4 +29,9 @@ class InvoiceHeaderController(
     fun saveFromFeePharma(@RequestBody request: FeePharmaInvoicerHeaderRequest) = BaseResponse(
         invoiceHeaderService.saveFromFeePharma(request)
     )
+
+    @GetMapping("info-buyer/{patientId}")
+    fun getInfoBuyer(
+        @PathVariable patientId: UUID
+    ) = BaseResponse(invoiceHeaderService.getInfoBuyerByPatientId(patientId))
 }
