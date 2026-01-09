@@ -4,7 +4,7 @@ import jakarta.persistence.*
 import vn.vietlife.utils.abac.ResourceDef
 import java.util.*
 
-@ResourceDef(code = "INVOICE_ORG", name = "Thông tin xuất hóa đơn")
+@ResourceDef(code = "INVOICE_ORG", name = "Đơn vị xuất hóa đơn")
 @Entity
 @Table(schema = "hms", name = "invoice_org")
 class InvoiceOrg(

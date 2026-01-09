@@ -142,6 +142,7 @@ class ActionService(
             ActionEnum.EXECUTE -> "Thực hiện"
             ActionEnum.RELEASE -> "Phát hành"
             ActionEnum.CANCEL_CONFIRMATION -> "Hủy xác nhận"
+            ActionEnum.RE_OPEN -> "Mở lại"
 
             // ========== BUSINESS OPERATIONS ==========
             ActionEnum.DISPENSE -> "Xuất thuốc"

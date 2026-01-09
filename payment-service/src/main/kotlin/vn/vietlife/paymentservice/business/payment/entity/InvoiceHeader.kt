@@ -17,7 +17,7 @@ import java.math.BigDecimal
 import java.time.LocalDateTime
 import java.util.*
 
-@ResourceDef(code = "INVOICE_HEADER", name = "Cấp hóa đơn")
+@ResourceDef(code = "INVOICE_HEADER", name = "Danh sách cấp hóa đơn")
 @Entity
 @Table(schema = "hms", name = "invoice_header")
 class InvoiceHeader(

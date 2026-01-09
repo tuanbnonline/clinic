@@ -6,12 +6,14 @@ import vn.vietlife.core.config.enum.ForecastTypeEnumType
 import vn.vietlife.core.config.enum.StockForecastStatusEnumType
 import vn.vietlife.core.constant.ForecastType
 import vn.vietlife.core.constant.pharma.StockForecastStatus
+import vn.vietlife.utils.abac.ResourceDef
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.exception.ErrorCode
 import java.time.LocalDate
 import java.time.LocalTime
 import java.util.*
 
+@ResourceDef(code = "STOCK_FORECAST", name = "Phiếu dự trù")
 @Entity
 @Table(schema = "hms", name = "stock_forecasting")
 @ErrorCode("SFC")

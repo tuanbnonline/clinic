@@ -12,7 +12,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
 
-@ResourceDef(code = "EXAMINATION", name = "Khám bệnh")
+@ResourceDef(code = "EXAMINATION", name = "Phiếu khám")
 @Entity
 @Table(schema = "hms", name = "exam")
 data class ExamEntity(

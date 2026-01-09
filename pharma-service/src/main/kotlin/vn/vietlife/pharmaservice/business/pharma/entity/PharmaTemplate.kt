@@ -10,7 +10,7 @@ import vn.vietlife.utils.abac.ResourceDef
 import vn.vietlife.utils.audit.BaseEntity
 import java.util.*
 
-@ResourceDef(code = "PHARMA_TEMPLATE", name = "Phiếu dược mẫu")
+@ResourceDef(code = "PHARMA_TEMPLATE", name = "Đơn thuốc mẫu")
 @Entity
 @Table(schema = "hms", name = "pharma_template")
 class PharmaTemplate(

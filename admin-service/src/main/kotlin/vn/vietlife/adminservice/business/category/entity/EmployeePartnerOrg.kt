@@ -6,7 +6,7 @@ import vn.vietlife.utils.audit.BaseEntity
 import java.time.LocalDate
 import java.util.*
 
-@ResourceDef(code = "EMPLOYEE_PARTNER_ORG", name = "Đối tác tổ chức nhân viên")
+@ResourceDef(code = "EMPLOYEE_PARTNER_ORG", name = "Khoa phòng hợp tác")
 @Entity
 @Table(schema = "system", name = "sys_employee_partner_org")
 class EmployeePartnerOrg(
