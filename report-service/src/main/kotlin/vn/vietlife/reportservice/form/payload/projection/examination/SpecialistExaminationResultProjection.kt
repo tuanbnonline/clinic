@@ -2,6 +2,7 @@ package vn.vietlife.reportservice.form.payload.projection.examination
 
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.util.UUID
 
 interface SpecialistExaminationResultProjection {
     val pid: String
@@ -30,4 +31,6 @@ interface SpecialistExaminationResultProjection {
     var treatmentPlan: String?
     val appointmentDate: LocalDate
     val examFinishedAt: LocalDateTime
+    var patientPhoneNumber: String?
+    var examId: UUID
 }

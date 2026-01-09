@@ -17,6 +17,7 @@ class SeqGenerateTableService(
             "service_result_header_tdcn",
             "payment_transaction_pharma",
             "payment_transaction_service",
+            "register_order_follow_up_appointment"
         )
 
 
