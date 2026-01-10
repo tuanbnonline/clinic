@@ -14,6 +14,7 @@ import vn.vietlife.pharmaservice.business.pharma.dto.request.StockDocumentReques
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocPurposeProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
+import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetail
 import vn.vietlife.pharmaservice.business.pharma.exception.StockDocumentException
 import vn.vietlife.pharmaservice.business.pharma.exception.StockDocumentNotFoundException
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentRepository
@@ -147,5 +148,9 @@ class StockDocumentService(
             status = StockDocumentStatus.CANCELLED
             stockDocumentRepository.save(this)
         }
+    }
+
+    fun getDetailByPsdId(id: UUID): List<StockDocumentDetail> {
+        return stockDocumentDetailService.getAllDetailByPsdId(id)
     }
 }

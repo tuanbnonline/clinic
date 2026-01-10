@@ -163,7 +163,8 @@ class StockIssueService(
             val distributed = storageStockBookingService.distributeBatchByPharmaIdAndStorageId(
                 pharmaId = it.getPharmaId()!!,
                 storageId = stockIssue.storageOutId!!,
-                quantity = it.getRequestQuantity()!!
+                quantity = it.getRequestQuantity()!!,
+                ignoreBooking = true
             ).map { item ->
                 StockIssueDistributedPharmaDetail(
                     storageId = item.storageId,

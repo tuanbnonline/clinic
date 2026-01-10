@@ -18,6 +18,8 @@ import vn.vietlife.pharmaservice.business.pharma.entity.StorageStockQuantity
 import vn.vietlife.pharmaservice.business.pharma.exception.StorageStockQuantityException
 import vn.vietlife.pharmaservice.business.pharma.exception.StorageStockQuantityNotEnoughException
 import vn.vietlife.pharmaservice.business.pharma.exception.StorageStockQuantityNotFoundException
+import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentDetailRepository
+import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentRepository
 import vn.vietlife.pharmaservice.business.pharma.repository.StorageStockQuantityRepository
 import vn.vietlife.utils.feign.dto.request.StorageBatchUsed
 import vn.vietlife.utils.feign.dto.request.pharma.StorageStockQuantityFeignRequest
@@ -28,6 +30,8 @@ import java.util.*
 @Transactional
 class StorageStockQuantityService(
     private val storageStockQuantityRepository: StorageStockQuantityRepository,
+    private val stockDocumentRepository: StockDocumentRepository,
+    private val stockDocumentDetailRepository: StockDocumentDetailRepository
 ) {
     fun getStorageQuantityByPharmaIdAndStorageIdAndBatchNumber(
         pharmaId: UUID,
@@ -201,6 +205,52 @@ class StorageStockQuantityService(
             storageStockQuantityRepository.save(this)
         } ?: throw StorageStockQuantityNotFoundException("notFound", "Storage stock quantity not found")
     }
+
+    //Cộng thẳng vào tồn kho, nếu không có sẽ tạo mới
+    fun plusStockQuantity(
+        storageId: UUID,
+        pharmaId: UUID,
+        batchNumber: String,
+        docRef: UUID,
+        augment: Double,
+    ): StorageStockQuantity {
+
+        val stockQuantity = storageStockQuantityRepository
+            .findFirstByStorageIdAndPharmaIdAndBatchNumberAndDocRef(
+                storageId = storageId,
+                pharmaId = pharmaId,
+                batchNumber = batchNumber,
+                docRef = docRef
+            )
+
+        return if (stockQuantity != null) {
+            stockQuantity.quantity = (stockQuantity.quantity ?: 0.0) + augment
+            stockQuantity
+        } else {
+            //Tìm detail trong phiếu nhập cũ để lấy lại thông tin
+
+            val detail = stockDocumentDetailRepository.findByPsdIdAndBatchNumberAndPharmaId(
+                docRef,
+                batchNumber,
+                pharmaId,
+            )
+            StorageStockQuantity(
+                storageId = storageId,
+                pharmaId = pharmaId,
+                batchNumber = batchNumber,
+                pricePurchase = detail.pricePurchase,
+                priceCost = detail.priceCost,
+                priceSell = detail.priceSell,
+                docRef = docRef,
+                docDate = detail.docReceiptDate,
+                expireDate = detail.expireDate,
+                quantity = augment
+            )
+        }.also {
+            storageStockQuantityRepository.save(it)
+        }
+    }
+
 
     fun searchStockSummary(search: SearchStorageStockQuantity, pageable: Pageable): Page<StorageStockQuantitySummary> {
         return storageStockQuantityRepository.searchStockSummary(search, pageable)

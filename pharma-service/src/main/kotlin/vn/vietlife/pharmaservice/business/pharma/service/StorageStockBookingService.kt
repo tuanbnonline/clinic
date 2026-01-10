@@ -291,6 +291,8 @@ class StorageStockBookingService(
         pharmaId: UUID,
         storageId: UUID,
         quantity: Double,
+        //Dùng để phân lô trong trường hợp dược đó đã chiếm tồn rồi, nghĩa là dược đó đã chiếm tồn trong kho nên không phải kiểm tra trong kho có đủ hay không nữa, phân lô luôn
+        ignoreBooking: Boolean = false,
     ): List<DistributedBatchPharma> {
         if (quantity <= 0) {
             return emptyList()
@@ -313,7 +315,16 @@ class StorageStockBookingService(
             if (totalInBatch <= 0) continue
 
             // ===== Bước 1: Lấy số lượng đã bị chiếm trong batch này =====
-            val bookedInBatch = getBookedQuantityForBatch(storageId, pharmaId, batch.batchNumber!!)
+            val bookedInBatch = if (ignoreBooking) {
+                //Bỏ qua booking vì đã chiếm từ trước rồi
+                0.0
+            } else {
+                getBookedQuantityForBatch(
+                    storageId,
+                    pharmaId,
+                    batch.batchNumber!!
+                )
+            }
 
             // ===== Bước 2: Tính số lượng thực có thể dùng =====
             val available = totalInBatch - bookedInBatch

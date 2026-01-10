@@ -814,4 +814,20 @@ class StockPresService(
     }
 
 
+    fun completePays(psdIds: List<UUID>): Boolean {
+        for (psdId in psdIds) {
+            completePay(psdId)
+        }
+
+
+        return true
+    }
+
+    fun completePay(psdId: UUID): Boolean {
+
+
+        return true
+    }
+
+
 }

@@ -182,6 +182,7 @@ class StockSupplierService(
             val detail = modelMapper.map(it, StockDocumentDetail::class.java).apply {
                 this.psdId = stockDocument.id
                 this.docReceiptId = stockDocument.id
+                this.docReceiptDate = stockDocument.date
                 this.priceCost = pricePurchase?.mulMC(
                     BigDecimal.ONE
                         .plusMC(BigDecimal(vatRate ?: 0.0).divMC(BigDecimal.valueOf(100)))

@@ -29,4 +29,6 @@ enum class StockDocumentStatus {
     //Chờ xác nhận
     WAITING_CONFIRM,
 
+    //Từ chối nhận
+    RECEIVE_REJECTED,
 }

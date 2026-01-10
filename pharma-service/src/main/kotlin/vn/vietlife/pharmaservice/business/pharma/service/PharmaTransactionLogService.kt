@@ -162,5 +162,28 @@ class PharmaTransactionLogService(
         )
     }
 
+    fun saveTransactionLogTransferIssueByDetail(
+        stockDocument: StockDocument,
+        detail: StockDocumentDetail,
+    ): PharmaTransactionLog {
+        return saveTransactionLogCommon(
+            type = PharmaTransactionLogType.ISSUE,
+            stockDocument = stockDocument,
+            detail = detail,
+        )
+    }
+
+
+    fun saveTransactionLogTransferReceiptByDetail(
+        stockDocument: StockDocument,
+        detail: StockDocumentDetail,
+    ): PharmaTransactionLog {
+        return saveTransactionLogCommon(
+            type = PharmaTransactionLogType.RECEIPT,
+            stockDocument = stockDocument,
+            detail = detail,
+        )
+    }
+
 
 }

@@ -176,7 +176,6 @@ class InventoryCheckServiceImpl(
             )
             it.isProcessed = true
             inventoryCheckDetailRepository.save(it)
-
         }
 
         return inventoryCheck
@@ -266,7 +265,7 @@ class InventoryCheckServiceImpl(
             goodsReceiver = if (stockDocPurpose == stockDocPurposeKKTCode)
                 requestUtils.getUserId()?.let { jpaUtils.getEmployeeByUserId(it) }?.name else null,
 
-        ).apply {
+            ).apply {
             stockDocumentService.create(this)
         }
 
