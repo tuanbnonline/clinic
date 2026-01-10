@@ -32,4 +32,8 @@ class RegisterOrderController(
     @PostMapping("cancel")
     fun cancelRegisterOrders(@RequestBody registerOrderIds: List<UUID>) =
         BaseResponse(registerServiceService.cancelRegisterOrder(registerOrderIds))
+
+    @PostMapping("split")
+    fun splitRegisterOrder(@RequestBody registerServiceIds: List<UUID>) =
+        BaseResponse(registerServiceService.splitRegisterOrder(registerServiceIds))
 }

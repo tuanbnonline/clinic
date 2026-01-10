@@ -36,6 +36,7 @@ class RegisterServiceEntity(
     var examId: UUID? = null,
     var registerOrderNumber: String? = null,
     var registerOrderId: UUID? = null,
+    var extraRegisterOrderId: UUID? = null,//Tach phieu gui ngoai
     @Type(RegisterOrderTypeEnumType::class)
     @Column(columnDefinition = "hms.register_order_type")
     var orderType: RegisterOrderType? = null,

@@ -126,6 +126,7 @@ class SpecimenReceptionService(
         }
     }
 
+    @Transactional
     fun recollectSpecimen(sid: String, param: SpecimenReceptionRequest) {
         val specimen = specimenService.findBySid(sid)
         specimen.collectedAt = LocalDateTime.now()

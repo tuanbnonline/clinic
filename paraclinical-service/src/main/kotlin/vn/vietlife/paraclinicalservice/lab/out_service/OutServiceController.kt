@@ -50,7 +50,7 @@ class OutServiceController(
 
     // GUI XN NGOAI
     @PostMapping("/{resultHeaderId}/send")
-    fun sendOutService(
+    fun splitSendOutService(
         @PathVariable resultHeaderId: UUID, @RequestBody param: SentOutServiceRequest
     ) = BaseResponse(outServiceService.sendOutService(resultHeaderId, param))
 
@@ -58,7 +58,7 @@ class OutServiceController(
     @PostMapping("/{resultHeaderId}/reported")
     fun reportedOutService(
         @PathVariable resultHeaderId: UUID,
-        @RequestPart(name = "resultHeaderAttachFile",required = false) resultHeaderAttachFiles: List<MultipartFile>?,
+        @RequestPart(name = "resultHeaderAttachFile", required = false) resultHeaderAttachFiles: List<MultipartFile>?,
         @RequestPart param: ReportedOutServiceRequest
     ) = BaseResponse(outServiceService.reportedOutService(resultHeaderId, param, resultHeaderAttachFiles))
 
@@ -67,9 +67,16 @@ class OutServiceController(
     @PostMapping("/{resultHeaderId}/delivery")
     fun deliveryOutService(
         @PathVariable resultHeaderId: UUID,
-        @RequestPart(name = "resultHeaderAttachFile",required = false) resultHeaderAttachFiles: List<MultipartFile>?,
+        @RequestPart(name = "resultHeaderAttachFile", required = false) resultHeaderAttachFiles: List<MultipartFile>?,
         @RequestPart(required = false) param: SignedOutServiceRequest
     ): BaseResponse<Unit> {
         return BaseResponse(outServiceService.deliveryOutService(resultHeaderId, param, resultHeaderAttachFiles))
     }
+
+    // TACH DICH VU GUI NGOAI O MAN TIEP NHAN MAU
+    @PostMapping("/split")
+    fun splitSendOutService(
+        @RequestBody param: SplitSendOutServiceRequest
+    ) = BaseResponse(outServiceService.splitSendOutService(param))
+
 }

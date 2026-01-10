@@ -11,6 +11,69 @@ import java.util.*
 @Component
 class LabJdbcClient(val jdbcClient: JdbcClient) {
 
+    fun findPrintResultHeaderByRegisterId(registerId: UUID): List<LabResultHeaderProjection> {
+        val SQLfindPrintResultHeaderByRegisterId =
+            """
+            SELECT
+                    sss.name AS siteName,
+                    sss.full_add AS siteAddress,
+                    sss.phone_number AS sitePhone,
+                    sss.website,
+                    sss.email AS siteEmail,
+                    hsrh.id AS resultHeaderId,
+                    hsrh.code AS resultHeaderCode,
+                    hsrh.register_order_id AS registerOrderId,
+                    sssg.code AS serviceGroupCode,
+                    hp.code AS customerCode,
+                    hp.full_name AS patientFullName,
+                    UPPER(UNACCENT(hp.full_name)) AS patientFullNameUnaccent,
+                    hp.date_of_birth AS patientDateOfBirth,
+                    sc_gender.name AS patientGender,
+                    hr.full_address AS patientAddress,
+                    heo.preliminary_diagnosis AS diagnosis,
+                    hr.code AS registerCode,
+                    
+                    se_user_order.full_name AS userOrderName,
+                    hro.created_at AS orderAt,
+                    hro.register_order_number AS registerOrderNumber,
+                    hro.is_out_service AS isOutService,
+                    
+                    se_collected_by.full_name AS collectedByName,
+                    hs.collected_at AS collectedAt,
+                    hs.sid,
+                    sc_sampling_site.name AS samplingSite,
+                    
+                    se_signed_by.full_name AS signedByName,
+                    hsrh.signed_at AS signedAt,
+                    se_reported_by.full_name AS reportedByName,
+                    hsrh.reported_at AS reportedAt
+                    
+            FROM hms.service_result_header hsrh
+            LEFT JOIN system.sys_service_group sssg ON sssg.id=hsrh.service_group_id AND sssg.is_deleted = FALSE AND sssg.is_active = TRUE
+            LEFT JOIN system.sys_employee se_signed_by ON se_signed_by.id=hsrh.signed_by AND se_signed_by.is_deleted = FALSE AND se_signed_by.is_active = TRUE
+            LEFT JOIN system.sys_employee se_reported_by ON se_reported_by.id=hsrh.reported_by AND se_reported_by.is_deleted = FALSE AND se_reported_by.is_active = TRUE
+            
+            LEFT JOIN hms.specimen hs ON hs.register_order_id = hsrh.register_order_id AND hs.is_deleted = FALSE AND hs.is_active = TRUE
+            LEFT JOIN system.sys_employee se_collected_by ON se_collected_by.id=hs.collected_by AND se_collected_by.is_deleted = FALSE AND se_collected_by.is_active = TRUE
+            
+            LEFT JOIN hms.register_order hro ON hro.id=hsrh.register_order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE
+            LEFT JOIN system.sys_employee se_user_order ON se_user_order.id=hro.user_order AND se_user_order.is_deleted = FALSE AND se_user_order.is_active = TRUE
+            LEFT JOIN hms.register hr ON hr.id=hro.register_id AND hr.is_deleted = FALSE AND hr.is_active = TRUE
+            LEFT JOIN hms.patient hp ON hp.id=hro.patient_id AND hp.is_deleted = FALSE AND hp.is_active = TRUE
+            LEFT JOIN system.sys_category sc_gender ON sc_gender.id=hp.gender AND sc_gender.is_deleted = FALSE AND sc_gender.is_active = TRUE
+            LEFT JOIN system.sys_category sc_sampling_site ON sc_sampling_site.id=hs.sampling_site AND sc_sampling_site.is_deleted = FALSE AND sc_sampling_site.is_active = TRUE
+            LEFT JOIN system.sys_category sc_service_group_type ON sc_service_group_type.id=sssg.type_id AND sc_service_group_type.is_deleted = FALSE AND sc_service_group_type.is_active = TRUE
+            LEFT JOIN hms.exam_overview heo ON heo.exam_id=hro.exam_id AND heo.is_deleted = FALSE AND heo.is_active = TRUE
+            LEFT JOIN system.sys_site sss ON sss.id=hr.site_id AND sss.is_deleted = FALSE AND sss.is_active = TRUE
+            """
+        return jdbcClient.sql(SQLfindPrintResultHeaderByRegisterId)
+            .param("registerId", registerId)
+            .param("status", ClsServiceResultHeaderStatus.COMPLETE.name)
+            .param("serviceGroupTypeCode", ServiceGroupTypeCode.XN.name)
+            .query(LabResultHeaderProjection::class.java)
+            .list()
+    }
+
     fun findPrintResultHeaderByResultHeaderId(resultHeaderId: UUID): Optional<LabResultHeaderProjection> {
         val SQLfindPrintResultHeaderByResultHeaderId =
             """
@@ -71,9 +134,9 @@ class LabJdbcClient(val jdbcClient: JdbcClient) {
                  AND sc_service_group_type.code = :serviceGroupTypeCode
             """
         return jdbcClient.sql(SQLfindPrintResultHeaderByResultHeaderId)
-            .param("resultHeaderId",resultHeaderId)
+            .param("resultHeaderId", resultHeaderId)
             .param("status", ClsServiceResultHeaderStatus.COMPLETE.name)
-            .param("serviceGroupTypeCode",ServiceGroupTypeCode.XN.name)
+            .param("serviceGroupTypeCode", ServiceGroupTypeCode.XN.name)
             .query(LabResultHeaderProjection::class.java).optional()
     }
 
@@ -86,6 +149,9 @@ class LabJdbcClient(val jdbcClient: JdbcClient) {
                  ss.id AS serviceId,
                  ss.code AS serviceCode,
                  ss.name AS serviceName,
+                 ssg.id AS serviceGroupId,
+                 ssg.code AS serviceGroupCode,
+                 ssg.name AS serviceGroupName,
                  ss.test_parameter AS testParameter,
                  hcstr.parameter_id AS parameterId,
                  ssp.parameter_code AS parameterCode,
@@ -110,6 +176,49 @@ class LabJdbcClient(val jdbcClient: JdbcClient) {
             """
         return jdbcClient.sql(SQLfindAllRoutineServiceTestAllByResultHeaderId).param(resultHeaderId)
             .query(RoutineServiceParameterTestResultProjection::class.java).list()
+    }
+
+    fun findAllRoutineServiceTestResultAllByRegisterId(registerId: UUID, serviceGroupCodes: List<String>): List<RoutineServiceParameterTestResultProjection> {
+        val SQLfindAllRoutineServiceTestAllByRegisterId =
+            """
+                SELECT 
+                 hcstr.id AS testId,
+                 ss.id AS serviceId,
+                 ss.code AS serviceCode,
+                 ss.name AS serviceName,
+                 ssg.id AS serviceGroupId,
+                 ssg.code AS serviceGroupCode,
+                 ssg.name AS serviceGroupName,
+                 ss.test_parameter AS testParameter,
+                 hcstr.parameter_id AS parameterId,
+                 ssp.parameter_code AS parameterCode,
+                 ssp.parameter_name AS parameterName,
+                 ssp.order_num AS orderNum,
+                 hcstr.result_value AS resultValue,
+                 hcstr.unit AS unit,
+                 hcstr.type_data AS typeData,
+                 hcstr.reference_range AS referenceRange,
+                 hcstr.abnormal_flag AS abnormalFlag,
+                 hcstr.status AS status,
+                 hcstr.lab_analyzer_code AS labAnalyzerCode
+                FROM hms.routine_service_test_result hcstr
+                
+                LEFT JOIN system.sys_service ss ON ss.id=hcstr.service_id AND ss.is_deleted = FALSE AND ss.is_active = TRUE 
+                LEFT JOIN system.sys_service_group ssg ON ssg.id=ss.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE
+                LEFT JOIN system.service_parameter ssp ON ssp.id=hcstr.parameter_id AND ssp.is_deleted = FALSE AND ssp.is_active = TRUE
+                
+                LEFT JOIN  hms.service_result_header hcsrh ON hcsrh.id=hcstr.result_header_id AND hcsrh.is_deleted = FALSE AND hcsrh.is_active = TRUE
+                LEFT JOIN hms.specimen hcp ON hcp.register_order_id=hcsrh.register_order_id AND hcp.is_deleted = FALSE AND hcp.is_active = TRUE
+                WHERE hcp.register_id = :registerId 
+                AND hcsrh.status = cast(:status as hms.cls_service_result_header_status)
+                ORDER BY ssg.id,ss.id,ssp.order_num
+            """
+        return jdbcClient.sql(SQLfindAllRoutineServiceTestAllByRegisterId)
+            .param("registerId",registerId)
+            .param("status", ClsServiceResultHeaderStatus.COMPLETE.name)
+            .param("serviceGroupCodes",serviceGroupCodes)
+            .query(RoutineServiceParameterTestResultProjection::class.java)
+            .list()
     }
 
 

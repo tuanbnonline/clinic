@@ -55,7 +55,10 @@ class RoutineServiceTestResultService(
     outpatientClient,
     requestUtils
 ) {
-    fun searchTestResult(searchModel: RoutineTestResultLabSearch, pageable: Pageable): Page<RoutineTestResultSearchResponse> {
+    fun searchTestResult(
+        searchModel: RoutineTestResultLabSearch,
+        pageable: Pageable
+    ): Page<RoutineTestResultSearchResponse> {
         return routineServiceTestResultRepository.searchTestResult(searchModel, pageable)
     }
 
@@ -161,7 +164,7 @@ class RoutineServiceTestResultService(
         resultHeaderId: UUID,
         serviceId: UUID
     ): AbstractServiceTestResult {
-        throw OperationException("method.notSupport","Không hổ trợ")
+        throw OperationException("method.notSupport", "Không hổ trợ")
     }
 
 
@@ -169,9 +172,8 @@ class RoutineServiceTestResultService(
     fun updateTestStatusServiceParameter(
         resultHeaderId: UUID,
         param: RoutineTestParameterRequest,
-    ) {
+    ): List<RoutineServiceParameterTestResultProjection> {
         val serviceResultHeader = getServiceResultHeaderByResultHeaderId(resultHeaderId)
-
 
         val serviceParameterTestResults = param.serviceTestResults.flatMap {
             if (it.serviceParameters == null) listOf(it)
@@ -208,6 +210,7 @@ class RoutineServiceTestResultService(
                 resultValue = serviceTestResultMap[it.id]?.resultValue
                 status = param.status
                 abnormalFlag = serviceRefRangeMap[key]?.abnormalFlag
+                serviceTestResultMap[it.id]?.abnormalFlag = serviceRefRangeMap[key]?.abnormalFlag
             }
         }
 
@@ -228,6 +231,7 @@ class RoutineServiceTestResultService(
             it.status = if (param.status == ServiceResultTestStatus.CONFIRM) SpecimenTestStatus.CONFIRM
             else SpecimenTestStatus.DRAFT
         }
+        return serviceTestResultMap.values.toList()
     }
 
     fun findAllTestServiceParameterByResultHeaderId(resultHeaderId: UUID): List<RoutineTestResultResponse> {
@@ -258,7 +262,8 @@ class RoutineServiceTestResultService(
                         serviceName = null
                     }
                 }
-                testResult.serviceParameters=testResult.serviceParameters?.sortedWith(compareBy(nullsLast()) { it.orderNum })
+                testResult.serviceParameters =
+                    testResult.serviceParameters?.sortedWith(compareBy(nullsLast()) { it.orderNum })
                 testResult
             }
         }
