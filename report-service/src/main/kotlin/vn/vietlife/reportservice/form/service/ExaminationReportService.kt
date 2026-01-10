@@ -14,8 +14,11 @@ import vn.vietlife.core.constant.outpatient.TreatmentPlan
 import vn.vietlife.reportservice.constant.ReportType
 import vn.vietlife.reportservice.form.payload.RegisterOrderPrintRequest
 import vn.vietlife.reportservice.form.repository.ExaminationReportRepository
+import vn.vietlife.reportservice.printcount.enums.PrintTable
+import vn.vietlife.reportservice.printcount.service.PrintCountService
 import vn.vietlife.reportservice.utils.CodeGenerator
 import vn.vietlife.reportservice.utils.ReportUtils
+import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.jpa.JpaUtils
 import vn.vietlife.utils.mapper.toMapParams
 import java.io.ByteArrayOutputStream
@@ -33,6 +36,8 @@ class ExaminationReportService(
     private val jpaUtils: JpaUtils,
     @param:Value("\${barcode.report.url}")
     private val barcodeReportUrl: String,
+    private val printCountService: PrintCountService,
+    private val requestUtils: RequestUtils,
 ) {
     //Đơn thuốc
     fun examPrescription(prescriptionCode: String): ByteArray {
@@ -170,6 +175,13 @@ class ExaminationReportService(
             specialistExaminationResult.treatmentPlan?.let {
                 TreatmentPlan.getLabel(it).toString()
             } ?: ""
+
+        examinationResultParams["PRINT_COUNT"] = getPrintCount(
+            PrintTable.SPECIALIST_EXAMINATION_RESULT.tableName,
+            "hms",
+            "exam",
+            examinationResultParams["EXAM_ID"]
+        )
 
         CodeGenerator.generateQrAndBarcode(examinationResultParams, barcodeReportUrl)
 
@@ -597,6 +609,19 @@ class ExaminationReportService(
 
     private fun getEmployee(): MutableMap<String, Any?> {
         return categoryReportService.findEmployeeById()
+    }
+
+    private fun getPrintCount(printTableName: String,
+                              schemaName: String,
+                              tableName: String,
+                              tableId: Any?): Int {
+       return printCountService.increasePrintCount(
+          printTableName,
+          schemaName,
+          tableName,
+          tableId,
+          requestUtils.getUserId()
+       )
     }
 
 
