@@ -20,7 +20,7 @@ spring:
     init:
       mode: always
   config:
-    import: classpath:logging.properties
+    import: classpath:logging.properties,classpath:kafka.yml
 
 springdoc:
   api-docs:
