@@ -275,6 +275,7 @@ interface OtherTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
                         OR hcsrh.status = ANY(CAST(:#{#searchModel.resultHeaderStatuses} AS hms.cls_service_result_header_status[]))
                     )
             AND hro.is_out_service = :isOutService
+            AND hcsrh.is_sent_out = :isOutService
             AND hcsrh.is_deleted = FALSE AND hcsrh.is_active = TRUE
         ORDER BY hs.collected_at DESC
     """, nativeQuery = true

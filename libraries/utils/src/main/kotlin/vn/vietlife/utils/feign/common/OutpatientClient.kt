@@ -15,6 +15,7 @@ import vn.vietlife.utils.feign.dto.request.outpatient.RegisterPoliciesRequestDTO
 import vn.vietlife.utils.feign.dto.response.*
 import vn.vietlife.utils.feign.dto.response.feign.RegisterPolicyFeignResponse
 import vn.vietlife.utils.feign.dto.response.feign.RegisterServiceFeignResponse
+import vn.vietlife.utils.feign.dto.response.register.RegisterOrderFeignResponse
 import vn.vietlife.utils.payload.FeignResponse
 import java.time.LocalDateTime
 import java.util.*
@@ -117,5 +118,8 @@ interface OutpatientClient {
 
     @GetMapping("/api/v1/register-policies/appointment/{appointmentId}")
     fun getAllByAppointmentId(@PathVariable appointmentId: UUID?): FeignResponse<List<RegisterPolicyFeignResponse>>
+
+    @PostMapping("/api/v1/register-order/split")
+    fun splitRegisterOrder(registerServiceIds: List<UUID>?): FeignResponse<RegisterOrderFeignResponse>
 
 }

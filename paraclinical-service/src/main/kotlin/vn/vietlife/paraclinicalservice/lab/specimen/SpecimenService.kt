@@ -39,7 +39,7 @@ class SpecimenService(
         //suffix: 240606-00123-1,240606-00123-2 ->[1,2]
         val specimen = findBySid(sid)
         val max = specimen.barcode!!.map {
-            it.split(DELIMITER).getOrNull(1)?.toIntOrNull() ?: 0
+            it.split(DELIMITER).getOrNull(2)?.toIntOrNull() ?: 0
         }.maxOf { it }
         return "${sid}${DELIMITER}${max + 1}"
     }

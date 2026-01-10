@@ -23,10 +23,9 @@ class OutServiceSearch(
     var deptOrders: List<UUID>? = listOf(), //noi chi dinh
 )
 
-
 interface OutServiceSearchResponse {
     var resultHeaderId: UUID?
-    var resultHeaderCode:String?
+    var resultHeaderCode: String?
     var resultHeaderStatus: ClsServiceResultHeaderStatus?
     var pid: String?
     var sid: String?
@@ -40,7 +39,7 @@ interface OutServiceSearchResponse {
     var deptOrderName: String?
 
     var sentBy: UUID? //Nguoi GUi
-    var sentByName:String?
+    var sentByName: String?
 
     var sentOutFrom: UUID?//Noi GUi
     var sentOutFromName: String//Noi GUi
@@ -89,7 +88,7 @@ open class SentOutServiceRequest(
 )
 
 //Nhan KQ
-open class ReportedOutServiceRequest{
+open class ReportedOutServiceRequest {
     var reportedBy: UUID? = null //Nguoi nhan kq
     var receivedIn: UUID? = null//Nguoi Nhan KQ
     var signedBy: UUID? = null
@@ -97,9 +96,18 @@ open class ReportedOutServiceRequest{
 }
 
 //Nhan KQ
-open class SignedOutServiceRequest{
+open class SignedOutServiceRequest {
     var attachmentIds: Set<UUID> = setOf() // Sử dụng khi đã nhận KQ. Sau đó xóa file thay file mới. và trả KQ
     var signedBy: UUID? = null
     var note: String? = null
 }
 
+class SplitRegisterService {
+    var registerServiceId: UUID? = null
+    var registerOrderId: UUID? = null
+    var separatePrint: Boolean? = null
+}
+
+class SplitSendOutServiceRequest : SentOutServiceRequest() {
+    var splitRegisterServices: List<SplitRegisterService>? = listOf()
+}

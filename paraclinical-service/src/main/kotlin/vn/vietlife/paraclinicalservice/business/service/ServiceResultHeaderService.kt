@@ -113,6 +113,15 @@ class LabServiceResultHeaderService(
         }
     }
 
+    fun findByRegisterOrderIdAndRegisterServiceId(registerOrderId: UUID, registerServiceId: UUID): ServiceResultHeader {
+        return serviceResultHeaderRepository.findByRegisterOrderIdAndRegisterServiceId(
+            registerOrderId,
+            registerServiceId
+        ).orElseThrow {
+            NotFoundException("ClsServiceResultHeader.notFound", "ClsServiceResultHeader.notFound")
+        }
+    }
+
     fun saveAllLab(entities: List<ServiceResultHeader>): List<ServiceResultHeader> {
         return serviceResultHeaderRepository.saveAll(entities)
     }

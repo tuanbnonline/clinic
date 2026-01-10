@@ -7,7 +7,7 @@ import java.util.*
 
 class RoutineTestResultLabSearch(
 
-): AbstractLabSearch()
+) : AbstractLabSearch()
 
 interface RoutineTestResultSearchResponse {
     var resultHeaderId: UUID?
@@ -20,6 +20,7 @@ interface RoutineTestResultSearchResponse {
     var serviceGroupCode: String?
     var serviceGroupName: String?
     var registerOrderNumber: String?
-    var registerCode:String?
+    var registerCode: String?
+    var registerId: UUID?
     var collectedAt: LocalDateTime?
 }

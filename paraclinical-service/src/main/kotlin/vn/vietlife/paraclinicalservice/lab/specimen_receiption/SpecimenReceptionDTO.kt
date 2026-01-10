@@ -10,7 +10,11 @@ interface PrescribedServiceReceptionResponse {
     val serviceId: UUID?
     val serviceCode: String?
     val serviceName: String?
+    val serviceGroupCode: String?
     val registerOrderNumber: String?
+    val registerOrderId: String?
+    val registerServiceId: String?
+    val separatePrint: Boolean?
 }
 
 class SpecimenReceptionRequest {
@@ -30,7 +34,7 @@ class SpecimenReceptionResponse {
     var phoneNumber: String? = null
     var fullAddress: String? = null
     var diagnosis: String? = null
-
+    var serviceGroupCode: String? = null
     var deptBy: String? = null
     var deptName: String? = null
 
