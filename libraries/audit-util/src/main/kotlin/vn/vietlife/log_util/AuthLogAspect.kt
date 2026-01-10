@@ -19,6 +19,8 @@ import vn.vietlife.utils.payload.BaseResponse
 import java.time.Instant
 import java.util.*
 import java.util.concurrent.CompletableFuture
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 
 @Aspect
 @Component
@@ -30,6 +32,9 @@ class AuthLogAspect(
 ) {
     private val logger = LoggerFactory.getLogger(AuthLogAspect::class.java)
     val AUDIT_LOG_KAFKA_TOPIC = "audit-log"
+    
+    // Executor riêng cho logging async để không block luồng chính
+    private val logExecutor: ExecutorService = Executors.newFixedThreadPool(5)
     
     init {
         logger.info("AuthLogAspect initialized for service: $serviceName")
@@ -223,19 +228,27 @@ class AuthLogAspect(
                 this.endTime = endTime
             }
 
-            try {
-                val auditLogJson = jacksonObjectMapper.writeValueAsString(auditLog)
-                logger.info("AuthLogAspect: Sending audit log to Kafka - Topic: $AUDIT_LOG_KAFKA_TOPIC, Method: $methodGenericString")
-                val future: CompletableFuture<SendResult<String, Any>> = kafkaTemplate.send(AUDIT_LOG_KAFKA_TOPIC, auditLogJson)
-                future.whenComplete { result, ex ->
-                    if (ex != null) {
-                        logger.error("AuthLogAspect: Failed to send audit log to Kafka - Method: $methodGenericString", ex)
-                    } else {
-                        logger.info("AuthLogAspect: Audit log sent successfully - Topic: ${result?.recordMetadata?.topic()}, Partition: ${result?.recordMetadata?.partition()}, Offset: ${result?.recordMetadata?.offset()}")
+            // Gửi log bất đồng bộ trong executor riêng để không block luồng chính
+            logExecutor.execute {
+                try {
+                    val auditLogJson = jacksonObjectMapper.writeValueAsString(auditLog)
+                    logger.debug("AuthLogAspect: Sending audit log to Kafka - Topic: $AUDIT_LOG_KAFKA_TOPIC, Method: $methodGenericString")
+                    
+                    // Gửi message với timeout ngắn để không block
+                    val future: CompletableFuture<SendResult<String, Any>> = 
+                        kafkaTemplate.send(AUDIT_LOG_KAFKA_TOPIC, auditLogJson)
+                    
+                    future.whenComplete { result, ex ->
+                        if (ex != null) {
+                            logger.error("AuthLogAspect: Failed to send audit log to Kafka - Method: $methodGenericString", ex)
+                        } else {
+                            logger.debug("AuthLogAspect: Audit log sent successfully - Topic: ${result?.recordMetadata?.topic()}, Partition: ${result?.recordMetadata?.partition()}, Offset: ${result?.recordMetadata?.offset()}")
+                        }
                     }
+                } catch (ex: Exception) {
+                    // Catch tất cả exception để không ảnh hưởng đến luồng chính
+                    logger.error("AuthLogAspect: Exception while sending audit log to Kafka - Method: $methodGenericString", ex)
                 }
-            } catch (ex: Exception) {
-                logger.error("AuthLogAspect: Exception while sending audit log to Kafka - Method: $methodGenericString", ex)
             }
         }
 

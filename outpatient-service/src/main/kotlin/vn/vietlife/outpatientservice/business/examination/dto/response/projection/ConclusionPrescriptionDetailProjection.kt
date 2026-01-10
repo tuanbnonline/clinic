@@ -23,6 +23,9 @@ interface ConclusionPrescriptionDetailProjection {
     var guideUseText: String?
     var note: String?
 
+    var pharmaClass: UUID?
+    var pharmaClassName: String?
+
     var batchNumber: String?
     var expireDate: Date?
     var docRef: UUID?
