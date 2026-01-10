@@ -20,7 +20,7 @@ import java.math.BigDecimal
 import java.time.LocalDateTime
 import java.util.*
 
-@ResourceDef(code = "REGISTER_SERVICE", name = "Hồ sơ khám bệnh")
+@ResourceDef(code = "REGISTER_SERVICE", name = "Dịch vụ chỉ định")
 @Entity
 @Table(schema = "hms", name = "register_service")
 @ErrorCode("HRS")

@@ -6,12 +6,14 @@ import vn.vietlife.core.config.enum.StockForecastingTotalStatusEnumType
 import vn.vietlife.core.config.enum.StockForecastingTotalTypeEnumType
 import vn.vietlife.core.constant.pharma.StockForecastingTotalStatus
 import vn.vietlife.core.constant.pharma.StockForecastingTotalType
+import vn.vietlife.utils.abac.ResourceDef
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.exception.ErrorCode
 import java.time.LocalDate
 import java.time.LocalTime
 import java.util.*
 
+@ResourceDef(code = "STOCK_FORECAST_TOTAL", name = "Phiếu tổng hợp dự trù")
 @Entity
 @Table(schema = "hms", name = "stock_forecasting_total")
 @ErrorCode("SFT")

@@ -6,7 +6,7 @@ import jakarta.persistence.Table
 import vn.vietlife.utils.abac.ResourceDef
 import java.util.*
 
-@ResourceDef(code = "GUIDELINE", name = "Hướng dẫn")
+@ResourceDef(code = "GUIDELINE", name = "Danh mục Guideline")
 @Entity
 @Table(schema = "system", name = "sys_guideline")
 data class Guideline(
