@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.customerservice.business.appointment.dto.request.AppointmentRequestDTO
+import vn.vietlife.customerservice.business.appointment.dto.request.CountAppointmentDTO
 import vn.vietlife.customerservice.business.appointment.dto.request.SearchAppointmentRequestDTO
 import vn.vietlife.customerservice.business.appointment.service.AppointmentService
 import vn.vietlife.customerservice.constant.ENDPOINT_PREFIX
@@ -59,12 +60,17 @@ class AppointmentController(
     fun getAppointmentByPatientId(@RequestParam patientId: UUID, pageable: Pageable) =
         BaseResponse(appointmentService.getAllAppointmentByPatientId(patientId, pageable))
 
-    @GetMapping("/import/template")
+    @GetMapping("/export/template")
     fun downloadImportTemplate(
         searchModel: SearchAppointmentRequestDTO,
         response: HttpServletResponse
     ) {
         appointmentService.downloadImportTemplate(searchModel, response)
     }
+
+    @GetMapping("/count-by-time-appointment")
+    fun countAppointmentCheckingTimeAppointment(
+        request: CountAppointmentDTO
+    ) = BaseResponse(data = appointmentService.countAppointmentCheckingTimeAppointment(request))
 
 }

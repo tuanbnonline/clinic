@@ -1,5 +1,9 @@
 package vn.vietlife.log_util
 
+// Disabled: replaced by ActionLogAspect and AuthLogAspect
+// This class is kept for reference but is no longer active
+
+/*
 import com.fasterxml.jackson.databind.ObjectMapper
 import org.aspectj.lang.ProceedingJoinPoint
 import org.aspectj.lang.annotation.Around
@@ -7,6 +11,7 @@ import org.aspectj.lang.annotation.Aspect
 import org.aspectj.lang.reflect.MethodSignature
 import org.redisson.api.RSet
 import org.redisson.api.RedissonClient
+import org.slf4j.LoggerFactory
 import org.slf4j.MDC
 import org.springframework.aop.support.AopUtils
 import org.springframework.beans.factory.annotation.Value
@@ -25,6 +30,7 @@ class AuditLogAspect(
     private val jacksonObjectMapper: ObjectMapper,
     @param:Value("\${spring.application.name}") val serviceName: String
 ) {
+    private val logger = LoggerFactory.getLogger(AuditLogAspect::class.java)
     val AUDIT_LOG_KAFKA_TOPIC = "audit-log"
 
     @Around(
@@ -57,9 +63,19 @@ class AuditLogAspect(
 
         val traceSet: RSet<String> =
             redissonClient.getSet(LOG_ACTION_CONFIG_SERVICE_NAME_KEY_FORMAT.format(serviceName))
+        
+        val containsTier = traceSet.contains(mvcTierMd5Hash)
+        val containsMethod = traceSet.contains(methodMd5Hash)
+        
+        logger.debug("AuditLog check - Service: $serviceName, Resource: $resource, TierHash: $mvcTierMd5Hash, MethodHash: $methodMd5Hash, ContainsTier: $containsTier, ContainsMethod: $containsMethod")
+        
         //Nếu ko là tier và method cần trace thì bỏ qua
-        if (!traceSet.contains(mvcTierMd5Hash) && !traceSet.contains(methodMd5Hash))
+        if (!containsTier && !containsMethod) {
+            logger.debug("Skipping audit log - method/controller not in trace set")
             return joinPoint.proceed()
+        }
+        
+        logger.debug("Audit logging enabled for method: $methodGenericString")
         val startTime = System.currentTimeMillis()
         var response: Any? = null
         var errorMessage: String? = null
@@ -92,3 +108,4 @@ class AuditLogAspect(
 
     }
 }
+*/

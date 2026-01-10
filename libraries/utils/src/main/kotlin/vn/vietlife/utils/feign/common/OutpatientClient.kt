@@ -11,7 +11,9 @@ import vn.vietlife.utils.feign.config.FeignConfig
 import vn.vietlife.utils.feign.config.MultipartFeignConfig
 import vn.vietlife.utils.feign.dto.request.CreatePatientDTO
 import vn.vietlife.utils.feign.dto.request.outpatient.ExamPrescriptionFeignRequest
+import vn.vietlife.utils.feign.dto.request.outpatient.RegisterPoliciesRequestDTO
 import vn.vietlife.utils.feign.dto.response.*
+import vn.vietlife.utils.feign.dto.response.feign.RegisterPolicyFeignResponse
 import vn.vietlife.utils.feign.dto.response.feign.RegisterServiceFeignResponse
 import vn.vietlife.utils.payload.FeignResponse
 import java.time.LocalDateTime
@@ -106,4 +108,14 @@ interface OutpatientClient {
     fun updateRegisterOrderSendOut(
         @PathVariable registerOrderId: UUID,
     ): FeignResponse<Void>
+
+    @PostMapping("/api/v1/register-policies/appointment/{appointmentId}")
+    fun createRegisterPolicies(
+        @RequestBody request: RegisterPoliciesRequestDTO,
+        @PathVariable appointmentId: UUID?
+    ): ResponseEntity<Void>
+
+    @GetMapping("/api/v1/register-policies/appointment/{appointmentId}")
+    fun getAllByAppointmentId(@PathVariable appointmentId: UUID?): FeignResponse<List<RegisterPolicyFeignResponse>>
+
 }

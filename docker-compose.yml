@@ -35,6 +35,7 @@ services:
       - "8900:8900"
     depends_on:
       - eureka-server
+      - kafka
     environment:
       - eureka.client.serviceUrl.defaultZone=http://eureka-server:8761/eureka/
       - eureka.instance.hostname=auth-service
@@ -42,6 +43,7 @@ services:
       - DATABASE_USERNAME=${DATABASE_USERNAME}
       - DATABASE_PASSWORD=${DATABASE_PASSWORD}
       - REDIS_URL=${REDIS_URL}
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
     networks:
       - microservice-net
     restart: always
@@ -77,6 +79,7 @@ services:
     depends_on:
       - eureka-server
       - gateway
+      - kafka
     environment:
       - eureka.client.serviceUrl.defaultZone=http://eureka-server:8761/eureka/
       - eureka.instance.hostname=outpatient-service
@@ -85,6 +88,7 @@ services:
       - DATABASE_PASSWORD=${DATABASE_PASSWORD}
       - minio.endpoint= http://minio:9000
       - REDIS_URL=${REDIS_URL}
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
     networks:
       - microservice-net
     restart: always
@@ -235,6 +239,25 @@ services:
       - microservice-net
     restart: always
 
+  log-service:
+    build:
+      context: .
+      dockerfile: log-service/Dockerfile
+    container_name: log-service
+    ports:
+      - "8600:8600"
+    environment:
+      - eureka.client.serviceUrl.defaultZone=http://eureka-server:8761/eureka/
+      - eureka.instance.hostname=log-service
+      - DATABASE_URL=${DATABASE_URL}
+      - DATABASE_USERNAME=${DATABASE_USERNAME}
+      - DATABASE_PASSWORD=${DATABASE_PASSWORD}
+      - REDIS_URL=${REDIS_URL}
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+    networks:
+      - microservice-net
+    restart: always
+
   report-service:
     build:
       context: .
@@ -311,6 +334,8 @@ services:
     volumes:
       - zookeeper-data:/var/lib/zookeeper/data
       - zookeeper-log:/var/lib/zookeeper/log
+    networks:
+      - microservice-net
     restart: always
 
   kafka:
@@ -321,15 +346,20 @@ services:
     environment:
       KAFKA_BROKER_ID: 1
       KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
-      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      # Multiple listeners: INTERNAL cho Docker network, EXTERNAL cho máy local
+      KAFKA_LISTENERS: INTERNAL://0.0.0.0:9092,EXTERNAL://0.0.0.0:9093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:9092,EXTERNAL://172.16.0.89:9299
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
     ports:
-      - "9299:9092"
+      - "9299:9093"  # Map port 9299 (host) -> 9093 (container) cho EXTERNAL listener
     volumes:
       - kafka-data:/var/lib/kafka/data
+    networks:
+      - microservice-net
     restart: always
 
 networks:

@@ -4,10 +4,13 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 import org.modelmapper.ModelMapper
 import org.slf4j.LoggerFactory
+import org.springframework.data.domain.Pageable
+import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.outpatient.RegisterTypePolicy
 import vn.vietlife.outpatientservice.business.register.constants.TypePolicy
+import vn.vietlife.outpatientservice.business.register.dto.request.RegisterPoliciesInformation
 import vn.vietlife.outpatientservice.business.register.dto.request.SearchRegisterPoliciesRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.registerpolicy.RegisterPolicyModel
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterPoliciesRegisterResponse
@@ -130,7 +133,7 @@ class RegisterPolicyService(
         return repository.findAllByRegisterIdAndTypePolicy(patientId, registerId, typePolicy?.name, siteId)
     }
 
-    private fun cancelFeeDiscount(registerId: UUID, entities: List<RegisterPolicyEntity>) {
+    private fun cancelFeeDiscount(registerId: UUID?, entities: List<RegisterPolicyEntity>) {
         //Xoa nhung refId ma khong duoc gui len => huy nhung mien giam co discountRef do di
         try {
             paymentClient.deleteByDiscountRefIdNotAndRegisterId(
@@ -144,6 +147,94 @@ class RegisterPolicyService(
         //Xoa thong tin lich su su dung
 
 
+    }
+
+    fun saveRegisterPolicy(registerPoliciesInformation: RegisterPoliciesInformation, appointmentId: UUID) {
+        val combos = registerPoliciesInformation.combos.map {
+            val combo =
+                customerClient.searchServiceCustomerCombo(serviceCustomerComboId = it.comboId, Pageable.ofSize(1))
+                    .run {
+                        if (this.status == HttpStatus.OK.value()) {
+                            this.data.content.first()
+                        } else null
+                    }
+            RegisterPolicyEntity(
+                refId = it.comboId,
+                typePolicy = RegisterTypePolicy.SERVICE_COMBO,
+                refValue = combo?.comboName,
+                appointmentId = appointmentId,
+            )
+        }
+        val voucher = registerPoliciesInformation.vouchers.map {
+            val voucher = customerClient.searchVoucherSerial(voucherSerialId = it.voucherId, Pageable.ofSize(1)).run {
+                if (this.status == HttpStatus.OK.value()) {
+                    this.data.content.firstOrNull()
+                } else null
+            }
+            RegisterPolicyEntity(
+                refId = it.voucherId,
+                typePolicy = RegisterTypePolicy.VOUCHER,
+                refValue = voucher?.serial,
+                appointmentId = appointmentId,
+            )
+        }
+        val membershipCard = registerPoliciesInformation.memberCards.map {
+            val card =
+                customerClient.searchMembershipSerial(membershipSerialId = it.memberCardId, Pageable.ofSize(1)).run {
+                    if (this.status == HttpStatus.OK.value()) {
+                        this.data.content.firstOrNull()
+                    } else null
+                }
+            RegisterPolicyEntity(
+                refId = it.memberCardId,
+                typePolicy = RegisterTypePolicy.MEMBERSHIP_CARD,
+                refValue = card?.serial,
+                appointmentId = appointmentId,
+            )
+        }
+        val promotionProgram = registerPoliciesInformation.promotions.map {
+            val program = customerClient.searchPromotionPrograms(programId = it.promotionId, Pageable.ofSize(1)).run {
+                if (this.status == HttpStatus.OK.value()) {
+                    this.data.content.firstOrNull()
+                } else null
+            }
+            RegisterPolicyEntity(
+                refId = it.promotionId,
+                typePolicy = RegisterTypePolicy.PROMOTION_PROGRAM,
+                refValue = program?.name,
+                appointmentId = appointmentId,
+            )
+        }
+        val pricePolicies = registerPoliciesInformation.pricePolicies.map {
+            val pricePolicy =
+                customerClient.searchPricePolicy(pricePolicyId = it.pricePolicyId, Pageable.ofSize(1)).run {
+                    if (this.status == HttpStatus.OK.value()) {
+                        this.data.content.firstOrNull()
+                    } else null
+                }
+            RegisterPolicyEntity(
+                refId = it.pricePolicyId,
+                typePolicy = RegisterTypePolicy.PRICE_POLICY,
+                refValue = pricePolicy?.name,
+                appointmentId = appointmentId,
+            )
+        }
+        if(combos.isEmpty() && voucher.isEmpty()
+            && membershipCard.isEmpty() && promotionProgram.isEmpty()
+            && pricePolicies.isEmpty()) {
+            return
+        }
+        saveAll(combos + voucher + membershipCard + promotionProgram + pricePolicies, appointmentId)
+    }
+
+    fun saveAll(entities: List<RegisterPolicyEntity>, appointmentId: UUID): List<RegisterPolicyEntity> {
+        cancelFeeDiscount(null, entities)
+        repository.deleteAllByAppointmentId(appointmentId)
+        return repository.saveAll(entities)
+    }
+
+    fun getAllByAppointmentId(appointmentId: UUID): MutableList<RegisterPolicyProjection> {
+        return repository.findAllByAppointmentId(appointmentId)
     }
 
 }

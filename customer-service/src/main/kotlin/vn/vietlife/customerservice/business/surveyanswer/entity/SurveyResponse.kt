@@ -9,7 +9,7 @@ import vn.vietlife.utils.exception.ErrorCode
 import java.time.LocalDateTime
 import java.util.*
 
-@ResourceDef(code = "SURVEY_RESPONSE", name = "Phản hồi khảo sát")
+@ResourceDef(code = "SURVEY_RESPONSE", name = "Kết quả khảo sát")
 @Entity
 @Table(schema = "hms", name = "survey_response")
 @ErrorCode("SSR")

@@ -108,4 +108,15 @@ interface CategoryRepository : ICategoryHasCodeRepository<Category> {
     fun findByNameIn(
         @Param("names") names: List<String>?
     ): List<String>
+
+    @Query(
+        """
+        SELECT new vn.vietlife.adminservice.business.category.dto.BaseCategory(c) FROM Category c
+            LEFT JOIN GroupCategory gc on c.groupId = gc.id and gc.isDeleted = false and c.isActive = true
+        WHERE c.isDeleted = false AND c.isActive = true AND gc.code = :groupCode
+        AND c.parentId = :parentId
+        ORDER BY c.orderNum ASC
+    """
+    )
+    fun findByNameAndParentId(groupCode: String, parentId: UUID): List<BaseCategory>
 }

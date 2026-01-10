@@ -63,11 +63,17 @@ class LabJdbcClient(val jdbcClient: JdbcClient) {
             LEFT JOIN hms.patient hp ON hp.id=hro.patient_id AND hp.is_deleted = FALSE AND hp.is_active = TRUE
             LEFT JOIN system.sys_category sc_gender ON sc_gender.id=hp.gender AND sc_gender.is_deleted = FALSE AND sc_gender.is_active = TRUE
             LEFT JOIN system.sys_category sc_sampling_site ON sc_sampling_site.id=hs.sampling_site AND sc_sampling_site.is_deleted = FALSE AND sc_sampling_site.is_active = TRUE
+            LEFT JOIN system.sys_category sc_service_group_type ON sc_service_group_type.id=sssg.type_id AND sc_service_group_type.is_deleted = FALSE AND sc_service_group_type.is_active = TRUE
             LEFT JOIN hms.exam_overview heo ON heo.exam_id=hro.exam_id AND heo.is_deleted = FALSE AND heo.is_active = TRUE
             LEFT JOIN system.sys_site sss ON sss.id=hr.site_id AND sss.is_deleted = FALSE AND sss.is_active = TRUE
-            WHERE hsrh.id = ? AND hsrh.is_deleted = FALSE AND hsrh.is_active = TRUE
+            WHERE hsrh.id = :resultHeaderId AND hsrh.is_deleted = FALSE AND hsrh.is_active = TRUE
+                AND hsrh.status = cast(:status as hms.cls_service_result_header_status)
+                 AND sc_service_group_type.code = :serviceGroupTypeCode
             """
-        return jdbcClient.sql(SQLfindPrintResultHeaderByResultHeaderId).param(resultHeaderId)
+        return jdbcClient.sql(SQLfindPrintResultHeaderByResultHeaderId)
+            .param("resultHeaderId",resultHeaderId)
+            .param("status", ClsServiceResultHeaderStatus.COMPLETE.name)
+            .param("serviceGroupTypeCode",ServiceGroupTypeCode.XN.name)
             .query(LabResultHeaderProjection::class.java).optional()
     }
 

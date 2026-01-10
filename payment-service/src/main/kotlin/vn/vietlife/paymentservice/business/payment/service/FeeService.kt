@@ -34,7 +34,7 @@ import vn.vietlife.utils.feign.common.AdminClient
 import vn.vietlife.utils.feign.common.CustomerClient
 import vn.vietlife.utils.feign.common.OutpatientClient
 import vn.vietlife.utils.feign.dto.request.ComboServiceCustomerUpdateUsageCountFeign
-import vn.vietlife.utils.feign.dto.request.payment.InvoiceLogPublishResponse
+import vn.vietlife.utils.feign.dto.request.payment.*
 import vn.vietlife.utils.feign.dto.response.customer.VoucherSerialEntityFeignResponse
 import vn.vietlife.utils.feign.dto.response.customer.VoucherSerialFeignResponse
 import vn.vietlife.utils.feign.dto.response.feign.RegisterServiceFeignResponse
@@ -354,11 +354,14 @@ class FeeService(
             handleFeeMethod(request, fee)
             handleInsurance(request, fee)
 
-            val invoiceHeader = createInvoice(
-                request.feeModel,
-                request.lstServiceModel,
-                fee
-            )
+            var invoiceHeader : InvoiceHeader? = null
+            if (request.feeModel?.isIssueInvoice == true) {
+                invoiceHeader = createInvoice(
+                    request.feeModel,
+                    request.lstServiceModel,
+                    fee
+                )
+            }
 
             handleDiscountFlow(request, fee, invoiceHeader)
 
@@ -691,21 +694,21 @@ class FeeService(
 
             // Tạo invoice fee
             val invoiceFee =
-                invoiceFeeService.createInvoiceFeeWhenPayment(hmsFee.id, invoiceHeader.id)
+                invoiceFeeService.createInvoiceFeeWhenPayment(hmsFee.id, invoiceHeader?.id)
 
             // Tạo invoice detail nếu có service
             val invoiceDetails = lstServiceModel
                 ?.takeIf { it.isNotEmpty() }
                 ?.let {
-                    invoiceDetailService.createAllWhenPayment(it, invoiceHeader.id)
+                    invoiceDetailService.createAllWhenPayment(it, invoiceHeader?.id)
                 }
                 ?: emptyList()
 
             // Gọi service tạo hóa đơn
             val invoiceRequest =
-                InvoiceRequest(invoiceHeader, listOf(invoiceFee), invoiceDetails)
+                invoiceHeader?.let { InvoiceRequest(it, listOf(invoiceFee), invoiceDetails) }
 
-            feeInvoiceClient.createInvoice(invoiceRequest)
+            feeInvoiceClient.createInvoice(invoiceRequest!!)
 
             //phát hành hóa đơn
 //                try {
@@ -932,15 +935,15 @@ class FeeService(
                     ?.takeIf { it.isIssueInvoice }
                     ?.let { fee ->
                         val invoiceHeader = invoiceHeaderService.createInvoiceHeaderWhenPayment(fee)
-                        val invoiceFee = invoiceFeeService.createInvoiceFeeWhenPayment(hmsFee.id, invoiceHeader.id)
+                        val invoiceFee = invoiceFeeService.createInvoiceFeeWhenPayment(hmsFee.id, invoiceHeader?.id)
                         request.lstServiceModel
                             ?.takeIf { it.isNotEmpty() }
                             ?.let { services ->
                                 val lstInvoiceDetail =
-                                    invoiceDetailService.createAllWhenPayment(services, invoiceHeader.id)
+                                    invoiceDetailService.createAllWhenPayment(services, invoiceHeader?.id)
 
                                 val invoiceRequest =
-                                    InvoiceRequest(invoiceHeader, listOf(invoiceFee), lstInvoiceDetail)
+                                    InvoiceRequest(invoiceHeader!!, listOf(invoiceFee), lstInvoiceDetail)
                                 feeInvoiceClient.createInvoice(invoiceRequest)
                             }
                         // phát hành hóa đơn

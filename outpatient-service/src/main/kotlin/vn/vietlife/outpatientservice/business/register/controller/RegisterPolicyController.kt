@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.core.constant.outpatient.RegisterTypePolicy
+import vn.vietlife.outpatientservice.business.register.dto.request.RegisterPoliciesInformation
 import vn.vietlife.outpatientservice.business.register.dto.request.SearchRegisterPoliciesRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.registerpolicy.RegisterPolicyModel
 import vn.vietlife.outpatientservice.business.register.service.RegisterPolicyService
@@ -43,4 +44,11 @@ class RegisterPolicyController(
             typePolicy
         )
     )
+
+    @PostMapping("/appointment/{appointmentId}")
+    fun createRegisterPolicies(@RequestBody request: RegisterPoliciesInformation, @PathVariable appointmentId: UUID)
+        = BaseResponse(registerPolicyService.saveRegisterPolicy(request, appointmentId))
+
+    @GetMapping("/appointment/{appointmentId}")
+    fun getAllByAppointmentId(@PathVariable appointmentId: UUID) = BaseResponse(registerPolicyService.getAllByAppointmentId(appointmentId))
 }

@@ -332,7 +332,23 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
          4 as numberOfOutPatient,
          2  as numberOfInPatient,
          9  as totalPrescription,
-         10  as totalRetailPres
+         10  as totalRetailPres,
+         register.register_date as lastVisitDate,
+         CASE
+          WHEN register.register_date IS NULL THEN NULL
+          ELSE current_date - register.register_date::date
+         END AS daysSinceLastVisit
+         from hms.patient patient
+            LEFT JOIN LATERAL (
+                select register.register_date
+                from hms.register register
+                where register.patient_id = patient.id
+                  and register.is_deleted = false
+                  and register.is_active = true
+                order by register.register_date desc
+                limit 1
+             ) register on true
+         where patient.id = :patientId
     """, nativeQuery = true
     )
     fun getSummaryByPatientId(patientId: UUID): SummaryPatientProjection

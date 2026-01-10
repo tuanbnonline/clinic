@@ -62,6 +62,8 @@ enum class Action {
     RELEASE,
     /** Hủy bỏ xác nhận */
     CANCEL_CONFIRMATION,
+    /** Mở lại */
+    RE_OPEN,
     
     // ========== BUSINESS OPERATIONS ==========
     /** Xuất thuốc (pharma-specific) */

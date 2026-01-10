@@ -1,5 +1,6 @@
 package vn.vietlife.utils.abac
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean
 import org.springframework.stereotype.Component
 import vn.vietlife.core.config.Action
 import vn.vietlife.core.constant.admin.ResourcePolicyEffect
@@ -11,6 +12,7 @@ import kotlin.reflect.KClass
 import kotlin.reflect.KProperty1
 
 @Component
+@ConditionalOnBean(AbacClient::class)
 class AbacGuard(
     private val abacClient: AbacClient,
     private val subjectExtractor: SubjectExtractor,
