@@ -26,6 +26,13 @@ interface ConclusionPrescriptionDetailProjection {
     var pharmaClass: UUID?
     var pharmaClassName: String?
 
+    var morningDosageFrequencyId: UUID?
+    var morningQtyPerDosage: Int?
+    var noonDosageFrequencyId: UUID?
+    var noonQtyPerDosage: Int?
+    var eveningDosageFrequencyId: UUID?
+    var eveningQtyPerDosage: Int?
+
     var batchNumber: String?
     var expireDate: Date?
     var docRef: UUID?

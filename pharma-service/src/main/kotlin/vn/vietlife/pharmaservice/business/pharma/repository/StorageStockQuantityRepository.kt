@@ -344,6 +344,8 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, U
                  SELECT p.id AS pharmaId,
                         p.code AS pharmaCode,
                         p.name AS pharmaName,
+                        p.pharma_class AS pharmaClass,
+                        pc.name AS pharmaClassName,
                         p.route_id AS routeId,
                         p.unit_use_id AS unitUseId,
                         p.active_pharma_ingredient AS activePharmaIngredient,
@@ -352,8 +354,9 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, U
                         COALESCE(SUM(ssq.quantity), 0) AS remainQuantity
                     FROM system.sys_pharma p
                         LEFT JOIN hms.storage_stock_quantity ssq ON p.id = ssq.pharma_id AND ssq.storage_id = :storageId
+                        LEFT JOIN system.sys_pharma_class pc ON p.pharma_class = pc.id AND pc.is_active = true AND pc.is_deleted = false
                 WHERE (unaccent(p.code) ilike unaccent(:keyword) OR unaccent(p.name) ilike unaccent(:keyword))
-                GROUP BY p.id, p.code, p.name
+                GROUP BY p.id, p.code, p.name, pc.name
             ) pharma
             WHERE :remain = FALSE OR pharma.remainQuantity > 0
     """, nativeQuery = true
