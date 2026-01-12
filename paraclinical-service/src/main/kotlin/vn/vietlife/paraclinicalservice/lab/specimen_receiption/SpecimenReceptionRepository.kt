@@ -29,14 +29,14 @@ interface SpecimenReceptionRepository : SpecimenRepository {
         JOIN system.sys_service ss ON ss.id=hrs.service_id AND ss.is_deleted = FALSE AND ss.is_active = TRUE
 		JOIN system.sys_service_group ssg ON ssg.id=ss.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE
         JOIN system.sys_category sc_service_group_type ON sc_service_group_type.id=ssg.type_id AND sc_service_group_type.is_deleted = FALSE
-		AND sc_service_group_type.is_active = TRUE AND sc_service_group_type.code=:serviceGroupTypeCode
+		AND sc_service_group_type.is_active = TRUE AND sc_service_group_type.code=:serviceType
 		LEFT JOIN hms.specimen hcp ON hcp.register_order_id=hro.id AND hcp.is_deleted = FALSE AND hcp.is_active = TRUE
 		WHERE hcp.sid=:sid AND hrs.is_deleted = FALSE AND hrs.is_active = TRUE
     """, nativeQuery = true
     )
-    fun findAllPrescribedServiceBySidAndServiceGroupTypeCode(
+    fun findAllPrescribedServiceBySidAndServiceType(
         sid: String,
-        serviceGroupTypeCode: String,
+        serviceType: String,
         pageable: Pageable,
     ): Page<PrescribedServiceReceptionResponse>
 }
@@ -60,7 +60,7 @@ class SpecimenReceptionJDBCClient(private val jdbcClient: JdbcClient) {
             sd_dept_order.name AS deptName,
             hro.user_order AS orderBy,
             se_user_order.full_name AS orderName,
-            clsp.sample_type AS sampleType,
+            COALESCE(clsp.sample_type,sg.sample_type_id) AS sampleType,
             clsp.sampling_site AS samplingSite,
             clsp.order_at AS orderAt,
             clsp.collected_by AS collectedBy,

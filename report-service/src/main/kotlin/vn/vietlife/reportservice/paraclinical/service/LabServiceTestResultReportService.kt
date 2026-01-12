@@ -7,6 +7,8 @@ import org.springframework.beans.factory.annotation.Value
 import org.springframework.http.ResponseEntity
 import org.springframework.stereotype.Service
 import vn.vietlife.core.constant.ServiceGroupCode
+import vn.vietlife.core.constant.ServiceType
+import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.core.constant.paraclinical.DoiTuongXNSoiTrucTiep
 import vn.vietlife.core.constant.paraclinical.DoiTuongXNViSinhVat
 import vn.vietlife.reportservice.form.payload.toPdfResponse
@@ -35,15 +37,20 @@ class LabTestResultReportService(
         const val JRXML_DIRECTORY_PATH = "/jasper-templates/service-result/lab"
     }
 
-    fun buildTestResultByResultHeaderId(
-        resultHeaderId: UUID,
-        throwException: Boolean = true
-    ): Pair<JasperPrint?, LabResultHeaderProjection> {
-        val resultHeaderPrint = labJdbcClient.findPrintResultHeaderByResultHeaderId(resultHeaderId).orElseThrow {
+    fun buildResultHeader(resultHeaderId: UUID): LabResultHeaderProjection {
+        return labJdbcClient.findPrintResultHeaderByResultHeaderId(
+            resultHeaderId,
+            ClsServiceResultHeaderStatus.COMPLETE.name,
+            ServiceType.XN.name
+        ).orElseThrow {
             NotFoundException("resultHeaderFound", "Không tìm thấy phiếu kết quả $resultHeaderId")
         }
-        val resultHeaderParams = resultHeaderPrint.toMapParams(truncateToMinute = true).toMutableMap()
+    }
 
+    fun buildPageHeaderAndPageFooter(
+        resultHeaderPrint: LabResultHeaderProjection
+    ): MutableMap<String, Any?> {
+        val resultHeaderParams = resultHeaderPrint.toMapParams(truncateToMinute = true).toMutableMap()
         resultHeaderParams["LOGO"] = categoryReportService.getLogo()
         CodeGenerator.generateQrAndBarcode(resultHeaderParams, barcodeReportUrl)
         resultHeaderParams.putAll(getEmployee())
@@ -56,7 +63,20 @@ class LabTestResultReportService(
         resultHeaderParams["PRINTER_NAME"] = labJdbcClient.findFullNameByEmployeeId(requestUtils.getEmployeeId()!!)
         val dateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss")
         resultHeaderParams["PRINTED_AT"] = LocalDateTime.now().format(dateTimeFormatter)
+        return resultHeaderParams
+    }
 
+    fun buildPdfFileName(resultHeaderPrint: LabResultHeaderProjection, identification: String): String {
+        val fileName = resultHeaderPrint.patientFullNameUnaccent?.replace(" ", "-")
+        return "${fileName}-${resultHeaderPrint.patientDateOfBirth?.year}-${identification}.pdf"
+    }
+
+    fun buildTestResultByResultHeaderId(
+        resultHeaderId: UUID,
+        throwException: Boolean = true
+    ): Pair<JasperPrint?, LabResultHeaderProjection> {
+        val resultHeaderPrint = buildResultHeader(resultHeaderId)
+        val resultHeaderParams = buildPageHeaderAndPageFooter(resultHeaderPrint)
 
         val serviceGroupCode = ServiceGroupCode.valueOf(resultHeaderPrint.serviceGroupCode!!)
         val routineServiceGroups = listOf(
@@ -67,7 +87,13 @@ class LabTestResultReportService(
             ServiceGroupCode.XNDN
         )
         val jasperPrint = when (serviceGroupCode) {
-            in routineServiceGroups -> getRoutineTestResult(resultHeaderId, resultHeaderParams, serviceGroupCode)
+            in routineServiceGroups -> getRoutineTestResult(
+                resultHeaderId,
+                resultHeaderParams,
+                serviceGroupCode,
+                listOf()
+            )
+
             ServiceGroupCode.XNTBH -> getCytologyTestResult(resultHeaderId, resultHeaderParams)
             ServiceGroupCode.XNGPB -> getPathologyTestResult(resultHeaderId, resultHeaderParams)
             ServiceGroupCode.XNVS -> getMicrobiologyTestResult(resultHeaderId, resultHeaderParams)
@@ -82,13 +108,16 @@ class LabTestResultReportService(
     fun exportPdfTestResultByResultHeaderId(resultHeaderId: UUID): ResponseEntity<ByteArray> {
         val (jasperPrint, resultHeaderPrint) = buildTestResultByResultHeaderId(resultHeaderId)
 
-        var fileName = resultHeaderPrint.patientFullNameUnaccent?.replace(" ", "-")
-        fileName = "${fileName}-${resultHeaderPrint.patientDateOfBirth?.year}-${resultHeaderPrint.sid}.pdf"
+        val fileName = buildPdfFileName(resultHeaderPrint, resultHeaderPrint.sid!!)
         return JasperExportManager.exportReportToPdf(jasperPrint).toPdfResponse(fileName)
     }
 
     fun exportPdfTestResultByRegisterId(registerId: UUID): ResponseEntity<ByteArray> {
-        val resultHeaderIds = labJdbcClient.getAllResultHeaderByRegisterId(registerId)
+        val resultHeaderIds = labJdbcClient.getAllResultHeaderByRegisterId(
+            registerId,
+            ClsServiceResultHeaderStatus.COMPLETE.name,
+            ServiceType.XN.name
+        )
         return exportPdfTestResultByResultHeaderIds(resultHeaderIds)
     }
 
@@ -121,10 +150,9 @@ class LabTestResultReportService(
     fun getRoutineTestResult(
         resultHeaderId: UUID,
         resultHeaderParams: MutableMap<String, Any?>,
-        serviceGroupCode: ServiceGroupCode
+        serviceGroupCode: ServiceGroupCode,
+        testIds: List<UUID>
     ): JasperPrint {
-
-
         val serviceGroupCodes = listOf(
             ServiceGroupCode.XNHH,
             ServiceGroupCode.XNNT,
@@ -139,7 +167,7 @@ class LabTestResultReportService(
 
         val jasperReport = getJasperReport(jrxmlFileName)
 
-        val detail = labJdbcClient.findAllRoutineServiceTestResultAllByResultHeaderId(resultHeaderId)
+        val detail = labJdbcClient.findAllRoutineServiceTestResultAllByResultHeaderId(resultHeaderId, testIds)
             .map { it.toMapParams(false) }
         val dataSource = JRBeanCollectionDataSource(detail)
         resultHeaderParams["ROUTINE_DETAIL"] = dataSource
@@ -211,29 +239,14 @@ class LabTestResultReportService(
         }
     }
 
-    fun buildTestResultByRegisterId(
-        registerId: UUID
-    ): MutableMap<String, Any?> {
-        val resultHeaderPrint = labJdbcClient.findPrintResultHeaderByRegisterId(registerId).first()
-        val resultHeaderParams = resultHeaderPrint.toMapParams(truncateToMinute = true).toMutableMap()
-
-        resultHeaderParams["LOGO"] = categoryReportService.getLogo()
-        CodeGenerator.generateQrAndBarcode(resultHeaderParams, barcodeReportUrl)
-        resultHeaderParams.putAll(getEmployee())
-
-//        val format = DateTimeFormatter.ofPattern("HH'h'mm 'ngày' dd 'tháng' MM 'năm' yyyy")
-        val format = DateTimeFormatter.ofPattern("'ngày' dd 'tháng' MM 'năm' yyyy")
-        resultHeaderParams["SIGNED_AT_SUMMARY"] = resultHeaderPrint.signedAt?.format(format)
-        resultHeaderParams["REPORTED_AT_SUMMARY"] = resultHeaderPrint.reportedAt?.format(format)
-
-        resultHeaderParams["PRINTER_NAME"] = labJdbcClient.findFullNameByEmployeeId(requestUtils.getEmployeeId()!!)
-        val dateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss")
-        resultHeaderParams["PRINTED_AT"] = LocalDateTime.now().format(dateTimeFormatter)
-        return resultHeaderParams
-    }
 
     fun exportPdfRoutineTestResultRegisterId(registerId: UUID): ResponseEntity<ByteArray> {
-        val registerParams = buildTestResultByRegisterId(registerId)
+        val resultHeaderPrint = labJdbcClient.findPrintResultHeaderByRegisterId(
+            registerId, ServiceType.XN.name,
+            ClsServiceResultHeaderStatus.COMPLETE.name
+        ).first()
+        val registerParams = buildPageHeaderAndPageFooter(resultHeaderPrint)
+
         val serviceGroupCodes = listOf(
             ServiceGroupCode.XNHH.name,
             ServiceGroupCode.XNNT.name,
@@ -241,15 +254,33 @@ class LabTestResultReportService(
             ServiceGroupCode.XNMD.name,
         )
 
-        val jasperReport = getJasperReport("phieu_kq_xn_routine_ho_so.jrxml")
+        val jasperReport = getJasperReport("phieu_kq_xn_ho_so_routine.jrxml")
 
-        val detail = labJdbcClient.findAllRoutineServiceTestResultAllByRegisterId(registerId, serviceGroupCodes)
+        val detail = labJdbcClient.findAllRoutineServiceTestResultAllByRegisterId(
+            registerId,
+            ClsServiceResultHeaderStatus.COMPLETE.name,
+            serviceGroupCodes
+        )
             .map { it.toMapParams(false) }
         val dataSource = JRBeanCollectionDataSource(detail)
         registerParams["ROUTINE_DETAIL"] = dataSource
 
         val jasperPrint = JasperFillManager.fillReport(jasperReport, registerParams, JREmptyDataSource())
-        return JasperExportManager.exportReportToPdf(jasperPrint).toPdfResponse("kqxetnghiem.pdf")
+
+        val fileName = buildPdfFileName(resultHeaderPrint, resultHeaderPrint.registerCode!!)
+        return JasperExportManager.exportReportToPdf(jasperPrint).toPdfResponse(fileName)
+    }
+
+    fun exportPdfRoutineTestResultInTestId(resultHeaderId: UUID, testIds: List<UUID>): Any? {
+        val resultHeaderPrint = buildResultHeader(resultHeaderId)
+        val resultHeaderParams = buildPageHeaderAndPageFooter(resultHeaderPrint)
+        val jasperPrint = getRoutineTestResult(
+            resultHeaderId, resultHeaderParams,
+            ServiceGroupCode.valueOf(resultHeaderPrint.serviceGroupCode!!),
+            testIds
+        )
+        val fileName = buildPdfFileName(resultHeaderPrint, resultHeaderPrint.sid!!)
+        return JasperExportManager.exportReportToPdf(jasperPrint).toPdfResponse(fileName)
     }
 
 

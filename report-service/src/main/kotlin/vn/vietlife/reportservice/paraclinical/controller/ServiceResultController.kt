@@ -2,6 +2,7 @@ package vn.vietlife.reportservice.paraclinical.controller
 
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.reportservice.form.payload.toPdfResponse
@@ -29,9 +30,14 @@ class ServiceResultController(
         return labTestResultReportService.exportPdfTestResultByResultHeaderId(resultHeaderId)
     }
 
-    @PostMapping("/lab/routine/{registerId}")
+    @PostMapping("{registerId}/lab/routine")
     fun findRoutineTestResultByRegisterId(@PathVariable registerId: UUID): Any? {
         return labTestResultReportService.exportPdfRoutineTestResultRegisterId(registerId)
+    }
+
+    @PostMapping("/lab/{resultHeaderId}/routine")
+    fun findRoutineTestResultInTestId(@PathVariable resultHeaderId: UUID, @RequestBody testIds: List<UUID>): Any? {
+        return labTestResultReportService.exportPdfRoutineTestResultInTestId(resultHeaderId, testIds)
     }
 
     @PostMapping("/lab/register/{registerId}")
