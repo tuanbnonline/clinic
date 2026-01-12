@@ -144,7 +144,9 @@ ep.prescription_date
                 ec.treatment_consultation         AS treatmentConsultation,
                 ec.treatment_plan                 AS treatmentPlan,
                 ec.appointment_date               AS appointmentDate,
-                e.finished_at                     AS examFinishedAt
+                e.finished_at                     AS examFinishedAt,
+                p.phone_number                    AS patientPhoneNumber,
+                e.id                              AS examId
             FROM hms.exam e
             LEFT JOIN hms.register r ON e.register_id = r.id
             LEFT JOIN hms.patient_relatives pr ON r.relative_id = pr.id
