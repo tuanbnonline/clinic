@@ -22,6 +22,7 @@ interface SpecimenReceptionRepository : SpecimenRepository {
             hro.id AS registerOrderId,
             hro.register_order_number AS registerOrderNumber,
             ss.separate_print AS separatePrint,
+            hrs.extra_register_order_id AS extraRegisterOrderId,
             hcp.sid AS sid
         FROM hms.register_service hrs
         LEFT JOIN hms.register_order hro ON hro.id=hrs.register_order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE
