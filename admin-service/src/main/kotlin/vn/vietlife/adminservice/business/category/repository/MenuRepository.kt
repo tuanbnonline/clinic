@@ -48,6 +48,7 @@ interface MenuRepository : ICategoryHasCodeRepository<Menu> {
             INNER JOIN UserRole ur ON ur.userId = urma.userId AND ur.roleId = urma.roleId
         WHERE (:userId IS NULL OR urma.userId = :userId) 
             AND (:siteId IS NULL OR ur.siteId = :siteId)
+            AND urma.isActive = true
             AND a.code = :viewActonCode
     """
     )
