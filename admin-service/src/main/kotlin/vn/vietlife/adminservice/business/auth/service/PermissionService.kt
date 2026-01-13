@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.context.annotation.Lazy
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import vn.vietlife.adminservice.business.auth.dto.request.CustomUserPermissionRequest
 import vn.vietlife.adminservice.business.auth.dto.response.UserRoleMenuActionResponse
 import vn.vietlife.adminservice.business.auth.entity.Permission
 import vn.vietlife.adminservice.business.auth.entity.RoleMenuAction
@@ -55,14 +56,14 @@ open class PermissionService(
 
     override fun afterAudit(entity: Permission) {
         println("[PermissionService] afterAudit called for Permission: id=${entity.id}, actionId=${entity.actionId}, resourceId=${entity.resourceId}")
-        
+
         // Reload Permission từ DB để đảm bảo có id sau khi save
         val savedPermission = if (entity.id != null) {
             repository.findById(entity.id!!).orElse(entity)
         } else {
             entity
         }
-        
+
         // Sync RoleMenuAction khi Permission được tạo/cập nhật
         // Sử dụng self-injection để gọi qua proxy và áp dụng @Transactional
         self.syncRoleMenuActionsForPermission(savedPermission)
@@ -80,13 +81,13 @@ open class PermissionService(
     @Transactional
     protected fun syncRoleMenuActionsForPermission(permission: Permission) {
         println("[PermissionService] syncRoleMenuActionsForPermission: id=${permission.id}, actionId=${permission.actionId}, resourceId=${permission.resourceId}, isDeleted=${permission.isDeleted}, isActive=${permission.isActive}")
-        
+
         // Kiểm tra permission có đầy đủ thông tin và chưa bị xóa
         if (permission.id == null || permission.actionId == null || permission.resourceId == null) {
             println("[PermissionService] syncRoleMenuActionsForPermission: Missing required fields, skipping")
             return
         }
-        
+
         // Bỏ qua nếu Permission đã bị xóa hoặc không active
         if (permission.isDeleted == true || !permission.isActive) {
             println("[PermissionService] syncRoleMenuActionsForPermission: Permission is deleted or inactive (isDeleted=${permission.isDeleted}, isActive=${permission.isActive}), skipping")
@@ -124,7 +125,7 @@ open class PermissionService(
             menus.mapNotNull { menu ->
                 val menuId = menu.id!!
                 val actionId = permission.actionId!!
-                
+
                 // Kiểm tra xem đã tồn tại chưa
                 if (roleMenuActionRepository.existsByRoleIdAndMenuIdAndActionId(roleId, menuId, actionId)) {
                     null // Đã tồn tại, bỏ qua
@@ -157,19 +158,19 @@ open class PermissionService(
     @Transactional
     fun syncRoleMenuActionsForResource(resourceId: UUID) {
         println("[PermissionService] syncRoleMenuActionsForResource: resourceId=$resourceId")
-        
+
         // Lấy tất cả Permission thuộc Resource này (query trực tiếp từ DB)
         val permissions = repository.findByResourceIdAndIsDeletedFalseAndIsActiveTrue(resourceId)
-        
+
         println("[PermissionService] syncRoleMenuActionsForResource: Found ${permissions.size} permission(s) for resourceId=$resourceId")
-        
+
         // Sync RoleMenuAction cho từng Permission
         permissions.forEach { permission ->
             if (permission.actionId != null && permission.resourceId != null) {
                 self.syncRoleMenuActionsForPermission(permission)
             }
         }
-        
+
         println("[PermissionService] syncRoleMenuActionsForResource: Completed syncing ${permissions.size} permission(s)")
     }
 
@@ -196,7 +197,7 @@ open class PermissionService(
         // - Không ảnh hưởng đến custom permissions
         // - Sync đúng theo baseline từ RolePermission
         userRoleMenuActionService.syncUserRoleMenuActions()
-        
+
         // 3. Invalidate cache cho tất cả users có role này
         val users = userService.getUserByRole(roleId)
         val siteId = requestUtils.getSiteId()
@@ -209,7 +210,7 @@ open class PermissionService(
                 )
             }
         }
-        
+
         if (userMenus.isNotEmpty()) {
             val topic = redissonClient.getTopic(PERMISSION_MENU_CACHE_INVALIDATE_TOPIC)
             topic.publish(objectMapper.writeValueAsString(userMenus))
@@ -241,44 +242,44 @@ open class PermissionService(
     /**
      * Lấy danh sách actions của user cho một resource cụ thể
      * ✅ Resource-based: Check permission theo Resource thay vì Menu
-     * 
+     *
      * @param userId User ID
      * @param resourceCode Resource code (ví dụ: "USER", "ROLE")
      * @return Danh sách action codes (ví dụ: ["VIEW", "ADD", "EDIT"])
      */
     fun getUserResourceActions(userId: UUID, resourceCode: String): List<String> {
         val user = userService.getById(userId)
-        
+
         // System admin có tất cả actions
         if (user.userType == UserType.SYSTEM_ADMIN) {
             return actionService.getAllActions().mapNotNull { it.code }
         }
-        
+
         // Tìm Resource theo code
         val resource = resourceRepository.findByCode(resourceCode)
         if (resource == null || resource.id == null) {
             println("[PermissionService] getUserResourceActions: Resource not found with code=$resourceCode")
             return emptyList()
         }
-        
+
         // Lấy UserRoleMenuAction theo resourceId
         val userRoleMenuActions = userRoleMenuActionRepository.findByUserIdAndResourceId(userId, resource.id!!)
-        
+
         // Extract unique action codes
         val actionCodes = userRoleMenuActions
             .mapNotNull { it.action }
             .distinct()
             .sorted()
-        
+
         println("[PermissionService] getUserResourceActions: userId=$userId, resourceCode=$resourceCode, resourceId=${resource.id}, found ${actionCodes.size} action(s): $actionCodes")
-        
+
         return actionCodes
     }
 
     /**
      * Tạo/cập nhật custom permissions cho user
      * Custom permissions sẽ ghi đè default permissions từ role
-     * 
+     *
      * Logic:
      * 1. Lấy baseline permissions từ role (từ RolePermission → Permission → Resource → Menu)
      * 2. So sánh với permissions user muốn cấu hình
@@ -287,69 +288,90 @@ open class PermissionService(
      * 5. Invalidate cache
      */
     @Transactional
-    fun saveCustomUserPermissions(request: vn.vietlife.adminservice.business.auth.dto.request.CustomUserPermissionRequest) {
+    fun saveCustomUserPermissions(request: CustomUserPermissionRequest) {
         val actionMap = actionService.getAllActions().associateBy { it.code }
-        
-        // 1. Xóa custom permissions cũ cho (userId, roleId, menuId)
-        val existingCustom = userRoleMenuActionRepository.findAll()
-            .filter { 
-                it.userId == request.userId 
-                    && it.roleId == request.roleId 
-                    && it.menuId == request.menuId 
-                    && it.isCustom 
-            }
-        if (existingCustom.isNotEmpty()) {
-            println("[PermissionService] saveCustomUserPermissions: Removing ${existingCustom.size} custom permission(s) for userId=${request.userId}, roleId=${request.roleId}, menuId=${request.menuId}")
-            userRoleMenuActionRepository.deleteAll(existingCustom)
+        val menuPermissionsMap = request.menuPermissions ?: emptyMap()
+
+        if (menuPermissionsMap.isEmpty()) {
+            println("[PermissionService] saveCustomUserPermissions: No menu permissions to save")
+            return
         }
-        
-        // 2. Lấy baseline permissions từ role (từ RolePermission → Permission → Resource → Menu)
-        val baselineActionIds = getBaselineActionIdsFromRole(request.roleId, request.menuId)
-        val requestedActionIds = request.actionCodes
-            .mapNotNull { actionCode -> actionMap[actionCode]?.id }
-            .toSet()
-        
-        println("[PermissionService] saveCustomUserPermissions: Baseline from role: ${baselineActionIds}, Requested: ${requestedActionIds}")
-        
-        // 3. So sánh: Nếu giống hệt với baseline → không tạo custom
-        if (baselineActionIds == requestedActionIds) {
-            println("[PermissionService] saveCustomUserPermissions: Requested permissions match baseline from role. No custom permissions needed. Sync will handle it automatically.")
-            // Gọi sync để đảm bảo default permissions được tạo đúng
-            userRoleMenuActionService.syncUserRoleMenuActions()
-        } else {
-            // 4. Khác với baseline → tạo custom permissions
-            println("[PermissionService] saveCustomUserPermissions: Requested permissions differ from baseline. Creating custom permissions.")
-            val newCustomPermissions = requestedActionIds.map { actionId ->
-                UserRoleMenuAction(
-                    userId = request.userId,
-                    roleId = request.roleId,
-                    menuId = request.menuId,
-                    actionId = actionId,
-                    isActive = request.isActive,
-                    isCustom = true  // ✅ Đánh dấu là custom permission
-                )
+
+        println("[PermissionService] saveCustomUserPermissions: Processing ${menuPermissionsMap.size} menu(s) for userId=${request.userId}, roleId=${request.roleId}")
+
+        val allCustomPermissions = mutableListOf<UserRoleMenuAction>()
+        val menusToInvalidate = mutableListOf<UUID>()
+
+        // Xử lý từng menu
+        menuPermissionsMap.forEach { (menuId, actionCodes) ->
+            menusToInvalidate.add(menuId)
+
+            // 1. Xóa custom permissions cũ cho (userId, roleId, menuId)
+            val existingCustom = userRoleMenuActionRepository.findAll()
+                .filter {
+                    it.userId == request.userId
+                            && it.roleId == request.roleId
+                            && it.menuId == menuId
+                            && it.isCustom
+                }
+            if (existingCustom.isNotEmpty()) {
+                println("[PermissionService] saveCustomUserPermissions: Removing ${existingCustom.size} custom permission(s) for userId=${request.userId}, roleId=${request.roleId}, menuId=$menuId")
+                userRoleMenuActionRepository.deleteAll(existingCustom)
             }
-            
-            if (newCustomPermissions.isNotEmpty()) {
-                userRoleMenuActionRepository.saveAll(newCustomPermissions)
-                println("[PermissionService] saveCustomUserPermissions: Created ${newCustomPermissions.size} custom permission(s)")
+
+            // 2. Lấy baseline permissions từ role (từ RolePermission → Permission → Resource → Menu)
+            val baselineActionIds = getBaselineActionIdsFromRole(request.roleId, menuId)
+            val requestedActionIds = actionCodes
+                .mapNotNull { actionCode -> actionMap[actionCode]?.id }
+                .toSet()
+
+            println("[PermissionService] saveCustomUserPermissions: MenuId=$menuId, Baseline from role: ${baselineActionIds}, Requested: ${requestedActionIds}")
+
+            // 3. So sánh: Nếu giống hệt với baseline → không tạo custom
+            if (baselineActionIds == requestedActionIds) {
+                println("[PermissionService] saveCustomUserPermissions: MenuId=$menuId - Requested permissions match baseline from role. No custom permissions needed.")
+            } else {
+                // 4. Khác với baseline → tạo custom permissions
+                println("[PermissionService] saveCustomUserPermissions: MenuId=$menuId - Requested permissions differ from baseline. Creating custom permissions.")
+                val newCustomPermissions = requestedActionIds.map { actionId ->
+                    UserRoleMenuAction(
+                        userId = request.userId,
+                        roleId = request.roleId,
+                        menuId = menuId,
+                        actionId = actionId,
+                        isActive = request.isActive,
+                        isCustom = true  // ✅ Đánh dấu là custom permission
+                    )
+                }
+                allCustomPermissions.addAll(newCustomPermissions)
             }
         }
-        
-        // 5. Invalidate cache
+
+        // 5. Lưu tất cả custom permissions cùng lúc
+        if (allCustomPermissions.isNotEmpty()) {
+            userRoleMenuActionRepository.saveAll(allCustomPermissions)
+            println("[PermissionService] saveCustomUserPermissions: Created ${allCustomPermissions.size} custom permission(s) for ${menuPermissionsMap.size} menu(s)")
+        }
+
+        // 6. Gọi sync để đảm bảo default permissions được tạo đúng cho các menu không có custom
+        userRoleMenuActionService.syncUserRoleMenuActions()
+
+        // 7. Invalidate cache cho tất cả menu đã xử lý
         val siteId = requestUtils.getSiteId()
-        val userMenus = listOf(
+        val userMenus = menusToInvalidate.map { menuId ->
             mutableMapOf(
                 "userId" to request.userId,
-                "menuId" to request.menuId,
+                "menuId" to menuId,
                 "siteId" to siteId
             )
-        )
-        
-        val topic = redissonClient.getTopic(PERMISSION_MENU_CACHE_INVALIDATE_TOPIC)
-        topic.publish(objectMapper.writeValueAsString(userMenus))
+        }
+
+        if (userMenus.isNotEmpty()) {
+            val topic = redissonClient.getTopic(PERMISSION_MENU_CACHE_INVALIDATE_TOPIC)
+            topic.publish(objectMapper.writeValueAsString(userMenus))
+        }
     }
-    
+
     /**
      * Lấy baseline action IDs từ role cho một menu cụ thể
      * Logic: RolePermission → Permission → Resource → Menu
@@ -358,19 +380,19 @@ open class PermissionService(
         // 1. Lấy menu để biết resourceId
         val menu = menuRepository.findById(menuId).orElse(null) ?: return emptySet()
         val resourceId = menu.resourceId ?: return emptySet()
-        
+
         // 2. Lấy tất cả RolePermission của role này
         val rolePermissions = rolePermissionRepository.findByIdRoleId(roleId)
-        
+
         // 3. Lấy tất cả Permission thuộc Resource này
         val permissions = repository.findByResourceIdAndIsDeletedFalseAndIsActiveTrue(resourceId)
-        
+
         // 4. Tìm các Permission có trong RolePermission và thuộc Resource của menu
         val baselineActionIds = rolePermissions
             .mapNotNull { rp -> permissions.find { it.id == rp.id.permissionId } }
             .mapNotNull { it.actionId }
             .toSet()
-        
+
         return baselineActionIds
     }
 
