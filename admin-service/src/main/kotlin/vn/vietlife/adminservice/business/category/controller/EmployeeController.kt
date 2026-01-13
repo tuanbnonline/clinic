@@ -47,4 +47,7 @@ class EmployeeController(
 
     @GetMapping("/doctors")
     fun getDoctors() = BaseResponse(employeeService.getDoctors())
+
+    @GetMapping("/getListUser")
+    fun getListUser() = BaseResponse(employeeService.getListUserToPacs())
 }

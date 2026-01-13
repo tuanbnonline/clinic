@@ -6,6 +6,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.adminservice.business.category.dto.request.MachineSearchModel
 import vn.vietlife.adminservice.business.category.dto.response.MachineRes
+import vn.vietlife.adminservice.business.category.dto.response.ModalityInfor
 import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.entity.Machine
 import vn.vietlife.adminservice.business.category.repository.MachineRepository
@@ -39,6 +40,10 @@ class MachineService(
 
     fun getAllByServiceGroupId(serviceGroupId: UUID): List<MachineRes> {
         return repository.findAllByServiceGroupId(serviceGroupId)
+    }
+
+    fun getListMachineToPacs(): List<ModalityInfor> {
+        return repository.getListMachineToPacs()
     }
 
 }

@@ -10,6 +10,7 @@ import vn.vietlife.adminservice.business.category.dto.request.SearchEmployeeRequ
 import vn.vietlife.adminservice.business.category.dto.response.CollaboratingDoctorProjection
 import vn.vietlife.adminservice.business.category.dto.response.EmployeeDTO
 import vn.vietlife.adminservice.business.category.dto.response.EmployeeProjection
+import vn.vietlife.adminservice.business.category.dto.response.UserInfo
 import vn.vietlife.adminservice.business.category.entity.Employee
 import vn.vietlife.core.constant.FixedCategoryCode
 import vn.vietlife.core.constant.user.UserStatus
@@ -306,4 +307,18 @@ interface EmployeeRepository : ICategoryHasCodeRepository<Employee> {
     """, nativeQuery = true
     )
     fun findCollaboratingDoctorDetailById(id: UUID): CollaboratingDoctorProjection?
+
+    @Query(
+        """
+        SELECT e.code       AS account,
+            e.id         AS hisID,
+            e.full_name  AS name,
+            u.user_title AS jobTitle
+        FROM system.sys_employee e
+        LEFT JOIN system.sys_user u ON e.id = u.employee_id
+        WHERE e.is_deleted = false
+        AND e.is_active = true
+    """, nativeQuery = true
+    )
+    fun getListUserToPacs(): List<UserInfo>
 }
