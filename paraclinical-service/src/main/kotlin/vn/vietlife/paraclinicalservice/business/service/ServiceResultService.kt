@@ -5,6 +5,7 @@ import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
+import vn.vietlife.integration.pacs.client.PacsFeignClient
 import vn.vietlife.paraclinicalservice.business.dto.ServiceResultRequest
 import vn.vietlife.paraclinicalservice.business.dto.ServiceResultRes
 import vn.vietlife.paraclinicalservice.business.entity.ServiceResultHeader
@@ -25,7 +26,8 @@ class ServiceResultService(
     private val outpatientClient: OutpatientClient,
     private val serviceResultHeaderService: ServiceResultHeaderService,
     private val serviceProcessService: ServiceProcessService,
-    private val clsMaterialsUsedService: ClsMaterialsUsedService
+    private val clsMaterialsUsedService: ClsMaterialsUsedService,
+    private val pacsFeignClient: PacsFeignClient
 
 ) {
 
@@ -195,5 +197,9 @@ class ServiceResultService(
         } catch (throwable: Throwable) {
             throw throwable
         }
+    }
+
+    fun getLinkImage(registerServiceId: UUID) {
+//        pacsFeignClient.getLinkViewImage('risIp'.toString(), 'siteId', 1, 'thinhthon', 'signature', LocalDateTime.now())
     }
 }
