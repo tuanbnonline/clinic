@@ -50,6 +50,7 @@ interface ServiceResultHeaderRepository : JpaRepository<ServiceResultHeader, UUI
     """
     )
     fun softDeleteAllByResultHeaderIdIn(resultHeaderIds: List<UUID>)
+    fun findByRegisterOrderIdAndRegisterServiceId(registerOrderId: UUID, registerServiceId: UUID): Optional<ServiceResultHeader>
 }
 
 

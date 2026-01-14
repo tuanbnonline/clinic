@@ -4,11 +4,14 @@ import org.modelmapper.ModelMapper
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
+import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
+import vn.vietlife.core.constant.ServiceType
 import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
+import vn.vietlife.paraclinicalservice.business.entity.ServiceResultHeader
 import vn.vietlife.paraclinicalservice.business.service.LabServiceResultHeaderService
 import vn.vietlife.paraclinicalservice.business.shared.AttachmentService
 import vn.vietlife.paraclinicalservice.lab.entity.AbstractServiceTestResult
@@ -64,13 +67,17 @@ class OutServiceService(
         param: ReportedOutServiceRequest,
         resultHeaderAttachFiles: List<MultipartFile>?
     ) {
-        val serviceResultHeader= saveResultHeader(resultHeaderId,null,resultHeaderAttachFiles)
+        val serviceResultHeader = saveResultHeader(resultHeaderId, null, resultHeaderAttachFiles)
         modelMapper.map(param, serviceResultHeader)
         serviceResultHeader.status = ClsServiceResultHeaderStatus.PENDING_RESULT
     }
 
     @Transactional
-    fun deliveryOutService(resultHeaderId: UUID, param: SignedOutServiceRequest, resultHeaderAttachFiles: List<MultipartFile>?) {
+    fun deliveryOutService(
+        resultHeaderId: UUID,
+        param: SignedOutServiceRequest,
+        resultHeaderAttachFiles: List<MultipartFile>?
+    ) {
         val serviceResultHeader = deliveryResult(resultHeaderId)
         if (param.signedBy != null)
             serviceResultHeader.signedBy = param.signedBy
@@ -78,7 +85,11 @@ class OutServiceService(
         //1. Cần xử lý dong này trước, trường hợp khi xóa file củ , upfile mới
         attachmentService.updateMultiAttachment(resultHeaderId, ObjectType.SERVICE_RESULT_HEADER, param.attachmentIds)
         //2.
-        attachmentService.uploadMultiAttachFile(resultHeaderId, ObjectType.SERVICE_RESULT_HEADER, resultHeaderAttachFiles)
+        attachmentService.uploadMultiAttachFile(
+            resultHeaderId,
+            ObjectType.SERVICE_RESULT_HEADER,
+            resultHeaderAttachFiles
+        )
     }
 
     fun getDetailOutService(resultHeaderId: UUID): SendOutServiceDetailResponse {
@@ -104,6 +115,50 @@ class OutServiceService(
         resultHeaderId: UUID,
         serviceId: UUID
     ): AbstractServiceTestResult {
-        throw OperationException("method.notSupport","Không hổ trợ")
+        throw OperationException("method.notSupport", "Không hổ trợ")
+    }
+
+    @Transactional
+    fun splitSendOutService(param: SplitSendOutServiceRequest): SendOutServiceDetailResponse {
+        val splitRegisterServices = param.splitRegisterServices!!
+        val registerServiceIds = splitRegisterServices.map { it.registerServiceId!! }
+        val newRegisterOrder = outpatientClient.splitRegisterOrder(registerServiceIds).run {
+            if (this.status != HttpStatus.OK.value())
+                throw OperationException("splitRegisterOrder.failed", "Không thể tách phiếu chỉ định")
+            else
+                data!!
+        }
+        if (param.splitRegisterServices?.size == 1) {
+            val first = param.splitRegisterServices!!.first()
+            if (first.separatePrint!!) {
+                var serviceResultHeader = labServiceResultHeaderService.findByRegisterOrderIdAndRegisterServiceId(
+                    first.registerOrderId!!,
+                    first.registerServiceId!!
+                )
+                serviceResultHeader.apply {
+                    registerOrderId = newRegisterOrder.id
+                    registerOrderNumber = newRegisterOrder.registerOrderNumber
+                    isSentOut = true
+                }
+                sendOutService(serviceResultHeader.id!!, param)
+                serviceResultHeader = getServiceResultHeaderByResultHeaderId(serviceResultHeader.id!!)
+                return modelMapper.map(serviceResultHeader, SendOutServiceDetailResponse::class.java)
+            }
+        }
+
+        val srh = ServiceResultHeader().apply {
+            serviceGroupId = newRegisterOrder.serviceGroupId
+            registerOrderId = newRegisterOrder.id
+            registerOrderNumber = newRegisterOrder.registerOrderNumber
+            if (param.splitRegisterServices?.size == 1)
+                registerServiceId = registerServiceIds.first()
+            status = ClsServiceResultHeaderStatus.PROCESSING
+            deptService = newRegisterOrder.deptService
+            isSentOut = true
+        }
+        var serviceResultHeader = labServiceResultHeaderService.createServiceResultHeader(srh, ServiceType.XN)
+        sendOutService(serviceResultHeader.id!!, param)
+        serviceResultHeader = getServiceResultHeaderByResultHeaderId(serviceResultHeader.id!!)
+        return modelMapper.map(serviceResultHeader, SendOutServiceDetailResponse::class.java)
     }
 }

@@ -4,7 +4,9 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
+import org.springframework.data.repository.query.Param
 import vn.vietlife.customerservice.business.promotion.dto.request.SearchVoucherRequest
+import vn.vietlife.customerservice.business.promotion.dto.response.VoucherHistoryTotalProjectionDTO
 import vn.vietlife.customerservice.business.promotion.dto.response.VoucherProjection
 import vn.vietlife.customerservice.business.promotion.dto.response.VoucherResponse
 import vn.vietlife.customerservice.business.promotion.entity.Voucher
@@ -58,4 +60,16 @@ interface VoucherRepository : JpaRepository<Voucher, UUID> {
     """, nativeQuery = true
     )
     fun searchDetail(search: SearchVoucherRequest, pageable: Pageable): Page<VoucherProjection>
+
+    @Query("""
+        SELECT 
+          SUM(voucher_history.total) AS totalPay,
+          SUM(voucher_history.discount) AS totalDiscount
+        FROM hms.voucher_history voucher_history
+        WHERE voucher_history.voucher_id = :voucherId
+        AND voucher_history.is_deleted = FALSE
+    """, nativeQuery = true)
+    fun getTotalAmount(
+        @Param("voucherId") voucherId: UUID
+    ): VoucherHistoryTotalProjectionDTO
 }

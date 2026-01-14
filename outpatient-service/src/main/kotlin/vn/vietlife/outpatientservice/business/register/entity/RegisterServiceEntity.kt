@@ -36,6 +36,7 @@ class RegisterServiceEntity(
     var examId: UUID? = null,
     var registerOrderNumber: String? = null,
     var registerOrderId: UUID? = null,
+    var extraRegisterOrderId: UUID? = null,//Tach phieu gui ngoai
     @Type(RegisterOrderTypeEnumType::class)
     @Column(columnDefinition = "hms.register_order_type")
     var orderType: RegisterOrderType? = null,
@@ -108,7 +109,7 @@ class RegisterServiceEntity(
         cost = ((prescribedService.price ?: BigDecimal.ZERO).plus(
             prescribedService.additionalFee ?: BigDecimal.ZERO
         )).multiply(BigDecimal(prescribedService.quantity ?: 0)),
-        isPayBefore = true,
+        isPayBefore = register.noFees,
         isCombo = prescribedService.isCombo,
         comboId = prescribedService.comboId,
         comboPrice = prescribedService.price,

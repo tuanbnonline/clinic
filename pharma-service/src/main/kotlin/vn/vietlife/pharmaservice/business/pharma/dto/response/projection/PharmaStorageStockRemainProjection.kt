@@ -6,6 +6,8 @@ interface PharmaStorageStockRemainProjection {
     var pharmaId: UUID?
     var pharmaCode: String?
     var pharmaName: String?
+    var pharmaClass: UUID?
+    var pharmaClassName: String?
     var remainQuantity: Double?
     var unitUseId: UUID?
     var routeId: UUID?

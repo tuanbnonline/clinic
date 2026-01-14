@@ -1,6 +1,8 @@
 package vn.vietlife.outpatientservice.business.register.service
 
+import org.modelmapper.ModelMapper
 import org.springframework.context.event.EventListener
+import org.springframework.data.jpa.domain.AbstractAuditable_.lastModifiedBy
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -15,6 +17,7 @@ import vn.vietlife.outpatientservice.business.event.MoveRegisterOrderSendOutEven
 import vn.vietlife.outpatientservice.business.event.RegisterOrderExecutedEvent
 import vn.vietlife.outpatientservice.business.examination.entity.ExamEntity
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterServiceInformation
+import vn.vietlife.outpatientservice.business.register.dto.response.RegisterOrderResponse
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterOrderEntity
 import vn.vietlife.outpatientservice.business.register.exception.RegisterOrderException
@@ -24,6 +27,7 @@ import vn.vietlife.outpatientservice.business.register.repository.RegisterServic
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.datetime.DateTimeUtils
 import vn.vietlife.utils.exception.NotFoundException
+import vn.vietlife.utils.exception.OperationException
 import vn.vietlife.utils.feign.common.AdminClient
 import java.util.*
 
@@ -35,12 +39,12 @@ class RegisterOrderService(
     private val requestUtils: RequestUtils,
     private val adminClient: AdminClient,
     private val registerServiceRepository: RegisterServiceRepository,
+    private val modelMapper: ModelMapper,
 ) {
     fun findById(registerOrderId: UUID): RegisterOrderEntity {
         return registerOrderRepository.findById(registerOrderId).orElseThrow {
             NotFoundException(
-                "registerOrder.notFound",
-                "RegisterOrder not found for registerOrderNumber $registerOrderId"
+                "registerOrder.notFound", "RegisterOrder not found for registerOrderNumber $registerOrderId"
             )
         }
     }
@@ -48,8 +52,7 @@ class RegisterOrderService(
     fun findByRegisterOrderNumber(registerOrderNumber: String): RegisterOrderEntity {
         return registerOrderRepository.findByRegisterOrderNumber(registerOrderNumber).orElseThrow {
             RegisterOrderNotFoundException(
-                "registerOrder.notFound",
-                "RegisterOrder not found for registerOrderNumber $registerOrderNumber"
+                "registerOrder.notFound", "RegisterOrder not found for registerOrderNumber $registerOrderNumber"
             )
         }
     }
@@ -86,12 +89,9 @@ class RegisterOrderService(
         return "$siteCode.$serviceGroupCode.$dateCode.$current"
     }
 
-    fun getRegisterOrderHistories(registerId: UUID) =
-        registerOrderRepository.getRegisterOrderHistories(
-            registerId,
-            UserStatus.ACTIVE.name,
-            CategoryGroupCode.SPECIALITY.code
-        )
+    fun getRegisterOrderHistories(registerId: UUID) = registerOrderRepository.getRegisterOrderHistories(
+        registerId, UserStatus.ACTIVE.name, CategoryGroupCode.SPECIALITY.code
+    )
 
     fun softDeleteAllByRegisterIdAndExamId(registerId: UUID, examId: UUID) {
         registerOrderRepository.softDeleteAllByRegisterIdAndExamId(registerId, examId)
@@ -113,10 +113,8 @@ class RegisterOrderService(
         registerEntity: RegisterEntity,
         exam: ExamEntity?,
     ): RegisterOrderEntity {
-        val service = registerServiceInfo.serviceId
-            ?.let(adminClient::getServiceByIdDetail)
-            ?.takeIf { it.status == HttpStatus.OK.value() }
-            ?.data
+        val service = registerServiceInfo.serviceId?.let(adminClient::getServiceByIdDetail)
+            ?.takeIf { it.status == HttpStatus.OK.value() }?.data
             ?: throw IllegalStateException("Không tìm thấy service hợp lệ cho id: ${registerServiceInfo.serviceId}")
 
         val baseOrder = {
@@ -250,5 +248,32 @@ class RegisterOrderService(
     fun updateRegisterOrderSendOut(registerOrderId: UUID) {
         val registerOrder = findById(registerOrderId)
         registerOrder.isOutService = true
+    }
+
+    fun splitRegisterOrder(registerServiceIds: List<UUID>): RegisterOrderResponse {
+        val registerServices = registerServiceRepository.findAllById(registerServiceIds)
+        val rsFirst = registerServices.first()
+        val sameServiceGroup =
+            registerServices.all { it.serviceGroupId == rsFirst.serviceGroupId && it.registerOrderId == rsFirst.registerOrderId }
+        if (!sameServiceGroup) throw OperationException(
+            "splitRegisterOrder", "Không thể tách phiếu chỉ định của các dịch vụ không cùng nhóm."
+        )
+        val ro = findById(rsFirst.registerOrderId!!)
+        var newRO = RegisterOrderEntity()
+        modelMapper.map(ro, newRO)
+        newRO.apply {
+            id = null
+            createdAt = null
+            createdBy = null
+            lastUpdatedAt = null
+            lastModifiedBy = null
+            isOutService = true
+        }
+        newRO = registerOrderRepository.save(newRO)
+        registerServices.forEach {
+            it.extraRegisterOrderId = newRO.id
+        }
+        registerServiceRepository.saveAll(registerServices)
+        return modelMapper.map(newRO, RegisterOrderResponse::class.java)
     }
 }

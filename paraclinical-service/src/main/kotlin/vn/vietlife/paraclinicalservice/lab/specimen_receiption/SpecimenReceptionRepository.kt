@@ -14,10 +14,14 @@ interface SpecimenReceptionRepository : SpecimenRepository {
     @Query(
         """
         SELECT
+            hrs.id AS registerServiceId,
             hrs.service_id AS serviceId,
             ss.code AS serviceCode,
             ss.name AS serviceName,
+            ssg.code AS serviceGroupCode,
+            hro.id AS registerOrderId,
             hro.register_order_number AS registerOrderNumber,
+            ss.separate_print AS separatePrint,
             hcp.sid AS sid
         FROM hms.register_service hrs
         LEFT JOIN hms.register_order hro ON hro.id=hrs.register_order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE
@@ -50,6 +54,7 @@ class SpecimenReceptionJDBCClient(private val jdbcClient: JdbcClient) {
             hp.phone_number AS phoneNumber,
             hp.full_address AS fullAddress,
             heo.preliminary_diagnosis  AS diagnosis,
+            sg.code AS serviceGroupCode,
             hro.dept_order AS deptBy,
             sd_dept_order.name AS deptName,
             hro.user_order AS orderBy,
@@ -64,6 +69,7 @@ class SpecimenReceptionJDBCClient(private val jdbcClient: JdbcClient) {
         FROM hms.specimen clsp
         LEFT JOIN hms.register hr ON hr.id=clsp.register_id AND hr.is_deleted = FALSE AND hr.is_active = TRUE
         LEFT JOIN hms.register_order hro ON hro.id=clsp.register_order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE
+        LEFT JOIN system.sys_service_group sg ON sg.id=hro.service_group_id AND sg.is_deleted = FALSE AND sg.is_active = TRUE
         LEFT JOIN hms.exam_overview heo ON heo.exam_id=hro.exam_id AND heo.is_deleted = FALSE AND heo.is_active = TRUE
         LEFT JOIN hms.patient hp ON hp.id=hro.patient_id AND hp.is_deleted = FALSE AND hp.is_active = TRUE
         LEFT JOIN system.sys_department sd_dept_order ON sd_dept_order.id=hro.dept_order AND sd_dept_order.is_deleted = FALSE AND sd_dept_order.is_active = TRUE

@@ -29,7 +29,8 @@ interface RoutineServiceTestResultRepository : JpaRepository<RoutineServiceTestR
             ssg.code AS serviceGroupCode,
             ssg.name AS serviceGroupName,
             hro.register_order_number AS registerOrderNumber,
-            hro.reg_num AS registerCode
+            hro.reg_num AS registerCode,
+            hro.register_id AS registerId
         FROM hms.service_result_header hsrh
         LEFT JOIN hms.specimen hs ON hs.register_order_id = hsrh.register_order_id AND hs.is_deleted = FALSE AND hs.is_active = TRUE
         LEFT JOIN hms.register_order hro ON hro.id=hs.register_order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE
@@ -56,6 +57,7 @@ interface RoutineServiceTestResultRepository : JpaRepository<RoutineServiceTestR
                         OR hsrh.status = ANY(CAST(:#{#searchModel.resultHeaderStatuses} AS hms.cls_service_result_header_status[]))
                     )
             AND hro.is_out_service = :#{#searchModel.isOutService}
+            AND hsrh.is_sent_out = :#{#searchModel.isOutService}
             AND hsrh.is_deleted = FALSE AND hsrh.is_active = TRUE
     """, nativeQuery = true
     )

@@ -71,6 +71,6 @@ class MenuService(
             return repository.findAdminMenus()
         }
 
-        return repository.findUserMenus(userId)
+        return repository.findUserMenus(userId, siteId)
     }
 }

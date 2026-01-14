@@ -22,6 +22,8 @@ import vn.vietlife.utils.payload.BaseResponse
 import java.lang.reflect.Method
 import java.time.Instant
 import java.util.concurrent.CompletableFuture
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 
 @Aspect
 @Component
@@ -34,6 +36,9 @@ class ActionLogAspect(
 ) {
     private val logger = LoggerFactory.getLogger(ActionLogAspect::class.java)
     val ACTION_LOG_KAFKA_TOPIC = "action-log"
+    
+    // Executor riêng cho logging async để không block luồng chính
+    private val logExecutor: ExecutorService = Executors.newFixedThreadPool(5)
     
     init {
         logger.info("ActionLogAspect initialized for service: $serviceName")
@@ -152,19 +157,27 @@ class ActionLogAspect(
                 this.endTime = endTime
             }
 
-            try {
-                val actionLogJson = jacksonObjectMapper.writeValueAsString(actionLog)
-                logger.info("ActionLogAspect: Sending action log to Kafka - Topic: $ACTION_LOG_KAFKA_TOPIC, Method: $methodGenericString, Action: $action, Resource: $resource")
-                val future: CompletableFuture<org.springframework.kafka.support.SendResult<String, Any>> = kafkaTemplate.send(ACTION_LOG_KAFKA_TOPIC, actionLogJson)
-                future.whenComplete { result, ex ->
-                    if (ex != null) {
-                        logger.error("ActionLogAspect: Failed to send action log to Kafka - Method: $methodGenericString, Resource: $resource", ex)
-                    } else {
-                        logger.info("ActionLogAspect: Action log sent successfully - Topic: ${result?.recordMetadata?.topic()}, Partition: ${result?.recordMetadata?.partition()}, Offset: ${result?.recordMetadata?.offset()}")
+            // Gửi log bất đồng bộ trong executor riêng để không block luồng chính
+            logExecutor.execute {
+                try {
+                    val actionLogJson = jacksonObjectMapper.writeValueAsString(actionLog)
+                    logger.debug("ActionLogAspect: Sending action log to Kafka - Topic: $ACTION_LOG_KAFKA_TOPIC, Method: $methodGenericString, Action: $action, Resource: $resource")
+                    
+                    // Gửi message với timeout ngắn để không block
+                    val future: CompletableFuture<org.springframework.kafka.support.SendResult<String, Any>> = 
+                        kafkaTemplate.send(ACTION_LOG_KAFKA_TOPIC, actionLogJson)
+                    
+                    future.whenComplete { result, ex ->
+                        if (ex != null) {
+                            logger.error("ActionLogAspect: Failed to send action log to Kafka - Method: $methodGenericString, Resource: $resource", ex)
+                        } else {
+                            logger.debug("ActionLogAspect: Action log sent successfully - Topic: ${result?.recordMetadata?.topic()}, Partition: ${result?.recordMetadata?.partition()}, Offset: ${result?.recordMetadata?.offset()}")
+                        }
                     }
+                } catch (ex: Exception) {
+                    // Catch tất cả exception để không ảnh hưởng đến luồng chính
+                    logger.error("ActionLogAspect: Exception while sending action log to Kafka - Method: $methodGenericString, Resource: $resource", ex)
                 }
-            } catch (ex: Exception) {
-                logger.error("ActionLogAspect: Exception while sending action log to Kafka - Method: $methodGenericString, Resource: $resource", ex)
             }
         }
 

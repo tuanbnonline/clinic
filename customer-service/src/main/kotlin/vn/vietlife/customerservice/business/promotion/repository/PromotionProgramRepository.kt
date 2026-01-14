@@ -4,9 +4,11 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
+import org.springframework.data.repository.query.Param
 import vn.vietlife.core.constant.CategoryGroupCode
 import vn.vietlife.customerservice.business.promotion.dto.request.SearchPromotionProgramDTO
 import vn.vietlife.customerservice.business.promotion.dto.response.PromotionProgramProjection
+import vn.vietlife.customerservice.business.promotion.dto.response.PromotionUsageLogTotalProjectionDTO
 import vn.vietlife.customerservice.business.promotion.entity.PromotionProgram
 import java.util.*
 
@@ -118,4 +120,18 @@ interface PromotionProgramRepository : JpaRepository<PromotionProgram, UUID> {
     ): PromotionProgram?
 
     fun findAllByCodeAndIsDeleted(code: String, isDeleted: Boolean = false): List<PromotionProgram>
+
+
+    @Query("""
+        SELECT 
+          SUM(promotion_usage_log.invoice_value) AS totalPay,
+          SUM(promotion_usage_log.discount) AS totalDiscount
+        FROM hms.promotion_usage_log promotion_usage_log
+        WHERE promotion_usage_log.promotion_id = :promotionId
+        AND promotion_usage_log.is_deleted = FALSE
+        AND promotion_usage_log.is_active = TRUE
+    """, nativeQuery = true)
+    fun getTotalAmount(
+        @Param("promotionId") promotionId: UUID
+    ): PromotionUsageLogTotalProjectionDTO
 }
