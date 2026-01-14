@@ -60,4 +60,8 @@ class ServiceController(
     @GetMapping("/by-service-group-type")
     fun getByServiceGroupType(keyword: String, serviceGroupType: String) =
         BaseResponse(serviceService.getByServiceGroupType(keyword, serviceGroupType))
+
+    @GetMapping("getListService")
+    fun getListService() =
+        BaseResponse(serviceService.getListServiceToPacs())
 }

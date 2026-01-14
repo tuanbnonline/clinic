@@ -29,4 +29,9 @@ class MachineController(
     fun getByServiceGroup(@RequestParam serviceGroupId: UUID): Any {
         return BaseResponse(machineService.getAllByServiceGroupId(serviceGroupId))
     }
+
+    @GetMapping("getListMachine")
+    fun getListMachine(): Any {
+        return BaseResponse(machineService.getListMachineToPacs())
+    }
 }

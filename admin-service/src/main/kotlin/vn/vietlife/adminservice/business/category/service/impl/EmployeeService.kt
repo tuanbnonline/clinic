@@ -44,4 +44,7 @@ class EmployeeService(
 
     fun getDoctors() =
         repository.findDoctors(FixedCategoryCode.EMPLOYEE_DOCTOR_TITLE_CODE.code)
+
+    fun getListUserToPacs() =
+        repository.getListUserToPacs()
 }

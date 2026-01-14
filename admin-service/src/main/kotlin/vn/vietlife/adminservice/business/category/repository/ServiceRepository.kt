@@ -7,6 +7,7 @@ import org.springframework.stereotype.Repository
 import vn.vietlife.adminservice.business.category.dto.LisServiceSearchRequest
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.response.ServiceDTO
+import vn.vietlife.adminservice.business.category.dto.response.ServiceInfor
 import vn.vietlife.adminservice.business.category.dto.response.service.ServicePriceDTO
 import vn.vietlife.adminservice.business.category.entity.Service
 import vn.vietlife.adminservice.business.protocol.dto.response.ServiceUnitDTO
@@ -248,4 +249,16 @@ interface ServiceRepository : ICategoryHasCodeRepository<Service> {
     """
     )
     fun findByServiceTypeCode(keyword: String, serviceTypeCode: String): List<Service>
+
+    @Query(
+        """
+        SELECT ss.code         AS serviceID,
+            ss.name         AS serviceName
+        FROM system.sys_service ss
+        WHERE ss.is_deleted = FALSE
+        AND ss.is_active = TRUE
+        AND ss.is_pacs = TRUE
+    """, nativeQuery = true
+    )
+    fun getListServiceToPacs(): List<ServiceInfor>
 }

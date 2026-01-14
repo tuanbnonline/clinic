@@ -8,3 +8,9 @@ interface MachineRes{
     var name: String?
     var codeLis: String?
 }
+
+interface ModalityInfor{
+    var hisCode: String?
+    var modalityName: String?
+    var group: String?
+}

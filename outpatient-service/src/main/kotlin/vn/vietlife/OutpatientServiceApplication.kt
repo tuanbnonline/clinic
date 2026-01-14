@@ -15,7 +15,7 @@ import org.springframework.scheduling.annotation.EnableAsync
 @EnableJpaAuditing(auditorAwareRef = "auditorAware")
 @EnableSpringDataWebSupport(pageSerializationMode = VIA_DTO)
 @EnableFeignClients(
-    basePackages = ["vn.vietlife.utils.feign.common"]
+    basePackages = ["vn.vietlife.utils.feign.common", "vn.vietlife.utils.feign.pacs"]
 )
 @EnableAsync
 @ConfigurationPropertiesScan
