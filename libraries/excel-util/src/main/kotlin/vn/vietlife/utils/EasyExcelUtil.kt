@@ -274,6 +274,7 @@ object EasyExcelUtil {
         render: (Sheet) -> Unit
     ): ByteArray {
 
+        dateStyleCache.clear()
         val outputStream = ByteArrayOutputStream()
         val writer: ExcelWriter?
 
