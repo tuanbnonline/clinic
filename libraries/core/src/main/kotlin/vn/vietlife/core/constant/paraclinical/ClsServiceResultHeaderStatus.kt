@@ -29,7 +29,7 @@ enum class ClsServiceResultHeaderStatus(val value: String) {
     COMPLETE("Đã trả kết quả"),
 
     /** Khi người dùng Click hủy thực hiện */
-    CANCEL("Hủy thực hiện"),
+    CANCEL("Hủy trả kết quả"),
 
     PENDING_EXECUTION("Chờ thực hiện")
 }

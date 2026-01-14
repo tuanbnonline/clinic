@@ -5,7 +5,7 @@ import vn.vietlife.paraclinicalservice.lab.shared.dto.AbstractLabSearch
 import java.time.LocalDateTime
 import java.util.*
 
-class OtherTestResultLabSearch(
+class OtherTestResultSearch(
 ) : AbstractLabSearch()
 
 interface OtherResultSearchResponse {
