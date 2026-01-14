@@ -2,13 +2,15 @@ package vn.vietlife.reportservice.register.repository
 
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Component
-import vn.vietlife.core.constant.ServiceGroupTypeCode
-import vn.vietlife.core.constant.outpatient.RegisterOrderStatus
 import java.util.*
 
 @Component
 class RegisterOrderReportJDBCClient(val jdbcClient: JdbcClient) {
-    fun findRegisterOrderInfo(registerId: UUID, registerOrderIds: List<UUID>): List<Map<String, Any>> {
+    fun findRegisterOrderInfo(
+        registerId: UUID,
+        serviceTypeCode: String,
+        registerOrderIds: List<UUID>
+    ): List<Map<String, Any>> {
         val sql = """
             SELECT ro.register_order_number AS "REGISTER_ORDER_NUMBER",
                    p.code                   AS "PID",
@@ -35,18 +37,22 @@ class RegisterOrderReportJDBCClient(val jdbcClient: JdbcClient) {
                      LEFT JOIN system.sys_employee emp ON ro.user_order = emp.id
                      LEFT JOIN hms.exam e ON ro.exam_id = e.id
                      LEFT JOIN hms.exam_overview eo ON ro.exam_id = eo.exam_id
-            WHERE r.id = :registerId AND c_sg.code = :serviceType AND ro.id IN (:registerOrderIds)
+            WHERE r.id = :registerId AND c_sg.code = :serviceTypeCode AND ro.id IN (:registerOrderIds)
     """
         return jdbcClient.sql(sql)
             .param("registerId", registerId)
-            .param("serviceType", ServiceGroupTypeCode.XN.name)
+            .param("serviceTypeCode", serviceTypeCode)
             .param("registerOrderIds", registerOrderIds)
             .query().listOfRows()
     }
 
 
-    fun findRegisterOrderServices(registerId: UUID, registerOrderIds: List<UUID>): List<Map<String, Any>>{
-      val sql = """
+    fun findRegisterOrderServices(
+        registerId: UUID,
+        serviceTypeCode: String,
+        registerOrderIds: List<UUID>
+    ): List<Map<String, Any>> {
+        val sql = """
             SELECT 
                    sg.id       AS serviceGroupId,
                    sg.name     AS serviceGroupName,
@@ -66,7 +72,7 @@ class RegisterOrderReportJDBCClient(val jdbcClient: JdbcClient) {
     """
         return jdbcClient.sql(sql)
             .param("registerId", registerId)
-            .param("serviceType", ServiceGroupTypeCode.XN.name)
+            .param("serviceTypeCode", serviceTypeCode)
             .param("registerOrderIds", registerOrderIds)
             .query().listOfRows()
     }

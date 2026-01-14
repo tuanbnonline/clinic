@@ -17,9 +17,12 @@ data class ServiceGroupDTO(
     var orderNum: Int? = 0,
     var typeId: UUID? = null,
     var typeName: String? = null,
-    var typeCode: String? = null
+    var typeCode: String? = null,
+    var sampleTypeId: UUID? = null,
+    var sampleTypeName: String? = null,
+    var sampleTypeCode: String? = null
 ) : Serializable {
-    constructor(sg: ServiceGroup, c: Category?) : this(
+    constructor(sg: ServiceGroup, c: Category?, st: Category?) : this(
         id = sg.id,
         code = sg.code,
         name = sg.name,
@@ -29,5 +32,8 @@ data class ServiceGroupDTO(
         typeId = sg.typeId,
         typeCode = c?.code,
         typeName = c?.name,
+        sampleTypeId = sg.sampleTypeId,
+        sampleTypeName = st?.name,
+        sampleTypeCode = st?.code,
     )
 }
