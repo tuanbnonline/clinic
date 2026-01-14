@@ -333,7 +333,7 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, UUI
         """
         select sdd
         from StockDocumentDetail sdd
-            left join StockDocument sd
+            left join StockDocument sd on sdd.psdId = sd.id and sd.isActive = true and sd.isDeleted = false
         where sdd.isDeleted = false and sdd.isActive = true
         and sdd.psdId = :psdId and sdd.batchNumber = :batchNumber and sdd.pharmaId = :pharmaId
     """

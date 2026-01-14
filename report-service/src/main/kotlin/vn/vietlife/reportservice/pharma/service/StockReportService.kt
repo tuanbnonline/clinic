@@ -29,8 +29,6 @@ class StockReportService(
     private val barcodeReportUrl: String,
 ) {
     private fun getStockSupplier(stockDocumentId: UUID): StockSupplierJasperObject {
-
-
         return StockSupplierJasperObject(
             general = stockReportRepository.getStockSupplierGeneral(stockDocumentId),
             details = stockReportRepository.getStockSupplierDetails(stockDocumentId)

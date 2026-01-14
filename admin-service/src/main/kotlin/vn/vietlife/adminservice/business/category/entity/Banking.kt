@@ -21,13 +21,17 @@ class Banking(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     override var id: UUID?,
-) : BaseEntity(), ICategory {
+    //Là terminal dùng tài khoản ngân hàng này, do bên mình tự quản lý
+    var terminalId: UUID? = null,
+
+    ) : BaseEntity(), ICategory {
     constructor(b: Banking) : this(
         id = b.id,
         siteId = b.siteId,
         bankId = b.bankId,
         bankNumber = b.bankNumber,
         companyNumber = b.companyNumber,
+        terminalId = b.terminalId,
     )
 
     constructor(

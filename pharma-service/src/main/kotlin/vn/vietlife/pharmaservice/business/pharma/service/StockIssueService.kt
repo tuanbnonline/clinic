@@ -87,6 +87,8 @@ class StockIssueService(
             pharmaTypeId = request.pharmaTypeId
             note = request.note
             status = request.status
+            empCreateId = request.empCreateId
+            empCreateName = request.empCreateName
         }
         super.create(stockDocument)
         saveAllStockIssueItems(id, request)

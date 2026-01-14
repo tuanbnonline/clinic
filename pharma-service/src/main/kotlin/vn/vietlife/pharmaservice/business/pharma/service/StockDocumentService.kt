@@ -27,7 +27,7 @@ import java.util.*
 
 @Service
 @Transactional
-class StockDocumentService(
+open class StockDocumentService(
     protected val stockDocumentRepository: StockDocumentRepository,
     protected val modelMapper: ModelMapper,
     protected val i18n: I18n,

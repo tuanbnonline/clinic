@@ -37,6 +37,8 @@ class StockDocument(
     var checkerName: String? = null,
     var approverId: UUID? = null,
     var approverName: String? = null,
+    var empCreateId: UUID? = null,
+    var empCreateName: String? = null,
     var stockOutRequests: Boolean? = null,
     var stockOutForecasts: Boolean? = null,
     var series: String? = null,
