@@ -104,4 +104,6 @@ class ServiceService(
 
     fun getByServiceGroupType(keyword: String, serviceGroupType: String) =
         repository.findByServiceTypeCode(StringFormat.addWildcards(keyword), serviceGroupType)
+
+    fun getListServiceToPacs() = repository.getListServiceToPacs()
 }

@@ -42,4 +42,5 @@ class Service(
     @Column(columnDefinition = "hms.scope")
     var scope: Scope? = null,
     var separatePrint: Boolean? = true,
+    var isPacs: Boolean? = false,
 ) : ACategory(), ICategoryCanDelete

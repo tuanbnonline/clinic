@@ -11,8 +11,10 @@ import vn.vietlife.core.constant.outpatient.RegisterServiceSource
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.outpatientservice.business.examination.dto.response.projection.PrescribedServicesProjection
+import vn.vietlife.outpatientservice.business.register.dto.PatientInfoToPacs
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.*
 import vn.vietlife.outpatientservice.business.register.dto.response.PatientWaitingServiceProjection
+import vn.vietlife.outpatientservice.business.register.dto.response.SysServiceProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.UnregisteredConsumableRegisterServices
 import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.*
 import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
@@ -575,7 +577,8 @@ ORDER BY rs.created_at DESC
        registerType.name                    AS registerTypeName,
        rs.start_time                        AS startTime,
        rs.type_price_id                     AS priceType,
-       priceType.name                       AS priceTypeName
+       priceType.name                       AS priceTypeName,
+       s.is_pacs                            AS pacs
 FROM hms.register_service rs
          LEFT JOIN hms.register r
                    ON r.id = rs.register_id
@@ -822,4 +825,48 @@ where rs.is_active = true
         isDeleted: Boolean = false,
         isActive: Boolean = true
     ): List<RegisterServiceEntity>
+
+    @Query(
+        """
+            SELECT ss.is_pacs
+            FROM system.sys_service ss 
+            LEFT JOIN hms.register_service rs ON ss.id = rs.service_id
+            WHERE rs.is_deleted = FALSE AND rs.is_active = TRUE
+            AND rs.id = :registerServiceId
+        """,
+        nativeQuery = true
+    )
+    fun getIsPacsByRegisterServiceId(registerServiceId: UUID): Boolean
+
+    @Query(
+        """
+            SELECT p.id                AS patientId,
+       p.code              AS patientCode,
+       p.id_num            AS idNum,
+       p.full_name         AS patientName,
+       CASE
+           WHEN gender.name = 'Nam' THEN 'Female'
+           ELSE 'Male' END AS gender,
+       p.phone_number      AS patientPhoneNumber,
+       p.date_of_birth     AS dateOfBirth,
+       p.full_address      AS fullAddress
+FROM hms.register_service rs
+         LEFT JOIN hms.patient p ON rs.patient_id = p.id
+         LEFT JOIN hms.register r ON rs.register_id = r.id
+         LEFT JOIN system.sys_category gender ON p.gender = gender.id
+where rs.id = :registerServiceId
+        """,
+        nativeQuery = true
+    )
+    fun getInfoPatientByRegisterServiceId(registerServiceId: UUID): PatientInfoToPacs
+
+    @Query(
+        """
+            SELECT ss.* FROM system.sys_service ss
+            LEFT JOIN hms.register_service rs ON ss.id = rs.service_id
+            WHERE rs.id = :registerServiceId
+        """,
+        nativeQuery = true
+    )
+    fun getServiceByRegisterServiceId(registerServiceId: UUID): SysServiceProjection
 }
