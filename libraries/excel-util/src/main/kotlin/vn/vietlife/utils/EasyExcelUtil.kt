@@ -268,29 +268,17 @@ object EasyExcelUtil {
         }
     }
 
-    fun <T, D> writeExcelWithDynamicColumns(
+    fun writeExcelWithTemplate(
         templateStream: InputStream,
-        data: List<T>,
-        clazz: Class<T>,
-        fixedColumnCount: Int,
         sheetName: String = "Sheet1",
-        detailExtractor: (T) -> List<D>,
-        detailWriter: (row: Row, startCol: Int, detail: D) -> Unit,
-        detailHeaders: List<String>,
-        fixedWriter: (row: Row, item: T) -> Unit,
-        headerTitleProvider: (index: Int) -> String,
+        render: (Sheet) -> Unit
     ): ByteArray {
 
-        if (data.isEmpty()) {
-            throw RuntimeException("no data")
-        }
-
         val outputStream = ByteArrayOutputStream()
-        var writer: ExcelWriter? = null
+        val writer: ExcelWriter?
 
         try {
-
-            writer = EasyExcel.write(outputStream, clazz)
+            writer = EasyExcel.write(outputStream)
                 .withTemplate(templateStream)
                 .inMemory(true)
                 .build()
@@ -298,57 +286,64 @@ object EasyExcelUtil {
             val sheetHolder = EasyExcel.writerSheet(sheetName)
                 .needHead(false)
                 .build()
-            writer.write(emptyList<T>(), sheetHolder)
 
-            val workbook =
-                writer.writeContext().writeWorkbookHolder().workbook
+            writer.write(emptyList<Any>(), sheetHolder)
+
+            val workbook = writer.writeContext()
+                .writeWorkbookHolder()
+                .workbook
+
             val sheet = workbook.getSheetAt(0)
 
-            // 👉 HEADER + DATA = POI
-            writeDynamicColumns(
-                sheet = sheet,
-                data = data,
-                fixedColumnCount = fixedColumnCount,
-                detailExtractor = detailExtractor,
-                detailWriter = detailWriter,
-                detailHeaders = detailHeaders,
-                fixedWriter = fixedWriter,
-                headerRowIndex = 0,
-                subHeaderRowIndex = 1,
-                dataStartRowIndex = 2,
-                headerTitleProvider,
-            )
+            render(sheet)
+
+            writer.finish()
+
+            return outputStream.toByteArray()
 
         } catch (ex: Exception) {
-            logger.error("EasyExcel.writeExcelWithDynamicColumns failed: ${ex.message}", ex)
+            logger.error("EasyExcel.writeExcelWithTemplate failed: ${ex.message}", ex)
             throw RuntimeException("Failed to read Excel template", ex)
         } finally {
             try {
-                writer?.finish()
                 templateStream.close()
-                outputStream.close()
-            } catch (ignore: Exception) {
+            } catch (_: Exception) {
             }
         }
-        return outputStream.toByteArray()
     }
 
-    private fun <T, D> writeDynamicColumns(
+    fun <T> renderFixedColumns(
+        sheet: Sheet,
+        data: List<T>,
+        startRowIndex: Int,
+        fixedWriter: (Row, T) -> Unit
+    ) {
+        try {
+            data.forEachIndexed { index, item ->
+                val rowIndex = startRowIndex + index
+                val row = sheet.getRow(rowIndex) ?: sheet.createRow(rowIndex)
+                fixedWriter(row, item)
+            }
+        } catch (ex: Exception) {
+            logger.error("EasyExcel.renderFixedColumns failed: ${ex.message}", ex)
+            throw RuntimeException("Failed to read Excel template", ex)
+        }
+    }
+
+    fun <T, D> renderDynamicColumns(
         sheet: Sheet,
         data: List<T>,
         fixedColumnCount: Int,
         detailExtractor: (T) -> List<D>,
-        detailWriter: (row: Row, startCol: Int, detail: D) -> Unit,
         detailHeaders: List<String>,
-        fixedWriter: (row: Row, item: T) -> Unit,
+        fixedWriter: (Row, T) -> Unit,
+        detailWriter: (Row, Int, D) -> Unit,
+        headerTitleProvider: (Int) -> String,
         headerRowIndex: Int,
         subHeaderRowIndex: Int,
-        dataStartRowIndex: Int,
-        headerTitleProvider: (index: Int) -> String,
+        dataStartRowIndex: Int
     ) {
-
         try {
-
             val workbook = sheet.workbook
 
             // ===== HEADER STYLE =====
@@ -370,22 +365,13 @@ object EasyExcelUtil {
             val headerRow = sheet.getRow(headerRowIndex) ?: sheet.createRow(headerRowIndex)
             val subHeaderRow = sheet.getRow(subHeaderRowIndex) ?: sheet.createRow(subHeaderRowIndex)
 
-            headerRow.heightInPoints = 28f
-            subHeaderRow.heightInPoints = 45f
-
-            // ===== HEADER LEVEL 1 & 2 =====
+            // ===== HEADER =====
             repeat(maxDetail) { i ->
                 val startCol = fixedColumnCount + i * columnsPerDetail
                 val endCol = startCol + columnsPerDetail - 1
 
-                // Header dòng 1 (merge)
                 sheet.addMergedRegion(
-                    CellRangeAddress(
-                        headerRowIndex,
-                        headerRowIndex,
-                        startCol,
-                        endCol
-                    )
+                    CellRangeAddress(headerRowIndex, headerRowIndex, startCol, endCol)
                 )
 
                 for (col in startCol..endCol) {
@@ -396,7 +382,6 @@ object EasyExcelUtil {
                     cell.cellStyle = headerStyle
                 }
 
-                // Header of second row
                 detailHeaders.forEachIndexed { idx, title ->
                     subHeaderRow.createCell(startCol + idx).apply {
                         setCellValue(title)
@@ -418,7 +403,7 @@ object EasyExcelUtil {
                 }
             }
         } catch (ex: Exception) {
-            logger.error("EasyExcel.writeDynamicColumns failed: ${ex.message}", ex)
+            logger.error("EasyExcel.renderDynamicColumns failed: ${ex.message}", ex)
             throw RuntimeException("Failed to read Excel template", ex)
         }
     }
