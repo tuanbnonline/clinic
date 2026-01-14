@@ -246,6 +246,10 @@ WHERE 1 = 1
                 (coalesce(:#{#searchModel.registerCode}, null) is null or lower(t.registerCode) like concat('%',lower(:#{#searchModel.registerCode}),'%'))
             AND
                 (coalesce(:#{#searchModel.customerName}, null) is null or lower(t.customerName) like concat('%',lower(:#{#searchModel.customerName}),'%'))
+            AND
+                (coalesce(:#{#searchModel.profileCode}, null) is null or lower(t.profileCode) like concat('%',lower(:#{#searchModel.profileCode}),'%'))
+            AND
+                (coalesce(:#{#searchModel.employeeName}, null) is null or lower(t.employeeName) like concat('%',lower(:#{#searchModel.employeeName}),'%'))
             AND (coalesce(:#{#siteId}, NULL) IS NULL OR siteId = :#{#siteId})
             AND (
             coalesce(:#{#searchModel.transactionFromDate}, null) IS NULL
@@ -393,6 +397,10 @@ WHERE 1 = 1
                 (coalesce(:#{#searchModel.registerCode}, null) is null or lower(t.registerCode) like concat('%',lower(:#{#searchModel.registerCode}),'%'))
             AND
                 (coalesce(:#{#searchModel.customerName}, null) is null or lower(t.customerName) like concat('%',lower(:#{#searchModel.customerName}),'%'))
+            AND
+                (coalesce(:#{#searchModel.profileCode}, null) is null or lower(t.profileCode) like concat('%',lower(:#{#searchModel.profileCode}),'%'))
+            AND
+                (coalesce(:#{#searchModel.employeeName}, null) is null or lower(t.employeeName) like concat('%',lower(:#{#searchModel.employeeName}),'%'))
                 
             AND (coalesce(:#{#siteId}, NULL) IS NULL OR siteId = :#{#siteId})
             AND (
