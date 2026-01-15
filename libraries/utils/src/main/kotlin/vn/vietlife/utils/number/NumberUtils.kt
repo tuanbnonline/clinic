@@ -2,9 +2,26 @@ package vn.vietlife.utils.number
 
 import java.math.BigDecimal
 import java.math.MathContext
-import java.math.RoundingMode
 
-var GLOB_MATH_CONTEXT = MathContext(5, RoundingMode.HALF_UP)
+object GlobalMathContext {
+
+    @Volatile
+    private var _value: MathContext? = null
+
+    val value: MathContext
+        get() = _value
+            ?: error("GlobalMathContext is not initialized")
+
+    fun init(ctx: MathContext) {
+        if (isInitialized()) return
+        _value = ctx
+    }
+
+    fun isInitialized(): Boolean = _value != null
+}
+
+val GLOB_MATH_CONTEXT
+    get() = GlobalMathContext.value
 
 object NumberUtils {
     fun parseBigDecimal(value: String): BigDecimal? =
