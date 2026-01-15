@@ -14,12 +14,14 @@ interface PrescribedServiceReceptionResponse {
     val registerOrderNumber: String?
     val registerOrderId: String?
     val registerServiceId: String?
+    val extraRegisterOrderId: UUID?
     val separatePrint: Boolean?
 }
 
 class SpecimenReceptionRequest {
     var collectedBy: UUID? = null
     var samplingSite: UUID? = null
+
     @field:NotNull(message = "Mẫu bệnh phẩm không được để trống.")
     var sampleType: UUID? = null
 }

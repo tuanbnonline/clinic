@@ -2,8 +2,6 @@ package vn.vietlife.reportservice.paraclinical.repository
 
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Component
-import vn.vietlife.core.constant.ServiceGroupTypeCode
-import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.reportservice.paraclinical.dto.serviceresult.LabResultHeaderProjection
 import vn.vietlife.reportservice.paraclinical.dto.serviceresult.RoutineServiceParameterTestResultProjection
 import java.util.*
@@ -11,7 +9,11 @@ import java.util.*
 @Component
 class LabJdbcClient(val jdbcClient: JdbcClient) {
 
-    fun findPrintResultHeaderByRegisterId(registerId: UUID): List<LabResultHeaderProjection> {
+    fun findPrintResultHeaderByRegisterId(
+        registerId: UUID,
+        serviceTypeCode: String,
+        resultHeaderStatus: String
+    ): List<LabResultHeaderProjection> {
         val SQLfindPrintResultHeaderByRegisterId =
             """
             SELECT
@@ -65,16 +67,23 @@ class LabJdbcClient(val jdbcClient: JdbcClient) {
             LEFT JOIN system.sys_category sc_service_group_type ON sc_service_group_type.id=sssg.type_id AND sc_service_group_type.is_deleted = FALSE AND sc_service_group_type.is_active = TRUE
             LEFT JOIN hms.exam_overview heo ON heo.exam_id=hro.exam_id AND heo.is_deleted = FALSE AND heo.is_active = TRUE
             LEFT JOIN system.sys_site sss ON sss.id=hr.site_id AND sss.is_deleted = FALSE AND sss.is_active = TRUE
+            WHERE hsrh.status = cast(:resultHeaderStatus as hms.cls_service_result_header_status) AND hsrh.is_deleted = FALSE AND hsrh.is_active = TRUE
+                AND sc_service_group_type.code = :serviceTypeCode
+                AND hro.register_id = :registerId
             """
         return jdbcClient.sql(SQLfindPrintResultHeaderByRegisterId)
             .param("registerId", registerId)
-            .param("status", ClsServiceResultHeaderStatus.COMPLETE.name)
-            .param("serviceGroupTypeCode", ServiceGroupTypeCode.XN.name)
+            .param("resultHeaderStatus", resultHeaderStatus)
+            .param("serviceTypeCode", serviceTypeCode)
             .query(LabResultHeaderProjection::class.java)
             .list()
     }
 
-    fun findPrintResultHeaderByResultHeaderId(resultHeaderId: UUID): Optional<LabResultHeaderProjection> {
+    fun findPrintResultHeaderByResultHeaderId(
+        resultHeaderId: UUID,
+        resultHeaderStatus: String,
+        serviceTypeCode: String
+    ): Optional<LabResultHeaderProjection> {
         val SQLfindPrintResultHeaderByResultHeaderId =
             """
             SELECT
@@ -130,18 +139,21 @@ class LabJdbcClient(val jdbcClient: JdbcClient) {
             LEFT JOIN hms.exam_overview heo ON heo.exam_id=hro.exam_id AND heo.is_deleted = FALSE AND heo.is_active = TRUE
             LEFT JOIN system.sys_site sss ON sss.id=hr.site_id AND sss.is_deleted = FALSE AND sss.is_active = TRUE
             WHERE hsrh.id = :resultHeaderId AND hsrh.is_deleted = FALSE AND hsrh.is_active = TRUE
-                AND hsrh.status = cast(:status as hms.cls_service_result_header_status)
-                 AND sc_service_group_type.code = :serviceGroupTypeCode
+                AND hsrh.status = cast(:resultHeaderStatus as hms.cls_service_result_header_status)
+                 AND sc_service_group_type.code = :serviceTypeCode
             """
         return jdbcClient.sql(SQLfindPrintResultHeaderByResultHeaderId)
             .param("resultHeaderId", resultHeaderId)
-            .param("status", ClsServiceResultHeaderStatus.COMPLETE.name)
-            .param("serviceGroupTypeCode", ServiceGroupTypeCode.XN.name)
+            .param("resultHeaderStatus", resultHeaderStatus)
+            .param("serviceTypeCode", serviceTypeCode)
             .query(LabResultHeaderProjection::class.java).optional()
     }
 
 
-    fun findAllRoutineServiceTestResultAllByResultHeaderId(resultHeaderId: UUID): List<RoutineServiceParameterTestResultProjection> {
+    fun findAllRoutineServiceTestResultAllByResultHeaderId(
+        resultHeaderId: UUID,
+        testIds: List<UUID>
+    ): List<RoutineServiceParameterTestResultProjection> {
         val SQLfindAllRoutineServiceTestAllByResultHeaderId =
             """
                 SELECT 
@@ -172,13 +184,23 @@ class LabJdbcClient(val jdbcClient: JdbcClient) {
                 
                 LEFT JOIN  hms.service_result_header hcsrh ON hcsrh.id=hcstr.result_header_id AND hcsrh.is_deleted = FALSE AND hcsrh.is_active = TRUE
                 LEFT JOIN hms.specimen hcp ON hcp.register_order_id=hcsrh.register_order_id AND hcp.is_deleted = FALSE AND hcp.is_active = TRUE
-                WHERE hcstr.result_header_id = ?
+                WHERE hcstr.result_header_id = :resultHeaderId AND hcstr.result_value IS NOT NULL
+                AND  (:testIdsEmpty OR hcstr.id IN (:testIds)) 
+                ORDER BY ssp.order_num
             """
-        return jdbcClient.sql(SQLfindAllRoutineServiceTestAllByResultHeaderId).param(resultHeaderId)
-            .query(RoutineServiceParameterTestResultProjection::class.java).list()
+        return jdbcClient.sql(SQLfindAllRoutineServiceTestAllByResultHeaderId)
+            .param("resultHeaderId", resultHeaderId)
+            .param("testIdsEmpty", testIds.isEmpty())
+            .param("testIds", testIds)
+            .query(RoutineServiceParameterTestResultProjection::class.java)
+            .list()
     }
 
-    fun findAllRoutineServiceTestResultAllByRegisterId(registerId: UUID, serviceGroupCodes: List<String>): List<RoutineServiceParameterTestResultProjection> {
+    fun findAllRoutineServiceTestResultAllByRegisterId(
+        registerId: UUID,
+        resultHeaderStatus: String,
+        serviceGroupCodes: List<String>
+    ): List<RoutineServiceParameterTestResultProjection> {
         val SQLfindAllRoutineServiceTestAllByRegisterId =
             """
                 SELECT 
@@ -209,14 +231,16 @@ class LabJdbcClient(val jdbcClient: JdbcClient) {
                 
                 LEFT JOIN  hms.service_result_header hcsrh ON hcsrh.id=hcstr.result_header_id AND hcsrh.is_deleted = FALSE AND hcsrh.is_active = TRUE
                 LEFT JOIN hms.specimen hcp ON hcp.register_order_id=hcsrh.register_order_id AND hcp.is_deleted = FALSE AND hcp.is_active = TRUE
-                WHERE hcp.register_id = :registerId 
-                AND hcsrh.status = cast(:status as hms.cls_service_result_header_status)
+                WHERE hcstr.result_value IS NOT NULL
+                AND hcp.register_id = :registerId 
+                AND hcsrh.status = cast(:resultHeaderStatus as hms.cls_service_result_header_status)
+                AND ssg.code IN (:serviceGroupCodes)
                 ORDER BY ssg.id,ss.id,ssp.order_num
             """
         return jdbcClient.sql(SQLfindAllRoutineServiceTestAllByRegisterId)
-            .param("registerId",registerId)
-            .param("status", ClsServiceResultHeaderStatus.COMPLETE.name)
-            .param("serviceGroupCodes",serviceGroupCodes)
+            .param("registerId", registerId)
+            .param("resultHeaderStatus", resultHeaderStatus)
+            .param("serviceGroupCodes", serviceGroupCodes)
             .query(RoutineServiceParameterTestResultProjection::class.java)
             .list()
     }
@@ -413,11 +437,16 @@ class LabJdbcClient(val jdbcClient: JdbcClient) {
                 LEFT JOIN  hms.service_result_header hcsrh ON hcsrh.id=hastr.result_header_id AND hcsrh.is_deleted = FALSE AND hcsrh.is_active = TRUE
                 WHERE hastr.result_header_id = ? AND hastr.is_deleted = FALSE AND hastr.is_active = TRUE
             """
-        return jdbcClient.sql(sql).param(resultHeaderId)
+        return jdbcClient.sql(sql)
+            .param(resultHeaderId)
             .query().listOfRows()
     }
 
-    fun getAllResultHeaderByRegisterId(registerId: UUID): List<UUID> {
+    fun getAllResultHeaderByRegisterId(
+        registerId: UUID,
+        resultHeaderStatus: String,
+        serviceTypeCode: String
+    ): List<UUID> {
         return jdbcClient.sql(
             """
         SELECT h.id
@@ -427,13 +456,13 @@ class LabJdbcClient(val jdbcClient: JdbcClient) {
             JOIN system.sys_service_group serviceGroup on h.service_group_id = serviceGroup.id and serviceGroup.is_deleted = false
             JOIN system.sys_category serviceType on serviceGroup.type_id = serviceType.id and serviceType.is_deleted = false 
         WHERE r.id = :registerId
-        AND h.status = cast(:status as hms.cls_service_result_header_status)
+        AND h.status = cast(:resultHeaderStatus as hms.cls_service_result_header_status)
         AND serviceType.code = :serviceTypeCode
         """
         )
             .param("registerId", registerId)
-            .param("status", ClsServiceResultHeaderStatus.COMPLETE.name)
-            .param("serviceTypeCode", ServiceGroupTypeCode.XN.name)
+            .param("resultHeaderStatus", resultHeaderStatus)
+            .param("serviceTypeCode", serviceTypeCode)
             .query(UUID::class.java)
             .list()
     }

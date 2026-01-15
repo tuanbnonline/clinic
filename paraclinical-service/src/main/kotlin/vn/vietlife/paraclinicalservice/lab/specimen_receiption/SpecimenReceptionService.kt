@@ -9,7 +9,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import vn.vietlife.core.constant.ServiceGroupTypeCode
+import vn.vietlife.core.constant.ServiceType
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.core.constant.outpatient.SpecimenStatus
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
@@ -44,9 +44,9 @@ class SpecimenReceptionService(
     }
 
     fun findAllPrescribedServiceBySid(sid: String, pageable: Pageable): Page<PrescribedServiceReceptionResponse> {
-        return specimenReceptionRepository.findAllPrescribedServiceBySidAndServiceGroupTypeCode(
+        return specimenReceptionRepository.findAllPrescribedServiceBySidAndServiceType(
             sid,
-            ServiceGroupTypeCode.XN.value,
+            ServiceType.XN.name,
             pageable
         )
     }
