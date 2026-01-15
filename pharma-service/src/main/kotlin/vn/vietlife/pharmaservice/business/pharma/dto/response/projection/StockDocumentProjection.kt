@@ -87,4 +87,5 @@ interface StockDocumentProjection {
     fun getStorageOrderName(): String?
     fun getEmpCreateId(): UUID?
     fun getEmpCreateName(): String?
+    fun getInvoiceDate(): LocalDate?
 }

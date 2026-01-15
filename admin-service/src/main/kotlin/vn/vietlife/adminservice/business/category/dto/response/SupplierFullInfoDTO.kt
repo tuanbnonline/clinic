@@ -41,6 +41,7 @@ data class SupplierGeneralResponseDTO(
     var accSwSupplierId: UUID? = null,
     var accSwSupplierCode: String? = null,
     var accSwSupplierName: String? = null,
+    var timePayment: Int? = null,
 )
 
 data class SupplierContactResponseDTO(

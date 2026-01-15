@@ -46,5 +46,7 @@ data class StockSupplierDetailResponse(
     var stockDocumentRefCode: String? = null,
     var storageOutId: UUID? = null,
     var storageOutName: String? = null,
+    var invoiceDate: LocalDate? = null,
+    var timePayment: LocalDate? = null,
     var items: List<StockSupplierDetailItemProjection> = emptyList(),
 )

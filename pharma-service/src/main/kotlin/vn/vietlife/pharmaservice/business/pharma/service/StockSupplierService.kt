@@ -177,6 +177,8 @@ class StockSupplierService(
         stockDocumentDetailService.deleteAllByPsdId(stockDocument.id!!)
         var totalPurchase = BigDecimal.ZERO
         var totalCost = BigDecimal.ZERO
+        var totalVatValue = BigDecimal.ZERO
+        var otherTaxValue = BigDecimal.ZERO
         val details = request.stockSupplierDetails.map {
             val priceRate = getPriceRateByPharmaId(it.pharmaId!!, it.pricePurchase)
             val detail = modelMapper.map(it, StockDocumentDetail::class.java).apply {
@@ -201,10 +203,14 @@ class StockSupplierService(
 
             totalPurchase = totalPurchase.add(detail.totalPurchaseValue ?: BigDecimal.ZERO)
             totalCost = totalCost.add(detail.totalCostValue ?: BigDecimal.ZERO)
+            totalVatValue = totalVatValue.add(detail.vatValue ?: BigDecimal.ZERO)
+            otherTaxValue = otherTaxValue.add(detail.otherTaxValue ?: BigDecimal.ZERO)
             detail
         }
         stockDocument.value = totalPurchase
         stockDocument.paymentValue = totalCost
+        stockDocument.vatValue = totalVatValue
+        stockDocument.otherTaxValue = otherTaxValue
         stockDocumentRepository.save(stockDocument)
 
         return details

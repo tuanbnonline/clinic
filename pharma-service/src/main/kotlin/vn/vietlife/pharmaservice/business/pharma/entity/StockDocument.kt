@@ -43,6 +43,8 @@ class StockDocument(
     var stockOutForecasts: Boolean? = null,
     var series: String? = null,
     var invoiceNum: String? = null,
+    var invoiceDate: LocalDate? = null,
+    var timePayment: LocalDate? = null,
     var value: BigDecimal? = null,
     var paymentValue: BigDecimal? = null,
     var vatRate: Double? = null,
@@ -82,5 +84,6 @@ class StockDocument(
     var customerCode: String? = null,
     @Transient
     var items: List<Any>? = null,
+
 
     ) : BaseEntity()

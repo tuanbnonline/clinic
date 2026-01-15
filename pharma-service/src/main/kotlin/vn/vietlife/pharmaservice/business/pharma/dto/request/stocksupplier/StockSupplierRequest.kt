@@ -14,19 +14,23 @@ import java.util.*
 data class StockSupplierRequest(
 //    var code: String? = null,
     var num: String? = null,
+    @field:NotNull
     var date: LocalDate? = null,
     var type: StockDocumentType? = null,
     @field:NotNull
     var storageInId: UUID? = null,
-    @field:NotNull
+//    @field:NotNull
     var pharmaTypeId: UUID? = null,
     var status: StockDocumentStatus? = StockDocumentStatus.DRAFT,
     var pharmaResourceId: UUID? = null,
+    @field:NotNull
     var invoiceNum: String? = null,
+    var invoiceDate: LocalDate? = null,
+    var timePayment: LocalDate? = null,
     var series: String? = null,
     var primaryStockDocument: String? = null,
     var primaryStockDocumentDate: LocalDate? = null,
-
+    @field:NotNull
     var supplierId: UUID? = null,
     var deliveryPersonId: UUID? = null,
     var deliveryPerson: String? = null,
@@ -35,6 +39,7 @@ data class StockSupplierRequest(
 
     var goodsReceiverId: UUID? = null,
     var goodsReceiver: String? = null,
+    @field:NotNull
     var checkerId: UUID? = null,
     var checkerName: String? = null,
     var approverId: UUID? = null,
@@ -42,6 +47,7 @@ data class StockSupplierRequest(
     var currencyId: UUID? = null,
     var paymentMethodId: UUID? = null,
     var note: String? = null,
+    @field:NotNull
     var purposeId: UUID? = null,
     var stockDocumentRef: UUID? = null,
     var storageOutId: UUID? = null,
@@ -59,6 +65,7 @@ data class StockSupplierRequest(
             status = this.status,
             pharmaResourceId = this.pharmaResourceId,
             invoiceNum = this.invoiceNum,
+            invoiceDate = this.invoiceDate,
             series = this.series,
             primaryStockDocument = this.primaryStockDocument,
             primaryStockDocumentDate = this.primaryStockDocumentDate,
@@ -94,7 +101,6 @@ data class StockSupplierDetailRequest(
     var batchNumber: String? = null,
     var expireDate: LocalDate? = null,
     var importNumber: String? = null,
-    @field:NotNull
     var registerNumber: String? = null,
     //Don gia mua
     @field:NotNull
