@@ -18,7 +18,7 @@ import vn.vietlife.authservice.payload.response.LoginValidateResponse
 import vn.vietlife.authservice.payload.response.UserLoginResponse
 import vn.vietlife.authservice.security.JwtService
 import vn.vietlife.authservice.security.RestAuthenticationToken
-import vn.vietlife.authservice.utils.WebUtils
+import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.common.AdminClient
 import vn.vietlife.utils.string.toUuidOrNull
 import java.time.Duration
@@ -32,6 +32,7 @@ class AuthenticateService(
     private val authenticationManager: AuthenticationManager,
     private val jwtService: JwtService,
     private val adminClient: AdminClient,
+    private val requestUtils: RequestUtils,
 
     @Value("\${jwt.refreshExpirationMilliseconds}") private val refreshExpirationMs: Long
 ) {
@@ -65,7 +66,7 @@ class AuthenticateService(
         userCredential?.lastLoginAt = LocalDateTime.now()
         userCredentialService.saveUserCredential(userCredential!!)
 
-        val userSession = UserSession(userDetails, refreshToken, refreshExpirationMs, request)
+        val userSession = UserSession(userDetails, refreshToken, refreshExpirationMs, requestUtils)
         userSessionService.saveUserSession(userSession)
 
         val responseCookie = ResponseCookie.from("refreshToken", refreshToken)
@@ -107,7 +108,7 @@ class AuthenticateService(
         userCredential?.lastLoginAt = LocalDateTime.now()
         userCredentialService.saveUserCredential(userCredential!!)
 
-        val userSession = UserSession(userDetails, refreshToken, refreshExpirationMs, request)
+        val userSession = UserSession(userDetails, refreshToken, refreshExpirationMs, requestUtils)
         userSessionService.saveUserSession(userSession)
 
         return LoginResponse(
@@ -203,9 +204,7 @@ class AuthenticateService(
             throw UserSessionValidateException("expired", "Session expired")
         }
 
-        val requestIp = WebUtils.getClientIp(request)
-        val userAgent = WebUtils.getUserAgent(request)
-        if (userSession.ipAddress != requestIp || userSession.userAgent != userAgent) {
+        if (userSession.ipAddress != requestUtils.ipAddress || userSession.userAgent != requestUtils.userAgent) {
             throw UserSessionValidateException("ipAgentMismatch", "Refresh denied due to device or IP mismatch")
         }
     }
