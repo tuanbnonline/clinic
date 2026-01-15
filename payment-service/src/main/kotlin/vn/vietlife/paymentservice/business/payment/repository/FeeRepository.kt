@@ -43,7 +43,8 @@ interface FeeRepository : JpaRepository<Fee, UUID> {
        f.fee_number               AS feeNumber,
        fc.cancel_no               AS cancelNo,
        si.insurance_amount        AS insuranceAmount,
-       fdd.discount               AS discount
+       fdd.discount               AS discount,
+       hrs.is_pay_before          AS payBefore
 
 
 FROM hms.register_service hrs
