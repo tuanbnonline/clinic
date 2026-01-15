@@ -19,7 +19,7 @@ data class ExamTemplateRequest(
 )
 
 data class ExamTemplateGeneralRequest(
-    var reasonIds: List<UUID> = listOf(),
+    var reasonIds: List<UUID>? = listOf(),
     var reasonOther: String? = null,
 //    var pathologicalProcess: String? = null,
     var pastMedicalHistory: String? = null,
@@ -27,7 +27,7 @@ data class ExamTemplateGeneralRequest(
     var compPhysicalExam: String? = null,
     var systemicExamination: String? = null,
     var preliminaryDiagnosis: String? = null,
-    var icds: MutableList<ExamIcdTemplateRequest> = mutableListOf(),
+    var icds: MutableList<ExamIcdTemplateRequest>? = mutableListOf(),
 ) {
     fun toExamOverviewTemplate(): ExamOverviewTemplate {
         return ExamOverviewTemplate(
@@ -42,7 +42,7 @@ data class ExamTemplateGeneralRequest(
     }
 
     fun toExamOverviewReasonTpl(): List<ExamOverviewReasonTpl> {
-        return this.reasonIds.map {
+        return (this.reasonIds ?: listOf()).map {
             ExamOverviewReasonTpl(
                 reasonId = it,
             )

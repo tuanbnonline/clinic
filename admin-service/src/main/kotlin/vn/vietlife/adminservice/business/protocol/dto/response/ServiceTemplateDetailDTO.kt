@@ -2,7 +2,6 @@ package vn.vietlife.adminservice.business.protocol.dto.response
 
 import vn.vietlife.adminservice.business.category.entity.Category
 import vn.vietlife.adminservice.business.category.entity.Service
-import vn.vietlife.adminservice.business.category.entity.ServicePriceDetail
 import vn.vietlife.adminservice.business.protocol.entity.ServiceTemplate
 import vn.vietlife.adminservice.business.protocol.entity.ServiceTemplateDetail
 import java.io.Serializable
@@ -32,8 +31,7 @@ data class ServiceTemplateDetailDTO(
         serviceTemplateDetail: ServiceTemplateDetail,
         serviceTemplate: ServiceTemplate?,
         service: Service?,
-        unit: Category?,
-        servicePrice: ServicePriceDetail?
+        unit: Category?
     ) : this(
         id = serviceTemplateDetail.id,
         description = serviceTemplateDetail.description,
@@ -51,6 +49,6 @@ data class ServiceTemplateDetailDTO(
         serviceName = service?.name,
         serviceGroupId = service?.serviceGroupId,
 
-        price = servicePrice?.price
+//        price = servicePrice?.price
     )
 }
