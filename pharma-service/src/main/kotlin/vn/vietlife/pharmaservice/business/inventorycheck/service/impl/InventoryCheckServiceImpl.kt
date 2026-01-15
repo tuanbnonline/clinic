@@ -27,7 +27,6 @@ import vn.vietlife.pharmaservice.business.inventorycheck.service.InventoryCheckM
 import vn.vietlife.pharmaservice.business.inventorycheck.service.InventoryCheckService
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetail
-import vn.vietlife.pharmaservice.business.pharma.entity.StorageStockQuantity
 import vn.vietlife.pharmaservice.business.pharma.service.*
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.common.FileClient
@@ -165,14 +164,12 @@ class InventoryCheckServiceImpl(
         //Tao chung tu
         createStockDocumentByPurpose(stockDocPurposeKKTCode, request, inventoryCheck, details)
         details.forEach {
-            storageStockQuantityService.plusQuantityByStorageStock(
-                quantity = abs(it.differenceQuantity?.toDouble() ?: 0.0),
-                storageStockQuantity = StorageStockQuantity(
-                    pharmaId = it.pharmaId,
-                    storageId = inventoryCheck.storageId,
-                    batchNumber = it.batchNumber,
-                    docRef = it.docRef
-                )
+            storageStockQuantityService.plusStockQuantity(
+                storageId = inventoryCheck.storageId!!,
+                pharmaId = it.pharmaId!!,
+                batchNumber = it.batchNumber!!,
+                docRef = it.docRef!!,
+                augment = abs(it.differenceQuantity?.toDouble() ?: 0.0),
             )
             it.isProcessed = true
             inventoryCheckDetailRepository.save(it)

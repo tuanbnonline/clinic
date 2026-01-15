@@ -52,6 +52,9 @@ fun BigDecimal.divideMC(divisor: BigDecimal): BigDecimal = this.divMC(divisor)
 
 fun BigDecimal.roundMC(): BigDecimal = this.round(GLOB_MATH_CONTEXT)
 
+/**
+ * Có chia cho 100
+ * */
 fun BigDecimal.mulPercentMC(rate: BigDecimal): BigDecimal =
     this.mulMC(rate)
         .divMC(BigDecimals.HUNDRED)

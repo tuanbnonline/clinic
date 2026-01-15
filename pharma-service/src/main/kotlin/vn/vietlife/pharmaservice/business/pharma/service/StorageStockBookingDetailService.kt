@@ -3,7 +3,6 @@ package vn.vietlife.pharmaservice.business.pharma.service
 import org.modelmapper.ModelMapper
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import vn.vietlife.pharmaservice.business.pharma.dto.response.StockDocumentPatientDTO
 import vn.vietlife.pharmaservice.business.pharma.entity.StorageStockBookingDetail
 import vn.vietlife.pharmaservice.business.pharma.exception.StorageStockBookingDetailNotFoundException
 import vn.vietlife.pharmaservice.business.pharma.repository.StorageStockBookingDetailRepository
@@ -45,31 +44,10 @@ class StorageStockBookingDetailService(
         )
     }
 
-    fun createBookingWithBatch(psdId: UUID, storageId: UUID, dtos: List<StockDocumentPatientDTO>) {
-        if (dtos.isNotEmpty()) {
-            val pharmaId = dtos.first().pharmaId!!
-            dtos.forEach {
-                storageStockBookingDetailRepository.save(
-                    StorageStockBookingDetail(
-                        storageId = storageId,
-                        bookingValue = it.quantity,
-                        batchNumber = it.batchNumber,
-                        pharmaId = pharmaId,
-                        psdId = psdId
-                    )
-                )
-            }
-        }
-    }
-
     fun save(entity: StorageStockBookingDetail): StorageStockBookingDetail {
         return storageStockBookingDetailRepository.save(entity)
     }
 
-
-    fun getByPharmaIdAndStorageId(pharmaId: UUID, storageId: UUID): MutableList<StorageStockBookingDetail> {
-        return storageStockBookingDetailRepository.findByPharmaIdAndStorageId(pharmaId, storageId)
-    }
 
     fun restoreBookingByPatientDeclined(psdId: UUID) {
         stockDocumentPatientService.getStockDocumentPatientsByPsdId(psdId).forEach {

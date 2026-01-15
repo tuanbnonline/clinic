@@ -19,20 +19,20 @@ import vn.vietlife.pharmaservice.business.pharma.exception.StorageStockQuantityE
 import vn.vietlife.pharmaservice.business.pharma.exception.StorageStockQuantityNotEnoughException
 import vn.vietlife.pharmaservice.business.pharma.exception.StorageStockQuantityNotFoundException
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentDetailRepository
-import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentRepository
 import vn.vietlife.pharmaservice.business.pharma.repository.StorageStockQuantityRepository
 import vn.vietlife.utils.feign.dto.request.StorageBatchUsed
 import vn.vietlife.utils.feign.dto.request.pharma.StorageStockQuantityFeignRequest
 import vn.vietlife.utils.string.StringFormat
 import java.util.*
 
+//Bộ (id phiếu nhập, id dược, id kho, lô) là duy nhất
 @Service
 @Transactional
 class StorageStockQuantityService(
     private val storageStockQuantityRepository: StorageStockQuantityRepository,
-    private val stockDocumentRepository: StockDocumentRepository,
     private val stockDocumentDetailRepository: StockDocumentDetailRepository
 ) {
+
     fun getStorageQuantityByPharmaIdAndStorageIdAndBatchNumber(
         pharmaId: UUID,
         storageId: UUID,
@@ -63,18 +63,6 @@ class StorageStockQuantityService(
             }
         }
     }
-
-
-    fun getStockByPharmaIdAndStorageIdAndBatchNumber(
-        pharmaId: UUID,
-        storageId: UUID,
-        batchNumber: String,
-    ): StorageStockQuantity {
-        return storageStockQuantityRepository.findFirstByPharmaIdAndStorageIdAndBatchNumber(
-            pharmaId, storageId, batchNumber
-        ) ?: throw StorageStockQuantityNotFoundException("notFound", "Not found storage stock quantity")
-    }
-
 
     fun getTotalQuantityByPharmaIdAndStorageId(
         pharmaId: UUID,
@@ -118,21 +106,6 @@ class StorageStockQuantityService(
     fun checkPharmaWithRemain(pharmaIds: List<UUID>, storageId: UUID) =
         storageStockQuantityRepository.checkPharmaRemain(pharmaIds.toTypedArray(), storageId)
 
-
-    fun plusQuantityByStorageStock(
-        quantity: Double,
-        storageStockQuantity: StorageStockQuantity,
-    ) {
-        val current = storageStockQuantityRepository.findFirstByPharmaIdAndStorageIdAndBatchNumber(
-            storageStockQuantity.pharmaId!!, storageStockQuantity.storageId!!, storageStockQuantity.batchNumber!!
-        )
-        if (current == null) {
-            storageStockQuantityRepository.save(storageStockQuantity)
-        } else {
-            current.quantity = current.quantity?.plus(quantity)
-            storageStockQuantityRepository.save(current)
-        }
-    }
 
     fun getByPharmaTypeStorage(keyword: String?, pharmaType: UUID, storageId: UUID): List<PharmaTypeStorageProjection> {
         val keywordQuery = StringFormat.addWildcards(keyword)

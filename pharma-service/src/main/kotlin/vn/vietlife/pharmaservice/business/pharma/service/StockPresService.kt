@@ -30,10 +30,12 @@ import vn.vietlife.pharmaservice.business.pharma.entity.*
 import vn.vietlife.pharmaservice.business.pharma.exception.StockDocumentPresException
 import vn.vietlife.pharmaservice.business.pharma.exception.StockDocumentPresNotFoundException
 import vn.vietlife.pharmaservice.business.pharma.exception.StorageStockBookingDetailNotEnoughException
-import vn.vietlife.pharmaservice.business.pharma.repository.*
+import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentDetailRepository
+import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentPatientRepository
+import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentPresRepository
+import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentRepository
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.FeignException
-import vn.vietlife.utils.feign.common.AdminClient
 import vn.vietlife.utils.feign.common.OutpatientClient
 import vn.vietlife.utils.feign.dto.request.ConclusionFeignRequest
 import vn.vietlife.utils.feign.dto.request.CreatePatientDTO
@@ -65,7 +67,6 @@ class StockPresService(
     private val stockDocumentPatientService: StockDocumentPatientService,
     private val storageStockBookingService: StorageStockBookingService,
     protected val bookingDetailService: StorageStockBookingDetailService,
-    private val adminClient: AdminClient,
     override val i18n: I18n,
     private val stockDocumentDetailRepository: StockDocumentDetailRepository,
     private val storageStockQuantityService: StorageStockQuantityService,
@@ -73,11 +74,8 @@ class StockPresService(
     private val feePharmaService: FeePharmaService,
     private val feePharmaStockDocService: FeePharmaStockDocService,
     private val feePharmaDetailService: FeePharmaDetailService,
-    private val feePharmaDetailRepository: FeePharmaDetailRepository,
     requestUtils: RequestUtils,
     jpaUtils: JpaUtils,
-    private val feePharmaStockDocRepository: FeePharmaStockDocRepository,
-    private val storageStockBookingDetailRepository: StorageStockBookingDetailRepository,
     private val pharmaTransactionLogService: PharmaTransactionLogService,
     private val invoiceHelper: InvoiceHelper,
 ) : StockDocumentService(
@@ -420,7 +418,9 @@ class StockPresService(
     @Transactional
     fun payPresById(request: PayPresRequest) {
         //Save feePharma
-        val fee = FeePharma.fromPayPresRequest(request)
+        val fee = FeePharma.fromPayPresRequest(request).apply {
+            feeNumber = feePharmaService.generateCode()
+        }
         feePharmaService.saveFeePharma(fee)
         val details = mutableListOf<FeePharmaDetail>()
         request.psdIds.forEach { it ->
@@ -595,10 +595,10 @@ class StockPresService(
         //Xoa booking
         stockDocumentDetailService.getAllByPsdId(pres?.psdId!!).forEach {
             storageStockBookingService.removeBooking(
+                storageId = stockDocument.storageOutId!!,
                 pharmaId = it.getPharmaId()!!,
                 batchNumber = it.getBatchNumber()!!,
-                storageId = stockDocument.storageOutId!!,
-                quantity = it.getQuantity()!!
+                removeValue = it.getQuantity()!!,
             )
         }
         //Xoa chung tu va chi tiet chung tu

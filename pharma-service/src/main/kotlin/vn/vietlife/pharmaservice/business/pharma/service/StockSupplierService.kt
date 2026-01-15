@@ -238,13 +238,13 @@ class StockSupplierService(
         stockDetail: StockDocumentDetail,
         docRef: UUID?,
         docDate: LocalDate?,
-        mapRate: MutableMap<UUID, Double> = mutableMapOf(),
+        mapRate: MutableMap<PharmaConversionRateHelper.ConversionKey, Double> = mutableMapOf(),
     ) {
         //Đổi đơn vị
         val rate = pharmaConversionRateHelper.getConversionRate(
             stockDetail.pharmaId!!,
             stockDetail.unitId!!,
-            mapRate
+            cache = mapRate
         )
 //        val rate = if (mapRate.containsKey(stockDetail.pharmaId)) {
 //            mapRate[stockDetail.pharmaId!!]!!

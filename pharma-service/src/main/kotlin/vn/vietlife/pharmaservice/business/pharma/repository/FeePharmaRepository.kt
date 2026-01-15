@@ -4,12 +4,10 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
-import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.pharmaservice.business.pharma.dto.request.FeePharmaSearchModel
 import vn.vietlife.pharmaservice.business.pharma.dto.response.FeePharmaResponse
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.FeePharmaProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.FeePharma
-import vn.vietlife.pharmaservice.business.pricestrategy.PriceListInput
-import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.*
 
@@ -18,17 +16,17 @@ interface FeePharmaRepository : JpaRepository<FeePharma, UUID> {
     @Query(
         """
         select fp.*
-from hms.fee_pharma fp
-where fp.is_active = TRUE
-  AND fp.is_deleted = FALSE
-  AND fp.is_cancel = FALSE
-   AND (
-      CAST(:#{#search?.feeNumber} AS TEXT) IS NULL
-      OR fp.fee_number ILIKE CONCAT('%', CAST(:#{#search?.feeNumber} AS TEXT), '%')
-    )
+        from hms.fee_pharma fp
+        where fp.is_active = TRUE
+            AND fp.is_deleted = FALSE
+            AND fp.is_cancel = FALSE
+            AND (
+                  CAST(:#{#search?.feeNumber} AS TEXT) IS NULL
+                  OR fp.fee_number ILIKE CONCAT('%', CAST(:#{#search?.feeNumber} AS TEXT), '%')
+            )
     """, nativeQuery = true
     )
-    fun search(search: FeePharmaSearchModel, pageable: Pageable): Page<FeePharma>
+    fun search(search: FeePharmaSearchModel, pageable: Pageable): Page<FeePharmaProjection>
 
     @Query(
         """
@@ -48,7 +46,11 @@ WHERE f.is_active = TRUE
   AND f.site_id = :siteId
     """, nativeQuery = true
     )
-    fun getAllFeeCompleteByFeeStatusAndFeeDate(feeStatus: Int?, feeDate: LocalDate?, siteId: UUID?): List<FeePharmaResponse>
+    fun getAllFeeCompleteByFeeStatusAndFeeDate(
+        feeStatus: Int?,
+        feeDate: LocalDate?,
+        siteId: UUID?
+    ): List<FeePharmaResponse>
 
     fun findAllByIdIn(ids: MutableCollection<UUID>): MutableList<FeePharma>
 }
