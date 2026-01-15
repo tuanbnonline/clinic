@@ -33,4 +33,5 @@ interface RegisterServiceCoordination {
     val startTime: LocalDateTime?
     val priceType: UUID?
     val priceTypeName: String?
+    val pacs: Boolean?
 }

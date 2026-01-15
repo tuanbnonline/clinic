@@ -193,4 +193,13 @@ class RegisterServiceController(
     ) = BaseResponse(
         registerServiceService.patchValue(id, data)
     )
+
+    @PutMapping("update-is-pay-before")
+    fun updateIsPayBeforeMultipleRegisterService(
+        @RequestBody lstRegisterServiceId: List<UUID?>,
+    ) = BaseResponse(
+        registerServiceService.updateIsPayBeforeMultipleRegisterService(
+            lstRegisterServiceId
+        )
+    )
 }

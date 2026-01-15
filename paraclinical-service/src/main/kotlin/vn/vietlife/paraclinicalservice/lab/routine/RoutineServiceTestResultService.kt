@@ -207,10 +207,13 @@ class RoutineServiceTestResultService(
         hbuServiceTestResults.forEach {
             val key = "${it.serviceId}${it.parameterId}"
             it.apply {
-                resultValue = serviceTestResultMap[it.id]?.resultValue
+                val rValue = serviceTestResultMap[it.id]?.resultValue
+                if (rValue != null && rValue.trim().isNotEmpty()) {
+                    resultValue = rValue
+                    abnormalFlag = serviceRefRangeMap[key]?.abnormalFlag
+                    serviceTestResultMap[it.id]?.abnormalFlag = serviceRefRangeMap[key]?.abnormalFlag
+                }
                 status = param.status
-                abnormalFlag = serviceRefRangeMap[key]?.abnormalFlag
-                serviceTestResultMap[it.id]?.abnormalFlag = serviceRefRangeMap[key]?.abnormalFlag
             }
         }
 

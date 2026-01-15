@@ -11,4 +11,5 @@ import java.util.*
 class ServiceGroup(
     var typeId: UUID? = null,
     var parentId: UUID? = null,
+    var sampleTypeId: UUID? = null,
 ) : ACategory(), ICategoryCanDelete

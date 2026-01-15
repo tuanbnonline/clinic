@@ -8,6 +8,7 @@ import net.sf.jasperreports.engine.JasperFillManager
 import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Service
+import vn.vietlife.core.constant.ServiceType
 import vn.vietlife.reportservice.form.service.CategoryReportService
 import vn.vietlife.reportservice.register.repository.RegisterOrderReportJDBCClient
 import vn.vietlife.reportservice.utils.CodeGenerator
@@ -24,8 +25,11 @@ class RegisterOrderReportService(
     ) {
 
     fun exportLabRegisterOrderPdf(registerId: UUID, registerOrderIds: List<UUID>): ByteArray {
-        val first = registerOrderReportJDBCClient.findRegisterOrderInfo(registerId, registerOrderIds).firstOrNull()
-        val details = registerOrderReportJDBCClient.findRegisterOrderServices(registerId, registerOrderIds)
+        val first =
+            registerOrderReportJDBCClient.findRegisterOrderInfo(registerId, ServiceType.XN.name, registerOrderIds)
+                .firstOrNull()
+        val details =
+            registerOrderReportJDBCClient.findRegisterOrderServices(registerId, ServiceType.XN.name, registerOrderIds)
         val jrxml = javaClass.getResourceAsStream("/jasper-templates/phieu-dv-xn-tong-hop.jrxml")
         val jasperReport = JasperCompileManager.compileReport(jrxml)
         val site = categoryReportService.site()

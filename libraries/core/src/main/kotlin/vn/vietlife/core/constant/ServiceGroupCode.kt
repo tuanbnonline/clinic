@@ -14,9 +14,3 @@ enum class ServiceGroupCode(
     XNTT("XNTT"),
     XNDT("XNDT"),
 }
-
-enum class ServiceGroupTypeCode(
-    val value: String,
-) {
-    XN("XN")
-}

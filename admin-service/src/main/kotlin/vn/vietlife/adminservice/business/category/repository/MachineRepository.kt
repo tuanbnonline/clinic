@@ -7,6 +7,7 @@ import org.springframework.stereotype.Repository
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.request.MachineSearchModel
 import vn.vietlife.adminservice.business.category.dto.response.MachineRes
+import vn.vietlife.adminservice.business.category.dto.response.ModalityInfor
 import vn.vietlife.adminservice.business.category.dto.response.SiteDTO
 import vn.vietlife.adminservice.business.category.entity.Machine
 import java.util.*
@@ -81,4 +82,21 @@ interface MachineRepository : ICategoryHasCodeRepository<Machine> {
     """
     )
     fun findAllByServiceGroupId(serviceGroupId: UUID): List<MachineRes>
+
+    @Query(
+        """
+        SELECT sm.code         AS hisCode,
+            sm.name         AS modalityName,
+            g_type.code     AS group
+        FROM system.sys_machine sm
+         LEFT JOIN system.sys_category c_type
+                   ON sm.type_id = c_type.id AND c_type.is_deleted = FALSE AND c_type.is_active = TRUE
+         LEFT JOIN system.sys_category g_type
+                   ON sm.group_id = g_type.id AND g_type.is_deleted = FALSE AND g_type.is_active = TRUE
+        WHERE sm.is_deleted = FALSE
+        AND sm.is_active = TRUE
+        AND c_type.code = 'MCDHA'
+    """, nativeQuery = true
+    )
+    fun getListMachineToPacs(): List<ModalityInfor>
 }

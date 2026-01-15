@@ -44,13 +44,19 @@ import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.exception.OperationException
 import vn.vietlife.utils.exception.ValidationException
 import vn.vietlife.utils.feign.common.AdminClient
+import vn.vietlife.utils.feign.dto.request.pacs.*
 import vn.vietlife.utils.feign.dto.request.paraclinical.DeletedParaclinicalService
 import vn.vietlife.utils.feign.dto.response.CategoryFeignResponseDTO
 import vn.vietlife.utils.feign.dto.response.ServiceFeignResponse
 import vn.vietlife.utils.feign.dto.response.ServiceGroupFeignResponse
+import vn.vietlife.utils.feign.pacs.PacsFeignClient
 import java.math.BigDecimal
+import java.sql.Timestamp
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import java.util.*
 import java.util.stream.Collectors
 
@@ -69,6 +75,7 @@ class RegisterServiceService(
     private val examService: ExamService,
     private val registerRepository: RegisterRepository,
     private val registerOrderRepository: RegisterOrderRepository,
+    private val pacsFeignClient: PacsFeignClient,
 ) {
     val logger = LoggerFactory.getLogger(this::class.java)
 
@@ -899,6 +906,13 @@ class RegisterServiceService(
     ): RegisterServiceEntity? {
         return try {
             val entity = registerServiceRepository.findById(registerServiceId).orElse(null)
+
+            if (registerServiceStatus === RegisterServiceStatus.EXECUTING) {
+                val flagCheckIsPacs = registerServiceRepository.getIsPacsByRegisterServiceId(registerServiceId)
+                if (flagCheckIsPacs) {
+                    createOrderToPacs(entity)
+                }
+            }
             entity?.let {
                 it.status = registerServiceStatus
                 it.userService = userService
@@ -910,10 +924,150 @@ class RegisterServiceService(
 
                 registerServiceRepository.save(it)
             }
+
         } catch (e: Exception) {
             logger.error("Error updating register services after paraclinical tests: ${e.message}", e)
             throw e
         }
+    }
+
+    fun createOrderToPacs(registerService: RegisterServiceEntity) {
+        val register = registerService.registerId?.let { registerRepository.findById(it) }?.orElse(null)
+        val service = registerService.id?.let { registerServiceRepository.getServiceByRegisterServiceId(it) }
+        val bundle = Bundle(
+            id = null,
+            timestamp = Timestamp.from(Instant.now())
+        )
+        val infoPatient = registerService.id?.let { registerServiceRepository.getInfoPatientByRegisterServiceId(it) }
+        val patient = Patient(
+            id = infoPatient?.patientId.toString(),
+            fullUrl = null,
+            identifier = listOf(
+                Identifier(
+                    system = null,
+                    value = infoPatient?.patientCode,
+                    effectiveDate = null,
+                    expirationDate = null
+                ), // identifier[0]
+                Identifier(
+                    system = null,
+                    value = infoPatient?.idNum,
+                    effectiveDate = null,
+                    expirationDate = null
+                ),       // identifier[1]
+                Identifier(
+                    system = null,
+                    value = null,
+                    effectiveDate = null,
+                    expirationDate = null
+                ),        // identifier[2]
+                Identifier(
+                    system = null,
+                    value = infoPatient?.idNum,
+                    effectiveDate = null,
+                    expirationDate = null
+                )        // identifier[3]
+            ),
+            name = listOf(
+                HumanName(use = null, text = infoPatient?.patientName)
+            ),
+            gender = infoPatient?.gender,
+            telecom = listOf(
+                Telecom(system = null, value = infoPatient?.patientPhoneNumber)
+            ),
+            birthDate = infoPatient?.dateOfBirth,
+            address = listOf(
+                Address(
+                    use = null,
+                    line = infoPatient?.fullAddress,
+                    city = null,
+                    district = null,
+                    country = null
+                )
+            ),
+            deceasedBoolean = false
+        )
+
+        val serviceRequest = ServiceRequest(
+            id = registerService.id.toString(),
+            fullUrl = null,
+            status = "active",
+            intent = "order",
+            code = CodeAbleConcept(
+                listOf(Coding(system = null, code = service?.getCode())),
+                text = null
+            ),
+            authoredOn = Timestamp.from(
+                registerService.createdAt?.atZone(ZoneId.of("Asia/Ho_Chi_Minh"))?.toInstant()
+            ),
+            subject = Reference(
+                reference = infoPatient?.patientCode
+            ),
+            requester = Reference(
+                reference = registerService.userOrder.toString()
+            ),
+            priority = null,
+            reasonCode = listOf(
+                ReasonCode(text = null)
+            ),
+            locationReference = null,
+            note = null             // nhỏ hơn 10 kí tự, chưa biết lấy ở đâu
+        )
+
+        val imagingStudy = ImagingStudy(
+            id = registerService.id.toString(),
+            fullUrl = null,
+            identifier = listOf(
+                Identifier(
+                    system = null,
+                    value = registerService.id.toString(),
+                    effectiveDate = null,
+                    expirationDate = null
+                ),
+            ),
+            modality = listOf(
+                Modality(system = null, code = "MRI"),
+            ),
+            subject = Reference(
+                reference = infoPatient?.patientCode
+            ),
+            basedOn = Reference(
+                reference = service?.getCode()
+            )
+        )
+        val encounter = Encounter(
+            id = null,
+            fullUrl = null,
+            identifier = listOf(
+                Identifier(system = null, value = register?.code, effectiveDate = null, expirationDate = null)
+            ),
+            period = Period(
+                start = registerService.createdAt
+                    ?.atZone(ZoneId.of("Asia/Ho_Chi_Minh"))
+                    ?.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
+            ),
+            location = null
+        )
+
+        val practitioner = Practitioner(
+            id = null,
+            fullUrl = null,
+            identifier = listOf(
+                Identifier(system = null, value = register?.code, effectiveDate = null, expirationDate = null),
+            ),
+            name = listOf(
+                HumanName(use = null, text = null),  //text là tên bsy lâm sàng
+            )
+        )
+        val orderRequest = OrderRequest(
+            bundle = bundle,
+            patient = patient,
+            serviceRequest = serviceRequest,
+            imagingStudy = imagingStudy,
+            encounter = encounter,
+            practitioner = practitioner
+        )
+        pacsFeignClient.createOrder("gfdrt", orderRequest)
     }
 
     fun createRegisterOrder(
@@ -1252,5 +1406,23 @@ class RegisterServiceService(
         val entity = findById(id)
         entity.patchValue(data)
         return registerServiceRepository.save(entity)
+    }
+
+    fun updateIsPayBeforeMultipleRegisterService(
+        lstRegisterServiceId: List<UUID?>
+    ): List<RegisterServiceEntity>? {
+        return try {
+            val lstRegisterService = registerServiceRepository.findAllById(lstRegisterServiceId)
+            val updatedEntities = lstRegisterService.map { registerService ->
+                registerService.apply {
+                    isPayBefore = false
+                    status = RegisterServiceStatus.PENDING_EXECUTION
+                }
+            }
+            registerServiceRepository.saveAll(updatedEntities)
+        } catch (e: Exception) {
+            logger.error("Error updating is pay before register services: ${e.message}", e)
+            throw e
+        }
     }
 }
