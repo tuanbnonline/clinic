@@ -140,9 +140,9 @@ class FeeDiscountService(
                             discountId = feeDiscount.id
                             discountNo = feeDiscount.discountNo
                             discountItem = dto.registerServiceId
-                            discount = dto.discountAmount?.let { BigDecimal.valueOf(it) }
-                            costBefore = dto.intoMoney?.let { BigDecimal.valueOf(it) }
-                            costAfter = dto.realRevenue?.let { BigDecimal.valueOf(it) }
+                            discount = dto.discountAmount
+                            costBefore = dto.intoMoney
+                            costAfter = dto.realRevenue
                         }
                     }
                     feeDiscountDetailRepository.saveAll(discountDetails)

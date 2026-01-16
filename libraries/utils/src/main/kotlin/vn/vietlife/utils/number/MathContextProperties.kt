@@ -5,6 +5,6 @@ import java.math.RoundingMode
 
 @ConfigurationProperties(prefix = "math.context")
 class MathContextProperties(
-    val precision: Int = 5,
+    val precision: Int = 2,
     val roundingMode: RoundingMode = RoundingMode.HALF_UP,
 )

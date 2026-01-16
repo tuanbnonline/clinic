@@ -1,22 +1,16 @@
 package vn.vietlife.adminservice.business.category.controller
 
+import jakarta.validation.Valid
 import org.springframework.data.domain.Pageable
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PutMapping
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.*
+import org.springframework.web.multipart.MultipartFile
+import vn.vietlife.adminservice.business.category.dto.request.SearchStoragePeriodBeginningRequestDTO
 import vn.vietlife.adminservice.business.category.dto.request.StoragePeriodBeginningRequestDTO
+import vn.vietlife.adminservice.business.category.service.impl.StoragePeriodBeginningService
 import vn.vietlife.adminservice.constant.ENDPOINT_PREFIX
 import vn.vietlife.adminservice.constant.STORAGE_PERIOD_BEGINNING
 import vn.vietlife.utils.payload.BaseResponse
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestPart
-import org.springframework.web.multipart.MultipartFile
-import vn.vietlife.adminservice.business.category.dto.request.SearchStoragePeriodBeginningRequestDTO
-import vn.vietlife.adminservice.business.category.service.impl.StoragePeriodBeginningService
-import java.util.UUID
+import java.util.*
 
 @RestController
 @RequestMapping("$ENDPOINT_PREFIX$STORAGE_PERIOD_BEGINNING")
@@ -29,15 +23,15 @@ class StoragePeriodBeginningController(
         BaseResponse(storagePeriodBeginningService.search(searchModel, pageable))
 
     @PostMapping
-    fun create(@RequestBody storagePeriodBeginningRequestDTOList: List<StoragePeriodBeginningRequestDTO>) =
+    fun create(@Valid @RequestBody storagePeriodBeginningRequestDTOList: List<StoragePeriodBeginningRequestDTO>) =
         BaseResponse(storagePeriodBeginningService.create(storagePeriodBeginningRequestDTOList))
 
     @PutMapping("/status/confirmed")
-    fun confirmed(@RequestBody storagePeriodBeginningRequestDTOList: List<StoragePeriodBeginningRequestDTO>) =
+    fun confirmed(@Valid @RequestBody storagePeriodBeginningRequestDTOList: List<StoragePeriodBeginningRequestDTO>) =
          BaseResponse(storagePeriodBeginningService.confirmed(storagePeriodBeginningRequestDTOList))
 
     @PutMapping("/status/not-confirmed")
-    fun notConfirmed(@RequestBody storagePeriodBeginningRequestDTOList: List<StoragePeriodBeginningRequestDTO>) =
+    fun notConfirmed(@Valid @RequestBody storagePeriodBeginningRequestDTOList: List<StoragePeriodBeginningRequestDTO>) =
         BaseResponse(storagePeriodBeginningService.notConfirmed(storagePeriodBeginningRequestDTOList))
 
     @PostMapping("/import-excel/{storageId}/{storagePeriodId}")

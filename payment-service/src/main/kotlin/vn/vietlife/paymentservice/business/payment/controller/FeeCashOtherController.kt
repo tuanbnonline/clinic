@@ -1,12 +1,9 @@
 package vn.vietlife.paymentservice.business.payment.controller
 
 import FeeCashOtherRequest
+import jakarta.validation.Valid
 import org.springframework.data.domain.Pageable
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.*
 import vn.vietlife.paymentservice.business.payment.dto.request.cashother.FeeCashOtherSearchModel
 import vn.vietlife.paymentservice.business.payment.service.FeeCashOtherService
 import vn.vietlife.utils.payload.BaseResponse
@@ -18,7 +15,7 @@ class FeeCashOtherController(
 ) {
     @PostMapping("")
     fun saveFeeCashOther(
-        @RequestBody feeCashOtherRequest: FeeCashOtherRequest?
+        @Valid @RequestBody feeCashOtherRequest: FeeCashOtherRequest?
     ) = BaseResponse(feeCashOtherService.saveFeeCashOther(feeCashOtherRequest))
 
     @GetMapping("")

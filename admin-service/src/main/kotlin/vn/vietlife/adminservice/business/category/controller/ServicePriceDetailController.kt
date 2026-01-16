@@ -1,12 +1,8 @@
 package vn.vietlife.adminservice.business.category.controller
 
+import jakarta.validation.Valid
 import org.springframework.data.domain.Pageable
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RequestParam
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.*
 import vn.vietlife.adminservice.business.category.dto.request.SearchServicePriceDetailRequestDTO
 import vn.vietlife.adminservice.business.category.dto.request.ServicePriceDetailRequestDTO
 import vn.vietlife.adminservice.business.category.dto.request.ServicePriceDetailRequestV2
@@ -40,12 +36,12 @@ class ServicePriceDetailController(
 
     @PostMapping("/save-all")
     fun saveAll(
-        @RequestBody dto: ServicePriceDetailRequestDTO,
+        @Valid @RequestBody dto: ServicePriceDetailRequestDTO,
     ) = BaseResponse(servicePriceDetailService.save(dto))
 
     @PostMapping("/save-all-v2")
     fun saveAllV2(
-        @RequestBody dto: ServicePriceDetailRequestV2,
+        @Valid @RequestBody dto: ServicePriceDetailRequestV2,
     ) = BaseResponse(servicePriceDetailService.saveV2(dto))
 
     @GetMapping("/get-price")

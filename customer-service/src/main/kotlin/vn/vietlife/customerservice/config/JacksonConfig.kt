@@ -1,16 +1,13 @@
 package vn.vietlife.customerservice.config
 
 import com.fasterxml.jackson.core.JsonParser
-import com.fasterxml.jackson.databind.DeserializationContext
-import com.fasterxml.jackson.databind.DeserializationFeature
-import com.fasterxml.jackson.databind.JsonDeserializer
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.SerializationFeature
+import com.fasterxml.jackson.databind.*
 import com.fasterxml.jackson.databind.module.SimpleModule
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder
+import java.math.BigDecimal
 
 @Configuration
 class JacksonConfig {
@@ -22,6 +19,18 @@ class JacksonConfig {
                     return p.valueAsString?.trim()
                 }
             })
+            addDeserializer(BigDecimal::class.java, object : JsonDeserializer<BigDecimal>() {
+                override fun deserialize(p: JsonParser, ctxt: DeserializationContext): BigDecimal? {
+                    return when {
+                        p.currentToken?.isNumeric == true -> p.decimalValue
+                        p.currentToken?.isScalarValue == true -> {
+                            val value = p.valueAsString
+                            if (value.isNullOrBlank()) null else BigDecimal(value)
+                        }
+                        else -> null
+                    }
+                }
+            })
         }
         return builder
             .createXmlMapper(false)
@@ -31,6 +40,7 @@ class JacksonConfig {
             .apply {
                 disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
                 configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
+                configure(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS, true)
             }
     }
 }

@@ -1,9 +1,10 @@
 package vn.vietlife.adminservice.business.category.dto.request
 
+import jakarta.validation.constraints.DecimalMin
 import vn.vietlife.core.constant.admin.StoragePeriodBeginningStatus
 import java.math.BigDecimal
 import java.time.LocalDate
-import java.util.UUID
+import java.util.*
 
 data class StoragePeriodBeginningRequestDTO(
     var id: UUID? = null,
@@ -16,8 +17,11 @@ data class StoragePeriodBeginningRequestDTO(
     var unitName: String? = null,
     var batchNumber: String? = null,
     var docRef: UUID? = null,
+    @field:DecimalMin("0", message = "Giá mua không được âm")
     var pricePurchase: BigDecimal? = null,
+    @field:DecimalMin("0", message = "Giá vốn không được âm")
     var priceCost: BigDecimal? = null,
+    @field:DecimalMin("0", message = "Giá bán không được âm")
     var priceSell: BigDecimal? = null,
     var quantity: Double? = null,
     var expireDate: LocalDate? = null,
