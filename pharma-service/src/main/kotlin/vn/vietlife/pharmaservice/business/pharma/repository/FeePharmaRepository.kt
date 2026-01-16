@@ -15,15 +15,38 @@ interface FeePharmaRepository : JpaRepository<FeePharma, UUID> {
 
     @Query(
         """
-        select fp.*
+        select fp.*,
+            r.code as registerCode,
+            ep.code as prescriptionCode,
+            p.code as patientCode,
+            p.full_name as patientName,
+            gender.name as patientGender,
+             p.date_of_birth as patientDob,
+             p.full_address as patientAddress,
+             doctor.full_name as doctorName,
+             fpe.full_name as feePaymentEmpName,
+             fpsd.stock_doc_id as stockDocumentId,
+             psd.code as stockDocumentCode
         from hms.fee_pharma fp
-        where fp.is_active = TRUE
-            AND fp.is_deleted = FALSE
-            AND fp.is_cancel = FALSE
-            AND (
-                  CAST(:#{#search?.feeNumber} AS TEXT) IS NULL
-                  OR fp.fee_number ILIKE CONCAT('%', CAST(:#{#search?.feeNumber} AS TEXT), '%')
-            )
+            left join hms.fee_pharma_stock_doc fpsd on fp.id = fpsd.fee_id
+            left join hms.pharma_stock_document psd on fpsd.stock_doc_id = psd.id and psd.is_deleted = false and psd.is_active = true
+            left join hms.pharma_document_pres psdp on psd.id = psdp.psd_id
+            left join hms.register r on psdp.register_id = r.id and r.is_active = true and r.is_deleted = false
+            left join hms.patient p on psd.patient_id = p.id and p.is_active = true and p.is_deleted = false
+            left join system.sys_category gender on p.gender = gender.id and gender.is_active = true and gender.is_deleted = false
+            left join hms.exam_prescription ep on psdp.prescription_id = ep.id and ep.is_active = true and ep.is_deleted = false
+            left join system.sys_employee doctor on doctor.id = ep.doctor_id and doctor.is_active = true and doctor.is_deleted = false
+            left join system.sys_employee fpe on fp.fee_payment_emp = fpe.id and fpe.is_active = true and fpe.is_deleted = false
+        where fp.is_active = true
+            and fp.is_deleted = false
+            and fp.is_cancel = false
+            and (coalesce(:#{#search.feeNumber}) is null or lower(fp.fee_number) ilike concat('%', lower(:#{#search.feeNumber}), '%'))
+            and (coalesce(:#{#search.registerCode}) is null or lower(r.code) ilike concat('%', lower(:#{#search.registerCode}), '%'))
+            and (coalesce(:#{#search.fromDate}) is null or date(fp.created_at) >= :#{#search.fromDate})
+            and (coalesce(:#{#search.toDate}) is null or date(fp.created_at) <= :#{#search.toDate})
+            and (coalesce(:#{#search.patientName}) is null or lower(p.full_name) ilike concat('%', lower(:#{#search.patientName}), '%'))
+            and (coalesce(:#{#search.patientPhoneNumber}) is null or lower(p.phone_number) ilike concat('%', lower(:#{#search.patientPhoneNumber}), '%'))
+            and (coalesce(:#{#search.patientAddress}) is null or lower(p.full_address) ilike concat('%', lower(:#{#search.patientAddress}), '%'))
     """, nativeQuery = true
     )
     fun search(search: FeePharmaSearchModel, pageable: Pageable): Page<FeePharmaProjection>

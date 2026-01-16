@@ -3,6 +3,7 @@ package vn.vietlife.pharmaservice.business.pharma.dto.response.projection
 import com.fasterxml.jackson.annotation.JsonInclude
 import java.math.BigDecimal
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.LocalTime
 import java.util.*
 
@@ -27,6 +28,7 @@ interface FeePharmaProjection {
     fun getFeePaymentTime(): LocalTime?
     fun getFeePaymentDept(): UUID?
     fun getFeePaymentEmp(): UUID?
+    fun getFeePaymentEmpName(): String?
     fun getFeePaymentTotal(): BigDecimal?
     fun getFeePaymentVat(): BigDecimal?
     fun getFeePayment(): BigDecimal?
@@ -65,4 +67,16 @@ interface FeePharmaProjection {
     fun getDescription(): String?
     fun getIsActive(): Boolean?
     fun getIsDeleted(): Boolean?
+
+    fun getRegisterCode(): String?
+    fun getPrescriptionCode(): String?
+    fun getPatientCode(): String?
+    fun getPatientName(): String?
+    fun getPatientGender(): String?
+    fun getPatientDob(): LocalDate?
+    fun getPatientAddress(): String?
+    fun getCreatedAt(): LocalDateTime?
+    fun getDoctorName(): String?
+    fun getStockDocumentId(): UUID?
+    fun getStockDocumentCode(): String?
 }

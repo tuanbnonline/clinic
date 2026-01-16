@@ -304,7 +304,7 @@ class StockSupplierService(
     ): StockDocument {
         return super.completed(id, handle = { stockDocument ->
             //Pharma rate map
-            val pharmaRateMap = mutableMapOf<UUID, Double>()
+            val pharmaRateMap = mutableMapOf<PharmaConversionRateHelper.ConversionKey, Double>()
 
             val details = stockDocumentDetailService.getAllDetailByPsdId(id)
             details.forEach {

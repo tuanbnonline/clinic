@@ -1,11 +1,11 @@
 package vn.vietlife.utils.number
 
 import jakarta.annotation.PostConstruct
-import org.springframework.beans.factory.annotation.Configurable
+import org.springframework.context.annotation.Configuration
 import java.math.MathContext
 import java.math.RoundingMode
 
-@Configurable
+@Configuration
 class MathContextConfig(
     private val mathContextProperties: MathContextProperties,
 ) {

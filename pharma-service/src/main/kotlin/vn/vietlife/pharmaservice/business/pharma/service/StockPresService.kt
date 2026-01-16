@@ -52,6 +52,7 @@ import vn.vietlife.utils.number.mulPercentMC
 import vn.vietlife.utils.number.plusMC
 import java.math.BigDecimal
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.*
 
@@ -383,6 +384,15 @@ class StockPresService(
         val stockDocument = modelMapper.map(request, StockDocument::class.java).apply {
             purposeId = getPurposeIdByCode(stockDocPurposeCodeBL)
             this.patientId = patientId
+            this.customerId = patientId
+            customerName = request.customerName
+            customerPhone = request.customerPhone
+            customerGender = request.customerGender
+            customerDob = request.customerDob
+            customerAddId = request.customerAddId
+            customerAddText = request.customerAddText
+            customerFulladd = request.customerFulladd
+
             code = generateCode()
             isReceived = true
             storageOutId = requestUtils.getStorageId()
@@ -418,8 +428,13 @@ class StockPresService(
     @Transactional
     fun payPresById(request: PayPresRequest) {
         //Save feePharma
+        val now = LocalDateTime.now()
+
         val fee = FeePharma.fromPayPresRequest(request).apply {
             feeNumber = feePharmaService.generateCode()
+            feePaymentEmp = requestUtils.getEmployeeId()
+            feeTime = now.toLocalTime()
+            feeDate = now.toLocalDate()
         }
         feePharmaService.saveFeePharma(fee)
         val details = mutableListOf<FeePharmaDetail>()
