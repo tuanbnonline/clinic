@@ -17,8 +17,7 @@ class OutPatient2ParaclinicalService(
     val paraclinicalClient: ParaclinicalClient,
     val modelMapper: ModelMapper
 ) {
-    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
-    @Async
+    @TransactionalEventListener
     fun onRegistrationServicePendingEvent(event: RegistrationServicePendingEvent) {
         val registerServices = registerServiceService.findAllById(event.registerServiceIds)
         val serviceIds = registerServices.mapNotNull { it.serviceId }.toSet()

@@ -136,65 +136,11 @@ class LabServiceResultHeaderService(
         }
     }
 
-    fun findServiceResultHeaderStatus(): List<ServiceResultHeaderStatusResponse> {
-        return ClsServiceResultHeaderStatus.entries.filter {
-            it != ClsServiceResultHeaderStatus.CANCEL
-                    && it != ClsServiceResultHeaderStatus.PENDING_EXECUTION
-                    && it != ClsServiceResultHeaderStatus.TAKE_IN
-                    && it != ClsServiceResultHeaderStatus.CONFIRMED
-                    && it != ClsServiceResultHeaderStatus.DRAFT
-        }
-            .map { ServiceResultHeaderStatusResponse(it.value, it.name) }
-    }
+
 
     fun findPatientDTOByRegisterOrderId(registerOrderId: UUID): ResultHeaderPatientProjection {
         return serviceResultHeaderRepository.findPatientDTOByRegisterOrderId(registerOrderId).orElseThrow {
             throw NotFoundException("registerOrder.notFound", "registerOrder.notFound")
-        }
-    }
-
-    fun findRoutineServiceResultHeaderStatus(): List<ServiceResultHeaderStatusResponse> {
-        return ClsServiceResultHeaderStatus.entries.mapNotNull {
-            if (it == ClsServiceResultHeaderStatus.DRAFT
-                || it == ClsServiceResultHeaderStatus.RECEIVED
-                || it == ClsServiceResultHeaderStatus.PENDING_EXECUTION
-                || it == ClsServiceResultHeaderStatus.TAKE_IN
-                || it == ClsServiceResultHeaderStatus.TAKE_OUT
-                || it == ClsServiceResultHeaderStatus.CONFIRMED
-                || it == ClsServiceResultHeaderStatus.PENDING_CONFIRMATION
-            )
-                null
-            else
-                ServiceResultHeaderStatusResponse(it.value, it.name)
-        }
-    }
-
-
-    fun findOtherServiceResultHeaderStatus(): List<ServiceResultHeaderStatusResponse> {
-        return ClsServiceResultHeaderStatus.entries.mapNotNull {
-            if (
-                it == ClsServiceResultHeaderStatus.DRAFT
-                || it == ClsServiceResultHeaderStatus.RECEIVED
-                || it == ClsServiceResultHeaderStatus.CONFIRMED
-                || it == ClsServiceResultHeaderStatus.PENDING_EXECUTION
-                || it == ClsServiceResultHeaderStatus.TAKE_IN
-                || it == ClsServiceResultHeaderStatus.TAKE_OUT
-            )
-                null
-            else
-                ServiceResultHeaderStatusResponse(it.value, it.name)
-        }
-    }
-
-    fun findOutServiceResultHeaderStatus(): List<ServiceResultHeaderStatusResponse> {
-        val resultHeaderStatuses = listOf(
-            ClsServiceResultHeaderStatus.RECEIVED,
-            ClsServiceResultHeaderStatus.PENDING_RESULT,
-            ClsServiceResultHeaderStatus.TAKE_OUT,
-            ClsServiceResultHeaderStatus.COMPLETE
-        )
-        return resultHeaderStatuses.map {
-            ServiceResultHeaderStatusResponse(it.value, it.name)
         }
     }
 

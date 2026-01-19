@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.Scope
 import vn.vietlife.core.constant.outpatient.*
+import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.exporter.ExcelExporter
 import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
@@ -897,7 +898,12 @@ class RegisterServiceService(
         return registerServiceRepository.findByIdDetail(id)
     }
 
-    fun getByRegisterOrder(registerOrderId: UUID) = registerServiceRepository.findByRegisterOrder(registerOrderId)
+    fun getByRegisterOrder(registerOrderId: UUID) = registerServiceRepository.findByRegisterOrder(
+        registerOrderId, arrayOf(
+            ClsServiceResultHeaderStatus.PENDING_RESULT.name,
+            ClsServiceResultHeaderStatus.COMPLETE.name
+        )
+    )
 
     fun updateRegisterServiceWhenExecuteParaclinical(
         registerServiceId: UUID,

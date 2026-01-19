@@ -213,15 +213,13 @@ class RoutineServiceTestResultService(
                 if (rValue != null && rValue.trim().isNotEmpty()) {
                     resultValue = rValue
                     abnormalFlag = serviceRefRangeMap[key]?.abnormalFlag
-
                 }
                 status = param.status
             }
-        } else {
-            serviceParameters.forEach {
-                val key = "${it.serviceId}${it.parameterId}"
-                it.abnormalFlag = serviceRefRangeMap[key]?.abnormalFlag
-            }
+        }
+        serviceParameters.forEach {
+            val key = "${it.serviceId}${it.parameterId}"
+            it.abnormalFlag = serviceRefRangeMap[key]?.abnormalFlag
         }
 
         val serviceIdParameterIdList = serviceParameters.map {

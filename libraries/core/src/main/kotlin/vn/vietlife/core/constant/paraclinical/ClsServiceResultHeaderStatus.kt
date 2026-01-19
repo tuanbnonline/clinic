@@ -1,35 +1,35 @@
 package vn.vietlife.core.constant.paraclinical
 
-enum class ClsServiceResultHeaderStatus(val value: String) {
+enum class ClsServiceResultHeaderStatus {
     /** Khi người dùng Click vào nhận mẫu (dùng cho các xét nghiệm) */
-    RECEIVED("Đã nhận mẫu"),
+    RECEIVED,
 
     /** Khi người dùng click vào Thực hiện */
-    PROCESSING("Đang thực hiện"),
+    PROCESSING,
 
     /** Khi người dùng Click vào gửi mẫu (Với xét nghiệm đơn vị ngoài) */
-    TAKE_OUT("Đã gửi mẫu đi"),
+    TAKE_OUT,
 
     /** Khi người dùng xác nhận: nhận mẫu đơn vị ngoài về */
-    TAKE_IN("Đã nhận mẫu về"),
+    TAKE_IN,
 
     /** Khi người dùng lưu tạm */
-    DRAFT("Kết quả tạm"),
+    DRAFT,
 
     /** Khi người dùng lưu lại */
-    PENDING_CONFIRMATION("Chờ xác nhận"),
+    PENDING_CONFIRMATION,
 
     /** Khi người dùng Lưu kết quả hoặc xác nhận */
-    CONFIRMED("Kết quả đã xác nhận"),
+    CONFIRMED,
 
     /** Khi người dùng Lưu kết quả hoặc xác nhận */
-    PENDING_RESULT("Chờ trả kết quả"),
+    PENDING_RESULT,
 
     /** Khi người dùng trả kết quả */
-    COMPLETE("Đã trả kết quả"),
+    COMPLETE,
 
     /** Khi người dùng Click hủy thực hiện */
-    CANCEL("Hủy trả kết quả"),
+    CANCEL,
 
-    PENDING_EXECUTION("Chờ thực hiện")
+    PENDING_EXECUTION
 }
