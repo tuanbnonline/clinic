@@ -53,7 +53,7 @@
         <!-- RollingFile appender -->
         <RollingFile name="ApplicationRollingFileAppender"
                      fileName="${LOG_SERVICE_PATH}/${LOG_SERVICE_NAME}_app.log"
-                     filePattern="${fileName}${LOG_FILE_PATTERN_SUFFIX}">
+                     filePattern="${LOG_SERVICE_PATH}/${LOG_SERVICE_NAME}-app${LOG_FILE_PATTERN_SUFFIX}">
             <PatternLayout pattern="${LOG_PATTERN}"/>
             <Policies>
                 <TimeBasedTriggeringPolicy interval="${LOG_INTERVAL}" modulate="${LOG_MODULATE}"/>
@@ -65,7 +65,7 @@
         <!-- RollingFile appender -->
         <RollingFile name="GlobalExceptionHandlerRollingFileAppender"
                      fileName="${LOG_SERVICE_PATH}/${LOG_SERVICE_NAME}_error.log"
-                     filePattern="${fileName}${LOG_FILE_PATTERN_SUFFIX}">
+                     filePattern="${LOG_SERVICE_PATH}/${LOG_SERVICE_NAME}-error${LOG_FILE_PATTERN_SUFFIX}">
             <PatternLayout pattern="${LOG_PATTERN}"/>
             <Policies>
                 <TimeBasedTriggeringPolicy interval="${LOG_INTERVAL}" modulate="${LOG_MODULATE}"/>

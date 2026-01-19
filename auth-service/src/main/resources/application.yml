@@ -23,6 +23,8 @@ spring:
     import: classpath:logging.properties
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:172.16.0.89:9299}
+    admin:
+      auto-create: true
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.apache.kafka.common.serialization.StringSerializer
@@ -34,7 +36,7 @@ eureka:
 
 jwt:
   secret: "R2nhuqNpIG3DoyByYSBsw6BtIGfDrD8gVMOyIG3DsiDEkeG6v24gduG6rXkgYWs/"
-  expirationMilliseconds: 28800000
+  expirationMilliseconds: 900000
   refreshExpirationMilliseconds: 86400000
   minPasswordLength: 8
   maxPasswordLength: 64

@@ -9,6 +9,7 @@ import vn.vietlife.core.constant.customer.VoucherStatus
 import vn.vietlife.utils.abac.ResourceDef
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.exception.ErrorCode
+import java.math.BigDecimal
 import java.util.*
 
 @ResourceDef(code = "VOUCHER", name = "Danh mục voucher")
@@ -29,7 +30,7 @@ class Voucher(
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
     var discountPercent: Double? = null,
-    var discountAmount: Double? = null,
+    var discountAmount: BigDecimal? = null,
     @Transient
     var voucherSerials: List<VoucherSerial>? = null,
     @Type(VoucherDiscountTypeEnumType::class)
