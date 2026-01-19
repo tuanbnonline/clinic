@@ -1,11 +1,10 @@
 package vn.vietlife.authservice.controller
 
 import jakarta.servlet.http.HttpServletRequest
+import jakarta.servlet.http.HttpServletResponse
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.authservice.payload.request.ChangePasswordRequest
 import vn.vietlife.authservice.payload.request.LoginRequest
-import vn.vietlife.authservice.payload.request.LogoutRequest
-import vn.vietlife.authservice.payload.request.RefreshTokenRequest
 import vn.vietlife.authservice.service.AuthenticateService
 import vn.vietlife.authservice.service.UserService
 import vn.vietlife.utils.payload.BaseResponse
@@ -17,8 +16,8 @@ class AuthController(
     private val userService: UserService
 ) {
     @PostMapping("/login")
-    fun login(@RequestBody loginRequest: LoginRequest, request: HttpServletRequest) =
-        BaseResponse(authenticateService.login(loginRequest, request))
+    fun login(@RequestBody loginRequest: LoginRequest, request: HttpServletRequest, response: HttpServletResponse) =
+        BaseResponse(authenticateService.login(loginRequest, request, response))
 
     @PostMapping("/internal/login")
     fun internalLogin(@RequestBody loginRequest: LoginRequest, request: HttpServletRequest) =
@@ -29,16 +28,30 @@ class AuthController(
         BaseResponse(authenticateService.validate(loginRequest, request))
 
     @PostMapping("/logout")
-    fun logout(@RequestHeader("Authorization") authorizationHeader: String, @RequestBody logoutRequest: LogoutRequest) =
-        BaseResponse(authenticateService.logout(logoutRequest, authorizationHeader))
+    fun logout(
+        @RequestHeader("Authorization") authorizationHeader: String,
+        @CookieValue(name = "refreshToken", required = false) refreshToken: String?,
+        response: HttpServletResponse
+    ) =
+        BaseResponse(
+            authenticateService.logout(
+                authorizationHeader,
+                refreshToken ?: throw IllegalArgumentException("Refresh token not found"),
+                response
+            )
+        )
 
     @PostMapping("/refresh-token")
     fun refreshToken(
-        @RequestHeader("Authorization") authorizationHeader: String,
-        @RequestBody refreshTokenRequest: RefreshTokenRequest,
-        request: HttpServletRequest
+        @CookieValue(name = "refreshToken", required = false) refreshToken: String?,
+        request: HttpServletRequest,
+        response: HttpServletResponse
     ) =
-        BaseResponse(authenticateService.refreshToken(refreshTokenRequest, request))
+        BaseResponse(
+            authenticateService.refreshToken(
+                refreshToken ?: throw IllegalArgumentException("Refresh token not found"), request, response
+            )
+        )
 
 
     @PostMapping("/change-password")

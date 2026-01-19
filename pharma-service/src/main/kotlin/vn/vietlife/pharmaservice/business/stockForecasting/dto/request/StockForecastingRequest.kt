@@ -1,9 +1,11 @@
 package vn.vietlife.pharmaservice.business.stockForecasting.dto.request
 
+import jakarta.validation.constraints.DecimalMin
 import jakarta.validation.constraints.Min
 import org.jetbrains.annotations.NotNull
 import vn.vietlife.core.constant.ForecastType
 import vn.vietlife.core.constant.pharma.StockForecastStatus
+import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -64,6 +66,8 @@ data class StockForecastingDetailRequest(
     var quantityApproved: Double? = null,
 
     val latestSupplier: UUID? = null,
-    val latestPrice: Double? = null,
-    val subjunctiveAmount: Double? = null,
+    @field:DecimalMin("0", message = "Giá tiền không được âm")
+    val latestPrice: BigDecimal? = null,
+    @field:DecimalMin("0", message = "Số tiền không được âm")
+    val subjunctiveAmount: BigDecimal? = null,
 )

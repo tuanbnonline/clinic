@@ -1,5 +1,6 @@
 package vn.vietlife.pharmaservice.business.stockForecasting.dto.response
 
+import java.math.BigDecimal
 import java.time.LocalDateTime
 import java.util.*
 
@@ -23,6 +24,6 @@ interface StockForecastingDetailProjection {
     fun getLastUpdatedBy(): String?
     fun getLatestSupplier(): UUID?
     fun getLatestSupplierName(): String?
-    fun getLatestPrice(): Double?
-    fun getSubjunctiveAmount(): Double?
+    fun getLatestPrice(): BigDecimal?
+    fun getSubjunctiveAmount(): BigDecimal?
 }

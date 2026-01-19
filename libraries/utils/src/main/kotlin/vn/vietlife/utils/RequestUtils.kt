@@ -36,6 +36,30 @@ class RequestUtils(
             return "$proto://$host$portSuffix"
         }
 
+    val ipAddress: String
+        get() {
+            val headers = listOf(
+                "X-Forwarded-For",
+                "HTTP_X_FORWARDED_FOR",
+                "Proxy-Client-IP",
+                "WL-Proxy-Client-IP",
+                "HTTP_CLIENT_IP"
+            )
+
+            for (header in headers) {
+                val ip = request?.getHeader(header)
+                if (!ip.isNullOrBlank() && !"unknown".equals(ip, ignoreCase = true)) {
+                    // X-Forwarded-For có thể chứa nhiều IP
+                    return ip.split(",").first().trim()
+                }
+            }
+
+            return request?.remoteAddr ?: ""
+        }
+
+    val userAgent: String
+        get() = request?.getHeader("User-Agent") ?: ""
+
     fun getRequestURI() = request?.requestURI
     fun getHeader(name: String): String? = request?.getHeader(name)?.trim()?.takeIf { it.isNotEmpty() }
 
@@ -78,6 +102,7 @@ class RequestUtils(
     fun getDepartmentId(): UUID? = getMetadata()?.departmentId
     fun getStorageId(): UUID? = getMetadata()?.storageId
     fun getEmployeeId(): UUID? = getMetadata()?.employeeId
+
     /**
      * Prefer `X-Metadata.menuId` (base64 JSON) when present, but remain backward-compatible
      * with clients/gateway that only send `X-Menu-Id`.

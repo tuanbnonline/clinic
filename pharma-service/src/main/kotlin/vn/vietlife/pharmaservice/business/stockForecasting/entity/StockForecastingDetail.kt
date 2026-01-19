@@ -3,6 +3,7 @@ package vn.vietlife.pharmaservice.business.stockForecasting.entity
 import jakarta.persistence.*
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.exception.ErrorCode
+import java.math.BigDecimal
 import java.util.*
 
 @Entity
@@ -23,7 +24,7 @@ class StockForecastingDetail(
     var quantityApproved: Double? = null,
 
     var latestSupplier: UUID? = null,
-    var latestPrice: Double? = null,
-    var subjunctiveAmount: Double? = null,
+    var latestPrice: BigDecimal? = null,
+    var subjunctiveAmount: BigDecimal? = null,
 
     ) : BaseEntity()

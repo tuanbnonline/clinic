@@ -4,6 +4,7 @@ import vn.vietlife.core.constant.customer.VoucherDiscountType
 import vn.vietlife.core.constant.customer.VoucherStatus
 import vn.vietlife.customerservice.business.promotion.entity.Voucher
 import java.io.Serializable
+import java.math.BigDecimal
 import java.util.*
 
 /**
@@ -19,7 +20,7 @@ data class VoucherResponse(
     var valid: Long? = null,
     var isActive: Boolean? = null,
     var discountPercent: Double? = null,
-    var discountAmount: Double? = null,
+    var discountAmount: BigDecimal? = null,
     var discountType: VoucherDiscountType? = null,
 
     var services: List<VoucherServicesResponse> = emptyList(),

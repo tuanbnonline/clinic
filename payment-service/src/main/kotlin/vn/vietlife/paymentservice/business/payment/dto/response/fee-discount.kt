@@ -26,12 +26,12 @@ interface RegisterServiceDTO {
     var registerServiceId: UUID?
     var serviceName: String?
     var priceType: String?
-    var price: Double?
+    var price: BigDecimal?
     var quantity: Int?
-    var intoMoney: Double?
-    var discount: Double?
-    var discountAmount: Double?
-    var realRevenue: Double?
+    var intoMoney: BigDecimal?
+    var discount: BigDecimal?
+    var discountAmount: BigDecimal?
+    var realRevenue: BigDecimal?
     var regNum: String?
     var patientId: UUID?
     var registerId: UUID?
@@ -41,16 +41,16 @@ interface RegisterServiceDTO {
     var serviceId: UUID?
     var typePriceId: UUID?
     var priceId: UUID?
-    var cost: Double?
+    var cost: BigDecimal?
     var payBefore: Boolean?
     var combo: Boolean?
     var comboId: UUID?
-    var comboPrice: Double?
+    var comboPrice: BigDecimal?
     var cancel: Boolean?
     var vnIns: Boolean?
     var vnInsRate: Float?
-    var vnInsPay: Double?
-    var pay: Double?
+    var vnInsPay: BigDecimal?
+    var pay: BigDecimal?
     var deptOrder: UUID?
     var userOrder: UUID?
     var areaId: UUID?
