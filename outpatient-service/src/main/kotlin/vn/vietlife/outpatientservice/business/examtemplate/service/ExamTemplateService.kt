@@ -83,7 +83,7 @@ class ExamTemplateService(
         examTemplateRepository.save(entity)
         val overview = examOverviewTemplateService.createWithExamTemplate(entity, request.general)
 
-        examIcdTemplateService.createWithExamOverviewTemplate(overview, request.general.icds)
+        examIcdTemplateService.createWithExamOverviewTemplate(overview, request.general.icds ?: listOf())
         examOverviewReasonTplService.createWithExamOverviewTemplate(overview, request.general)
         if (!overview.reasonOther.isNullOrEmpty()) {
             adminClient.saveCommonCategory(
@@ -104,7 +104,7 @@ class ExamTemplateService(
         examTemplateRepository.save(oldEntity)
         val overview = examOverviewTemplateService.updateWithExamTemplate(oldEntity, request.general)
 
-        examIcdTemplateService.updateWithExamOverviewTemplate(overview, request.general.icds)
+        examIcdTemplateService.updateWithExamOverviewTemplate(overview, request.general.icds ?: listOf())
         examOverviewReasonTplService.updateWithExamOverviewTemplate(overview, request.general)
         if (!overview.reasonOther.isNullOrEmpty()) {
             adminClient.saveCommonCategory(

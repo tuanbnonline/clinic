@@ -1,16 +1,11 @@
 package vn.vietlife.paymentservice.business.payment.controller
 
+import jakarta.validation.Valid
 import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpHeaders
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RequestParam
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.*
 import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.paymentservice.business.payment.dto.request.RegisterCompletePaymentSearchModel
 import vn.vietlife.paymentservice.business.payment.dto.request.TransactionHistorySearchModel
@@ -18,7 +13,6 @@ import vn.vietlife.paymentservice.business.payment.dto.request.fee.FeeRequest
 import vn.vietlife.paymentservice.business.payment.service.FeeService
 import vn.vietlife.utils.payload.BaseResponse
 import java.time.LocalDate
-import java.time.LocalDateTime
 import java.util.*
 
 @RestController
@@ -35,12 +29,12 @@ class FeeController(
 
     @PostMapping("")
     fun saveFee(
-        @RequestBody request: FeeRequest?
+        @Valid @RequestBody request: FeeRequest?
     ) = BaseResponse(feeService.saveFee(request))
 
     @PostMapping("combo")
     fun saveFeeByCombo(
-        @RequestBody request: FeeRequest?
+        @Valid @RequestBody request: FeeRequest?
     ) = BaseResponse(feeService.saveFeeByCombo(request))
 
     @GetMapping("")

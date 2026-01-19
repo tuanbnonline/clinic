@@ -16,7 +16,6 @@ import org.springframework.kafka.core.KafkaTemplate
 import org.springframework.stereotype.Component
 import org.springframework.util.DigestUtils
 import org.springframework.web.bind.annotation.*
-import org.springframework.web.context.request.RequestContextHolder
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.payload.BaseResponse
 import java.lang.reflect.Method
@@ -36,10 +35,10 @@ class ActionLogAspect(
 ) {
     private val logger = LoggerFactory.getLogger(ActionLogAspect::class.java)
     val ACTION_LOG_KAFKA_TOPIC = "action-log"
-    
+
     // Executor riêng cho logging async để không block luồng chính
     private val logExecutor: ExecutorService = Executors.newFixedThreadPool(5)
-    
+
     init {
         logger.info("ActionLogAspect initialized for service: $serviceName")
         logger.info("ActionLogAspect pointcut: execution(* *(..)) && (@within(org.springframework.web.bind.annotation.RestController) || @within(org.springframework.stereotype.Controller))")
@@ -66,21 +65,14 @@ class ActionLogAspect(
         // Log ngay đầu để đảm bảo aspect được gọi
         val methodSignature = joinPoint.signature as MethodSignature
         val targetClass = joinPoint.target::class.java.name
-        logger.info("ActionLogAspect: Intercepted method - $methodSignature, Target: $targetClass")
-        
+//        logger.info("ActionLogAspect: Intercepted method - $methodSignature, Target: $targetClass")
+
         val traceId = requestUtils.getTraceId() ?: java.util.UUID.randomUUID()
         val userId = requestUtils.getUserId()
         val siteId = requestUtils.getSiteId()
         val metadata = requestUtils.getMetadata()?.let { jacksonObjectMapper.writeValueAsString(it) }
         val resource = requestUtils.getRequestURI()
-        
-        // Get IP address
-        val ipAddress = (RequestContextHolder.getRequestAttributes() as? org.springframework.web.context.request.ServletRequestAttributes)
-            ?.request?.let { req ->
-                req.getHeader("X-Forwarded-For")?.split(",")?.firstOrNull()?.trim()
-                    ?: req.getHeader("X-Real-IP")
-                    ?: req.remoteAddr
-            }
+        val ipAddress = requestUtils.ipAddress
 
         // Set traceId to MDC and RequestContextHolder
         MDC.put("trace_id", traceId.toString())
@@ -105,21 +97,21 @@ class ActionLogAspect(
 
         val traceSet: RSet<String> =
             redissonClient.getSet(LOG_ACTION_CONFIG_SERVICE_NAME_KEY_FORMAT.format(serviceName))
-        
+
         val traceSetSize = traceSet.size
         val containsTier = traceSet.contains(mvcTierMd5Hash)
         val containsMethod = traceSet.contains(methodMd5Hash)
-        
-        logger.info("ActionLog check - Service: $serviceName, Resource: $resource, Class: ${className.name}, Method: $methodName, TierHash: $mvcTierMd5Hash, MethodHash: $methodMd5Hash, ContainsTier: $containsTier, ContainsMethod: $containsMethod, TraceSetSize: $traceSetSize")
-        
+
+//        logger.info("ActionLog check - Service: $serviceName, Resource: $resource, Class: ${className.name}, Method: $methodName, TierHash: $mvcTierMd5Hash, MethodHash: $methodMd5Hash, ContainsTier: $containsTier, ContainsMethod: $containsMethod, TraceSetSize: $traceSetSize")
+
         // Mặc định log tất cả nếu traceSet rỗng (chưa có config = mặc định bật)
         // Chỉ skip nếu có config (traceSet không rỗng) và method/controller không có trong traceSet
         if (traceSetSize > 0 && !containsTier && !containsMethod) {
             logger.info("Skipping action log - method/controller not in trace set (config exists and method disabled). Class: ${className.name}, Method: $methodName, TierHash: $mvcTierMd5Hash, MethodHash: $methodMd5Hash")
             return joinPoint.proceed()
         }
-        
-        logger.info("ActionLogAspect: Logging action - Method: $methodGenericString, Resource: $resource, Action: $action")
+
+//        logger.info("ActionLogAspect: Logging action - Method: $methodGenericString, Resource: $resource, Action: $action")
         val startTime = System.currentTimeMillis()
         var response: Any? = null
         var errorMessage: String? = null
@@ -161,28 +153,34 @@ class ActionLogAspect(
             logExecutor.execute {
                 try {
                     val actionLogJson = jacksonObjectMapper.writeValueAsString(actionLog)
-                    logger.debug("ActionLogAspect: Sending action log to Kafka - Topic: $ACTION_LOG_KAFKA_TOPIC, Method: $methodGenericString, Action: $action, Resource: $resource")
-                    
+//                    logger.debug("ActionLogAspect: Sending action log to Kafka - Topic: $ACTION_LOG_KAFKA_TOPIC, Method: $methodGenericString, Action: $action, Resource: $resource")
+
                     // Gửi message với timeout ngắn để không block
-                    val future: CompletableFuture<org.springframework.kafka.support.SendResult<String, Any>> = 
+                    val future: CompletableFuture<org.springframework.kafka.support.SendResult<String, Any>> =
                         kafkaTemplate.send(ACTION_LOG_KAFKA_TOPIC, actionLogJson)
-                    
+
                     future.whenComplete { result, ex ->
                         if (ex != null) {
-                            logger.error("ActionLogAspect: Failed to send action log to Kafka - Method: $methodGenericString, Resource: $resource", ex)
+                            logger.error(
+                                "ActionLogAspect: Failed to send action log to Kafka - Method: $methodGenericString, Resource: $resource",
+                                ex
+                            )
                         } else {
-                            logger.debug("ActionLogAspect: Action log sent successfully - Topic: ${result?.recordMetadata?.topic()}, Partition: ${result?.recordMetadata?.partition()}, Offset: ${result?.recordMetadata?.offset()}")
+//                            logger.debug("ActionLogAspect: Action log sent successfully - Topic: ${result?.recordMetadata?.topic()}, Partition: ${result?.recordMetadata?.partition()}, Offset: ${result?.recordMetadata?.offset()}")
                         }
                     }
                 } catch (ex: Exception) {
                     // Catch tất cả exception để không ảnh hưởng đến luồng chính
-                    logger.error("ActionLogAspect: Exception while sending action log to Kafka - Method: $methodGenericString, Resource: $resource", ex)
+                    logger.error(
+                        "ActionLogAspect: Exception while sending action log to Kafka - Method: $methodGenericString, Resource: $resource",
+                        ex
+                    )
                 }
             }
         }
 
     }
-    
+
     private fun extractAction(method: Method): String {
         return when {
             method.isAnnotationPresent(PostMapping::class.java) -> "CREATE"

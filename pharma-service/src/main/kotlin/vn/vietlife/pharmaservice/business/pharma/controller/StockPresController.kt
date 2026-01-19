@@ -1,5 +1,6 @@
 package vn.vietlife.pharmaservice.business.pharma.controller
 
+import jakarta.validation.Valid
 import org.springframework.data.domain.Pageable
 import org.springframework.validation.annotation.Validated
 import org.springframework.web.bind.annotation.*
@@ -103,7 +104,7 @@ class StockPresController(
 
     //Thanh toán
     @PostMapping("/pay")
-    fun pay(@RequestBody request: PayPresRequest) = BaseResponse(stockPresService.payPresById(request))
+    fun pay(@Valid @RequestBody request: PayPresRequest) = BaseResponse(stockPresService.payPresById(request))
 
     //Lấy data thanh toán
     @GetMapping("/pay")

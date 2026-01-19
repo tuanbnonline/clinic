@@ -1,5 +1,6 @@
 package vn.vietlife.customerservice.business.promotion.dto.request
 
+import jakarta.validation.constraints.DecimalMin
 import jakarta.validation.constraints.NotBlank
 import org.jetbrains.annotations.NotNull
 import vn.vietlife.utils.validator.commons.dateTimeRange.DateFromBeforeDateToConstraint
@@ -24,6 +25,7 @@ data class PromotionProgramRequestDTO(
     var onlyVoucher: Boolean? = null,
     var onlyMembershipcard: Boolean? = null,
     var employeeId: UUID? = null,
+    @field:DecimalMin("0", message = "Ngân sách không được âm")
     var budget: BigDecimal? = null,
     var description: String? = null,
     @field:NotNull

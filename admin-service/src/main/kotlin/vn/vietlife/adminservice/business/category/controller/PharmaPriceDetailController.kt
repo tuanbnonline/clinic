@@ -1,11 +1,8 @@
 package vn.vietlife.adminservice.business.category.controller
 
+import jakarta.validation.Valid
 import org.springframework.data.domain.Pageable
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.*
 import vn.vietlife.adminservice.business.category.dto.request.PharmaPriceDetailRequestDTO
 import vn.vietlife.adminservice.business.category.dto.request.PharmaPriceDetailRequestV2
 import vn.vietlife.adminservice.business.category.dto.request.SearchPharmaPriceDetailRequestDTO
@@ -29,7 +26,7 @@ class PharmaPriceDetailController(
 
     @PostMapping("/save-all")
     fun saveAll(
-        @RequestBody dto: PharmaPriceDetailRequestDTO
+        @Valid @RequestBody dto: PharmaPriceDetailRequestDTO
     ) = BaseResponse(pharmaPriceDetailService.save(dto))
 
     @GetMapping("/search-price-pres")
@@ -48,6 +45,6 @@ class PharmaPriceDetailController(
 
     @PostMapping("/save-all-v2")
     fun saveAllV2(
-        @RequestBody dto: PharmaPriceDetailRequestV2,
+        @Valid @RequestBody dto: PharmaPriceDetailRequestV2,
     ) = BaseResponse(pharmaPriceDetailService.saveV2(dto))
 }

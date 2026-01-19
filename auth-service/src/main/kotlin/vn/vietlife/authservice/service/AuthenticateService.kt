@@ -2,24 +2,26 @@ package vn.vietlife.authservice.service
 
 import io.jsonwebtoken.ExpiredJwtException
 import jakarta.servlet.http.HttpServletRequest
+import jakarta.servlet.http.HttpServletResponse
 import org.springframework.beans.factory.annotation.Value
+import org.springframework.http.HttpHeaders
+import org.springframework.http.ResponseCookie
 import org.springframework.security.authentication.AuthenticationManager
 import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.stereotype.Service
 import vn.vietlife.authservice.entity.UserSession
 import vn.vietlife.authservice.exception.UserSessionValidateException
 import vn.vietlife.authservice.payload.request.LoginRequest
-import vn.vietlife.authservice.payload.request.LogoutRequest
-import vn.vietlife.authservice.payload.request.RefreshTokenRequest
 import vn.vietlife.authservice.payload.response.AuthenticatedUserDetails
 import vn.vietlife.authservice.payload.response.LoginResponse
 import vn.vietlife.authservice.payload.response.LoginValidateResponse
 import vn.vietlife.authservice.payload.response.UserLoginResponse
 import vn.vietlife.authservice.security.JwtService
 import vn.vietlife.authservice.security.RestAuthenticationToken
-import vn.vietlife.authservice.utils.WebUtils
+import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.common.AdminClient
 import vn.vietlife.utils.string.toUuidOrNull
+import java.time.Duration
 import java.time.LocalDateTime
 
 @Service
@@ -30,6 +32,7 @@ class AuthenticateService(
     private val authenticationManager: AuthenticationManager,
     private val jwtService: JwtService,
     private val adminClient: AdminClient,
+    private val requestUtils: RequestUtils,
 
     @Value("\${jwt.refreshExpirationMilliseconds}") private val refreshExpirationMs: Long
 ) {
@@ -44,7 +47,7 @@ class AuthenticateService(
         return userService.findUserSiteDepartmentStorage(userId)
     }
 
-    fun login(loginRequest: LoginRequest, request: HttpServletRequest): LoginResponse {
+    fun login(loginRequest: LoginRequest, request: HttpServletRequest, response: HttpServletResponse): LoginResponse {
         val authentication = authenticationManager.authenticate(
             RestAuthenticationToken(loginRequest.username, loginRequest.password)
         )
@@ -63,13 +66,23 @@ class AuthenticateService(
         userCredential?.lastLoginAt = LocalDateTime.now()
         userCredentialService.saveUserCredential(userCredential!!)
 
-        val userSession = UserSession(userDetails, refreshToken, refreshExpirationMs, request)
+        val userSession = UserSession(userDetails, refreshToken, refreshExpirationMs, requestUtils)
         userSessionService.saveUserSession(userSession)
+
+        val responseCookie = ResponseCookie.from("refreshToken", refreshToken)
+            .httpOnly(true)
+            .secure(false)        // BẮT BUỘC khi dùng HTTPS
+            .sameSite("Lax")  // hoặc Lax
+            .path("/")
+            .maxAge(Duration.ofDays(1))
+            .build()
+
+        response.addHeader(HttpHeaders.SET_COOKIE, responseCookie.toString())
 
         val userSiteMenus = adminClient.getUserMenu(userSession.userId, loginRequest.siteId!!).data
         return LoginResponse(
             accessToken,
-            refreshToken,
+            "",
             expireDate = expireDate,
             userDetails.toUserLoginResponse(userSiteMenus),
             userSiteMenus?.menus
@@ -95,7 +108,7 @@ class AuthenticateService(
         userCredential?.lastLoginAt = LocalDateTime.now()
         userCredentialService.saveUserCredential(userCredential!!)
 
-        val userSession = UserSession(userDetails, refreshToken, refreshExpirationMs, request)
+        val userSession = UserSession(userDetails, refreshToken, refreshExpirationMs, requestUtils)
         userSessionService.saveUserSession(userSession)
 
         return LoginResponse(
@@ -111,7 +124,7 @@ class AuthenticateService(
     }
 
 
-    fun logout(logoutRequest: LogoutRequest, accessToken: String) {
+    fun logout(accessToken: String, refreshToken: String, response: HttpServletResponse) {
         val username = try {
             jwtService.extractUsername(accessToken)
         } catch (e: ExpiredJwtException) {
@@ -124,12 +137,22 @@ class AuthenticateService(
             userCredentialService.saveUserCredential(userCredential)
         }
 
-        userSessionService.revokedSession(logoutRequest.refreshToken)
+        userSessionService.revokedSession(refreshToken)
+
+        val responseCookie = ResponseCookie.from("refreshToken", "")
+            .httpOnly(true)
+            .secure(false)
+            .sameSite("Lax")
+            .maxAge(0) // Xóa cookie
+            .path("/")
+            .build()
+
+        response.addHeader("Set-Cookie", responseCookie.toString())
     }
 
-    fun refreshToken(refreshTokenRequest: RefreshTokenRequest, request: HttpServletRequest): LoginResponse {
-        val userSession = userSessionService.findByRefreshToken(refreshTokenRequest.refreshToken)
-            ?: throw UserSessionValidateException("sessionInvalid", "Invalid token")
+    fun refreshToken(refreshToken: String, request: HttpServletRequest, response: HttpServletResponse): LoginResponse {
+        val userSession = userSessionService.findByRefreshToken(refreshToken)
+            ?: throw UserSessionValidateException("sessionInvalid", "Refresh token is invalid or revoked.")
 
         validateUserSession(userSession, request)
 
@@ -137,7 +160,7 @@ class AuthenticateService(
         userSessionService.saveUserSession(userSession)
 
         val userDetails = userService.findUserDetail(userSession.userId)
-        val claimsRefreshToken = jwtService.parseToken(refreshTokenRequest.refreshToken)
+        val claimsRefreshToken = jwtService.parseToken(refreshToken)
         val userSiteId = (claimsRefreshToken["siteId"] as String?)?.toUuidOrNull()
         (userDetails as AuthenticatedUserDetails).apply {
             siteId = userSiteId
@@ -153,9 +176,19 @@ class AuthenticateService(
 
         val userSiteMenus = adminClient.getUserMenu(userSession.userId, userSiteId!!).data
 
+        val responseCookie = ResponseCookie.from("refreshToken", newRefreshToken)
+            .httpOnly(true)
+            .secure(false)        // BẮT BUỘC khi dùng HTTPS
+            .sameSite("Lax")  // hoặc Lax
+            .path("/")
+            .maxAge(Duration.ofDays(1))
+            .build()
+
+        response.addHeader(HttpHeaders.SET_COOKIE, responseCookie.toString())
+
         return LoginResponse(
             newAccessToken,
-            newRefreshToken,
+            "",
             expireDate = expireDate,
             userDetails.toUserLoginResponse(userSiteMenus),
             userSiteMenus?.menus
@@ -171,9 +204,7 @@ class AuthenticateService(
             throw UserSessionValidateException("expired", "Session expired")
         }
 
-        val requestIp = WebUtils.getClientIp(request)
-        val userAgent = WebUtils.getUserAgent(request)
-        if (userSession.ipAddress != requestIp || userSession.userAgent != userAgent) {
+        if (userSession.ipAddress != requestUtils.ipAddress || userSession.userAgent != requestUtils.userAgent) {
             throw UserSessionValidateException("ipAgentMismatch", "Refresh denied due to device or IP mismatch")
         }
     }

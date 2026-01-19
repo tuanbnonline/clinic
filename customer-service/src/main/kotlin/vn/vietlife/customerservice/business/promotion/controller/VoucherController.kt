@@ -1,14 +1,8 @@
 package vn.vietlife.customerservice.business.promotion.controller
 
+import jakarta.validation.Valid
 import org.springframework.data.domain.Pageable
-import org.springframework.web.bind.annotation.DeleteMapping
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.PutMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.*
 import vn.vietlife.customerservice.business.promotion.dto.request.CancelVoucherRequest
 import vn.vietlife.customerservice.business.promotion.dto.request.SearchVoucherRequest
 import vn.vietlife.customerservice.business.promotion.dto.request.VoucherPublishRequest
@@ -24,10 +18,10 @@ class VoucherController(
     private val voucherService: VoucherService,
 ) {
     @PostMapping
-    fun create(@RequestBody request: VoucherRequest) = BaseResponse(voucherService.create(request))
+    fun create(@Valid @RequestBody request: VoucherRequest) = BaseResponse(voucherService.create(request))
 
     @PutMapping("/{id}")
-    fun update(@PathVariable id: UUID, @RequestBody request: VoucherRequest) =
+    fun update(@PathVariable id: UUID, @Valid @RequestBody request: VoucherRequest) =
         BaseResponse(voucherService.update(id, request))
 
     @GetMapping("/{id}/details")
