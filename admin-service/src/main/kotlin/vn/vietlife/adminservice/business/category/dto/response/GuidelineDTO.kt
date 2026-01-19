@@ -14,13 +14,13 @@ class GuidelineDTO(
     val protocolId: UUID? = null,
     val protocolName: String? = null,
 ) : Serializable {
-    constructor(guideline: Guideline, protocol: Protocol) : this(
+    constructor(guideline: Guideline, protocol: Protocol?) : this(
         id = guideline.id,
         name = guideline.name,
         description = guideline.description,
         isActive = guideline.isActive,
         orderNum = guideline.orderNum,
         protocolId = guideline.protocolId,
-        protocolName = protocol.name
+        protocolName = protocol?.name
     )
 }
