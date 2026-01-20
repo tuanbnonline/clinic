@@ -35,12 +35,15 @@ interface CustomerRegisterHistoryRepository: JpaRepository<PrintReportEntity, UU
                 SELECT STRING_AGG(DISTINCT svc.name, E'\n') AS service_names
                 FROM hms.register_service reg_svc
                 JOIN system.sys_service svc ON svc.id = reg_svc.service_id
+                LEFT JOIN system.sys_service_group ssg ON ssg.id = reg_svc.service_group_id
+                LEFT JOIN system.sys_category cate_resource_service_type ON cate_resource_service_type.id = ssg.type_id
                 WHERE reg_svc.register_id = reg.id
-                  AND reg_svc.service_type_id = :#{#searchParam.serviceTypeId}
+                  AND cate_resource_service_type.code IN (:#{#searchParam.serviceTypeCodes})
             ) svc_agg ON TRUE
             
-            WHERE p.is_deleted = FALSE
-              AND p.is_active = TRUE
+            WHERE
+                  reg.is_deleted = FALSE
+              AND reg.is_active = TRUE
               AND (coalesce(:#{#searchParam.customerCode},null) is null or p.code ILIKE CONCAT('%', lower(:#{#searchParam.customerCode}), '%'))
               AND (coalesce(:#{#searchParam.customerName},null) is null or p.full_name ILIKE CONCAT('%', lower(:#{#searchParam.customerName}), '%'))
               AND (coalesce(:#{#searchParam.customerGender},null) is null or gender_cat.id = :#{#searchParam.customerGender})
@@ -52,8 +55,10 @@ interface CustomerRegisterHistoryRepository: JpaRepository<PrintReportEntity, UU
               AND EXISTS (
                   SELECT 1
                   FROM hms.register_service rs
+                  LEFT JOIN system.sys_service_group ssg ON ssg.id = rs.service_group_id
+                  LEFT JOIN system.sys_category cate_resource_service_type ON cate_resource_service_type.id = ssg.type_id
                   WHERE rs.register_id = reg.id
-                  AND rs.service_type_id = :#{#searchParam.serviceTypeId}
+                  AND cate_resource_service_type.code IN (:#{#searchParam.serviceTypeCodes})
               )
             ORDER BY reg.register_date DESC
         """,
