@@ -1,6 +1,7 @@
 package vn.vietlife.outpatientservice.business.register.service
 
 import org.modelmapper.ModelMapper
+import org.slf4j.LoggerFactory
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
@@ -10,6 +11,7 @@ import vn.vietlife.outpatientservice.business.register.dto.request.CustomerReque
 import vn.vietlife.outpatientservice.business.register.dto.request.PatientSearchRequestDTO
 import vn.vietlife.outpatientservice.business.register.dto.response.CustomerProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.CustomerResponse
+import vn.vietlife.outpatientservice.business.register.dto.response.CustomerResponseDTO
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 import vn.vietlife.outpatientservice.business.register.exception.PatientNotFoundException
 import vn.vietlife.outpatientservice.business.register.repository.PatientRepository
@@ -27,6 +29,9 @@ class CustomerService(
     private val patientService: PatientService,
     private val patientRelativesService: PatientRelativesService,
 ) {
+
+    val logger = LoggerFactory.getLogger(this::class.java)
+
     fun createCustomer(request: CustomerRequest): PatientEntity {
         val patient = if (request.administrativeInfo?.id == null) {
             patientService.createPatient(request.administrativeInfo, request.additionalInfo)
@@ -64,6 +69,10 @@ class CustomerService(
         return patientRepository.searchCustomer(search, pageable)
     }
 
+    fun searchCustom(search: PatientSearchRequestDTO, pageable: Pageable): Page<CustomerResponseDTO> {
+        return patientRepository.searchCustomerCustom(search, pageable)
+    }
+
     fun updateCustomer(id: UUID, request: CustomerRequest): PatientEntity? {
         findByIdDetail(id)
         return createCustomer(request)
@@ -73,4 +82,21 @@ class CustomerService(
     fun findByIdGeneral(id: UUID): CustomerProjection {
         return patientRepository.findByIdGeneral(id)
     }
+
+    fun delete(id: UUID): UUID {
+        val patient = getById(id)
+        patient.isDeleted = true
+        patientRepository.save(patient)
+        logger.info("Delete patient successful, id={}", id)
+        return id
+    }
+
+    fun getById(id: UUID): PatientEntity {
+        return patientRepository.findCustomerByIdDetail(id)
+            ?: throw PatientNotFoundException(
+                "notFound",
+                i18n.getMessage("patient.notFound")
+            )
+    }
+
 }
