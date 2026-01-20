@@ -20,7 +20,10 @@ import com.alibaba.excel.write.metadata.holder.WriteSheetHolder
 import com.alibaba.excel.write.metadata.holder.WriteWorkbookHolder
 import org.apache.poi.ss.usermodel.*
 import org.apache.poi.ss.util.CellRangeAddress
+import java.sql.Date
+import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.ZoneId
 
 object EasyExcelUtil {
@@ -409,32 +412,29 @@ object EasyExcelUtil {
         }
     }
 
-    fun Row.setLocalDate(
+    private fun Row.setDateTimeInternal(
         colIndex: Int,
-        localDate: LocalDate?,
-        templateDataRowIndex: Int
+        instant: Instant?,
+        templateDataRowIndex: Int,
+        format: String
     ) {
         try {
             val cell = getCell(colIndex) ?: createCell(colIndex)
 
-            if (localDate == null) {
+            if (instant == null) {
                 cell.setCellValue("")
                 return
             }
 
-            cell.setCellValue(
-                java.util.Date.from(
-                    localDate.atStartOfDay(ZoneId.systemDefault()).toInstant()
-                )
-            )
+            cell.setCellValue(Date.from(instant))
 
-            val cacheKey = "$colIndex-$templateDataRowIndex"
+            val cacheKey = "$colIndex-$templateDataRowIndex-$format"
 
             val style = dateStyleCache.getOrPut(cacheKey) {
                 val workbook = sheet.workbook
                 val dataFormat = workbook.creationHelper
                     .createDataFormat()
-                    .getFormat("dd/MM/yyyy")
+                    .getFormat(format)
 
                 workbook.createCellStyle().apply {
                     sheet.getRow(templateDataRowIndex)
@@ -444,7 +444,6 @@ object EasyExcelUtil {
 
                     this.dataFormat = dataFormat
 
-                    // font
                     val font = workbook.createFont().apply {
                         fontName = "Times New Roman"
                         fontHeightInPoints = 12
@@ -457,9 +456,60 @@ object EasyExcelUtil {
 
         } catch (ex: Exception) {
             logger.error(
-                "EasyExcel.setLocalDate failed at row=$rowNum col=$colIndex",
+                "EasyExcel.setDateTime failed at row=$rowNum col=$colIndex",
                 ex
             )
+        }
+    }
+
+    fun Row.setLocalDate(
+        colIndex: Int,
+        localDate: LocalDate?,
+        templateDataRowIndex: Int
+    ) {
+        setDateTimeInternal(
+            colIndex = colIndex,
+            instant = localDate
+                ?.atStartOfDay(ZoneId.systemDefault())
+                ?.toInstant(),
+            templateDataRowIndex = templateDataRowIndex,
+            format = "dd/MM/yyyy"
+        )
+    }
+
+    fun Row.setLocalDateTime(
+        colIndex: Int,
+        localDateTime: LocalDateTime?,
+        templateDataRowIndex: Int
+    ) {
+        setDateTimeInternal(
+            colIndex = colIndex,
+            instant = localDateTime
+                ?.atZone(ZoneId.systemDefault())
+                ?.toInstant(),
+            templateDataRowIndex = templateDataRowIndex,
+            format = "dd/MM/yyyy HH:mm:ss"
+        )
+    }
+
+
+    fun <T> renderFixedColumnsStream(
+        sheet: Sheet,
+        dataIterator: Iterator<T>,
+        startRowIndex: Int,
+        fixedWriter: (Row, T) -> Unit
+    ) {
+        var rowIndex = startRowIndex
+        try {
+            while (dataIterator.hasNext()) {
+                val item = dataIterator.next()
+                val row = sheet.getRow(rowIndex) ?: sheet.createRow(rowIndex)
+                fixedWriter(row, item)
+                rowIndex++
+            }
+        } catch (ex: Exception) {
+            logger.error("EasyExcel.renderFixedColumnsStream failed", ex)
+            throw RuntimeException("Failed to render excel rows", ex)
         }
     }
 
