@@ -12,10 +12,13 @@ import vn.vietlife.paraclinicalservice.business.entity.ServiceResultHeader
 import vn.vietlife.paraclinicalservice.business.service.LabServiceResultHeaderService
 import vn.vietlife.paraclinicalservice.business.shared.AttachmentService
 import vn.vietlife.paraclinicalservice.lab.entity.AbstractServiceTestResult
+import vn.vietlife.paraclinicalservice.lab.entity.PathologyServiceTestResult
 import vn.vietlife.paraclinicalservice.lab.entity.prenatal_screening.DoubleServiceTestResult
 import vn.vietlife.paraclinicalservice.lab.entity.prenatal_screening.RiskTestResult
 import vn.vietlife.paraclinicalservice.lab.event.DoublePrescribedServiceEvent
+import vn.vietlife.paraclinicalservice.lab.pathology.PathologyServiceTestResultRequest
 import vn.vietlife.paraclinicalservice.lab.shared.AbstractServiceTestResultService
+import vn.vietlife.paraclinicalservice.lab.shared.ResultCancelReasonRepository
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.common.OutpatientClient
@@ -28,6 +31,7 @@ class DoubleServiceTestResultService(
     specimenService: SpecimenService,
     val serviceTestResultRepository: DoubleServiceTestResultRepository,
     val riskTestResultRepository: RiskTestResultRepository,
+    resultCancelReasonRepository: ResultCancelReasonRepository,
     modelMapper: ModelMapper,
     requestUtils: RequestUtils,
     attachmentService: AttachmentService,
@@ -39,7 +43,8 @@ class DoubleServiceTestResultService(
     modelMapper,
     attachmentService,
     outpatientClient,
-    requestUtils
+    requestUtils,
+    resultCancelReasonRepository
 ) {
     @EventListener
     fun onDoubleServicePrescribedEvent(event: DoublePrescribedServiceEvent) {
@@ -89,10 +94,11 @@ class DoubleServiceTestResultService(
         val serviceTestResult = getServiceTestResultByResultHeaderIdAndServiceId(resultHeaderId, serviceId)
         modelMapper.map(param, serviceTestResult)
         riskTestResultRepository.softDeleteAllByTripleDoubleTestId(serviceTestResult.id!!)
-        param.risks?.forEach {
-            it.tripleDoubleTestId = serviceTestResult.id
+        param.risks?.map {
+            modelMapper.map(it, RiskTestResult::class.java).apply {
+                tripleDoubleTestId = serviceTestResult.id
+            }
         }
-        param.risks?.map { modelMapper.map(it, RiskTestResult::class.java) }
             ?.takeIf { it.isNotEmpty() }
             ?.let {
                 riskTestResultRepository.saveAll(it)
@@ -123,6 +129,33 @@ class DoubleServiceTestResultService(
             .all { it.status == ServiceResultTestStatus.CONFIRM }
     }
 
+    @Transactional
+    fun rereleaseResult(
+        resultHeaderId: UUID,
+        serviceId: UUID,
+        param: DoubleServiceTestResultRequest,
+        attachFiles: List<MultipartFile>?
+    ): UUID {
+        val serviceResultHeader = super.rereleaseResult(resultHeaderId, param, attachFiles)
+        val newServiceTestResult = DoubleServiceTestResult().apply {
+            this@apply.resultHeaderId = serviceResultHeader.id!!
+            this@apply.serviceId = serviceId
+            status = ServiceResultTestStatus.CONFIRM
+        }
+        modelMapper.map(param, newServiceTestResult)
+        serviceTestResultRepository.save(newServiceTestResult)
 
+        param.risks?.map {
+            modelMapper.map(it, RiskTestResult::class.java).apply {
+                tripleDoubleTestId = newServiceTestResult.id
+            }
+        }?.takeIf {
+            it.isNotEmpty()
+        }?.let {
+            riskTestResultRepository.saveAll(it)
+        }
+
+        return serviceResultHeader.id!!
+    }
 }
 

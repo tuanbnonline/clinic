@@ -26,7 +26,7 @@ class OtherTestResultController(
     //XN KHAC XNTBH,XNGPB, XNVS.KSD,XNVS.STN,XNVS.NCDD
     @GetMapping("/other-result/search")
     fun searchOtherResult(
-        searchModel: OtherTestResultLabSearch, pageable: Pageable
+        searchModel: OtherTestResultSearch, pageable: Pageable
     ): Any {
         if (searchModel.serviceGroupCodes!!.isEmpty())
             searchModel.serviceGroupCodes!!.addAll(

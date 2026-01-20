@@ -657,21 +657,43 @@ where rs.is_active = true
     )
     fun findByIdDetail(id: UUID?): RegisterServiceProjection
 
+    //    @Query(
+//        """
+//        SELECT rs.id AS registerServiceId,
+//        s.id AS serviceId,
+//        s.code AS serviceCode,
+//        s.name AS serviceName,
+//        srh.status AS resultHeaderStatus
+//        FROM system.sys_service s
+//                 JOIN hms.register_service rs ON s.id = rs.service_id AND rs.is_deleted = FALSE AND rs.is_active = TRUE
+//                 JOIN hms.register_order ro ON rs.register_order_id = ro.id AND ro.is_deleted = FALSE AND ro.is_active = TRUE
+//                 JOIN hms.service_result_header srh ON rs.id = srh.register_service_id AND ro.id = srh.register_order_id
+//        WHERE ro.id = :registerOrderId
+//    """, nativeQuery = true
+//    )
     @Query(
         """
-        SELECT rs.id AS registerServiceId, 
+        SELECT srh.id AS resultHeaderId,	
+  		srh.code AS resultHeaderCode,
+		srh.status AS resultHeaderStatus,
+        srh.service_group_id AS serviceGroupId, 
+        sg.code AS serviceGroupCode, 
+  		rs.id AS registerServiceId,
         s.id AS serviceId, 
         s.code AS serviceCode, 
-        s.name AS serviceName,
-        srh.status AS resultHeaderStatus
-        FROM system.sys_service s
-                 JOIN hms.register_service rs ON s.id = rs.service_id AND rs.is_deleted = FALSE AND rs.is_active = TRUE
-                 JOIN hms.register_order ro ON rs.register_order_id = ro.id AND ro.is_deleted = FALSE AND ro.is_active = TRUE
-                 JOIN hms.service_result_header srh ON rs.id = srh.register_service_id AND ro.id = srh.register_order_id
-        WHERE ro.id = :registerOrderId
+        s.name AS serviceName
+		FROM hms.service_result_header srh
+        LEFT JOIN system.sys_service_group sg ON srh.service_group_id =  sg.id AND sg.is_deleted = FALSE AND sg.is_active = TRUE
+		LEFT JOIN hms.register_service rs ON srh.register_service_id =  rs.id AND rs.is_deleted = FALSE AND rs.is_active = TRUE
+        LEFT JOIN system.sys_service s ON rs.service_id= s.id AND s.is_deleted = FALSE AND s.is_active = TRUE
+        WHERE srh.register_order_id = :registerOrderId AND srh.is_deleted = FALSE AND srh.is_active = TRUE
+        AND srh.status = ANY(CAST(:resultHeaderStatuses AS hms.cls_service_result_header_status[]))
     """, nativeQuery = true
     )
-    fun findByRegisterOrder(registerOrderId: UUID): List<RegisterServiceInfo>
+    fun findByRegisterOrder(
+        registerOrderId: UUID,
+        resultHeaderStatuses: Array<String>
+    ): List<RegisterServiceInfo>
 
     @Query(
         """

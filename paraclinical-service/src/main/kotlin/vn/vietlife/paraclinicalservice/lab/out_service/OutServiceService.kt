@@ -17,6 +17,7 @@ import vn.vietlife.paraclinicalservice.business.shared.AttachmentService
 import vn.vietlife.paraclinicalservice.lab.entity.AbstractServiceTestResult
 import vn.vietlife.paraclinicalservice.lab.history.HistoryTestResultRepository
 import vn.vietlife.paraclinicalservice.lab.shared.AbstractServiceTestResultService
+import vn.vietlife.paraclinicalservice.lab.shared.ResultCancelReasonRepository
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.OperationException
@@ -27,6 +28,7 @@ import java.util.*
 @Service
 class OutServiceService(
     private val historyTestResultRepository: HistoryTestResultRepository,
+    resultCancelReasonRepository: ResultCancelReasonRepository,
     labServiceResultHeaderService: LabServiceResultHeaderService,
     specimenService: SpecimenService,
     eventPublisher: ApplicationEventPublisher,
@@ -41,10 +43,25 @@ class OutServiceService(
     modelMapper,
     attachmentService,
     outpatientClient,
-    requestUtils
+    requestUtils,
+    resultCancelReasonRepository
 ) {
     fun searchOutService(searchModel: OutServiceSearch, pageable: Pageable): Page<OutServiceSearchResponse> {
         return historyTestResultRepository.searchOutService(searchModel, pageable)
+    }
+
+
+    @Transactional
+    fun sendOutRegisterOrder(registerOrderId: UUID, param: SentOutServiceRequest) {
+        labServiceResultHeaderService.findAllByRegisterOrderId(registerOrderId).forEach {
+            it.status = ClsServiceResultHeaderStatus.RECEIVED
+            it.isSentOut = true
+            modelMapper.map(param, it)
+        }
+        outpatientClient.updateRegisterOrderSendOut(registerOrderId).run {
+            if (status != HttpStatus.OK.value())
+                throw OperationException("sendOutRegisterOrder.failed", "Gửi ngoài phiếu thất bại.")
+        }
     }
 
     @Transactional
@@ -78,7 +95,7 @@ class OutServiceService(
         param: SignedOutServiceRequest,
         resultHeaderAttachFiles: List<MultipartFile>?
     ) {
-        val serviceResultHeader = deliveryResult(resultHeaderId)
+        val serviceResultHeader = releaseResult(resultHeaderId)
         if (param.signedBy != null)
             serviceResultHeader.signedBy = param.signedBy
         serviceResultHeader.note = param.note
