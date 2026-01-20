@@ -16,4 +16,5 @@ data class PatientSearchRequestDTO(
     var createdTo: LocalDate? = null,
     var dateOfBirthFrom: LocalDate? = null,
     var dateOfBirthTo: LocalDate? = null,
+    var duplicateCustomerItems: List<String>? = listOf()
 )

@@ -24,7 +24,7 @@ class DoubleServiceTestResultResponse(
     @get:JsonProperty("FbHCG")
     var FbHCG: String? = null, //kết quả chất Fb-HCG
     @get:JsonProperty("PAPPA")
-    var PAPP_A: String? = null, //kết quả chất PAPP-A
+    var PAPPA: String? = null, //kết quả chất PAPP-A
     @get:JsonProperty("NT")
     var NT: String? = null, //kết quả độ mờ da gays
     @get:JsonProperty("GA")

@@ -17,10 +17,11 @@ import vn.vietlife.paraclinicalservice.business.service.LabServiceResultHeaderSe
 import vn.vietlife.paraclinicalservice.business.shared.AttachmentService
 import vn.vietlife.paraclinicalservice.lab.entity.AbstractServiceTestResult
 import vn.vietlife.paraclinicalservice.lab.entity.RoutineServiceTestResult
-import vn.vietlife.paraclinicalservice.lab.event.CytologyPrescribedServiceDeletedEvent
 import vn.vietlife.paraclinicalservice.lab.event.Lis2LabTestResultEvent
+import vn.vietlife.paraclinicalservice.lab.event.RoutinePrescribedServiceDeletedEvent
 import vn.vietlife.paraclinicalservice.lab.event.RoutinePrescribedServiceEvent
 import vn.vietlife.paraclinicalservice.lab.shared.AbstractServiceTestResultService
+import vn.vietlife.paraclinicalservice.lab.shared.ResultCancelReasonRepository
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenTestRepository
 import vn.vietlife.utils.RequestUtils
@@ -42,6 +43,7 @@ class RoutineServiceTestResultService(
     specimenService: SpecimenService,
     eventPublisher: ApplicationEventPublisher,
     labServiceResultHeaderService: LabServiceResultHeaderService,
+    resultCancelReasonRepository: ResultCancelReasonRepository,
     attachmentService: AttachmentService,
     requestUtils: RequestUtils,
     modelMapper: ModelMapper,
@@ -53,11 +55,11 @@ class RoutineServiceTestResultService(
     modelMapper,
     attachmentService,
     outpatientClient,
-    requestUtils
+    requestUtils,
+    resultCancelReasonRepository
 ) {
     fun searchTestResult(
-        searchModel: RoutineTestResultLabSearch,
-        pageable: Pageable
+        searchModel: RoutineTestResultLabSearch, pageable: Pageable
     ): Page<RoutineTestResultSearchResponse> {
         return routineServiceTestResultRepository.searchTestResult(searchModel, pageable)
     }
@@ -91,21 +93,19 @@ class RoutineServiceTestResultService(
             val group = entry.value
             val concatSidAndServiceIdList = group.map { "${it.sid}${it.serviceId}" }
             specimenTestRepository.findAllByConcatSidAndServiceIdIn(concatSidAndServiceIdList)
-        }.flatMap { it }
-            .map { specimenTest ->
-                modelMapper.map(specimenTest, RoutineServiceTestResult::class.java).apply {
-                    id = null
-                    resultHeaderId = resultHeaderIdMap[specimenTest.serviceId]
-                    status = ServiceResultTestStatus.DRAFT
-                }
+        }.flatMap { it }.map { specimenTest ->
+            modelMapper.map(specimenTest, RoutineServiceTestResult::class.java).apply {
+                id = null
+                resultHeaderId = resultHeaderIdMap[specimenTest.serviceId]
+                status = ServiceResultTestStatus.DRAFT
             }
-            .let {
-                routineServiceTestResultRepository.saveAll(it)
-            }
+        }.let {
+            routineServiceTestResultRepository.saveAll(it)
+        }
     }
 
     @EventListener
-    fun onCytologyPrescribedServiceDeletedEvent(event: CytologyPrescribedServiceDeletedEvent) {
+    fun onRoutinePrescribedServiceDeletedEvent(event: RoutinePrescribedServiceDeletedEvent) {
         val resultHeaderIds = event.prescribedServices.map { it.resultHeaderId!! }
         routineServiceTestResultRepository.softDeleteByResultHeaderIdIn(resultHeaderIds)
         labServiceResultHeaderService.softDeleteAllByResultHeaderIdIn(resultHeaderIds)
@@ -115,7 +115,6 @@ class RoutineServiceTestResultService(
     fun saveTestResult(
         resultHeaderId: UUID, param: RoutineTestResultRequest, attachFiles: List<MultipartFile>?
     ) {
-
         val serviceTestResultParams = param.serviceTestResults?.flatMap {
             if (it.serviceParameters == null) listOf(it)
             else it.serviceParameters!!
@@ -124,11 +123,17 @@ class RoutineServiceTestResultService(
         val serviceTestResultMap = serviceTestResultParams.filter {
             it.status != ServiceResultTestStatus.CONFIRM && it.resultValue != null
         }.associateBy { it.testId!! }
+        val labAnalyzerId = param.serviceTestResults?.firstOrNull()?.labAnalyzerId
+        val labAnalyzerCode = labAnalyzerId?.let {
+            routineServiceTestResultRepository.findLabAnalyzerCodeAllByLabAnalyzerId(labAnalyzerId).get()
+        }
+
 
         if (serviceTestResultMap.keys.isNotEmpty()) {
             val hbuServiceTestResults = routineServiceTestResultRepository.findAllByIdIn(serviceTestResultMap.keys)
             hbuServiceTestResults.forEach {
                 it.resultValue = serviceTestResultMap[it.id]?.resultValue
+                it.labAnalyzerCode = labAnalyzerCode
             }
         }
 
@@ -136,7 +141,7 @@ class RoutineServiceTestResultService(
         serviceResultHeader.status = ClsServiceResultHeaderStatus.PENDING_RESULT
 
         val specimen = specimenService.findByRegisterOrderId(serviceResultHeader.registerOrderId!!)
-        specimen.labAnalyzerId = param.serviceTestResults?.firstOrNull()?.labAnalyzerId
+        specimen.labAnalyzerId = labAnalyzerId
 
     }
 
@@ -150,8 +155,7 @@ class RoutineServiceTestResultService(
 
     override fun confirmServiceTestResult(resultHeaderId: UUID, serviceId: UUID) {
         throw OperationException(
-            "routineServiceTestResult.notConfirm",
-            "Xét nghiệm thường quy bỏ qua xác nhận kết quả."
+            "routineServiceTestResult.notConfirm", "Xét nghiệm thường quy bỏ qua xác nhận kết quả."
         )
     }
 
@@ -161,8 +165,7 @@ class RoutineServiceTestResultService(
     }
 
     override fun getServiceTestResultByResultHeaderIdAndServiceId(
-        resultHeaderId: UUID,
-        serviceId: UUID
+        resultHeaderId: UUID, serviceId: UUID
     ): AbstractServiceTestResult {
         throw OperationException("method.notSupport", "Không hổ trợ")
     }
@@ -175,22 +178,15 @@ class RoutineServiceTestResultService(
     ): List<RoutineServiceParameterTestResultProjection> {
         val serviceResultHeader = getServiceResultHeaderByResultHeaderId(resultHeaderId)
 
-        val serviceParameterTestResults = param.serviceTestResults.flatMap {
+        val serviceParameters = param.serviceTestResults.flatMap {
             if (it.serviceParameters == null) listOf(it)
             else it.serviceParameters!!
         }
 
-        val serviceTestResultMap = serviceParameterTestResults.associateBy { it.testId!! }
+        val serviceTestResultMap = serviceParameters.associateBy { it.testId!! }
 
         val hbuServiceTestResults = routineServiceTestResultRepository.findAllByIdIn(serviceTestResultMap.keys)
 
-        val serviceParameters = serviceParameterTestResults.map {
-            ServiceParameterFeignRequest().apply {
-                serviceId = it.serviceId
-                parameterId = it.parameterId
-                value = it.resultValue
-            }
-        }
         val patient =
             labServiceResultHeaderService.findPatientDTOByRegisterOrderId(serviceResultHeader.registerOrderId!!)
 
@@ -198,26 +194,35 @@ class RoutineServiceTestResultService(
             RefRangeServiceParameterFeignRequest().apply {
                 age = patient.getAge()
                 sex = patient.getSex()
-                this.serviceParameters = serviceParameters
+                this.serviceParameters = serviceParameters.map {
+                    ServiceParameterFeignRequest().apply {
+                        serviceId = it.serviceId
+                        parameterId = it.parameterId
+                        value = it.resultValue
+                    }
+                }
             }).run {
             if (status == HttpStatus.OK.value()) data!! else emptyList()
         }
 
         val serviceRefRangeMap = serviceRefRanges.associateBy { "${it.serviceId}${it.parameterId}" }
-        hbuServiceTestResults.forEach {
+        if (serviceResultHeader.status != ClsServiceResultHeaderStatus.CANCEL) hbuServiceTestResults.forEach {
             val key = "${it.serviceId}${it.parameterId}"
             it.apply {
                 val rValue = serviceTestResultMap[it.id]?.resultValue
                 if (rValue != null && rValue.trim().isNotEmpty()) {
                     resultValue = rValue
                     abnormalFlag = serviceRefRangeMap[key]?.abnormalFlag
-                    serviceTestResultMap[it.id]?.abnormalFlag = serviceRefRangeMap[key]?.abnormalFlag
                 }
                 status = param.status
             }
         }
+        serviceParameters.forEach {
+            val key = "${it.serviceId}${it.parameterId}"
+            it.abnormalFlag = serviceRefRangeMap[key]?.abnormalFlag
+        }
 
-        val serviceIdParameterIdList = serviceParameterTestResults.map {
+        val serviceIdParameterIdList = serviceParameters.map {
             if (it.parameterId != null) "${it.serviceId}${it.parameterId}"
             else it.serviceId.toString()
         }
@@ -240,8 +245,7 @@ class RoutineServiceTestResultService(
     fun findAllTestServiceParameterByResultHeaderId(resultHeaderId: UUID): List<RoutineTestResultResponse> {
         getServiceResultHeaderByResultHeaderId(resultHeaderId)
 
-        val serviceParameterTestResults =
-            routineServiceTestResultJDBCTemplate.findAllByResultHeaderId(resultHeaderId)
+        val serviceParameterTestResults = routineServiceTestResultJDBCTemplate.findAllByResultHeaderId(resultHeaderId)
 
         val serviceParameterTestResultMap = serviceParameterTestResults.groupBy { it.serviceId }
 
@@ -272,5 +276,36 @@ class RoutineServiceTestResultService(
         }
 
         return dto
+    }
+
+    @Transactional
+    fun rereleaseResult(
+        resultHeaderId: UUID,
+        param: RoutineTestResultRequest,
+        attachFiles: List<MultipartFile>?
+    ): UUID {
+        val serviceResultHeader = super.rereleaseResult(resultHeaderId, param, attachFiles)
+
+        val serviceParameters = param.serviceTestResults?.flatMap {
+            if (it.serviceParameters == null) listOf(it)
+            else it.serviceParameters!!
+        }
+
+        val labAnalyzerId = param.serviceTestResults?.firstOrNull()?.labAnalyzerId
+        val labAnalyzerCode = labAnalyzerId?.let {
+            routineServiceTestResultRepository.findLabAnalyzerCodeAllByLabAnalyzerId(labAnalyzerId).get()
+        }
+        val newTestResult = mutableListOf<RoutineServiceTestResult>()
+        serviceParameters?.forEach {
+            newTestResult.add(modelMapper.map(it, RoutineServiceTestResult::class.java).apply {
+                this@apply.resultHeaderId = serviceResultHeader.id!!
+                status = ServiceResultTestStatus.CONFIRM
+                this@apply.labAnalyzerCode = labAnalyzerCode
+            })
+        }
+        routineServiceTestResultRepository.saveAll(newTestResult)
+
+        return serviceResultHeader.id!!
+
     }
 }

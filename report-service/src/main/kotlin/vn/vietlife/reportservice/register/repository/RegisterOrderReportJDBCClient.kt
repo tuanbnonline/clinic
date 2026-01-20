@@ -67,8 +67,9 @@ class RegisterOrderReportJDBCClient(val jdbcClient: JdbcClient) {
                      LEFT JOIN system.sys_department d ON rs.dept_service = d.id AND d.is_active = true AND d.is_deleted = false
                      LEFT JOIN system.sys_category c_sg ON c_sg.id = ro.service_type_id
             WHERE rs.register_id = :registerId AND rs.is_active = true AND rs.is_deleted = false
-                AND c_sg.code = :serviceType
+                AND c_sg.code = :serviceTypeCode
                 AND ro.id IN (:registerOrderIds)
+            ORDER BY ro.register_order_number
     """
         return jdbcClient.sql(sql)
             .param("registerId", registerId)

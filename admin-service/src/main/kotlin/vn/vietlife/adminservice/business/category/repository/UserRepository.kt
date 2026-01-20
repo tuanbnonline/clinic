@@ -20,8 +20,8 @@ interface UserRepository : JpaRepository<User, UUID> {
         )
         FROM User u
             LEFT JOIN Employee e ON e.id = u.employeeId AND e.isDeleted = false AND e.isActive = true 
-        WHERE u.userTitle ILIKE :userTitle
-            AND (u.employeeId IS NULL OR e.fullName ILIKE :employeeName)
+        WHERE unaccent(u.userTitle) ILIKE unaccent(:userTitle)
+            AND (:employeeName = '%' OR (u.employeeId IS NOT NULL AND unaccent(e.fullName) ILIKE unaccent(:employeeName)))
             AND (:status IS NULL OR STR(u.status) = :status) 
             AND STR(u.status) <> :deletedStatus
     """

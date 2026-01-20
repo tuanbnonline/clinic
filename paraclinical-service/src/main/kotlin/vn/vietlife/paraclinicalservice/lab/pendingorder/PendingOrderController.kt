@@ -21,11 +21,4 @@ class PendingOrderController(val pendingOrderService: PendingOrderService) {
     fun search(
         searchModel: PendingOrderSearch, pageable: Pageable
     ) = BaseResponse(pendingOrderService.search(searchModel, pageable))
-
-    //Chuyen XN sang gui ngoai
-    @PostMapping("/{registerOrderId}/move-send-out")
-    fun moveRegisterOrderSendOut(
-        @PathVariable registerOrderId: UUID
-    ) = BaseResponse(pendingOrderService.moveRegisterOrderSendOut(registerOrderId))
-
 }
