@@ -1,10 +1,6 @@
 package vn.vietlife.reportservice.paraclinical.controller
 
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.*
 import vn.vietlife.reportservice.form.payload.toPdfResponse
 import vn.vietlife.reportservice.paraclinical.service.LabTestResultReportService
 import vn.vietlife.reportservice.paraclinical.service.ServiceResultReportService
@@ -21,9 +17,21 @@ class ServiceResultController(
         serviceResultReportService.exportPdfResultFunctionTest(resultFunctionTestId)
             .toPdfResponse("ThamDoChucNang")
 
+
+    @PostMapping("/function-test/register/{registerId}")
+    fun getResultFunctionTestByRegisterId(@PathVariable registerId: UUID) =
+        serviceResultReportService.exportPdfResultFunctionTestsByRegisterId(registerId)
+            .toPdfResponse("ThamDoChucNang")
+
+
     @PostMapping("/radiology/{resultRadiologyId}")
     fun getResultRadiology(@PathVariable resultRadiologyId: UUID) =
         serviceResultReportService.exportPdfResultRadiology(resultRadiologyId).toPdfResponse("ChanDoanHinhAnh")
+
+
+    @PostMapping("/radiology/register/{registerId}")
+    fun getResultRadiologyByRegisterId(@PathVariable registerId: UUID) =
+        serviceResultReportService.exportPdfResultRadiologyByRegisterId(registerId).toPdfResponse("ChanDoanHinhAnh")
 
     @PostMapping("/lab/{resultHeaderId}")
     fun findTestResultByResultHeaderId(@PathVariable resultHeaderId: UUID): Any? {

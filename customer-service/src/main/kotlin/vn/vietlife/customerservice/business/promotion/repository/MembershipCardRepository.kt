@@ -26,7 +26,7 @@ interface MembershipCardRepository : JpaRepository<MembershipCard, UUID> {
         where (coalesce(:#{#search.membershipCardId},null) is null or mc.id = :#{#search.membershipCardId})
         and (coalesce(:#{#search.cardCode},null) is null or lower(mc.name) like concat('%',lower(:#{#search.cardCode}) ,'%'))
         and (coalesce(:#{#search.cardTypeId},null) is null or  mc.type= :#{#search.cardTypeId})
-        and mc.isActive = true
+        and mc.isActive = true and mc.isDeleted = false
     """
     )
     fun search(search: SearchMembershipCardDTO, pageable: Pageable): Page<MembershipCardResponse>
@@ -42,7 +42,7 @@ interface MembershipCardRepository : JpaRepository<MembershipCard, UUID> {
         and (coalesce(:#{#search.cardCode},null) is null or unaccent(mc.code) ilike concat('%',unaccent(:#{#search.cardCode}) ,'%'))
         and (coalesce(:#{#search.cardName},null) is null or unaccent(mc.name) ilike concat('%',unaccent(:#{#search.cardName}) ,'%'))
         and (coalesce(:#{#search.cardTypeId},null) is null or mc.type= :#{#search.cardTypeId})
-        and mc.is_active = true
+        and mc.is_active = true and mc.is_deleted = false
     """, nativeQuery = true
     )
     fun searchDetail(search: SearchMembershipCardDTO, pageable: Pageable): Page<MembershipCardProjection>

@@ -43,9 +43,7 @@ class StockConsumptionService(
     private val stockTransactionLogService: PharmaTransactionLogService,
     stockDocumentDetailService: StockDocumentDetailService,
     private val pharmaConversionRateHelper: PharmaConversionRateHelper,
-
-
-    ) : StockDocumentService(
+) : StockDocumentService(
     i18n = i18n,
     modelMapper = modelMapper,
     stockDocumentRepository = stockDocumentRepository,
@@ -156,11 +154,11 @@ class StockConsumptionService(
     ): StockDocument {
         return super.completed(id, handle = { stockDocument ->
             val details = stockDocumentDetailService.getAllDetailByPsdId(id)
-            val mapRate: MutableMap<UUID, Double> = mutableMapOf()
+            val mapRate: MutableMap<PharmaConversionRateHelper.ConversionKey, Double> = mutableMapOf()
             if (stockDocument.status == StockDocumentStatus.WAITING_EXPORT) {
                 details.forEach {
                     val rate =
-                        pharmaConversionRateHelper.getConversionRate(it.pharmaId!!, it.unitId!!, mapRate)
+                        pharmaConversionRateHelper.getConversionRate(it.pharmaId!!, it.unitId!!, cache = mapRate)
                     storageStockQuantityService.minusStockQuantity(
                         pharmaId = it.pharmaId!!,
                         docRef = it.docReceiptId!!,

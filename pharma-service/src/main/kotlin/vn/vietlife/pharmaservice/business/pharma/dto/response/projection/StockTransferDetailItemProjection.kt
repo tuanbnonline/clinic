@@ -24,5 +24,5 @@ interface StockTransferDetailItemProjection : StockDocDetailItemProjection {
 
     fun getQuantity(): Double?
 
-    fun getReceiptId(): UUID?
+    fun getDocReceiptId(): UUID?
 }

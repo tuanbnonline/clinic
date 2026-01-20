@@ -42,4 +42,18 @@ class StockTransferController(
     @PostMapping("/{id}/cancel")
     fun cancel(@PathVariable id: UUID) =
         BaseResponse(stockTransferService.cancel(id))
+
+    @PostMapping("/{id}/transfer")
+    fun transfer(@PathVariable id: UUID) =
+        BaseResponse(stockTransferService.transfer(id))
+
+    @PostMapping("/{id}/reject-transfer")
+    fun rejectTransfer(@PathVariable id: UUID) =
+        BaseResponse(stockTransferService.rejectTransfer(id))
+
+    @PostMapping("/{id}/receive-transfer")
+    fun receiveTransfer(@PathVariable id: UUID) =
+        BaseResponse(stockTransferService.receiveTransfer(id))
+
+
 }

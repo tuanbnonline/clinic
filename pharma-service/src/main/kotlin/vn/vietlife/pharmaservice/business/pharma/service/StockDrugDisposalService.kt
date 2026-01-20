@@ -214,11 +214,11 @@ class StockDrugDisposalService(
     ): StockDocument {
         return super.completed(id, handle = { stockDocument ->
             val details = stockDocumentDetailService.getAllDetailByPsdId(id)
-            val mapRate: MutableMap<UUID, Double> = mutableMapOf()
+            val mapRate: MutableMap<PharmaConversionRateHelper.ConversionKey, Double> = mutableMapOf()
             if (stockDocument.status == StockDocumentStatus.WAITING_EXPORT) {
                 details.forEach {
                     val rate =
-                        pharmaConversionRateHelper.getConversionRate(it.pharmaId!!, it.unitId!!, mapRate)
+                        pharmaConversionRateHelper.getConversionRate(it.pharmaId!!, it.unitId!!, cache = mapRate)
                     storageStockQuantityService.minusStockQuantity(
                         storageId = stockDocument.storageOutId!!,
                         pharmaId = it.pharmaId!!,

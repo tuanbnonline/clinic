@@ -92,7 +92,6 @@ class FeePharma(
         fun fromPayPresRequest(request: PayPresRequest): FeePharma {
             return FeePharma(
                 feeType = "P",
-                feeNumber = "FeeNumber",
                 pid = request.patientId,
 //                registerId = stockDocument.getRegisterId(),
                 feeDate = LocalDate.now(),
