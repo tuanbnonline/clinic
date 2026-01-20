@@ -17,6 +17,8 @@ data class StockIssueRequest(
     var status: StockDocumentStatus? = StockDocumentStatus.DRAFT,
 //    var approveTime: LocalTime? = null,
     var note: String? = null,
+    var empCreateId: UUID? = null,
+    var empCreateName: String? = null,
 
     var stockIssueDetails: List<StockIssueDetailRequest> = emptyList(),
 ) {
@@ -29,6 +31,8 @@ data class StockIssueRequest(
             pharmaTypeId = pharmaTypeId,
             status = status,
             note = note,
+            empCreateId = empCreateId,
+            empCreateName = empCreateName,
         )
     }
 

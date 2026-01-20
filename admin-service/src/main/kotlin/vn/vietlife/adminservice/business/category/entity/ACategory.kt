@@ -4,8 +4,8 @@ import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.MappedSuperclass
+import jakarta.validation.constraints.NotNull
 import org.hibernate.annotations.ColumnDefault
-import org.jetbrains.annotations.NotNull
 import vn.vietlife.utils.audit.BaseEntity
 import java.util.*
 

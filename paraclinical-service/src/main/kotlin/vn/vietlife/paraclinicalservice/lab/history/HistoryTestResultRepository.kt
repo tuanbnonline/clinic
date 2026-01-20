@@ -6,10 +6,6 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.paraclinicalservice.business.entity.ServiceResultHeader
-import vn.vietlife.paraclinicalservice.lab.complete.CompleteServiceSearch
-import vn.vietlife.paraclinicalservice.lab.complete.CompleteServiceSearchResponse
-import vn.vietlife.paraclinicalservice.lab.other.OtherResultSearchResponse
-import vn.vietlife.paraclinicalservice.lab.other.OtherTestResultLabSearch
 import vn.vietlife.paraclinicalservice.lab.out_service.OutServiceSearch
 import vn.vietlife.paraclinicalservice.lab.out_service.OutServiceSearchResponse
 import java.util.UUID

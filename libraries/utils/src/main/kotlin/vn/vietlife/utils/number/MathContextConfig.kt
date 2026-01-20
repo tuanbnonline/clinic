@@ -1,12 +1,12 @@
 package vn.vietlife.utils.number
 
 import jakarta.annotation.PostConstruct
-import org.springframework.stereotype.Service
+import org.springframework.context.annotation.Configuration
 import java.math.MathContext
 import java.math.RoundingMode
 
-@Service
-class NumberService(
+@Configuration
+class MathContextConfig(
     private val mathContextProperties: MathContextProperties,
 ) {
     val precision: Int
@@ -18,6 +18,8 @@ class NumberService(
 
     @PostConstruct
     fun init() {
-        GLOB_MATH_CONTEXT = MathContext(precision, roundingMode)
+        GlobalMathContext.init(
+            MathContext(precision, roundingMode)
+        )
     }
 }

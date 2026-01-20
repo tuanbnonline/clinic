@@ -11,13 +11,14 @@ class RoutineTestParameterRequest(
     var serviceTestResults: List<RoutineServiceParameterTestResultProjection>
 )
 
-class RoutineTestResultRequest(
+
+open class RoutineTestResultRequest(
     var note: String? = null,
     var serviceTestResults: List<RoutineServiceParameterTestResultProjection>? = null
-): ResultHeaderRequest()
+) : ResultHeaderRequest()
 
 
-class RoutineResultHeaderResponse : ResultHeaderResponse(){
+class RoutineResultHeaderResponse : ResultHeaderResponse() {
     var note: String? = null
 }
 
@@ -26,6 +27,7 @@ open class RoutineTestResultResponse(
     var serviceCode: String? = null,
     var serviceName: String? = null,
     var labAnalyzerId: UUID? = null,
+    var labAnalyzerCode: UUID? = null,
     var labAnalyzerName: String? = null,
     var testParameter: Boolean? = null,
     var serviceParameters: List<RoutineServiceParameterTestResultProjection>? = null

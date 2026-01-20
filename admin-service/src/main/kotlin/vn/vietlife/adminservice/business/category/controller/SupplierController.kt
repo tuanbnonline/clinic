@@ -1,6 +1,7 @@
 package vn.vietlife.adminservice.business.category.controller
 
 import org.springframework.data.domain.Pageable
+import org.springframework.validation.annotation.Validated
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.adminservice.business.category.dto.request.SearchSupplierRequestDTO
 import vn.vietlife.adminservice.business.category.dto.request.SupplierGeneralRequestDTO
@@ -24,10 +25,10 @@ class SupplierController(
     fun getFullInfoById(@PathVariable("id") id: UUID) = BaseResponse(service.getFullInfoById(id))
 
     @PostMapping
-    fun create(@RequestBody supplier: SupplierGeneralRequestDTO) = BaseResponse(service.create(supplier))
+    fun create(@RequestBody @Validated supplier: SupplierGeneralRequestDTO) = BaseResponse(service.create(supplier))
 
     @PutMapping("/{id}")
-    fun update(@PathVariable("id") id: UUID, @RequestBody supplier: SupplierGeneralRequestDTO) =
+    fun update(@PathVariable("id") id: UUID, @RequestBody @Validated supplier: SupplierGeneralRequestDTO) =
         BaseResponse(service.update(id, supplier))
 
     @DeleteMapping("/{id}")

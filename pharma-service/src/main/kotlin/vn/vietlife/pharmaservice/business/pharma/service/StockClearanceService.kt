@@ -36,9 +36,6 @@ import kotlin.random.nextUInt
 @Service
 class StockClearanceService(
     i18n: I18n,
-    stockDocumentPatientService: StockDocumentPatientService,
-    bookingDetailService: StorageStockBookingDetailService,
-    private val storageStockBookingService: StorageStockBookingService,
     modelMapper: ModelMapper,
     outpatientClient: OutpatientClient,
     stockDocumentRepository: StockDocumentRepository,
@@ -59,8 +56,7 @@ class StockClearanceService(
     requestUtils = requestUtils,
     jpaUtils = jpaUtils,
     stockDocumentDetailService = stockDocumentDetailService,
-
-    ) {
+) {
     private final val stockDocPurposeCode = StockDocPurpose.XTL
 
     fun searchStockClearance(
@@ -197,20 +193,6 @@ class StockClearanceService(
             val detail = modelMapper.map(it, StockDocumentDetail::class.java).apply {
                 this.psdId = stockDocument.id
             }
-//            if (request.status == StockDocumentStatus.EXPORTED) {
-//                storageStockBookingService.minusStockQuantity(
-//                    DistributedBatchPharma(
-//                        storageId = request.storageOutId!!,
-//                        pharmaId = it.pharmaId!!,
-//                        batchNumber = it.batchNumber!!,
-//                        quantity = it.quantity,
-//                    )
-//                )
-//                pharmaTransactionLogService.saveTransactionLogDrugDisposalByDetail(
-//                    stockDocument = stockDocument,
-//                    detail = detail,
-//                )
-//            }
             detail
         }.run {
             stockDocumentDetailRepository.saveAll(this)
@@ -223,11 +205,11 @@ class StockClearanceService(
     ): StockDocument {
         return super.completed(id, handle = { stockDocument ->
             val details = stockDocumentDetailService.getAllDetailByPsdId(id)
-            val mapRate: MutableMap<UUID, Double> = mutableMapOf()
+            val mapRate: MutableMap<PharmaConversionRateHelper.ConversionKey, Double> = mutableMapOf()
             if (stockDocument.status == StockDocumentStatus.WAITING_EXPORT) {
                 details.forEach {
                     val rate =
-                        pharmaConversionRateHelper.getConversionRate(it.pharmaId!!, it.unitId!!, mapRate)
+                        pharmaConversionRateHelper.getConversionRate(it.pharmaId!!, it.unitId!!, cache = mapRate)
                     storageStockQuantityService.minusStockQuantity(
                         pharmaId = it.pharmaId!!,
                         docRef = it.docReceiptId!!,

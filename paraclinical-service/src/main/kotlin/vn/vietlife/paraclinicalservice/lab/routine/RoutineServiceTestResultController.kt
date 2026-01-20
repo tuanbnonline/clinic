@@ -1,12 +1,14 @@
 package vn.vietlife.paraclinicalservice.lab.routine
 
 import com.fasterxml.jackson.databind.ObjectMapper
+import jakarta.ws.rs.POST
 import org.springframework.beans.propertyeditors.StringTrimmerEditor
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.WebDataBinder
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.InitBinder
 import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
@@ -15,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.paraclinicalservice.constant.ENDPOINT_PREFIX
 import vn.vietlife.paraclinicalservice.constant.LAB_RESOURCE
+import vn.vietlife.paraclinicalservice.lab.shared.dto.ResultCancelReasonRequest
 import vn.vietlife.utils.payload.BaseResponse
 import java.util.*
 
@@ -68,18 +71,19 @@ class RoutineServiceTestResultController(
 
     //tra ket qua
     @PutMapping("/{resultHeaderId}/delivery")
-    fun deliveryResult(
+    fun releaseResult(
         @PathVariable resultHeaderId: UUID,
     ): Any {
-        return BaseResponse(routineServiceTestResultService.deliveryResult(resultHeaderId))
+        return BaseResponse(routineServiceTestResultService.releaseResult(resultHeaderId))
     }
 
     //Huy ket qua
     @PutMapping("/{resultHeaderId}/cancel")
     fun cancelResult(
-        @PathVariable resultHeaderId: UUID
+        @PathVariable resultHeaderId: UUID,
+        @RequestBody param: ResultCancelReasonRequest
     ): Any {
-        return BaseResponse(routineServiceTestResultService.cancelResult(resultHeaderId))
+        return BaseResponse(routineServiceTestResultService.cancelResult(resultHeaderId, param))
     }
 
     @GetMapping("/{resultHeaderId}/detail/test-service-parameter")
@@ -100,5 +104,21 @@ class RoutineServiceTestResultController(
     ): Any {
         return BaseResponse(routineServiceTestResultService.updateTestStatusServiceParameter(resultHeaderId, param))
     }
+
+    @PostMapping("/{resultHeaderId}/rerelease")
+    fun rereleaseResult(
+        @PathVariable resultHeaderId: UUID,
+        @RequestPart(name = "resultHeaderAttachFile", required = false) resultHeaderAttachFiles: List<MultipartFile>?,
+        @RequestPart(required = true) metadata: RoutineTestResultRequest
+    ): Any {
+        return BaseResponse(
+            routineServiceTestResultService.rereleaseResult(
+                resultHeaderId,
+                metadata,
+                resultHeaderAttachFiles
+            )
+        )
+    }
+
 
 }

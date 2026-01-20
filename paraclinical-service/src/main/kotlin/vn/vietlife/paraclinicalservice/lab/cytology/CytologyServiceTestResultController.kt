@@ -6,6 +6,7 @@ import vn.vietlife.utils.payload.BaseResponse
 import java.util.*
 import vn.vietlife.paraclinicalservice.constant.ENDPOINT_PREFIX
 import vn.vietlife.paraclinicalservice.constant.LAB_RESOURCE
+import vn.vietlife.paraclinicalservice.lab.shared.dto.ResultCancelReasonRequest
 
 //@Permission(Action.VIEW, Action.EDIT)
 @RestController
@@ -91,11 +92,29 @@ class CytologyServiceTestResultController(//XN TBH
     @PutMapping("/{resultHeaderId}/delivery")
     fun deliveryResult(
         @PathVariable resultHeaderId: UUID,
-    ) = BaseResponse(cytologyServiceTestResultService.deliveryResult(resultHeaderId))
+    ) = BaseResponse(cytologyServiceTestResultService.releaseResult(resultHeaderId))
 
     //huy ket qua
     @PutMapping("/{resultHeaderId}/cancel")
     fun cancelResult(
         @PathVariable resultHeaderId: UUID,
-    ) = BaseResponse(cytologyServiceTestResultService.cancelResult(resultHeaderId))
+        @RequestBody param: ResultCancelReasonRequest
+    ) = BaseResponse(cytologyServiceTestResultService.cancelResult(resultHeaderId, param))
+
+    @PostMapping("/{resultHeaderId}/rerelease/{serviceId}")
+    fun rereleaseResult(
+        @PathVariable resultHeaderId: UUID,
+        @PathVariable serviceId: UUID,
+        @RequestPart(name = "resultHeaderAttachFile", required = false) resultHeaderAttachFiles: List<MultipartFile>?,
+        @RequestPart(required = true) param: CytologyServiceTestResultRequest
+    ): Any {
+        return BaseResponse(
+            cytologyServiceTestResultService.rereleaseResult(
+                resultHeaderId,
+                serviceId,
+                param,
+                resultHeaderAttachFiles
+            )
+        )
+    }
 }

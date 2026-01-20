@@ -4,6 +4,7 @@ import org.modelmapper.ModelMapper
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
+import vn.vietlife.core.constant.ServiceType
 import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.core.constant.outpatient.RegisterOrderStatus
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
@@ -13,6 +14,8 @@ import vn.vietlife.paraclinicalservice.business.entity.ServiceResultHeader
 import vn.vietlife.paraclinicalservice.business.service.LabServiceResultHeaderService
 import vn.vietlife.paraclinicalservice.business.shared.AttachmentService
 import vn.vietlife.paraclinicalservice.lab.entity.AbstractServiceTestResult
+import vn.vietlife.paraclinicalservice.lab.entity.ResultCancelReason
+import vn.vietlife.paraclinicalservice.lab.shared.dto.ResultCancelReasonRequest
 import vn.vietlife.paraclinicalservice.lab.shared.dto.ResultHeaderRequest
 import vn.vietlife.paraclinicalservice.lab.shared.dto.ResultHeaderResponse
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
@@ -31,6 +34,7 @@ abstract class AbstractServiceTestResultService(
     open val attachmentService: AttachmentService,
     open val outpatientClient: OutpatientClient,
     open val requestUtils: RequestUtils,
+    open val resultCancelReasonRepository: ResultCancelReasonRepository
 ) {
     val SERVICE_TEST_RESULT_NOT_FOUND = NotFoundException("serviceTestResult.notFound", "Không tìm thấy kết quả.")
     val SERVICE_TEST_RESULT_IS_ALL_CONFIRMED =
@@ -109,13 +113,22 @@ abstract class AbstractServiceTestResultService(
     }
 
     @Transactional
-    open fun cancelResult(resultHeaderId: UUID) {
+    open fun cancelResult(resultHeaderId: UUID, param: ResultCancelReasonRequest) {
         val serviceResultHeader = getServiceResultHeaderByResultHeaderId(resultHeaderId)
+        if (serviceResultHeader.status != ClsServiceResultHeaderStatus.COMPLETE)
+            throw OperationException("cancelResult.failed", "Chỉ cho phép hủy kết quả đã trả trước đó.")
+        val resultCancelReason = ResultCancelReason().apply {
+            serviceResultHeaderId = serviceResultHeader.id
+            cancelUser = requestUtils.getUserId()
+            cancelTime = LocalDateTime.now()
+            cancelReason = param.cancelReason
+        }
+        resultCancelReasonRepository.save(resultCancelReason)
         serviceResultHeader.status = ClsServiceResultHeaderStatus.CANCEL
     }
 
     @Transactional
-    open fun deliveryResult(resultHeaderId: UUID): ServiceResultHeader {
+    open fun releaseResult(resultHeaderId: UUID): ServiceResultHeader {
         val serviceResultHeader = getServiceResultHeaderByResultHeaderId(resultHeaderId)
         val allConfirmed = isAllConfirmed(resultHeaderId)
         if (!allConfirmed) {
@@ -136,5 +149,36 @@ abstract class AbstractServiceTestResultService(
                 RegisterServiceStatus.EXECUTED
             )
         return serviceResultHeader
+    }
+
+    fun rereleaseResult(
+        resultHeaderId: UUID,
+        param: ResultHeaderRequest,
+        attachFiles: List<MultipartFile>?,
+    ): ServiceResultHeader {
+        val serviceResultHeader = getServiceResultHeaderByResultHeaderId(resultHeaderId)
+        var newServiceResultHeader = ServiceResultHeader()
+        //Copy từ result củ
+        modelMapper.map(serviceResultHeader, newServiceResultHeader)
+        newServiceResultHeader.apply {
+            id = null
+            createdBy = null
+            createdAt = null
+            lastUpdatedBy = null
+            lastUpdatedAt = null
+        }
+        newServiceResultHeader =
+            labServiceResultHeaderService.createServiceResultHeader(newServiceResultHeader, ServiceType.XN)
+        saveResultHeader(newServiceResultHeader.id!!, param, attachFiles)
+
+        newServiceResultHeader.signedAt = LocalDateTime.now()
+        newServiceResultHeader.status = ClsServiceResultHeaderStatus.COMPLETE
+
+        attachmentService.copyMultiAttachment(
+            param.attachmentIds!!,
+            newServiceResultHeader.id!!,
+            ObjectType.SERVICE_RESULT_HEADER
+        )
+        return newServiceResultHeader
     }
 }

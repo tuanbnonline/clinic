@@ -16,6 +16,7 @@ import vn.vietlife.paraclinicalservice.lab.entity.CytologyServiceTestResult
 import vn.vietlife.paraclinicalservice.lab.event.CytologyPrescribedServiceDeletedEvent
 import vn.vietlife.paraclinicalservice.lab.event.CytologyPrescribedServiceEvent
 import vn.vietlife.paraclinicalservice.lab.shared.AbstractServiceTestResultService
+import vn.vietlife.paraclinicalservice.lab.shared.ResultCancelReasonRepository
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.common.OutpatientClient
@@ -24,13 +25,14 @@ import java.util.*
 @Service
 class CytologyServiceTestResultService(
     val serviceTestResultRepository: CytologyServiceTestResultRepository,
+    cancelReasonRepository: ResultCancelReasonRepository,
     eventPublisher: ApplicationEventPublisher,
     labServiceResultHeaderService: LabServiceResultHeaderService,
     specimenService: SpecimenService,
     modelMapper: ModelMapper,
     requestUtils: RequestUtils,
     attachmentService: AttachmentService,
-     outpatientClient: OutpatientClient
+    outpatientClient: OutpatientClient
 ) : AbstractServiceTestResultService(
     eventPublisher,
     labServiceResultHeaderService,
@@ -38,7 +40,8 @@ class CytologyServiceTestResultService(
     modelMapper,
     attachmentService,
     outpatientClient,
-    requestUtils
+    requestUtils,
+    cancelReasonRepository
 ) {
     @EventListener
     fun onCytologyServicePrescribedEvent(event: CytologyPrescribedServiceEvent) {
@@ -59,7 +62,10 @@ class CytologyServiceTestResultService(
     }
 
 
-    override fun getServiceTestResultByResultHeaderIdAndServiceId(resultHeaderId: UUID, serviceId: UUID): AbstractServiceTestResult {
+    override fun getServiceTestResultByResultHeaderIdAndServiceId(
+        resultHeaderId: UUID,
+        serviceId: UUID
+    ): AbstractServiceTestResult {
         return serviceTestResultRepository.findByResultHeaderIdAndServiceId(resultHeaderId, serviceId)
             .orElseThrow {
                 SERVICE_TEST_RESULT_NOT_FOUND
@@ -111,5 +117,21 @@ class CytologyServiceTestResultService(
             .all { it.status == ServiceResultTestStatus.CONFIRM }
     }
 
-
+    @Transactional
+    fun rereleaseResult(
+        resultHeaderId: UUID,
+        serviceId: UUID,
+        param: CytologyServiceTestResultRequest,
+        attachFiles: List<MultipartFile>?
+    ): UUID {
+        val serviceResultHeader = super.rereleaseResult(resultHeaderId, param, attachFiles)
+        val newServiceTestResult = CytologyServiceTestResult().apply {
+            this@apply.resultHeaderId = serviceResultHeader.id!!
+            this@apply.serviceId = serviceId
+            status = ServiceResultTestStatus.CONFIRM
+        }
+        modelMapper.map(param, newServiceTestResult)
+        serviceTestResultRepository.save(newServiceTestResult)
+        return serviceResultHeader.id!!
+    }
 }

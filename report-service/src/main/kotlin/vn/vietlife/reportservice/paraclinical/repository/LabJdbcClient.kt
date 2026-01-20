@@ -185,12 +185,11 @@ class LabJdbcClient(val jdbcClient: JdbcClient) {
                 LEFT JOIN  hms.service_result_header hcsrh ON hcsrh.id=hcstr.result_header_id AND hcsrh.is_deleted = FALSE AND hcsrh.is_active = TRUE
                 LEFT JOIN hms.specimen hcp ON hcp.register_order_id=hcsrh.register_order_id AND hcp.is_deleted = FALSE AND hcp.is_active = TRUE
                 WHERE hcstr.result_header_id = :resultHeaderId AND hcstr.result_value IS NOT NULL
-                AND  (:testIdsEmpty OR hcstr.id IN (:testIds)) 
+               ${if (testIds.isNotEmpty()) "AND hcstr.id IN (:testIds)" else ""}
                 ORDER BY ssp.order_num
             """
         return jdbcClient.sql(SQLfindAllRoutineServiceTestAllByResultHeaderId)
             .param("resultHeaderId", resultHeaderId)
-            .param("testIdsEmpty", testIds.isEmpty())
             .param("testIds", testIds)
             .query(RoutineServiceParameterTestResultProjection::class.java)
             .list()
