@@ -79,4 +79,9 @@ interface RegisterServiceProjection {
     fun getPrimaryNurseName(): String?
     fun getUserOrderName(): String?
     fun getUnregisteredConsumable(): Boolean?
+
+
+    fun getServiceResultStatus(): String?
+    fun getServiceResultSignedAt(): LocalDateTime?
+    fun getServiceResultSignedByName(): String?
 }
