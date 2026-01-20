@@ -145,7 +145,13 @@
             <text><![CDATA[STT]]></text>
             <property name="com.jaspersoft.studio.spreadsheet.connectionID"
                       value="eae123aa-ac9e-4cec-a1b5-110a129bf484"/>
-            <box topPadding="0" leftPadding="6" bottomPadding="0" rightPadding="6"/>
+            <box topPadding="0" leftPadding="6" bottomPadding="0" rightPadding="6">
+                <pen lineWidth="0.25"/>
+                <topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                <leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                <bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                <rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+            </box>
         </element>
         <element kind="staticText" uuid="75c3efdc-71fb-4589-be05-b2c7b9770e9e" positionType="Float"
                  stretchType="ContainerHeight" x="57" y="0" width="57" height="15" forecolor="#000000"
@@ -153,7 +159,13 @@
             <text><![CDATA[Mã dược]]></text>
             <property name="com.jaspersoft.studio.spreadsheet.connectionID"
                       value="1fd95a85-f25e-49c4-a0e1-93884a346791"/>
-            <box topPadding="0" leftPadding="6" bottomPadding="0" rightPadding="6"/>
+            <box topPadding="0" leftPadding="6" bottomPadding="0" rightPadding="6">
+                <pen lineWidth="0.25"/>
+                <topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                <leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                <bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                <rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+            </box>
         </element>
         <element kind="staticText" uuid="cd4735d2-d5ef-4567-8764-ef8053ccbee4" positionType="Float"
                  stretchType="ContainerHeight" x="114" y="0" width="57" height="15" forecolor="#000000"
@@ -161,7 +173,13 @@
             <text><![CDATA[Tên dược]]></text>
             <property name="com.jaspersoft.studio.spreadsheet.connectionID"
                       value="a23c4cb1-41a3-4b3e-88cb-d2d33b796abd"/>
-            <box topPadding="0" leftPadding="6" bottomPadding="0" rightPadding="6"/>
+            <box topPadding="0" leftPadding="6" bottomPadding="0" rightPadding="6">
+                <pen lineWidth="0.25"/>
+                <topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                <leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                <bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                <rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+            </box>
         </element>
         <element kind="staticText" uuid="c44a70ba-5df8-416a-b6ac-8e5cc1b9f132" positionType="Float"
                  stretchType="ContainerHeight" x="171" y="0" width="57" height="15" forecolor="#000000"
@@ -169,7 +187,13 @@
             <text><![CDATA[Dạng bào chế]]></text>
             <property name="com.jaspersoft.studio.spreadsheet.connectionID"
                       value="2a747033-5ad4-4b3b-bfa0-79b75f12e56e"/>
-            <box topPadding="0" leftPadding="6" bottomPadding="0" rightPadding="6"/>
+            <box topPadding="0" leftPadding="6" bottomPadding="0" rightPadding="6">
+                <pen lineWidth="0.25"/>
+                <topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                <leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                <bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                <rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+            </box>
         </element>
         <element kind="staticText" uuid="4f7f6b46-893a-425d-b9e5-e952934806cf" positionType="Float"
                  stretchType="ContainerHeight" x="228" y="0" width="57" height="15" forecolor="#000000"
@@ -177,7 +201,13 @@
             <text><![CDATA[ĐVT]]></text>
             <property name="com.jaspersoft.studio.spreadsheet.connectionID"
                       value="0dd6d300-682d-4c5d-96a0-7ec2a6e3b188"/>
-            <box topPadding="0" leftPadding="6" bottomPadding="0" rightPadding="6"/>
+            <box topPadding="0" leftPadding="6" bottomPadding="0" rightPadding="6">
+                <pen lineWidth="0.25"/>
+                <topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                <leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                <bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                <rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+            </box>
         </element>
         <element kind="staticText" uuid="b182125b-9ca8-4dd8-add6-c33932e33c8b" positionType="Float"
                  stretchType="ContainerHeight" x="285" y="0" width="57" height="15" forecolor="#000000"
@@ -185,7 +215,13 @@
             <text><![CDATA[Quy cách]]></text>
             <property name="com.jaspersoft.studio.spreadsheet.connectionID"
                       value="c8d7cbb4-6b00-4f15-b52b-bb51c7878d43"/>
-            <box topPadding="0" leftPadding="6" bottomPadding="0" rightPadding="6"/>
+            <box topPadding="0" leftPadding="6" bottomPadding="0" rightPadding="6">
+                <pen lineWidth="0.25"/>
+                <topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                <leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                <bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                <rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+            </box>
         </element>
         <element kind="staticText" uuid="cfcff6d8-b963-4773-a481-f0d81c47d02a" positionType="Float"
                  stretchType="ContainerHeight" x="342" y="0" width="57" height="15" forecolor="#000000"
@@ -193,7 +229,13 @@
             <text><![CDATA[Nhóm dược]]></text>
             <property name="com.jaspersoft.studio.spreadsheet.connectionID"
                       value="7259da53-d4a0-4704-b717-b683b02b996d"/>
-            <box topPadding="0" leftPadding="6" bottomPadding="0" rightPadding="6"/>
+            <box topPadding="0" leftPadding="6" bottomPadding="0" rightPadding="6">
+                <pen lineWidth="0.25"/>
+                <topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                <leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                <bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                <rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+            </box>
         </element>
         <element kind="staticText" uuid="8bad28ea-6154-438f-affb-72ec78e6dd1c" positionType="Float"
                  stretchType="ContainerHeight" x="399" y="0" width="57" height="15" forecolor="#000000"
@@ -201,7 +243,13 @@
             <text><![CDATA[Tồn hiện tại]]></text>
             <property name="com.jaspersoft.studio.spreadsheet.connectionID"
                       value="f843b7cc-1431-4e8a-851d-624e661c3f89"/>
-            <box topPadding="0" leftPadding="6" bottomPadding="0" rightPadding="6"/>
+            <box topPadding="0" leftPadding="6" bottomPadding="0" rightPadding="6">
+                <pen lineWidth="0.25"/>
+                <topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                <leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                <bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                <rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+            </box>
         </element>
         <element kind="staticText" uuid="382cb43b-1c51-493c-959b-c24285685f94" positionType="Float"
                  stretchType="ContainerHeight" x="456" y="0" width="57" height="15" forecolor="#000000"
@@ -209,7 +257,13 @@
             <text><![CDATA[Tồn tối thiểu]]></text>
             <property name="com.jaspersoft.studio.spreadsheet.connectionID"
                       value="19fee8e0-76fd-4b56-9ee9-d1119d526c7a"/>
-            <box topPadding="0" leftPadding="6" bottomPadding="0" rightPadding="6"/>
+            <box topPadding="0" leftPadding="6" bottomPadding="0" rightPadding="6">
+                <pen lineWidth="0.25"/>
+                <topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                <leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                <bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                <rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+            </box>
         </element>
         <element kind="staticText" uuid="660362c9-039a-4edb-a574-84339a577241" positionType="Float"
                  stretchType="ContainerHeight" x="513" y="0" width="57" height="15" forecolor="#000000"
@@ -217,7 +271,13 @@
             <text><![CDATA[Tồn định mức]]></text>
             <property name="com.jaspersoft.studio.spreadsheet.connectionID"
                       value="44c9f7c3-818f-4641-8250-5ea7bde1c0d2"/>
-            <box topPadding="0" leftPadding="6" bottomPadding="0" rightPadding="6"/>
+            <box topPadding="0" leftPadding="6" bottomPadding="0" rightPadding="6">
+                <pen lineWidth="0.25"/>
+                <topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                <leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                <bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                <rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+            </box>
         </element>
         <element kind="staticText" uuid="3d1d0431-ce23-49e2-bc60-341f230217c0" positionType="Float"
                  stretchType="ContainerHeight" x="570" y="0" width="57" height="15" forecolor="#000000"
@@ -225,7 +285,13 @@
             <text><![CDATA[Số lượng dự trù]]></text>
             <property name="com.jaspersoft.studio.spreadsheet.connectionID"
                       value="f27a593a-766a-465b-82bf-d17bbfe3e9e5"/>
-            <box topPadding="0" leftPadding="6" bottomPadding="0" rightPadding="6"/>
+            <box topPadding="0" leftPadding="6" bottomPadding="0" rightPadding="6">
+                <pen lineWidth="0.25"/>
+                <topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                <leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                <bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                <rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+            </box>
         </element>
         <element kind="staticText" uuid="2bf76342-024a-459d-9752-2ffe7ece68dc" positionType="Float"
                  stretchType="ContainerHeight" x="627" y="0" width="57" height="15" forecolor="#000000"
@@ -233,7 +299,13 @@
             <text><![CDATA[Số lượng duyệt]]></text>
             <property name="com.jaspersoft.studio.spreadsheet.connectionID"
                       value="042f9b02-3a52-4a1f-bf21-5a98283be4d4"/>
-            <box topPadding="0" leftPadding="6" bottomPadding="0" rightPadding="6"/>
+            <box topPadding="0" leftPadding="6" bottomPadding="0" rightPadding="6">
+                <pen lineWidth="0.25"/>
+                <topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                <leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                <bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                <rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+            </box>
         </element>
     </pageHeader>
     <detail>
@@ -244,7 +316,13 @@
                 <expression><![CDATA[$V{REPORT_COUNT}]]></expression>
                 <property name="com.jaspersoft.studio.spreadsheet.connectionID"
                           value="eae123aa-ac9e-4cec-a1b5-110a129bf484"/>
-                <box topPadding="0" leftPadding="6" bottomPadding="0" rightPadding="6"/>
+                <box topPadding="0" leftPadding="6" bottomPadding="0" rightPadding="6">
+                    <pen lineWidth="0.25"/>
+                    <topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                    <leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                    <bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                    <rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                </box>
             </element>
             <element kind="textField" uuid="24fa31a5-eaf4-4b67-b696-89dd88f259b6" x="57" y="0" width="57" height="15"
                      textAdjust="StretchHeight" linkType="None" linkTarget="Self" blankWhenNull="true" hTextAlign="Left"
@@ -252,7 +330,13 @@
                 <expression><![CDATA[$F{pharmaCode}]]></expression>
                 <property name="com.jaspersoft.studio.spreadsheet.connectionID"
                           value="1fd95a85-f25e-49c4-a0e1-93884a346791"/>
-                <box topPadding="0" leftPadding="6" bottomPadding="0" rightPadding="6"/>
+                <box topPadding="0" leftPadding="6" bottomPadding="0" rightPadding="6">
+                    <pen lineWidth="0.25"/>
+                    <topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                    <leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                    <bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                    <rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                </box>
             </element>
             <element kind="textField" uuid="9e1123b7-f44a-4bc8-9561-3d1cb796962b" x="114" y="0" width="57" height="15"
                      textAdjust="StretchHeight" linkType="None" linkTarget="Self" blankWhenNull="true" hTextAlign="Left"
@@ -260,7 +344,13 @@
                 <expression><![CDATA[$F{pharmaName}]]></expression>
                 <property name="com.jaspersoft.studio.spreadsheet.connectionID"
                           value="a23c4cb1-41a3-4b3e-88cb-d2d33b796abd"/>
-                <box topPadding="0" leftPadding="6" bottomPadding="0" rightPadding="6"/>
+                <box topPadding="0" leftPadding="6" bottomPadding="0" rightPadding="6">
+                    <pen lineWidth="0.25"/>
+                    <topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                    <leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                    <bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                    <rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                </box>
             </element>
             <element kind="textField" uuid="d99c918d-a9eb-4ba7-9318-232d54d7d3c2" x="171" y="0" width="57" height="15"
                      textAdjust="StretchHeight" linkType="None" linkTarget="Self" blankWhenNull="true" hTextAlign="Left"
@@ -268,7 +358,13 @@
                 <expression><![CDATA[$F{dosageFormName}]]></expression>
                 <property name="com.jaspersoft.studio.spreadsheet.connectionID"
                           value="2a747033-5ad4-4b3b-bfa0-79b75f12e56e"/>
-                <box topPadding="0" leftPadding="6" bottomPadding="0" rightPadding="6"/>
+                <box topPadding="0" leftPadding="6" bottomPadding="0" rightPadding="6">
+                    <pen lineWidth="0.25"/>
+                    <topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                    <leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                    <bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                    <rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                </box>
             </element>
             <element kind="textField" uuid="05580a46-6728-48a5-8313-31f97e6b2712" x="228" y="0" width="57" height="15"
                      textAdjust="StretchHeight" linkType="None" linkTarget="Self" blankWhenNull="true" hTextAlign="Left"
@@ -276,7 +372,13 @@
                 <expression><![CDATA[$F{unitName}]]></expression>
                 <property name="com.jaspersoft.studio.spreadsheet.connectionID"
                           value="0dd6d300-682d-4c5d-96a0-7ec2a6e3b188"/>
-                <box topPadding="0" leftPadding="6" bottomPadding="0" rightPadding="6"/>
+                <box topPadding="0" leftPadding="6" bottomPadding="0" rightPadding="6">
+                    <pen lineWidth="0.25"/>
+                    <topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                    <leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                    <bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                    <rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                </box>
             </element>
             <element kind="textField" uuid="fb1b4512-90f7-496c-94bd-25b63a0f97d6" x="285" y="0" width="57" height="15"
                      textAdjust="StretchHeight" linkType="None" linkTarget="Self" blankWhenNull="true" hTextAlign="Left"
@@ -284,7 +386,13 @@
                 <expression><![CDATA[$F{packagingName}]]></expression>
                 <property name="com.jaspersoft.studio.spreadsheet.connectionID"
                           value="c8d7cbb4-6b00-4f15-b52b-bb51c7878d43"/>
-                <box topPadding="0" leftPadding="6" bottomPadding="0" rightPadding="6"/>
+                <box topPadding="0" leftPadding="6" bottomPadding="0" rightPadding="6">
+                    <pen lineWidth="0.25"/>
+                    <topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                    <leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                    <bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                    <rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                </box>
             </element>
             <element kind="textField" uuid="9576bfb7-b120-4422-b99c-36b181b15816" x="342" y="0" width="57" height="15"
                      textAdjust="StretchHeight" linkType="None" linkTarget="Self" blankWhenNull="true" hTextAlign="Left"
@@ -292,7 +400,13 @@
                 <expression><![CDATA[$F{batchNumber}]]></expression>
                 <property name="com.jaspersoft.studio.spreadsheet.connectionID"
                           value="7259da53-d4a0-4704-b717-b683b02b996d"/>
-                <box topPadding="0" leftPadding="6" bottomPadding="0" rightPadding="6"/>
+                <box topPadding="0" leftPadding="6" bottomPadding="0" rightPadding="6">
+                    <pen lineWidth="0.25"/>
+                    <topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                    <leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                    <bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                    <rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                </box>
             </element>
             <element kind="textField" uuid="82c49e47-2606-4564-b821-7574088efad7" x="399" y="0" width="57" height="15"
                      textAdjust="StretchHeight" linkType="None" linkTarget="Self" blankWhenNull="true" hTextAlign="Left"
@@ -300,7 +414,13 @@
                 <expression><![CDATA[$F{expireDate}]]></expression>
                 <property name="com.jaspersoft.studio.spreadsheet.connectionID"
                           value="f843b7cc-1431-4e8a-851d-624e661c3f89"/>
-                <box topPadding="0" leftPadding="6" bottomPadding="0" rightPadding="6"/>
+                <box topPadding="0" leftPadding="6" bottomPadding="0" rightPadding="6">
+                    <pen lineWidth="0.25"/>
+                    <topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                    <leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                    <bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                    <rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                </box>
             </element>
             <element kind="textField" uuid="89cc3d3d-03bd-4802-91ee-18ed46afed4d" x="456" y="0" width="57" height="15"
                      textAdjust="StretchHeight" linkType="None" linkTarget="Self" blankWhenNull="true" hTextAlign="Left"
@@ -308,7 +428,13 @@
                 <expression><![CDATA[$F{registerNumber}]]></expression>
                 <property name="com.jaspersoft.studio.spreadsheet.connectionID"
                           value="19fee8e0-76fd-4b56-9ee9-d1119d526c7a"/>
-                <box topPadding="0" leftPadding="6" bottomPadding="0" rightPadding="6"/>
+                <box topPadding="0" leftPadding="6" bottomPadding="0" rightPadding="6">
+                    <pen lineWidth="0.25"/>
+                    <topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                    <leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                    <bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                    <rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                </box>
             </element>
             <element kind="textField" uuid="b844634a-3576-470a-a08f-c9b94d842917" x="513" y="0" width="57" height="15"
                      textAdjust="StretchHeight" linkType="None" linkTarget="Self" blankWhenNull="true" hTextAlign="Left"
@@ -316,7 +442,13 @@
                 <expression><![CDATA[$F{stockBase}]]></expression>
                 <property name="com.jaspersoft.studio.spreadsheet.connectionID"
                           value="44c9f7c3-818f-4641-8250-5ea7bde1c0d2"/>
-                <box topPadding="0" leftPadding="6" bottomPadding="0" rightPadding="6"/>
+                <box topPadding="0" leftPadding="6" bottomPadding="0" rightPadding="6">
+                    <pen lineWidth="0.25"/>
+                    <topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                    <leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                    <bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                    <rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                </box>
             </element>
             <element kind="textField" uuid="9b1cdd8e-f042-40c0-af9b-9d4727e40879" x="570" y="0" width="57" height="15"
                      textAdjust="StretchHeight" linkType="None" linkTarget="Self" blankWhenNull="true" hTextAlign="Left"
@@ -324,7 +456,13 @@
                 <expression><![CDATA[$F{quantity}]]></expression>
                 <property name="com.jaspersoft.studio.spreadsheet.connectionID"
                           value="f27a593a-766a-465b-82bf-d17bbfe3e9e5"/>
-                <box topPadding="0" leftPadding="6" bottomPadding="0" rightPadding="6"/>
+                <box topPadding="0" leftPadding="6" bottomPadding="0" rightPadding="6">
+                    <pen lineWidth="0.25"/>
+                    <topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                    <leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                    <bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                    <rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                </box>
             </element>
             <element kind="textField" uuid="3d3ec5ab-7a1c-4b08-9149-1ffeec056863" x="627" y="0" width="57" height="15"
                      textAdjust="StretchHeight" linkType="None" linkTarget="Self" blankWhenNull="true" hTextAlign="Left"
@@ -332,7 +470,13 @@
                 <expression><![CDATA[$F{quantityApproved}]]></expression>
                 <property name="com.jaspersoft.studio.spreadsheet.connectionID"
                           value="042f9b02-3a52-4a1f-bf21-5a98283be4d4"/>
-                <box topPadding="0" leftPadding="6" bottomPadding="0" rightPadding="6"/>
+                <box topPadding="0" leftPadding="6" bottomPadding="0" rightPadding="6">
+                    <pen lineWidth="0.25"/>
+                    <topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                    <leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                    <bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                    <rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+                </box>
             </element>
         </band>
     </detail>
@@ -385,7 +529,7 @@
                 <text><![CDATA[Ngày duyệt]]></text>
             </element>
             <element kind="textField" uuid="3afc82d7-7546-44ae-a2a1-750eb9551796" x="57" y="0" width="171" height="16"
-                     vTextAlign="Middle"/>
+                     blankWhenNull="true" vTextAlign="Middle"/>
         </element>
         <element kind="frame" uuid="c21182ec-03b9-42d6-99a3-350ea2d80a43" x="456" y="116" width="285" height="16">
             <property name="com.jaspersoft.studio.unit.x" value="px"/>

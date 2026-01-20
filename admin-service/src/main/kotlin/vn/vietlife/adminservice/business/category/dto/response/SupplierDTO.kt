@@ -1,5 +1,6 @@
 package vn.vietlife.adminservice.business.category.dto.response
 
+import com.fasterxml.jackson.annotation.JsonInclude
 import vn.vietlife.adminservice.business.category.entity.Supplier
 import java.io.Serializable
 import java.util.*
@@ -7,6 +8,7 @@ import java.util.*
 /**
  * DTO for {@link vn.vietlife.adminservice.business.category.entity.Supplier}
  */
+@JsonInclude(JsonInclude.Include.NON_NULL)
 data class SupplierDTO(
     var id: UUID? = null,
     var code: String? = null,
@@ -36,7 +38,8 @@ data class SupplierDTO(
     var accSwSupplierId: UUID? = null,
     var accSwSupplierCode: String? = null,
     var accSwSupplierName: String? = null,
-    var isActive: Boolean? = true
+    var isActive: Boolean? = true,
+    var timePayment: Int? = null,
 ) : Serializable {
     constructor(supplier: Supplier) : this(
         id = supplier.id,
@@ -67,6 +70,7 @@ data class SupplierDTO(
         accSwSupplierId = supplier.accSwSupplierId,
         accSwSupplierCode = supplier.accSwSupplierCode,
         accSwSupplierName = supplier.accSwSupplierName,
-        isActive = supplier.isActive
+        isActive = supplier.isActive,
+        timePayment = supplier.timePayment,
     )
 }

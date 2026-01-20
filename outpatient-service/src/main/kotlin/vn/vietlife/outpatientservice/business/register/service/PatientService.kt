@@ -183,7 +183,7 @@ class PatientService(
                 provinceId = divisionArr.getOrNull(0)?.toUuidOrNull()
 //                districtId = divisionArr.getOrNull(1)?.toUuidOrNull()
                 wardId = divisionArr.getOrNull(1)?.toUuidOrNull()
-                fullAddress = listOf(patientEntity.address, division.fullName).joinToString(", ")
+                fullAddress = listOfNotNull(patientEntity.address, division.fullName).joinToString(", ")
             }
         }
     }

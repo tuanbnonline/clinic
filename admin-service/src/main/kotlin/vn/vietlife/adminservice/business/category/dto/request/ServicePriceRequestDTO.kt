@@ -1,6 +1,6 @@
 package vn.vietlife.adminservice.business.category.dto.request
 
-import org.jetbrains.annotations.NotNull
+import jakarta.validation.constraints.NotNull
 import org.springframework.web.multipart.MultipartFile
 import java.time.LocalDate
 import java.util.*

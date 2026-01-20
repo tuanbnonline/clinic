@@ -328,4 +328,19 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, UUI
     """, nativeQuery = true
     )
     fun getPharmaLatestSupply(pharmaId: UUID, purposeId: UUID): PharmaLastestSupplyProjection
+
+    @Query(
+        """
+        select sdd
+        from StockDocumentDetail sdd
+            left join StockDocument sd on sdd.psdId = sd.id and sd.isActive = true and sd.isDeleted = false
+        where sdd.isDeleted = false and sdd.isActive = true
+        and sdd.psdId = :psdId and sdd.batchNumber = :batchNumber and sdd.pharmaId = :pharmaId
+    """
+    )
+    fun findByPsdIdAndBatchNumberAndPharmaId(
+        psdId: UUID,
+        batchNumber: String,
+        pharmaId: UUID,
+    ): StockDocumentDetail
 }

@@ -530,7 +530,15 @@ class RegisterServiceService(
             prescribedServices = registerServiceRepository.findAllPrescribedServiceByRegisterId(
                 requestUtils.getSiteId()!!,
                 registerId,
-                listOf(RegisterServiceStatus.EXECUTING, RegisterServiceStatus.EXECUTED).stream()
+                listOf(
+                    RegisterServiceStatus.PENDING_PAYMENT,
+                    RegisterServiceStatus.EXECUTING,
+                    RegisterServiceStatus.PENDING_CONFIRMATION,
+                    RegisterServiceStatus.PENDING_RESULT,
+                    RegisterServiceStatus.RELEASE_RESULTS,
+                    RegisterServiceStatus.CANCELED,
+                    RegisterServiceStatus.EXECUTED
+                ).stream()
                     .map(Enum<RegisterServiceStatus>::name).collect(
                         Collectors.joining(",")
                     ),

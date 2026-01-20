@@ -25,7 +25,6 @@ import vn.vietlife.customerservice.ultil.GenericMapper
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.common.OutpatientClient
 import vn.vietlife.utils.feign.dto.response.feign.RegisterPolicyFeignResponse
-import vn.vietlife.utils.number.NumberService
 import java.time.LocalDateTime
 import java.util.*
 
@@ -35,7 +34,6 @@ class AppointmentService(
     private val appointmentRepository: AppointmentRepository,
     private val appointmentDetailService: AppointmentDetailService,
     private val modelMapper: ModelMapper,
-    private val numberService: NumberService,
     private val requestUtils: RequestUtils,
     private val outpatientClient: OutpatientClient,
     private val objectMapper: ObjectMapper

@@ -35,7 +35,6 @@ class StockTransferService(
     private val stockDocumentDetailRepository: StockDocumentDetailRepository,
     private val storageStockBookingService: StorageStockBookingService,
     stockDocumentDetailService: StockDocumentDetailService,
-
     i18n: I18n,
     modelMapper: ModelMapper,
     outpatientClient: OutpatientClient,
@@ -142,9 +141,9 @@ class StockTransferService(
         return "STOCK_TRANSFER_NUM_" + Random.nextUInt()
     }
 
+    //Chỉ lưu thông tin
     private fun saveAllStockTransferItems(stockDocument: StockDocument, request: StockTransferDetailRequest) {
         //Lưu vào detail
-        //Trừ tồn kho luôn
         stockDocumentDetailService.deleteAllByPsdId(stockDocument.id!!)
 
         return request.transferItems.mapNotNull {
@@ -152,24 +151,104 @@ class StockTransferService(
             val detail = modelMapper.map(it, StockDocumentDetail::class.java).apply {
                 this.psdId = stockDocument.id
             }
-            //Nếu là draft thì không trừ tồn
-            if (request.status != StockDocumentStatus.DRAFT) {
-                storageStockQuantityService.minusStockQuantity(
-                    storageId = request.storageOutId,
-                    pharmaId = it.pharmaId,
-                    batchNumber = it.batchNumber,
-                    subtrahend = it.quantity,
-                    docRef = it.docReceiptId,
-                )
-                pharmaTransactionLogService.saveTransactionLogDrugDisposalByDetail(
-                    stockDocument = stockDocument,
-                    detail = detail,
-                )
-            }
+
             detail
         }.run {
             stockDocumentDetailRepository.saveAll(this)
         }
+    }
+
+    fun transfer(id: UUID): Boolean {
+        getById(id).apply {
+            if (this.status == StockDocumentStatus.WAITING_RECEIVE) {
+                throw StockDocumentException("statusInvalid", "Phiếu đã chuyển không thể chuyển lại")
+            }
+            if (this.status == StockDocumentStatus.COMPLETED) {
+                throw StockDocumentException("statusInvalid", "Phiếu đã hoàn thành")
+            }
+
+            if (this.status == StockDocumentStatus.CREATED) {
+                //Trừ tồn kho luôn
+                getDetailByPsdId(id).forEach {
+                    storageStockQuantityService.minusStockQuantity(
+                        storageId = this.storageOutId!!,
+                        pharmaId = it.pharmaId!!,
+                        batchNumber = it.batchNumber!!,
+                        subtrahend = it.quantity!!,
+                        docRef = it.docReceiptId!!,
+                    )
+                    pharmaTransactionLogService.saveTransactionLogTransferIssueByDetail(
+                        stockDocument = this,
+                        detail = it,
+                    )
+                }
+                this.status = StockDocumentStatus.WAITING_RECEIVE
+                stockDocumentRepository.save(this)
+            }
+        }
+        return true
+    }
+
+    fun rejectTransfer(id: UUID): Boolean {
+        getById(id).apply {
+            if (this.status == StockDocumentStatus.RECEIVE_REJECTED) {
+                throw StockDocumentException("statusInvalid", "Phiếu đã từ chối không thể từ chối lại")
+            }
+            if (this.status == StockDocumentStatus.COMPLETED) {
+                throw StockDocumentException("statusInvalid", "Phiếu đã hoàn thành")
+            }
+
+            if (this.status == StockDocumentStatus.WAITING_RECEIVE) {
+                //Trừ tồn kho luôn
+                getDetailByPsdId(id).forEach {
+                    storageStockQuantityService.plusStockQuantity(
+                        storageId = this.storageOutId!!,
+                        pharmaId = it.pharmaId!!,
+                        batchNumber = it.batchNumber!!,
+                        augment = it.quantity!!,
+                        docRef = it.docReceiptId!!,
+
+                        )
+                    pharmaTransactionLogService.saveTransactionLogTransferReceiptByDetail(
+                        stockDocument = this,
+                        detail = it,
+                    )
+                }
+                this.status = StockDocumentStatus.WAITING_RECEIVE
+                stockDocumentRepository.save(this)
+            }
+        }
+        return true
+    }
+
+    fun receiveTransfer(id: UUID): Boolean {
+        getById(id).apply {
+            if (this.status == StockDocumentStatus.COMPLETED) {
+                throw StockDocumentException("statusInvalid", "Phiếu đã hoàn thành")
+            }
+
+
+            if (this.status == StockDocumentStatus.WAITING_RECEIVE) {
+                getDetailByPsdId(id).forEach {
+
+                    storageStockQuantityService.plusStockQuantity(
+                        storageId = this.storageInId!!,
+                        pharmaId = it.pharmaId!!,
+                        batchNumber = it.batchNumber!!,
+                        augment = it.quantity!!,
+                        docRef = it.docReceiptId!!,
+
+                        )
+                    pharmaTransactionLogService.saveTransactionLogTransferReceiptByDetail(
+                        stockDocument = this,
+                        detail = it,
+                    )
+                }
+                this.status = StockDocumentStatus.COMPLETED
+                stockDocumentRepository.save(this)
+            }
+        }
+        return true
     }
 }
 

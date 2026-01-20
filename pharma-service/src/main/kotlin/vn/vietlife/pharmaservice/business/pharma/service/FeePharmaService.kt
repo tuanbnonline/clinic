@@ -5,11 +5,11 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.pharmaservice.business.pharma.dto.request.FeePharmaSearchModel
 import vn.vietlife.pharmaservice.business.pharma.dto.response.FeePharmaResponse
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.FeePharmaProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.FeePharma
 import vn.vietlife.pharmaservice.business.pharma.repository.FeePharmaRepository
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.jpa.JpaUtils
-import vn.vietlife.utils.payload.BaseResponse
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.*
@@ -39,7 +39,7 @@ class FeePharmaService(
     fun search(
         searchModel: FeePharmaSearchModel,
         pageable: Pageable
-    ) : Page<FeePharma> {
+    ): Page<FeePharmaProjection> {
         return feePharmaRepository.search(searchModel, pageable)
     }
 
