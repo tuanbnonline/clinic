@@ -1,14 +1,11 @@
 package vn.vietlife.paraclinicalservice.lab.pathology
 
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.PutMapping
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RequestPart
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.*
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.paraclinicalservice.constant.ENDPOINT_PREFIX
 import vn.vietlife.paraclinicalservice.constant.LAB_RESOURCE
+import vn.vietlife.paraclinicalservice.lab.cytology.CytologyServiceTestResultRequest
+import vn.vietlife.paraclinicalservice.lab.shared.dto.ResultCancelReasonRequest
 import vn.vietlife.utils.payload.BaseResponse
 import java.util.*
 
@@ -47,8 +44,10 @@ class PathologyServiceTestResultController(//XN Giai Phau Benh
         return BaseResponse(
             pathologyServiceTestResultService.findDetailByResultHeaderIdAndServiceId(
                 resultHeaderId, serviceId
-            ))
+            )
+        )
     }
+
     //Luu tam
     @PutMapping("/{resultHeaderId}/detail/{serviceId}/draft")
     fun saveTemporarily(
@@ -76,7 +75,7 @@ class PathologyServiceTestResultController(//XN Giai Phau Benh
         @PathVariable serviceId: UUID,
         @RequestPart(required = false) resultHeaderAttachFile: List<MultipartFile>?,
         @RequestPart(required = true) param: PathologyServiceTestResultRequest
-    ): Any{
+    ): Any {
         pathologyServiceTestResultService.saveTemporarily(
             resultHeaderId, serviceId,
             param, resultHeaderAttachFile
@@ -96,11 +95,30 @@ class PathologyServiceTestResultController(//XN Giai Phau Benh
     @PutMapping("/{resultHeaderId}/delivery")
     fun deliveryResult(
         @PathVariable resultHeaderId: UUID,
-    ) = BaseResponse(pathologyServiceTestResultService.deliveryResult(resultHeaderId))
+    ) = BaseResponse(pathologyServiceTestResultService.releaseResult(resultHeaderId))
 
     //huy ket qua
     @PutMapping("/{resultHeaderId}/cancel")
     fun cancelResult(
         @PathVariable resultHeaderId: UUID,
-    ) = BaseResponse(pathologyServiceTestResultService.cancelResult(resultHeaderId))
+        @RequestBody param: ResultCancelReasonRequest
+    ) = BaseResponse(pathologyServiceTestResultService.cancelResult(resultHeaderId, param))
+
+    //tra lai kq
+    @PostMapping("/{resultHeaderId}/rerelease/{serviceId}")
+    fun rereleaseResult(
+        @PathVariable resultHeaderId: UUID,
+        @PathVariable serviceId: UUID,
+        @RequestPart(name = "resultHeaderAttachFile", required = false) resultHeaderAttachFiles: List<MultipartFile>?,
+        @RequestPart(required = true) param: PathologyServiceTestResultRequest
+    ): Any {
+        return BaseResponse(
+            pathologyServiceTestResultService.rereleaseResult(
+                resultHeaderId,
+                serviceId,
+                param,
+                resultHeaderAttachFiles
+            )
+        )
+    }
 }

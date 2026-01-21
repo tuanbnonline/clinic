@@ -48,9 +48,12 @@ class CustomerController(
 
     @GetMapping
     fun searchPatient(search: PatientSearchRequestDTO, pageable: Pageable) =
-        BaseResponse(customerService.search(search, pageable))
+        BaseResponse(customerService.searchCustom(search, pageable))
 
     @PutMapping("/{id}")
     fun updateCustomer(@PathVariable id: UUID, @ModelAttribute request: CustomerRequest) =
         BaseResponse(customerService.updateCustomer(id, request))
+
+    @DeleteMapping("/{patientId}")
+    fun deletePatient(@PathVariable patientId: UUID) = BaseResponse(customerService.delete(patientId))
 }

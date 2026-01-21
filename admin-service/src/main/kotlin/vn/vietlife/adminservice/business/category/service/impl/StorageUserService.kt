@@ -26,14 +26,14 @@ class StorageUserService(
     fun saveStorageUser(request: StorageUserData, storageId: UUID): StorageUser {
 //        deleteAllByIds(request.deletedIds)
         if (storageUserRepository.existsByUserIdAndStorageIdAndIsActiveAndIsDeleted(request.userId, storageId)) {
-            throw StorageUserExistsRoleException("userExistRole", "user role already exists")
+            throw StorageUserExistsRoleException("userExistRole", "Người dùng với vai trò này đã tồn tại")
         }
 
         //Ktra 1 code kho chi co 1 nguoi quan ly
         if (request.storageRole == StorageRole.MANAGER &&
             storageUserRepository.existsByStorageIdAndStorageRoleAndIsActiveAndIsDeleted(storageId, StorageRole.MANAGER)
         ) {
-            throw StorageUserManagerRoleException("duplicateManagerRole", "Manager role already exists")
+            throw StorageUserManagerRoleException("duplicateManagerRole", "Người dùng với vai trò quản lý đã tồn tại")
         }
         return storageUserRepository.save(
             StorageUser(

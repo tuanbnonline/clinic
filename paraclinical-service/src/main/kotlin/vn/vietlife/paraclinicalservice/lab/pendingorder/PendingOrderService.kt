@@ -49,11 +49,5 @@ class PendingOrderService(
         return PageImpl(registers, registerPage.pageable, registerPage.totalElements)
     }
 
-    @Transactional
-    fun moveRegisterOrderSendOut(registerOrderId: UUID) {
-        labServiceResultHeaderService.findAllByRegisterOrderId(registerOrderId).forEach {
-            it.status = ClsServiceResultHeaderStatus.RECEIVED
-        }
-        outpatientClient.updateRegisterOrderSendOut(registerOrderId)
-    }
+
 }

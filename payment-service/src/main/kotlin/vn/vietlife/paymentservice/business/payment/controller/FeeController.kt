@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.paymentservice.business.payment.dto.request.RegisterCompletePaymentSearchModel
+import vn.vietlife.paymentservice.business.payment.dto.request.SearchMedicalHistoryFeeRequest
 import vn.vietlife.paymentservice.business.payment.dto.request.TransactionHistorySearchModel
 import vn.vietlife.paymentservice.business.payment.dto.request.fee.FeeRequest
 import vn.vietlife.paymentservice.business.payment.service.FeeService
@@ -26,6 +27,12 @@ class FeeController(
         statusPayment: Boolean,
         pageable: Pageable
     ) = BaseResponse(feeService.getLstRSByRegisterId(registerId, statusPayment, pageable))
+
+    @GetMapping("/by-register/rs-payment")
+    fun getLstRegisterServiceByRegister(
+        searchModel: SearchMedicalHistoryFeeRequest,
+        pageable: Pageable
+    ) = BaseResponse(feeService.getLstRSByRegister(searchModel, pageable))
 
     @PostMapping("")
     fun saveFee(

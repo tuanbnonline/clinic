@@ -1,5 +1,6 @@
 package vn.vietlife.outpatientservice.business.examination.dto.response.projection
 
+import java.math.BigDecimal
 import java.time.LocalDateTime
 import java.util.*
 
@@ -22,4 +23,11 @@ interface PrescriptionHistoryProjection {
     fun getDispensingDate(): LocalDateTime?
     fun getDispenserId(): UUID?
     fun getDispenserName(): String?
+
+
+    fun getPharmaId(): UUID?
+    fun getPharmaName(): String?
+    fun getPharmaQuantity(): BigDecimal?
+    fun getPharmaUnitUseId(): UUID?
+    fun getPharmaUnitUseName(): String?
 }

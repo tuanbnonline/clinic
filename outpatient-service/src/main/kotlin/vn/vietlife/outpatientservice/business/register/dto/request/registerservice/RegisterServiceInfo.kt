@@ -8,4 +8,8 @@ interface RegisterServiceInfo {
     var serviceCode: String?
     var serviceName: String?
     var resultHeaderStatus: String?
+    var resultHeaderId: String?
+    var resultHeaderCode: String?
+    var serviceGroupId: UUID?
+    var serviceGroupCode: String?
 }

@@ -39,6 +39,7 @@ class Supplier(
     var accSwSupplierId: UUID? = null,
     var accSwSupplierCode: String? = null,
     var accSwSupplierName: String? = null,
+    var timePayment: Int? = null,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
 ) : BaseEntity()

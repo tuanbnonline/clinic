@@ -36,12 +36,9 @@ class StockIssueService(
     stockDocumentRepository: StockDocumentRepository,
     private val stockDocumentDetailRepository: StockDocumentDetailRepository,
     i18n: I18n,
-    stockDocumentPatientService: StockDocumentPatientService,
-    bookingDetailService: StorageStockBookingDetailService,
     private val storageStockBookingService: StorageStockBookingService,
     modelMapper: ModelMapper,
     outpatientClient: OutpatientClient,
-    private val stockQuantityService: StorageStockQuantityService,
     stockDocumentDetailService: StockDocumentDetailService,
     requestUtils: RequestUtils,
     jpaUtils: JpaUtils,
@@ -87,6 +84,8 @@ class StockIssueService(
             pharmaTypeId = request.pharmaTypeId
             note = request.note
             status = request.status
+            empCreateId = request.empCreateId
+            empCreateName = request.empCreateName
         }
         super.create(stockDocument)
         saveAllStockIssueItems(id, request)
@@ -163,7 +162,8 @@ class StockIssueService(
             val distributed = storageStockBookingService.distributeBatchByPharmaIdAndStorageId(
                 pharmaId = it.getPharmaId()!!,
                 storageId = stockIssue.storageOutId!!,
-                quantity = it.getRequestQuantity()!!
+                quantity = it.getRequestQuantity()!!,
+                ignoreBooking = true
             ).map { item ->
                 StockIssueDistributedPharmaDetail(
                     storageId = item.storageId,

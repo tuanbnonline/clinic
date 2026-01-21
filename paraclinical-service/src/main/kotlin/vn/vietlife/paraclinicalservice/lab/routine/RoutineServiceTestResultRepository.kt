@@ -61,12 +61,16 @@ interface RoutineServiceTestResultRepository : JpaRepository<RoutineServiceTestR
             AND hsrh.is_deleted = FALSE AND hsrh.is_active = TRUE
     """, nativeQuery = true
     )
-    fun searchTestResult(searchModel: RoutineTestResultLabSearch, pageable: Pageable): Page<RoutineTestResultSearchResponse>
+    fun searchTestResult(
+        searchModel: RoutineTestResultLabSearch,
+        pageable: Pageable
+    ): Page<RoutineTestResultSearchResponse>
 
 
     fun findAllByResultHeaderId(resultHeaderId: UUID): List<RoutineServiceTestResult>
     fun findAllByResultHeaderIdIn(resultHeaderId: Collection<UUID>): List<RoutineServiceTestResult>
     fun findAllByIdIn(testIds: Collection<UUID>): List<RoutineServiceTestResult>
+
     @Modifying
     @Query(
         """
@@ -75,6 +79,13 @@ interface RoutineServiceTestResultRepository : JpaRepository<RoutineServiceTestR
     """
     )
     fun softDeleteByResultHeaderIdIn(resultHeaderIds: List<UUID>)
+
+    @Query(
+        """
+        SELECT code AS LabAnalyzerCode FROM system.sys_machine WHERE id = :labAnalyzerId 
+    """, nativeQuery = true
+    )
+    fun findLabAnalyzerCodeAllByLabAnalyzerId(labAnalyzerId: UUID): Optional<String>
 }
 
 @Component
@@ -104,9 +115,9 @@ class RoutineServiceTestResultJDBCTemplate(val namedParameterJdbcTemplate: Named
 		LEFT JOIN system.sys_service_group ssg ON ssg.id=ss.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE
 		LEFT JOIN system.service_parameter ssp ON ssp.id=hcstr.parameter_id AND ssp.is_deleted = FALSE AND ssp.is_active = TRUE
         
-        LEFT JOIN  hms.service_result_header hcsrh ON hcsrh.id=hcstr.result_header_id AND hcsrh.is_deleted = FALSE AND hcsrh.is_active = TRUE
+        LEFT JOIN hms.service_result_header hcsrh ON hcsrh.id=hcstr.result_header_id AND hcsrh.is_deleted = FALSE AND hcsrh.is_active = TRUE
         LEFT JOIN hms.specimen hcp ON hcp.register_order_id=hcsrh.register_order_id AND hcp.is_deleted = FALSE AND hcp.is_active = TRUE
-		WHERE hcstr.result_header_id =:resultHeaderId
+		WHERE hcstr.result_header_id = :resultHeaderId
     """
 
     fun findAllByResultHeaderId(resultHeaderId: UUID): List<RoutineServiceParameterTestResultProjection> {
@@ -119,7 +130,6 @@ class RoutineServiceTestResultJDBCTemplate(val namedParameterJdbcTemplate: Named
             )
         )
     }
-
 
 
 }

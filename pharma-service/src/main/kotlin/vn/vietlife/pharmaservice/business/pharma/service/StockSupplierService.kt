@@ -177,11 +177,14 @@ class StockSupplierService(
         stockDocumentDetailService.deleteAllByPsdId(stockDocument.id!!)
         var totalPurchase = BigDecimal.ZERO
         var totalCost = BigDecimal.ZERO
+        var totalVatValue = BigDecimal.ZERO
+        var otherTaxValue = BigDecimal.ZERO
         val details = request.stockSupplierDetails.map {
             val priceRate = getPriceRateByPharmaId(it.pharmaId!!, it.pricePurchase)
             val detail = modelMapper.map(it, StockDocumentDetail::class.java).apply {
                 this.psdId = stockDocument.id
                 this.docReceiptId = stockDocument.id
+                this.docReceiptDate = stockDocument.date
                 this.priceCost = pricePurchase?.mulMC(
                     BigDecimal.ONE
                         .plusMC(BigDecimal(vatRate ?: 0.0).divMC(BigDecimal.valueOf(100)))
@@ -200,10 +203,14 @@ class StockSupplierService(
 
             totalPurchase = totalPurchase.add(detail.totalPurchaseValue ?: BigDecimal.ZERO)
             totalCost = totalCost.add(detail.totalCostValue ?: BigDecimal.ZERO)
+            totalVatValue = totalVatValue.add(detail.vatValue ?: BigDecimal.ZERO)
+            otherTaxValue = otherTaxValue.add(detail.otherTaxValue ?: BigDecimal.ZERO)
             detail
         }
         stockDocument.value = totalPurchase
         stockDocument.paymentValue = totalCost
+        stockDocument.vatValue = totalVatValue
+        stockDocument.otherTaxValue = otherTaxValue
         stockDocumentRepository.save(stockDocument)
 
         return details
@@ -231,13 +238,13 @@ class StockSupplierService(
         stockDetail: StockDocumentDetail,
         docRef: UUID?,
         docDate: LocalDate?,
-        mapRate: MutableMap<UUID, Double> = mutableMapOf(),
+        mapRate: MutableMap<PharmaConversionRateHelper.ConversionKey, Double> = mutableMapOf(),
     ) {
         //Đổi đơn vị
         val rate = pharmaConversionRateHelper.getConversionRate(
             stockDetail.pharmaId!!,
             stockDetail.unitId!!,
-            mapRate
+            cache = mapRate
         )
 //        val rate = if (mapRate.containsKey(stockDetail.pharmaId)) {
 //            mapRate[stockDetail.pharmaId!!]!!
@@ -297,7 +304,7 @@ class StockSupplierService(
     ): StockDocument {
         return super.completed(id, handle = { stockDocument ->
             //Pharma rate map
-            val pharmaRateMap = mutableMapOf<UUID, Double>()
+            val pharmaRateMap = mutableMapOf<PharmaConversionRateHelper.ConversionKey, Double>()
 
             val details = stockDocumentDetailService.getAllDetailByPsdId(id)
             details.forEach {

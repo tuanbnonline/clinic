@@ -2,13 +2,17 @@ package vn.vietlife.paraclinicalservice.lab.microbiology
 
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.PutMapping
+import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestPart
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.paraclinicalservice.constant.ENDPOINT_PREFIX
 import vn.vietlife.paraclinicalservice.constant.LAB_RESOURCE
+import vn.vietlife.paraclinicalservice.lab.pathology.PathologyServiceTestResultRequest
+import vn.vietlife.paraclinicalservice.lab.shared.dto.ResultCancelReasonRequest
 import vn.vietlife.utils.payload.BaseResponse
 import java.util.*
 
@@ -104,13 +108,32 @@ class MicrobiologyServiceTestController(//XN Vi Sinh
 
     //tra ket qua
     @PutMapping("/{resultHeaderId}/delivery")
-    fun deliveryResult(
+    fun releaseResult(
         @PathVariable resultHeaderId: UUID,
-    ) = BaseResponse(microbiologyServiceTestService.deliveryResult(resultHeaderId))
+    ) = BaseResponse(microbiologyServiceTestService.releaseResult(resultHeaderId))
 
     //huy ket qua
     @PutMapping("/{resultHeaderId}/cancel")
     fun cancelResult(
         @PathVariable resultHeaderId: UUID,
-    ) = BaseResponse(microbiologyServiceTestService.cancelResult(resultHeaderId))
+        @RequestBody param: ResultCancelReasonRequest
+    ) = BaseResponse(microbiologyServiceTestService.cancelResult(resultHeaderId, param))
+
+    //tra lai kq
+    @PostMapping("/{resultHeaderId}/rerelease/{serviceId}")
+    fun rereleaseResult(
+        @PathVariable resultHeaderId: UUID,
+        @PathVariable serviceId: UUID,
+        @RequestPart(name = "resultHeaderAttachFile", required = false) resultHeaderAttachFiles: List<MultipartFile>?,
+        @RequestPart(required = true) param: MicrobiologyServiceTestResultRequest
+    ): Any {
+        return BaseResponse(
+            microbiologyServiceTestService.rereleaseResult(
+                resultHeaderId,
+                serviceId,
+                param,
+                resultHeaderAttachFiles
+            )
+        )
+    }
 }

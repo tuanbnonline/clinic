@@ -110,6 +110,10 @@ class StockPresController(
     @GetMapping("/pay")
     fun getPayInfo(@RequestParam psdIds: List<UUID>) = BaseResponse(stockPresService.getPayInfo(psdIds = psdIds))
 
+    //Lấy data thanh toán
+    @PostMapping("/complete-pay")
+    fun completePay(@RequestParam psdIds: List<UUID>) = BaseResponse(stockPresService.completePays(psdIds = psdIds))
+
     //Xuất thuốc
     @PostMapping("/dispense")
     fun dispense(@RequestBody body: DispensePresRequest) = BaseResponse(stockPresService.dispensePresByIds(body))

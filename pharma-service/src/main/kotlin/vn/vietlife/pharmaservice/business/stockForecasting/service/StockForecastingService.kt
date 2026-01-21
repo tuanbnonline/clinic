@@ -19,6 +19,7 @@ import vn.vietlife.pharmaservice.business.stockForecasting.repository.StockForec
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.jpa.JpaUtils
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.*
 
@@ -176,7 +177,12 @@ class StockForecastingService(
 
     fun approve(id: UUID): StockForecasting {
         return getById(id).apply {
+            val now = LocalDateTime.now()
             status = StockForecastStatus.APPROVED
+            approveId = requestUtils.getEmployeeId()
+            approveName = requestUtils.getUserId()?.let { jpaUtils.getEmployeeByUserId(it) }?.name
+            approveTime = now.toLocalTime()
+            approveDate = now.toLocalDate()
             stockForecastingRepository.save(this)
         }
     }

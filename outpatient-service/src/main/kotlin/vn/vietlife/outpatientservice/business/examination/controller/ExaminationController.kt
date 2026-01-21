@@ -2,10 +2,7 @@ package vn.vietlife.outpatientservice.business.examination.controller
 
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.*
-import vn.vietlife.outpatientservice.business.examination.dto.request.AdditionalSpecialtyRequest
-import vn.vietlife.outpatientservice.business.examination.dto.request.ExamConclusionRequest
-import vn.vietlife.outpatientservice.business.examination.dto.request.ExamPrescriptionConsumableRequest
-import vn.vietlife.outpatientservice.business.examination.dto.request.ExaminationSearch
+import vn.vietlife.outpatientservice.business.examination.dto.request.*
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamNursingResponse
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamOverviewResponse
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamSurveyDTO
@@ -243,6 +240,10 @@ class ExaminationController(
     @GetMapping("/{patientId}/medicine-histories")
     fun getPrescriptionHistories(@PathVariable patientId: UUID) =
         BaseResponse(examinationService.getPrescriptionHistories(patientId))
+
+    @GetMapping("/by-register/medicine-histories")
+    fun getPrescriptionHistoriesByRegister(searchModel: PrescriptionHistoriesByRegisterSearch, pageable: Pageable) =
+        BaseResponse(examinationService.getPrescriptionHistoriesByRegister(searchModel, pageable))
 
     @GetMapping("/{registerId}/fee-histories")
     fun getFeeHistories(@PathVariable registerId: UUID) =

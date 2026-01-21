@@ -7,6 +7,7 @@ import java.util.*
 data class SearchRegisterServiceRequest(
     var specialtyId: UUID? = null,
     var registerCode: String? = null,
+    var registerId: UUID? = null,
     var patientCode: String? = null,
     var patientName: String? = null,
     var dateOfBirth: LocalDate? = null,
@@ -23,6 +24,7 @@ data class SearchRegisterServiceRequest(
     var serviceTypeId: UUID? = null,
     var serviceTypeCode: String? = null,
     var serviceId: UUID? = null,
+    var serviceName: String? = null,
     var date: LocalDate? = null,
 
     var searchSource: SearchSource? = null,

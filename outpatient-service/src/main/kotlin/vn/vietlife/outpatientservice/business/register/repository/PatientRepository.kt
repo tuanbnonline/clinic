@@ -12,7 +12,7 @@ import vn.vietlife.outpatientservice.business.register.dto.response.projection.P
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 import java.util.*
 
-interface PatientRepository : JpaRepository<PatientEntity, UUID> {
+interface PatientRepository : JpaRepository<PatientEntity, UUID>, PatientRepositoryCustom {
 
 
     @Query(
@@ -80,7 +80,7 @@ interface PatientRepository : JpaRepository<PatientEntity, UUID> {
                p.religion_id         as religionId,
                p.career_id           as careerId,
                p.work_place_address  as workPlaceAddress,
-               p.created_at  as created_at,
+               p.created_at  as createdAt,
                register.register_date as registerDate
         from hms.patient p
                  left join system.sys_site site on p.site_id = site.id and site.is_deleted = false and site.is_active = true
@@ -101,7 +101,7 @@ interface PatientRepository : JpaRepository<PatientEntity, UUID> {
         and (coalesce(:#{#searchModel.phoneNumber},null) is null or lower(p.phone_number) like concat('%',lower(:#{#searchModel.phoneNumber}),'%'))
         and (coalesce(:#{#searchModel.gender},null) is null or p.gender = :#{#searchModel.gender})
         and (coalesce(:#{#searchModel.fullAddress},null) is null or lower(p.full_address) like concat('%',lower(:#{#searchModel.fullAddress}),'%'))
-        and (coalesce(:#{#searchModel.site},null) is null or p.site = :#{#searchModel.site})
+        and (coalesce(:#{#searchModel.site},null) is null or p.site_id = :#{#searchModel.site})
         and (coalesce(:#{#searchModel.createdFrom},null) is null or p.created_at >= :#{#searchModel.createdFrom})
         and (coalesce(:#{#searchModel.createdTo},null) is null or p.created_at <= :#{#searchModel.createdTo})
         and (coalesce(:#{#searchModel.dateOfBirthFrom},null) is null or p.date_of_birth >= :#{#searchModel.dateOfBirthFrom})
@@ -129,7 +129,7 @@ interface PatientRepository : JpaRepository<PatientEntity, UUID> {
         and (coalesce(:#{#searchModel.phoneNumber},null) is null or lower(p.phone_number) like concat('%',lower(:#{#searchModel.phoneNumber}),'%'))
         and (coalesce(:#{#searchModel.gender},null) is null or p.gender = :#{#searchModel.gender})
         and (coalesce(:#{#searchModel.fullAddress},null) is null or lower(p.full_address) like concat('%',lower(:#{#searchModel.fullAddress}),'%'))
-        and (coalesce(:#{#searchModel.site},null) is null or p.site = :#{#searchModel.site})
+        and (coalesce(:#{#searchModel.site},null) is null or p.site_id = :#{#searchModel.site})
         and (coalesce(:#{#searchModel.createdFrom},null) is null or p.created_at >= :#{#searchModel.createdFrom})
         and (coalesce(:#{#searchModel.createdTo},null) is null or p.created_at <= :#{#searchModel.createdTo})
         and (coalesce(:#{#searchModel.dateOfBirthFrom},null) is null or p.date_of_birth >= :#{#searchModel.dateOfBirthFrom})

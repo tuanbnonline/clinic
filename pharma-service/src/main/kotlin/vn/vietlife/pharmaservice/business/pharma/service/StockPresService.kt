@@ -30,10 +30,12 @@ import vn.vietlife.pharmaservice.business.pharma.entity.*
 import vn.vietlife.pharmaservice.business.pharma.exception.StockDocumentPresException
 import vn.vietlife.pharmaservice.business.pharma.exception.StockDocumentPresNotFoundException
 import vn.vietlife.pharmaservice.business.pharma.exception.StorageStockBookingDetailNotEnoughException
-import vn.vietlife.pharmaservice.business.pharma.repository.*
+import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentDetailRepository
+import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentPatientRepository
+import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentPresRepository
+import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentRepository
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.FeignException
-import vn.vietlife.utils.feign.common.AdminClient
 import vn.vietlife.utils.feign.common.OutpatientClient
 import vn.vietlife.utils.feign.dto.request.ConclusionFeignRequest
 import vn.vietlife.utils.feign.dto.request.CreatePatientDTO
@@ -50,6 +52,7 @@ import vn.vietlife.utils.number.mulPercentMC
 import vn.vietlife.utils.number.plusMC
 import java.math.BigDecimal
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.*
 
@@ -65,7 +68,6 @@ class StockPresService(
     private val stockDocumentPatientService: StockDocumentPatientService,
     private val storageStockBookingService: StorageStockBookingService,
     protected val bookingDetailService: StorageStockBookingDetailService,
-    private val adminClient: AdminClient,
     override val i18n: I18n,
     private val stockDocumentDetailRepository: StockDocumentDetailRepository,
     private val storageStockQuantityService: StorageStockQuantityService,
@@ -73,11 +75,8 @@ class StockPresService(
     private val feePharmaService: FeePharmaService,
     private val feePharmaStockDocService: FeePharmaStockDocService,
     private val feePharmaDetailService: FeePharmaDetailService,
-    private val feePharmaDetailRepository: FeePharmaDetailRepository,
     requestUtils: RequestUtils,
     jpaUtils: JpaUtils,
-    private val feePharmaStockDocRepository: FeePharmaStockDocRepository,
-    private val storageStockBookingDetailRepository: StorageStockBookingDetailRepository,
     private val pharmaTransactionLogService: PharmaTransactionLogService,
     private val invoiceHelper: InvoiceHelper,
 ) : StockDocumentService(
@@ -385,6 +384,15 @@ class StockPresService(
         val stockDocument = modelMapper.map(request, StockDocument::class.java).apply {
             purposeId = getPurposeIdByCode(stockDocPurposeCodeBL)
             this.patientId = patientId
+            this.customerId = patientId
+            customerName = request.customerName
+            customerPhone = request.customerPhone
+            customerGender = request.customerGender
+            customerDob = request.customerDob
+            customerAddId = request.customerAddId
+            customerAddText = request.customerAddText
+            customerFulladd = request.customerFulladd
+
             code = generateCode()
             isReceived = true
             storageOutId = requestUtils.getStorageId()
@@ -420,7 +428,14 @@ class StockPresService(
     @Transactional
     fun payPresById(request: PayPresRequest) {
         //Save feePharma
-        val fee = FeePharma.fromPayPresRequest(request)
+        val now = LocalDateTime.now()
+
+        val fee = FeePharma.fromPayPresRequest(request).apply {
+            feeNumber = feePharmaService.generateCode()
+            feePaymentEmp = requestUtils.getEmployeeId()
+            feeTime = now.toLocalTime()
+            feeDate = now.toLocalDate()
+        }
         feePharmaService.saveFeePharma(fee)
         val details = mutableListOf<FeePharmaDetail>()
         request.psdIds.forEach { it ->
@@ -595,10 +610,10 @@ class StockPresService(
         //Xoa booking
         stockDocumentDetailService.getAllByPsdId(pres?.psdId!!).forEach {
             storageStockBookingService.removeBooking(
+                storageId = stockDocument.storageOutId!!,
                 pharmaId = it.getPharmaId()!!,
                 batchNumber = it.getBatchNumber()!!,
-                storageId = stockDocument.storageOutId!!,
-                quantity = it.getQuantity()!!
+                removeValue = it.getQuantity()!!,
             )
         }
         //Xoa chung tu va chi tiet chung tu
@@ -811,6 +826,22 @@ class StockPresService(
 
     fun getSummaryDetailByPsdId(psdId: UUID): List<StockPresDetailItemProjection> {
         return stockDocumentDetailRepository.getSummaryDetailByPsdId(psdId)
+    }
+
+
+    fun completePays(psdIds: List<UUID>): Boolean {
+        for (psdId in psdIds) {
+            completePay(psdId)
+        }
+
+
+        return true
+    }
+
+    fun completePay(psdId: UUID): Boolean {
+
+
+        return true
     }
 
 

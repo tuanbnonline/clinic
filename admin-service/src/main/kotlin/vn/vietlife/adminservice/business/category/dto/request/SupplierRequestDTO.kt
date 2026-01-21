@@ -45,6 +45,7 @@ data class SupplierGeneralRequestDTO(
     var accSwSupplierId: UUID? = null,
     var accSwSupplierCode: String? = null,
     var accSwSupplierName: String? = null,
+    var timePayment: Int? = null,
 
     )
 

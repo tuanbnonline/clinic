@@ -34,10 +34,12 @@ class Pharma(
     var shortName: String? = null,
     var activePharmaIngredient: String? = null,
     var strength: String? = null,
+    @field:NotNull
     var packaging: String? = null,
     @field:NotNull
     var routeId: UUID? = null,
     var ingredients: String? = null,
+    @field:NotNull
     var unitStorageId: UUID? = null,
     var unitUseId: UUID? = null,
     var dosageFormsId: UUID? = null,

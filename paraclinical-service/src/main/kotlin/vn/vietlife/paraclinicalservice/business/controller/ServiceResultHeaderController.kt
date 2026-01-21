@@ -30,24 +30,8 @@ class ServiceResultHeaderController(val labServiceResultHeaderService: LabServic
         return BaseResponse(labServiceResultHeaderService.onPrescribedServiceDeleted(deletedParaclinicalService))
     }
 
-    @GetMapping("/status")
-    fun findServiceResultHeaderStatus() =
-        BaseResponse(labServiceResultHeaderService.findServiceResultHeaderStatus())
-
     @GetMapping("/{resultHeaderId}/attachment")
     fun getAllAttachmentByResultHeaderId(@PathVariable resultHeaderId: UUID) =
         BaseResponse(labServiceResultHeaderService.getAllAttachmentByResultHeaderId(resultHeaderId))
-
-    @GetMapping("/hbu/status")
-    fun findHBUServiceResultHeaderStatus() =
-        BaseResponse(labServiceResultHeaderService.findRoutineServiceResultHeaderStatus())
-
-    @GetMapping("/other/status")
-    fun findOtherServiceResultHeaderStatus() =
-        BaseResponse(labServiceResultHeaderService.findOtherServiceResultHeaderStatus())
-
-    @GetMapping("/out/status")
-    fun findOutServiceResultHeaderStatus() =
-        BaseResponse(labServiceResultHeaderService.findOutServiceResultHeaderStatus())
 
 }
