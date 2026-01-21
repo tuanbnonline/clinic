@@ -1,5 +1,7 @@
 package vn.vietlife.outpatientservice.business.examination.service
 
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.ExamPrescriptionType
@@ -10,6 +12,8 @@ import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.core.constant.user.UserStatus
 import vn.vietlife.outpatientservice.business.examination.dto.ServiceGroupTypePayload
 import vn.vietlife.outpatientservice.business.examination.dto.request.AdditionalSpecialtyRequest
+import vn.vietlife.outpatientservice.business.examination.dto.request.PrescriptionHistoriesByRegisterSearch
+import vn.vietlife.outpatientservice.business.examination.dto.response.projection.PrescriptionHistoryProjection
 import vn.vietlife.outpatientservice.business.examination.entity.ExamEntity
 import vn.vietlife.outpatientservice.business.examination.exception.RegisterNotFoundException
 import vn.vietlife.outpatientservice.business.examination.repository.ExamPrescriptionRepository
@@ -151,5 +155,17 @@ class ExaminationService(
         }
         registerServiceService.saveAll(registerServices)
         return examRepository.saveAll(exams)
+    }
+
+    fun getPrescriptionHistoriesByRegister(
+        searchModel: PrescriptionHistoriesByRegisterSearch,
+        pageable: Pageable
+    ): Page<PrescriptionHistoryProjection> {
+        return examPrescriptionRepository.getPrescriptionHistoriesByRegister(
+            searchModel,
+            ExamPrescriptionType.MEDICINE.name,
+            UserStatus.ACTIVE.name,
+            pageable
+        )
     }
 }

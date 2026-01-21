@@ -81,7 +81,7 @@ data class PatientEntity(
         id = dto.administrativeInfo.id,
         fullName = dto.administrativeInfo.fullName,
         dateOfBirth = dto.administrativeInfo.dateOfBirth,
-        yearOfBirth = dto.administrativeInfo.yearOfBirth ?: dto.administrativeInfo.dateOfBirth?.year,
+        yearOfBirth = dto.administrativeInfo.dateOfBirth?.year,
         monthOld = dto.administrativeInfo.monthOld,
         gender = dto.administrativeInfo.gender,
         phoneNumber = dto.administrativeInfo.phoneNumber,

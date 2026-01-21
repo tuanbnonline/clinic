@@ -2,7 +2,6 @@ package vn.vietlife.paraclinicalservice.lab.out_service
 
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.utils.feign.dto.response.file.AttachmentFeignResponse
-import vn.vietlife.utils.payload.AttachmentResponse
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
@@ -110,4 +109,19 @@ class SplitRegisterService {
 
 class SplitSendOutServiceRequest : SentOutServiceRequest() {
     var splitRegisterServices: List<SplitRegisterService>? = listOf()
+}
+
+//LabHistoryByRegisterProjection
+interface LabHistoryByRegisterProjection {
+    var registerOrderNumber: String?
+    var orderAt: LocalDateTime?
+    var serviceName: String?
+    var parameterName: String?
+    var resultValue: String?
+    var unit: String?
+    var typeData: String?
+    var referenceRange: String?
+    var abnormalFlag: String?
+    var signedAt: LocalDateTime?
+    var serviceResultHeaderId: UUID?
 }

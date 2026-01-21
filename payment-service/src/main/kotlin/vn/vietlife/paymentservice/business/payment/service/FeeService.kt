@@ -17,6 +17,7 @@ import vn.vietlife.core.constant.payment.*
 import vn.vietlife.paymentservice.business.payment.constant.MEMBERSHIP_CARD
 import vn.vietlife.paymentservice.business.payment.constant.VOUCHER
 import vn.vietlife.paymentservice.business.payment.dto.request.RegisterCompletePaymentSearchModel
+import vn.vietlife.paymentservice.business.payment.dto.request.SearchMedicalHistoryFeeRequest
 import vn.vietlife.paymentservice.business.payment.dto.request.TransactionHistorySearchModel
 import vn.vietlife.paymentservice.business.payment.dto.request.fee.FeeMethodModel
 import vn.vietlife.paymentservice.business.payment.dto.request.fee.FeeModel
@@ -34,7 +35,7 @@ import vn.vietlife.utils.feign.common.AdminClient
 import vn.vietlife.utils.feign.common.CustomerClient
 import vn.vietlife.utils.feign.common.OutpatientClient
 import vn.vietlife.utils.feign.dto.request.ComboServiceCustomerUpdateUsageCountFeign
-import vn.vietlife.utils.feign.dto.request.payment.*
+import vn.vietlife.utils.feign.dto.request.payment.InvoiceLogPublishResponse
 import vn.vietlife.utils.feign.dto.response.customer.VoucherSerialEntityFeignResponse
 import vn.vietlife.utils.feign.dto.response.customer.VoucherSerialFeignResponse
 import vn.vietlife.utils.feign.dto.response.feign.RegisterServiceFeignResponse
@@ -1168,6 +1169,13 @@ class FeeService(
     @Transactional
     fun publishInvoice(invoiceHeaderId: UUID): InvoiceLogPublishResponse {
         return feeInvoiceClient.publishInvoice(invoiceHeaderId)
+    }
+
+    fun getLstRSByRegister(
+        searchModel: SearchMedicalHistoryFeeRequest,
+        pageable: Pageable
+    ): Page<RegisterServiceResponse> {
+        return feeRepository.getMedicalHistoryFee(searchModel, pageable)
     }
 
 }
