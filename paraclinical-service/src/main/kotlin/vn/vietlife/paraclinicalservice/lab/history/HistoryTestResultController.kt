@@ -27,4 +27,18 @@ class HistoryTestResultController(
     fun searchTestHistory(
         searchModel: TestResultHistorySearch, pageable: Pageable
     ) = BaseResponse(historyTestResultRepository.searchTestResultHistory(searchModel, pageable))
+
+
+    @GetMapping("/history/by-register-id")
+    fun getHistoryByRegisterId(
+        searchModel: TestResultHistorySearchRegister,
+        pageable: Pageable
+    ) =
+        BaseResponse(
+            historyTestResultRepository.getHistoryByRegisterId(
+                searchModel.registerId,
+                searchModel.searchKeyword,
+                pageable
+            )
+        )
 }

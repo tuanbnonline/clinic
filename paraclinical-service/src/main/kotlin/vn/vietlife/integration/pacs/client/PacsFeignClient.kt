@@ -10,7 +10,7 @@ import java.time.LocalDateTime
 
 @FeignClient(
     name = "PacsFeignClient",
-    url = "\${integration.pacs.endpoint}",
+    url = "\${integration.pacs.endpoint:}",
 )
 interface PacsFeignClient {
 
