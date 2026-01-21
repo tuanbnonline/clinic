@@ -183,5 +183,15 @@ interface PatientRepository : JpaRepository<PatientEntity, UUID>, PatientReposit
     )
     fun isSamePatient(request: IsSamePatientRequest): Boolean
 
+    @Query(
+        """
+        select p.*,gender.name as genderName
+        from hms.patient p
+            left join system.sys_category gender on p.gender = gender.id and gender.is_deleted = false and gender.is_active = true
+        where p.id = :id
+    """, nativeQuery = true
+    )
+    fun findGeneralById(id: UUID): PatientEntityProjection?
+
 
 }

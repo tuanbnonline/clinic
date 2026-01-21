@@ -435,13 +435,17 @@ ORDER BY rs.created_at DESC
         select rs.*,gender.name as genderName,p.date_of_birth as dateOfBirth,s.name as serviceName,dept.name as deptName,
         p.code as patientCode,p.full_name as patientName,
         empOrder.full_name as userOrderName,
+        srh.id as serviceResultId,
         srh.status as serviceResultStatus,
         srh.signed_at as serviceResultSignedAt,
-        empSign.full_name as serviceResultSignedByName
+        empSign.full_name as serviceResultSignedByName,
+        serviceType.code as serviceTypeCode,
+        sg.code as serviceGroupCode
         from hms.register_service rs
             left join hms.register r on rs.register_id = r.id and r.is_deleted = false and r.is_active = true
             left join hms.patient p on r.patient_id = p.id and p.is_deleted = false and p.is_active = true
             left join system.sys_service s on rs.service_id = s.id and s.is_deleted = false and s.is_active = true
+            left join system.sys_service_group sg on s.service_group_id = sg.id and sg.is_deleted = false and sg.is_active = true
             left join system.sys_category gender on p.gender = gender.id and gender.is_active = true and gender.is_deleted = false
             left join system.sys_department dept on rs.dept_service = dept.id and dept.is_active = true and dept.is_deleted = false
             left join system.sys_employee emp on emp.id = rs.user_service and emp.is_active = true and emp.is_deleted = false
