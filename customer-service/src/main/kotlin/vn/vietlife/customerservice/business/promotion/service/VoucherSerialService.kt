@@ -1,6 +1,8 @@
 package vn.vietlife.customerservice.business.promotion.service
 
+import org.hibernate.exception.ConstraintViolationException
 import org.modelmapper.ModelMapper
+import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
@@ -12,9 +14,10 @@ import vn.vietlife.customerservice.business.promotion.dto.response.VoucherSerial
 import vn.vietlife.customerservice.business.promotion.entity.Voucher
 import vn.vietlife.customerservice.business.promotion.entity.VoucherPublish
 import vn.vietlife.customerservice.business.promotion.entity.VoucherSerial
+import vn.vietlife.customerservice.business.promotion.exception.VoucherSerialException
 import vn.vietlife.customerservice.business.promotion.exception.VoucherSerialNotFoundException
 import vn.vietlife.customerservice.business.promotion.repository.VoucherSerialRepository
-import vn.vietlife.utils.string.generateRandomString
+import vn.vietlife.utils.string.SerialGenerator
 import java.time.LocalDate
 import java.util.*
 
@@ -28,6 +31,10 @@ class VoucherSerialService(
 
     fun save(entity: VoucherSerial): VoucherSerial {
         return repository.save(entity)
+    }
+
+    fun saveAndFlush(entity: VoucherSerial): VoucherSerial {
+        return repository.saveAndFlush(entity)
     }
 
     fun saveWithVoucherId(entity: VoucherSerial, voucherId: UUID): VoucherSerial {
@@ -44,7 +51,7 @@ class VoucherSerialService(
     }
 
     private fun generateSerial(voucher: Voucher): String {
-        return "${voucher.code}_${generateRandomString(12)}"
+        return SerialGenerator.generate(voucher.code)
     }
 
     fun search(search: SearchVoucherSerialRequest, pageable: Pageable): Page<VoucherSerialProjection> {
@@ -57,30 +64,70 @@ class VoucherSerialService(
         voucherSerial.customerId = request.customerId
         voucherSerial.refDoc = request.refDoc
         voucherSerial.used = true
-        voucherSerial.date =request.date
+        voucherSerial.date = request.date
         return voucherSerialRepository.save(voucherSerial)
     }
 
-    fun createByVoucherPublish(voucherPublish: VoucherPublish, voucher: Voucher): MutableList<VoucherSerial> {
-        val rs = mutableListOf<VoucherSerial>()
-        val validForm = voucherPublish.issuedDate ?: LocalDate.now()
-        val validTo = validForm.plusDays(voucher.valid ?: 0)
-        repeat(voucherPublish.quantity?.toInt() ?: 0) {
-            rs.add(
-                save(
-                    VoucherSerial(
-                        voucherId = voucherPublish.voucherId,
-                        serial = generateSerial(voucher),
-                        voucherPublishId = voucherPublish.id,
-                        used = false,
-                        validFrom = validForm,
-                        validTo = validTo,
-                        status = VoucherSerialStatus.NEW
-                    ),
-                )
-            )
+    private fun isDuplicateKey(ex: Throwable): Boolean {
+        var cause: Throwable? = ex
+        while (cause != null) {
+            if (cause is ConstraintViolationException) {
+                return cause.sqlState == "23505"
+            }
+            cause = cause.cause
         }
-        return rs
+        return false
+    }
+
+    fun createByVoucherPublish(voucherPublish: VoucherPublish, voucher: Voucher): MutableList<VoucherSerial> {
+        val result = mutableListOf<VoucherSerial>()
+
+        val validFrom = voucherPublish.issuedDate ?: LocalDate.now()
+        val validTo = validFrom.plusDays(voucher.valid ?: 0)
+
+        val quantity = voucherPublish.quantity?.toInt() ?: 0
+        val maxRetry = 5
+
+        repeat(quantity) {
+            var attempt = 0
+
+            while (true) {
+                try {
+                    val serial = saveAndFlush(
+                        VoucherSerial(
+                            voucherId = voucherPublish.voucherId,
+                            serial = generateSerial(voucher),
+                            voucherPublishId = voucherPublish.id,
+                            used = false,
+                            validFrom = validFrom,
+                            validTo = validTo,
+                            status = VoucherSerialStatus.NEW
+                        )
+                    )
+
+                    result.add(serial)
+                    break
+                } catch (ex: DataIntegrityViolationException) {
+                    if (isDuplicateKey(ex)) {
+                        attempt++
+                        if (attempt >= maxRetry) {
+                            throw VoucherSerialException(
+                                "DUPLICATE_SERIAL",
+                                "Không thể sinh mã voucher serial duy nhất sau $maxRetry lần thử"
+                            )
+                        }
+                    } else {
+                        throw VoucherSerialException(
+                            "SYSTEM_ERROR",
+                            "Lỗi hệ thống khi tạo voucher serial",
+                            ex
+                        )
+                    }
+                }
+            }
+        }
+
+        return result
     }
 
     fun cancelSerialByVoucherId(voucherId: UUID) {
