@@ -440,7 +440,8 @@ ORDER BY rs.created_at DESC
         srh.signed_at as serviceResultSignedAt,
         empSign.full_name as serviceResultSignedByName,
         serviceType.code as serviceTypeCode,
-        sg.code as serviceGroupCode
+        sg.code as serviceGroupCode,
+        e.exam_number as examNumber
         from hms.register_service rs
             left join hms.register r on rs.register_id = r.id and r.is_deleted = false and r.is_active = true
             left join hms.patient p on r.patient_id = p.id and p.is_deleted = false and p.is_active = true
@@ -452,6 +453,7 @@ ORDER BY rs.created_at DESC
             left join system.sys_employee empOrder on empOrder.id = rs.user_order and empOrder.is_active = true and empOrder.is_deleted = false
             left join system.sys_category serviceType on rs.service_type_id = serviceType.id and serviceType.is_active = true and serviceType.is_deleted = false
             left join hms.service_result_header srh on srh.register_service_id = rs.id and srh.is_deleted = false and srh.is_active = true
+            left join hms.exam e on e.id = rs.exam_id and e.is_deleted = false and e.is_active = true
             left join system.sys_employee empSign on empSign.id = srh.signed_by and empSign.is_active = true and empSign.is_deleted = false
         where rs.is_active = true and rs.is_deleted = false
         and (coalesce(:#{#search.specialtyId}, null) is null or s.speciality = :#{#search.specialtyId})

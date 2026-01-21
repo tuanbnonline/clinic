@@ -86,4 +86,5 @@ interface RegisterServiceProjection {
     fun getServiceResultStatus(): String?
     fun getServiceResultSignedAt(): LocalDateTime?
     fun getServiceResultSignedByName(): String?
+    fun getExamNumber(): String?
 }
