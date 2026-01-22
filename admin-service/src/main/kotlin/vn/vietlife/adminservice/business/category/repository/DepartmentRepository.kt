@@ -83,7 +83,7 @@ interface DepartmentRepository : ICategoryHasCodeRepository<Department> {
             JOIN Site s ON d.siteId = s.id AND s.isActive = TRUE AND s.isDeleted = FALSE 
             JOIN UserDept ud ON d.id = ud.deptId
             JOIN User u ON ud.userId = u.id AND u.status = :status
-        WHERE d.isDeleted = FALSE AND d.isActive = TRUE
+        WHERE d.isDeleted = FALSE AND d.isActive = TRUE AND s.id = :siteId AND u.id = :userId
     """
     )
     fun findSiteUserDepartment(siteId: UUID, userId: UUID, status: UserStatus = UserStatus.ACTIVE): List<BaseCategory>
