@@ -168,7 +168,6 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
         left join system.sys_department deptType on deptType.id = rs.dept_type and deptType.is_deleted = false
         where rs.register_id = :registerId
         and rs.is_deleted = false
-        and rs.source = cast(:#{#registerServiceSource?.name} as hms.register_service_source)
     """, nativeQuery = true
     )
     fun findByRegisterIdOrderByCreatedAtDesc(
@@ -434,7 +433,11 @@ ORDER BY rs.created_at DESC
     @Query(
         """
         select rs.*,gender.name as genderName,p.date_of_birth as dateOfBirth,s.name as serviceName,dept.name as deptName,
-        p.code as patientCode,p.full_name as patientName
+        p.code as patientCode,p.full_name as patientName,
+        empOrder.full_name as userOrderName,
+        srh.status as serviceResultStatus,
+        srh.signed_at as serviceResultSignedAt,
+        empSign.full_name as serviceResultSignedByName
         from hms.register_service rs
             left join hms.register r on rs.register_id = r.id and r.is_deleted = false and r.is_active = true
             left join hms.patient p on r.patient_id = p.id and p.is_deleted = false and p.is_active = true
@@ -442,10 +445,14 @@ ORDER BY rs.created_at DESC
             left join system.sys_category gender on p.gender = gender.id and gender.is_active = true and gender.is_deleted = false
             left join system.sys_department dept on rs.dept_service = dept.id and dept.is_active = true and dept.is_deleted = false
             left join system.sys_employee emp on emp.id = rs.user_service and emp.is_active = true and emp.is_deleted = false
+            left join system.sys_employee empOrder on empOrder.id = rs.user_order and empOrder.is_active = true and empOrder.is_deleted = false
             left join system.sys_category serviceType on rs.service_type_id = serviceType.id and serviceType.is_active = true and serviceType.is_deleted = false
+            left join hms.service_result_header srh on srh.register_service_id = rs.id and srh.is_deleted = false and srh.is_active = true
+            left join system.sys_employee empSign on empSign.id = srh.signed_by and empSign.is_active = true and empSign.is_deleted = false
         where rs.is_active = true and rs.is_deleted = false
         and (coalesce(:#{#search.specialtyId}, null) is null or s.speciality = :#{#search.specialtyId})
         and (coalesce(:#{#search.registerCode}, null) is null or unaccent(rs.reg_num) ilike concat('%',unaccent(:#{#search.registerCode}),'%')  )
+        and (coalesce(:#{#search.registerId}, null) is null or rs.register_id = :#{#search.registerId} )
         and (coalesce(:#{#search.patientCode}, null) is null or unaccent(p.code) ilike concat('%',unaccent(:#{#search.patientCode}),'%')  )
         and (coalesce(:#{#search.patientName}, null) is null or unaccent(p.full_name) ilike concat('%',unaccent(:#{#search.patientName}),'%')  )
         and (coalesce(:#{#search.dateOfBirthFrom}, null) is null or p.date_of_birth >= :#{#search.dateOfBirthFrom})
@@ -460,6 +467,7 @@ ORDER BY rs.created_at DESC
         and (coalesce(:#{#search.serviceTypeId}, null) is null or rs.service_type_id = :#{#search.serviceTypeId})
         and (coalesce(:#{#search.serviceTypeCode}, null) is null or serviceType.code = :#{#search.serviceTypeCode})
         and (coalesce(:#{#search.serviceId}, null) is null or rs.service_id = :#{#search.serviceId})
+        and (coalesce(:#{#search.serviceName}, null) is null or unaccent(s.name) ilike concat('%',unaccent(:#{#search.serviceName}),'%'))
         and (coalesce(:#{#search.date}, null) is null or true)
     """, nativeQuery = true
     )
@@ -698,11 +706,11 @@ where rs.is_active = true
     @Query(
         """
         SELECT SUM(rs.price * rs.quantity)
-        FROM RegisterServiceEntity rs 
-        WHERE rs.registerId = :registerId
+        FROM RegisterServiceEntity rs
+        WHERE rs.registerId = :registerId AND rs.feeStatus = :feeStatus
     """
     )
-    fun calculateRegisterPrice(registerId: UUID): BigDecimal?
+    fun calculateRegisterPrice(registerId: UUID, feeStatus: FeeStatus): BigDecimal?
 
 
     fun findByServiceIdAndRegisterId(serviceId: UUID, registerId: UUID): RegisterServiceEntity?

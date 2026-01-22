@@ -29,13 +29,11 @@ class AuthController(
 
     @PostMapping("/logout")
     fun logout(
-        @RequestHeader("Authorization") authorizationHeader: String,
         @CookieValue(name = "refreshToken", required = false) refreshToken: String?,
         response: HttpServletResponse
     ) =
         BaseResponse(
             authenticateService.logout(
-                authorizationHeader,
                 refreshToken ?: throw IllegalArgumentException("Refresh token not found"),
                 response
             )

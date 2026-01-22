@@ -28,7 +28,10 @@ data class UserSession(
     val platform: Platform? = null,
     val issuedAt: LocalDateTime = LocalDateTime.now(),
     val expiresAt: LocalDateTime,
-    var revoked: Boolean = false
+    var revoked: Boolean = false,
+    var revokedType: String? = null,
+    var graceUtil: LocalDateTime? = null,
+    var sessionReplaced: UUID? = null,
 ) : BaseEntity() {
     constructor(
         userDetails: AuthenticatedUserDetails,

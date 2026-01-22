@@ -35,7 +35,7 @@ interface ServiceTemplateDetailRepository : ICategoryRepository<ServiceTemplateD
         """
         SELECT new vn.vietlife.adminservice.business.protocol.dto.response.PrescribedServiceDTO(s, spd, std, sd, cps, saf) 
         FROM ServiceTemplateDetail std
-            LEFT JOIN Service s ON std.serviceId = s.id AND s.isDeleted = false AND s.isActive = true
+            JOIN Service s ON std.serviceId = s.id AND s.isDeleted = false AND s.isActive = true
             LEFT JOIN ServicePriceDetail spd ON s.id = spd.serviceId
             LEFT JOIN ServiceDept sd ON sd.serviceId = s.id AND sd.isDeleted = false AND s.isActive = true
             LEFT JOIN CustomerPriceService cps ON spd.typePriceId = cps.priceType 

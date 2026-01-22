@@ -10,6 +10,7 @@ import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.core.constant.payment.FeeType
 import vn.vietlife.core.constant.payment.FeeTypeExpense
 import vn.vietlife.paymentservice.business.payment.dto.request.RegisterCompletePaymentSearchModel
+import vn.vietlife.paymentservice.business.payment.dto.request.SearchMedicalHistoryFeeRequest
 import vn.vietlife.paymentservice.business.payment.dto.request.TransactionHistorySearchModel
 import vn.vietlife.paymentservice.business.payment.dto.response.*
 import vn.vietlife.paymentservice.business.payment.entity.Fee
@@ -43,28 +44,25 @@ interface FeeRepository : JpaRepository<Fee, UUID> {
        f.fee_number               AS feeNumber,
        fc.cancel_no               AS cancelNo,
        si.insurance_amount        AS insuranceAmount,
-       fdd.discount               AS discount
+       fdd.discount               AS discount,
+       hrs.is_pay_before          AS payBefore
 
 
 FROM hms.register_service hrs
-         JOIN hms.register hr ON hrs.register_id = hr.id
-         JOIN hms.patient hp ON hrs.patient_id = hp.id
+         JOIN hms.register hr ON hrs.register_id = hr.id AND hr.is_deleted = FALSE AND hr.is_active = TRUE
+         JOIN hms.patient hp ON hrs.patient_id = hp.id AND hp.is_deleted = FALSE AND hp.is_active = TRUE
          LEFT JOIN system.sys_service ss ON hrs.service_id = ss.id
          LEFT JOIN system.sys_category sc ON hrs.type_price_id = sc.id
-         LEFT JOIN hms.fee_detail fd ON hrs.id = fd.fee_item_id
-         LEFT JOIN hms.fee f ON fd.fee_id = f.id
+         LEFT JOIN hms.fee f ON hrs.register_id = f.register_id
+         LEFT JOIN hms.fee_detail fd ON hrs.id = fd.fee_item_id AND fd.fee_id = f.id
          LEFT JOIN hms.fee_cancel_detail fcd ON hrs.id = fcd.cancel_item
          LEFT JOIN hms.fee_cancel fc ON fcd.cancel_id = fc.id
          LEFT JOIN hms.service_insurance_detail si ON hrs.id = si.register_service_id
          LEFT JOIN hms.fee_discount fdi ON hrs.register_id = fdi.register_id AND f.id = fdi.pay_id
          LEFT JOIN hms.fee_discount_detail fdd ON fdi.id = fdd.discount_id AND hrs.id = fdd.discount_item
 WHERE hrs.register_id = CAST(:registerId AS uuid)
-  AND hp.is_deleted = FALSE
-  AND hp.is_active = TRUE
   AND hrs.is_active = TRUE
   AND hrs.is_deleted = FALSE
-  AND hr.is_deleted = FALSE
-  AND hr.is_active = TRUE
   AND (
   (:statusPayment = FALSE AND (hrs.fee_status IS NULL OR hrs.fee_status = cast(:#{#feeStatusUnPaid.name} as hms.fee_status)))
   OR (:statusPayment = TRUE AND (hrs.fee_status IS NULL OR hrs.fee_status = cast(:#{#feeStatusUnPaid.name} as hms.fee_status)
@@ -246,6 +244,10 @@ WHERE 1 = 1
                 (coalesce(:#{#searchModel.registerCode}, null) is null or lower(t.registerCode) like concat('%',lower(:#{#searchModel.registerCode}),'%'))
             AND
                 (coalesce(:#{#searchModel.customerName}, null) is null or lower(t.customerName) like concat('%',lower(:#{#searchModel.customerName}),'%'))
+            AND
+                (coalesce(:#{#searchModel.profileCode}, null) is null or lower(t.profileCode) like concat('%',lower(:#{#searchModel.profileCode}),'%'))
+            AND
+                (coalesce(:#{#searchModel.employeeName}, null) is null or lower(t.employeeName) like concat('%',lower(:#{#searchModel.employeeName}),'%'))
             AND (coalesce(:#{#siteId}, NULL) IS NULL OR siteId = :#{#siteId})
             AND (
             coalesce(:#{#searchModel.transactionFromDate}, null) IS NULL
@@ -393,6 +395,10 @@ WHERE 1 = 1
                 (coalesce(:#{#searchModel.registerCode}, null) is null or lower(t.registerCode) like concat('%',lower(:#{#searchModel.registerCode}),'%'))
             AND
                 (coalesce(:#{#searchModel.customerName}, null) is null or lower(t.customerName) like concat('%',lower(:#{#searchModel.customerName}),'%'))
+            AND
+                (coalesce(:#{#searchModel.profileCode}, null) is null or lower(t.profileCode) like concat('%',lower(:#{#searchModel.profileCode}),'%'))
+            AND
+                (coalesce(:#{#searchModel.employeeName}, null) is null or lower(t.employeeName) like concat('%',lower(:#{#searchModel.employeeName}),'%'))
                 
             AND (coalesce(:#{#siteId}, NULL) IS NULL OR siteId = :#{#siteId})
             AND (
@@ -747,4 +753,63 @@ WHERE f.is_deleted = FALSE
     fun getInfoBuyerByFeeId(feeId: UUID?): BuyerResponse?
 
     fun findAllByIdIn(ids: MutableCollection<UUID>): MutableList<Fee>
+
+    @Query(
+        """
+    SELECT hrs.id                     AS serviceId,
+       ss.name                    AS serviceName,
+       sc.name                    AS priceType,
+       hrs.is_combo               AS combo,
+       hrs.price                  AS price,
+       hrs.quantity               AS quantity,
+       ((hrs.price + COALESCE(hrs.additional_fee, 0)) * hrs.quantity - coalesce(fdd.discount,0))   AS intoMoney,
+       COALESCE(hrs.additional_fee, 0)   AS additionalFee,
+       (hrs.price * hrs.quantity) AS costAfter,
+       hrs.status                 AS status,
+       hrs.fee_status             AS feeStatus,
+       hr.id                      AS registerId,
+       hp.id                      AS patientId,
+       hr.code                    AS registerCode,
+       hr.register_type           AS registerType,
+       hrs.combo_id               AS comboId,
+       hrs.service_id             AS sId,
+       hrs.type_price_id          AS typePriceId,
+       f.is_cancel                AS feeIsCancel,
+       f.fee_number               AS feeNumber,
+       f.id                       as feeId,
+       fc.cancel_no               AS cancelNo,
+       si.insurance_amount        AS insuranceAmount,
+       fdd.discount               AS discount,
+       f.fee_date               AS feeDate
+
+
+FROM hms.register_service hrs
+         JOIN hms.register hr ON hrs.register_id = hr.id
+         JOIN hms.patient hp ON hrs.patient_id = hp.id
+         LEFT JOIN system.sys_service ss ON hrs.service_id = ss.id
+         LEFT JOIN system.sys_category sc ON hrs.type_price_id = sc.id
+         LEFT JOIN hms.fee_detail fd ON hrs.id = fd.fee_item_id
+         LEFT JOIN hms.fee f ON fd.fee_id = f.id
+         LEFT JOIN hms.fee_cancel_detail fcd ON hrs.id = fcd.cancel_item
+         LEFT JOIN hms.fee_cancel fc ON fcd.cancel_id = fc.id
+         LEFT JOIN hms.service_insurance_detail si ON hrs.id = si.register_service_id
+         LEFT JOIN hms.fee_discount fdi ON hrs.register_id = fdi.register_id AND f.id = fdi.pay_id
+         LEFT JOIN hms.fee_discount_detail fdd ON fdi.id = fdd.discount_id AND hrs.id = fdd.discount_item
+WHERE hrs.register_id = :#{#searchModel.registerId}
+  AND hp.is_deleted = FALSE
+  AND hp.is_active = TRUE
+  AND hrs.is_active = TRUE
+  AND hrs.is_deleted = FALSE
+  AND hr.is_deleted = FALSE
+  AND hr.is_active = TRUE
+  AND hr.id = :#{#searchModel.registerId}
+  AND (coalesce(:#{#searchModel.keyword},null) is null or unaccent(f.fee_number) ilike concat('%',unaccent(:#{#searchModel.keyword}),'%'))
+  
+    """,
+        nativeQuery = true
+    )
+    fun getMedicalHistoryFee(
+        searchModel: SearchMedicalHistoryFeeRequest,
+        pageable: Pageable,
+    ): Page<RegisterServiceResponse>
 }

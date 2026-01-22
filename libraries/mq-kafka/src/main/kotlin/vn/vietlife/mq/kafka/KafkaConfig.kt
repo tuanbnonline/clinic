@@ -33,7 +33,7 @@ class KafkaConfig {
         props["batch.size"] = "16384"
 
         // compression.type: Nén message để giảm network traffic
-        props["compression.type"] = "snappy"
+        props["compression.type"] = "gzip"
 
         // retries: Số lần retry khi gửi thất bại
         props["retries"] = "3"

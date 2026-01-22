@@ -14,8 +14,8 @@ data class TransactionHistorySearchModel(
     val registerTypeId: UUID? = null,
     val paymentMethodId: UUID? = null,
     val typeTransaction: String? = null,
-    val voteNumber: String? = null,
-    val employee: String? = null,
+    val profileCode: String? = null,
+    val employeeName: String? = null,
     val transactionFromDate: LocalDate? = null,
     val transactionToDate: LocalDate? = null,
 )

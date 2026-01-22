@@ -73,7 +73,7 @@ class ExamConclusionService(
         val icds: List<ExamIcdEntity> = examConclusionRequest.icds?.map { icd ->
             ExamIcdEntity(null, examId, ExamIcdType.DEFINITIVE, icd.isPrimary, icd.icdId, icd.icdCode, icd.icdContent)
         } ?: ArrayList()
-        examIcdRepository.deleteByExamId(examId)
+        examIcdRepository.deleteByExamIdAndType(examId, ExamIcdType.DEFINITIVE)
         examIcdRepository.saveAll(icds)
 
         savePrescriptionByExam(exam, examConclusionRequest.prescription)
@@ -144,7 +144,7 @@ class ExamConclusionService(
 
             //TODO: hiện tại xóa 1, thêm 1 => xóa nhiều, thêm nhiều
             try {
-                detail.forEach {
+                prescriptionDetails.forEach {
                     pharmaClient.deletePharmaFromPres(
                         DeletePharmaFromPresRequest(
                             pharma = DeletePharmaFromPres(

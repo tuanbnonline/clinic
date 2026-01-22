@@ -52,7 +52,7 @@ class ExamOverviewService(
         val icds: List<ExamIcdEntity> = examOverviewResponse.icds?.map { icd ->
             ExamIcdEntity(null, examId, ExamIcdType.PRELIMINARY, icd.isPrimary, icd.icdId, icd.icdCode, icd.icdContent)
         } ?: ArrayList()
-        examIcdRepository.deleteByExamId(examId)
+        examIcdRepository.deleteByExamIdAndType(examId, ExamIcdType.PRELIMINARY)
         examIcdRepository.saveAll(icds)
 
         val reasons: List<ExamOverviewReasonEntity> = examOverviewResponse.reasons?.map { reason ->

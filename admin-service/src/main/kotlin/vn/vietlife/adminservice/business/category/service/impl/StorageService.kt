@@ -19,6 +19,7 @@ import vn.vietlife.adminservice.business.category.service.ACategoryService
 import vn.vietlife.adminservice.business.category.service.StorageParentService
 import vn.vietlife.adminservice.business.category.service.StoragePharmaTypeService
 import vn.vietlife.core.constant.DepartmentStorageType
+import vn.vietlife.core.constant.user.UserStatus
 import vn.vietlife.utils.RequestUtils
 import java.util.*
 
@@ -87,7 +88,7 @@ class StorageService(
                 "Default department storage not configured"
             )
 
-    fun getBySiteUser(siteId: UUID, uuid: UUID) = repository.findBySiteUser(siteId, uuid)
+    fun getBySiteUser(siteId: UUID, uuid: UUID) = repository.findBySiteUser(siteId, uuid, UserStatus.ACTIVE)
 
     fun findUserStorages(userId: UUID): List<StorageProjection> {
         return repository.findUserStorages(userId)
