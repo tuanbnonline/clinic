@@ -198,10 +198,10 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
                                                      WHERE scc.id = fd.fee_item_id)
                        END             AS prescriber,
                    fd.quantity         AS quantity,
-                   fd.fee_price_cash   AS price,
-                   fd.fee_total_amount AS totalAmount,
+                   fd.fee_price_base   AS price,
+                   fd.fee_total_revenue AS totalAmount,
                    fd.fee_discount     AS discountAmount,
-                   fd.fee_paid         AS paymentAmount,
+                   fd.fee_total_amount         AS paymentAmount,
                    CASE
                        WHEN fd.register_order_number IS NOT NULL AND fd.register_order_number <> '' THEN
                            CAST((SELECT rs.fee_status
