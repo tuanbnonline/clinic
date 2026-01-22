@@ -145,31 +145,31 @@
 	</columnHeader>
 	<detail>
 		<band height="15">
-			<element kind="textField" uuid="fe3b18bf-7335-43d6-ae9b-9dbd5712e361" stretchType="ElementGroupHeight" x="0" y="0" width="30" height="15" hTextAlign="Center" vTextAlign="Middle" style="cell">
+			<element kind="textField" uuid="fe3b18bf-7335-43d6-ae9b-9dbd5712e361" stretchType="ElementGroupHeight" x="0" y="0" width="30" height="15" textAdjust="StretchHeight" hTextAlign="Center" vTextAlign="Middle" style="cell">
 				<expression><![CDATA[$V{REPORT_COUNT}]]></expression>
 				<box style="cell">
 					<pen lineWidth="0.5" lineColor="#000000"/>
 				</box>
 			</element>
-			<element kind="textField" uuid="afd324b3-7739-4bd4-a9cc-948a99154f66" stretchType="ElementGroupHeight" x="30" y="0" width="110" height="15" blankWhenNull="true" vTextAlign="Middle" style="cell">
+			<element kind="textField" uuid="afd324b3-7739-4bd4-a9cc-948a99154f66" stretchType="ElementGroupHeight" x="30" y="0" width="110" height="15" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="cell">
 				<expression><![CDATA[$F{pharmaName}]]></expression>
 				<box style="cell">
 					<pen lineWidth="0.5" lineColor="#000000"/>
 				</box>
 			</element>
-			<element kind="textField" uuid="36188387-ed2b-49d4-b68f-336ddb87bb1c" stretchType="ElementGroupHeight" x="140" y="0" width="80" height="15" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle" style="cell">
+			<element kind="textField" uuid="36188387-ed2b-49d4-b68f-336ddb87bb1c" stretchType="ElementGroupHeight" x="140" y="0" width="80" height="15" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle" style="cell">
 				<expression><![CDATA[$F{unitName}]]></expression>
 				<box style="cell">
 					<pen lineWidth="0.5" lineColor="#000000"/>
 				</box>
 			</element>
-			<element kind="textField" uuid="bcde49da-2f8f-4bdb-ae41-9550abfbbaa3" stretchType="ElementGroupHeight" x="220" y="0" width="60" height="15" blankWhenNull="true" vTextAlign="Middle" style="cell">
+			<element kind="textField" uuid="bcde49da-2f8f-4bdb-ae41-9550abfbbaa3" stretchType="ElementGroupHeight" x="220" y="0" width="60" height="15" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="cell">
 				<expression><![CDATA[$F{quantity}]]></expression>
 				<box style="cell">
 					<pen lineWidth="0.5" lineColor="#000000"/>
 				</box>
 			</element>
-			<element kind="textField" uuid="e2cc21f2-0e0e-40d8-b448-279c423a9df0" stretchType="ElementGroupHeight" x="280" y="0" width="100" height="15" blankWhenNull="true" vTextAlign="Middle" style="cell">
+			<element kind="textField" uuid="e2cc21f2-0e0e-40d8-b448-279c423a9df0" stretchType="ElementGroupHeight" x="280" y="0" width="100" height="15" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="cell">
 				<expression><![CDATA[$F{guide}]]></expression>
 				<box style="cell">
 					<pen lineWidth="0.5" lineColor="#000000"/>
