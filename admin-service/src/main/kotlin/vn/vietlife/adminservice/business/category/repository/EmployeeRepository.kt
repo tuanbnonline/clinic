@@ -313,11 +313,12 @@ interface EmployeeRepository : ICategoryHasCodeRepository<Employee> {
         SELECT e.code       AS account,
             e.id         AS hisID,
             e.full_name  AS name,
-            u.user_title AS jobTitle
+            e.position   AS jobTitle
         FROM system.sys_employee e
-        LEFT JOIN system.sys_user u ON e.id = u.employee_id
+         LEFT JOIN system.sys_user u ON e.id = u.employee_id
         WHERE e.is_deleted = false
         AND e.is_active = true
+        AND (e.position ilike '%XQ%' OR e.position ilike '%CĐHA%')
     """, nativeQuery = true
     )
     fun getListUserToPacs(): List<UserInfo>

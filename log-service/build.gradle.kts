@@ -25,6 +25,8 @@ dependencies {
     implementation(project(":libraries:audit-util"))
     implementation(project(":libraries:mq-kafka"))
     implementation(project(":libraries:cache-redis"))
+    implementation(project(":libraries:excel-util"))
+    implementation("org.apache.poi:poi-ooxml:5.4.1")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-web")
     implementation("org.mybatis.spring.boot:mybatis-spring-boot-starter:3.0.5")

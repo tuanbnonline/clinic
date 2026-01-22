@@ -2,7 +2,7 @@ package vn.vietlife.paraclinicalservice.lab.history
 
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import java.time.LocalDateTime
-import java.util.UUID
+import java.util.*
 
 class TestResultHistorySearch(
     var pid: String? = null,
@@ -41,3 +41,7 @@ interface TestResultHistorySearchResponse {
 
 
 }
+data class TestResultHistorySearchRegister(
+    var registerId: UUID,
+    var searchKeyword: String? = null,
+)

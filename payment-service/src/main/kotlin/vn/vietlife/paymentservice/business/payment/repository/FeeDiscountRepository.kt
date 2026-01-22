@@ -89,6 +89,7 @@ WHERE hrp.register_id = :registerId
     @Query(
         value = """
        SELECT fd.id              AS discountId,
+       fd.discount_no     AS discountNo,
        hp.full_name       AS customerName,
        fd.description     AS description,
        fd.discount_total  AS discountTotal,

@@ -4,12 +4,14 @@ import com.fasterxml.jackson.annotation.JsonProperty
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.core.constant.payment.FeeStatus
 import java.math.BigDecimal
+import java.time.LocalDate
 import java.util.*
 
 interface RegisterServiceResponse {
     val serviceId: UUID? //là id của registerService
     val serviceName: String?
     val priceType: String?
+
     @get:JsonProperty("isCombo")
     val combo: Boolean?
     val price: BigDecimal?
@@ -32,4 +34,7 @@ interface RegisterServiceResponse {
     val feeNumber: String?
     val cancelNo: String?
     val insuranceAmount: BigDecimal?
+    val feeDate: LocalDate?
+    val feeId: String?
+    val payBefore: Boolean?
 }
