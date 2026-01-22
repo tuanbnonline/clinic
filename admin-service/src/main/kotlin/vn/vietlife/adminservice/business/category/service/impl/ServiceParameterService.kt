@@ -32,9 +32,11 @@ class ServiceParameterService(
     }
 
     fun createOrUpdate(param: ClsServiceParameter): ClsServiceParameter {
-        val entity = serviceParameterRepository
-            .findByServiceIdAndParameterCode(param.serviceId!!, param.parameterCode!!)
-            .orElseGet { ClsServiceParameter() }
+        val entity =
+            if (param.id == null)
+                ClsServiceParameter()
+            else
+                serviceParameterRepository.findById(param.id!!).get()
         modelMapper.map(param, entity)
         return serviceParameterRepository.save(entity)
     }

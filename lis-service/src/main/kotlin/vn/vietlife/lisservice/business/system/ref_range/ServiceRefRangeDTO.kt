@@ -5,7 +5,11 @@ import vn.vietlife.core.constant.lis.LisTypeData
 import vn.vietlife.lisservice.business.entity.ReferenceRangeValue
 import java.util.*
 
-open class LisServiceParameterRequest {
+open class ServiceParameterAnalyzerRefRequest {
+    var id: UUID? = null
+
+    var labAnalyzerIds: List<UUID>? = listOf()
+
     var serviceId: UUID? = null
 
     var parameterId: UUID? = null
@@ -35,28 +39,58 @@ open class LisServiceParameterRequest {
     var isActive: Boolean = false
 
     var orderNum: Int? = null
+
+    var hostCode: String? = null
 }
 
-class LisServiceParameterResponse : LisServiceParameterRequest()
+class ServiceParameterAnalyzerRefResponse : ServiceParameterAnalyzerRefRequest()
 
-class RefRangeServiceParameterRequest {
+class PatientTestResultRequest {
     var age: Int? = null
     var sex: String? = null
-    var serviceParameters: List<ServiceParameterRequest>? = emptyList()
+    var labAnalyzerId: UUID? = null
+    var testResults: List<ServiceParameterTestResultRequest>? = emptyList()
 }
 
-open class ServiceParameterRequest {
+class ServiceParameterTestResultRequest {
     var serviceId: UUID? = null
     var parameterId: UUID? = null
-    var value: String? = null
+    var resultValue: String? = null
 }
 
-class RefRangeServiceParameterResponse {
+//open class ServiceParameterRequest {
+//    var serviceId: UUID? = null
+//    var parameterId: UUID? = null
+//    var value: String? = null
+//}
+
+class ServiceParameterTestResultResponse {
     var serviceId: UUID? = null
     var parameterId: UUID? = null
-    var value: String? = null
+    var resultValue: String? = null
     var unit: String? = null
     var typeData: LisTypeData? = null
     var referenceRange: String? = null
     var abnormalFlag: LisAbnormalFlag? = null
+}
+
+interface ServiceAnalyzerResponse {
+    var labAnalyzerId: UUID?
+    var codeLis: String?
+    var labAnalyzerName: String?
+}
+
+interface ServiceParameterTypeDataProjection {
+    val parameterId: UUID?
+    var typeData: LisTypeData?
+}
+
+interface ServiceParameterProjection {
+    val parameterId: UUID?
+    val parameterCode: String?
+    val parameterName: String?
+    val serviceId: UUID?
+    var typeData: LisTypeData?
+    var orderNum: Int?
+
 }

@@ -1,0 +1,187 @@
+package vn.vietlife.lisservice.business.system.ref_range
+
+import org.modelmapper.ModelMapper
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.PageImpl
+import org.springframework.data.domain.Pageable
+import org.springframework.http.HttpStatus
+import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
+import vn.vietlife.core.constant.lis.LisAbnormalFlag
+import vn.vietlife.core.constant.lis.LisTypeData
+import vn.vietlife.lisservice.business.entity.ReferenceRangeValue
+import vn.vietlife.lisservice.business.entity.ServiceAnalyzerRefRange
+import vn.vietlife.lisservice.business.lab_analyzer.Gender
+import vn.vietlife.utils.RequestUtils
+import vn.vietlife.utils.exception.NotFoundException
+import vn.vietlife.utils.exception.OperationException
+import vn.vietlife.utils.exception.ValidationException
+import vn.vietlife.utils.feign.common.AdminClient
+import java.util.*
+
+@Service
+class ServiceAnalyzerRefRangeService(
+    val serviceAnalyzerRefRangeRepository: ServiceAnalyzerRefRangeRepository,
+    val adminClient: AdminClient,
+    val modelMapper: ModelMapper,
+    val requestUtils: RequestUtils
+) {
+    @Transactional
+    fun createOrUpdate(param: ServiceParameterAnalyzerRefRequest) {
+        val service = adminClient.getServiceById(param.serviceId!!).run {
+            if (status == HttpStatus.OK.value())
+                data!!
+            else
+                throw NotFoundException("service.notFound", "service.notFound")
+        }
+
+        val serviceParameterRequest = mutableMapOf(
+            "id" to param.parameterId,
+            param::serviceId.name to param.serviceId,
+            param::parameterCode.name to param.parameterCode,
+            param::parameterName.name to param.parameterName,
+            param::typeData.name to param.typeData,
+            param::orderNum.name to param.orderNum,
+            "siteId" to requestUtils.getSiteId(),
+        )
+
+        val serviceParameter =
+            adminClient.createOrUpdateServiceParameter(serviceParameterRequest).run {
+                if (status == HttpStatus.OK.value()) data
+                else throw OperationException("serviceParameter.createFailed", "serviceParameter.createFailed")
+            }
+
+
+        val refs = if (param.id == null) {
+            param.labAnalyzerIds!!.map {
+                modelMapper.map(param, ServiceAnalyzerRefRange::class.java).apply {
+                    labAnalyzerId = it
+                    parameterId = serviceParameter!!.id!!
+                    siteId = requestUtils.getSiteId()
+                }
+            }
+        } else {
+            val ref =
+                serviceAnalyzerRefRangeRepository.findById(
+                    param.id!!
+                ).get()
+            modelMapper.map(param, ref)
+            listOf(ref)
+        }
+
+        serviceAnalyzerRefRangeRepository.saveAllAndFlush(refs)
+    }
+
+    fun getRefRangeServiceParameter(param: PatientTestResultRequest): List<ServiceParameterTestResultResponse> {
+        val age = param.age
+        val sex = param.sex
+        val testResults = param.testResults
+        val parameterIds = testResults!!.map {
+            it.parameterId!!
+        }
+        val serviceIds = testResults.map {
+            it.serviceId!!
+        }
+
+        val serviceRefRanges =
+            serviceAnalyzerRefRangeRepository.findAllByLabAnalyzerIdAndUnnestParameterIdAndServiceIdIn(
+                param.labAnalyzerId!!, parameterIds, serviceIds
+            )
+        val typeDataMap = serviceAnalyzerRefRangeRepository.findAllTypeDataByUnnestParameterIdAndServiceIdIn(
+            parameterIds, serviceIds
+        ).associate { it.parameterId!! to it.typeData }
+        val serviceRefRangeMap = serviceRefRanges.associateBy { "${it.serviceId}${it.parameterId}" }
+        return testResults.mapNotNull {
+            val ref = serviceRefRangeMap["${it.serviceId}${it.parameterId}"] ?: return@mapNotNull null
+            val typeData = typeDataMap[it.parameterId]!!
+            val abnormalFlag = it.resultValue?.let { rawValue ->
+                when {
+                    typeData != LisTypeData.NUMERIC -> if (rawValue == ref.generateValue) LisAbnormalFlag.NORMAL else LisAbnormalFlag.HIGH
+                    typeData == LisTypeData.NUMERIC -> {
+                        val value = parseValue(rawValue) ?: return@let null
+                        getRefRange(
+                            ref, sex, age
+                        ).getFlag(value)
+                    }
+
+                    else -> null
+                }
+            }
+
+            val referenceRange = getReferenceRange(typeData, ref, sex, age)
+            ServiceParameterTestResultResponse().apply {
+                serviceId = it.serviceId
+                parameterId = it.parameterId
+                this.typeData = typeData
+                unit = ref.unit
+                this.referenceRange = referenceRange
+                this.abnormalFlag = abnormalFlag
+            }
+        }
+    }
+
+    fun parseValue(raw: String): Float? {
+        val regex = Regex("""([<>]=?)?\s*([\d.]+)""")
+        val match = regex.find(raw) ?: return null
+        return match.groupValues[2].toFloatOrNull()
+    }
+
+
+    fun findAllDisplayNameTypeData(): List<Map<String, String>> {
+        return LisTypeData.entries.map { entry ->
+            mapOf(
+                "displayName" to entry.displayName, "value" to entry.name
+            )
+        }
+    }
+
+    fun getRefRange(ref: ServiceAnalyzerRefRange, sex: String?, age: Int?): ReferenceRangeValue {
+        if (ref.splitData == null) throw ValidationException("refRange.splitData.null", "refRange.splitData.null")
+        return when {
+            ref.splitData == true -> ref.generateRange
+            age != null && age < 15 -> ref.childRange
+            else -> when (Gender.parse(sex)) {
+                Gender.MALE -> ref.maleRange
+                Gender.FEMALE -> ref.femaleRange
+                else -> ref.generateRange
+            }
+        }!!
+    }
+
+    fun getReferenceRange(typeData: LisTypeData, ref: ServiceAnalyzerRefRange, sex: String?, age: Int?): String? {
+        return when (typeData) {
+            LisTypeData.NUMERIC -> getRefRange(ref, sex, age).toString()
+            LisTypeData.TEXT -> ref.generateValue
+        }
+    }
+
+    fun findAllAnalyzerByServiceId(serviceId: UUID): List<ServiceAnalyzerResponse> {
+        return serviceAnalyzerRefRangeRepository.findAllAnalyzerByServiceId(serviceId)
+    }
+
+    fun findAllByServiceId(
+        serviceId: UUID,
+        pageable: Pageable
+    ): Page<ServiceParameterAnalyzerRefResponse> {
+        val refPage = serviceAnalyzerRefRangeRepository.findAllByServiceIdAndSiteId(
+            serviceId,
+            requestUtils.getSiteId()!!,
+            pageable
+        )
+        val parameterIds = refPage.content.map { it.parameterId!! }.toSet()
+        val serviceParameterMap = serviceAnalyzerRefRangeRepository.findAllServiceParameterByParameterIn(parameterIds)
+            .associateBy { it.parameterId }
+        val newContent = refPage.content.map {
+            modelMapper.map(it, ServiceParameterAnalyzerRefResponse::class.java).apply {
+                val sp = serviceParameterMap[it.parameterId]
+                parameterCode = sp?.parameterCode
+                parameterName = sp?.parameterName
+                typeData = sp?.typeData
+                orderNum = sp?.orderNum
+            }
+        }
+        return PageImpl(newContent, pageable, refPage.totalElements)
+
+    }
+
+}
