@@ -126,15 +126,6 @@ class ServiceAnalyzerRefRangeService(
         return match.groupValues[2].toFloatOrNull()
     }
 
-
-    fun findAllDisplayNameTypeData(): List<Map<String, String>> {
-        return LisTypeData.entries.map { entry ->
-            mapOf(
-                "displayName" to entry.displayName, "value" to entry.name
-            )
-        }
-    }
-
     fun getRefRange(ref: ServiceAnalyzerRefRange, sex: String?, age: Int?): ReferenceRangeValue {
         if (ref.splitData == null) throw ValidationException("refRange.splitData.null", "refRange.splitData.null")
         return when {
@@ -155,32 +146,51 @@ class ServiceAnalyzerRefRangeService(
         }
     }
 
-    fun findAllAnalyzerByServiceId(serviceId: UUID): List<ServiceAnalyzerResponse> {
-        return serviceAnalyzerRefRangeRepository.findAllAnalyzerByServiceId(serviceId)
-    }
 
-    fun findAllByServiceId(
+    fun getAllByServiceId(
         serviceId: UUID,
+        labAnalyzerIds: List<UUID>,
         pageable: Pageable
     ): Page<ServiceParameterAnalyzerRefResponse> {
         val refPage = serviceAnalyzerRefRangeRepository.findAllByServiceIdAndSiteId(
             serviceId,
+            labAnalyzerIds,
             requestUtils.getSiteId()!!,
             pageable
         )
-        val parameterIds = refPage.content.map { it.parameterId!! }.toSet()
+        val content = refPage.content
+        val parameterIds = content.map { it.parameterId!! }.toSet()
+        val labAnalyzerIds = content.map { it.labAnalyzerId!! }.toSet()
+        val labAnalyzerMap = serviceAnalyzerRefRangeRepository.findAllAnalyzerByLabAnalyzerId(labAnalyzerIds)
+            .associate { it.id to it.codeLis }
         val serviceParameterMap = serviceAnalyzerRefRangeRepository.findAllServiceParameterByParameterIn(parameterIds)
             .associateBy { it.parameterId }
-        val newContent = refPage.content.map {
+        val newContent = content.map {
             modelMapper.map(it, ServiceParameterAnalyzerRefResponse::class.java).apply {
                 val sp = serviceParameterMap[it.parameterId]
                 parameterCode = sp?.parameterCode
                 parameterName = sp?.parameterName
                 typeData = sp?.typeData
                 orderNum = sp?.orderNum
+                codeLis = labAnalyzerMap[it.labAnalyzerId]
             }
         }
         return PageImpl(newContent, pageable, refPage.totalElements)
+
+    }
+
+    fun getAllAnalyzerByServiceId(serviceId: UUID, pageable: Pageable): Page<AnalyzerProjection> {
+        return serviceAnalyzerRefRangeRepository.findAllAnalyzerByServiceId(serviceId, pageable)
+    }
+
+    @Transactional
+    fun softDeleteByServiceAnalyzerRefId(serviceAnalyzerRefId: UUID) {
+        val ref = serviceAnalyzerRefRangeRepository.findById(serviceAnalyzerRefId)
+            .orElseThrow({ NotFoundException(" serviceAnalyzerRefRange.notFound", "Không tìm thấy tham chiếu") })
+        serviceAnalyzerRefRangeRepository.softDeleteById(serviceAnalyzerRefId)
+        val count = serviceAnalyzerRefRangeRepository.countByParameterId(ref.parameterId!!)
+        if (count == 0L)
+            adminClient.softDeleteAllServiceParameterByIds(listOf(ref.parameterId!!))
 
     }
 

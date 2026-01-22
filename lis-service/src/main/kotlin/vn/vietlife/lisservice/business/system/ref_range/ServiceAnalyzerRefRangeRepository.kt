@@ -11,7 +11,6 @@ import java.util.*
 
 @Repository
 interface ServiceAnalyzerRefRangeRepository : JpaRepository<ServiceAnalyzerRefRange, UUID> {
-    fun findAllByParameterIdIn(parameterIds: Set<UUID?>): List<ServiceAnalyzerRefRange>
 
     @Query(
         """
@@ -33,32 +32,38 @@ interface ServiceAnalyzerRefRangeRepository : JpaRepository<ServiceAnalyzerRefRa
         """
             SELECT sarr.* FROM system.lis_service_analyzer_ref_range sarr
             JOIN system.service_parameter sp ON sp.id = sarr.parameter_id AND sp.is_active = TRUE AND sp.is_deleted = FALSE
-            WHERE sp.service_id = :serviceId AND sp.site_id = :siteId
-            ORDER BY sp.parameter_code, sp.order_num ASC NULLS LAST
+            WHERE sp.service_id = :serviceId AND sp.site_id = :siteId AND sarr.is_active = TRUE AND sarr.is_deleted = FALSE
+               AND (:#{#labAnalyzerIds.isEmpty()} OR sarr.lab_analyzer_id IN :#{#labAnalyzerIds} )
+            ORDER BY sarr.lab_analyzer_id, sp.order_num ASC NULLS LAST
         """, nativeQuery = true
     )
-    fun findAllByServiceIdAndSiteId(serviceId: UUID, siteId: UUID, pageable: Pageable): Page<ServiceAnalyzerRefRange>
+    fun findAllByServiceIdAndSiteId(
+        serviceId: UUID,
+        labAnalyzerIds: List<UUID>,
+        siteId: UUID,
+        pageable: Pageable
+    ): Page<ServiceAnalyzerRefRange>
 
     @Modifying
     @Query(
         """
         UPDATE ServiceAnalyzerRefRange SET isDeleted = TRUE
-        WHERE serviceId = :serviceId AND parameterId = :parameterId
+        WHERE id = :id
     """
     )
-    fun softDeleteServiceParameterByParameterId(serviceId: UUID, parameterId: UUID)
+    fun softDeleteById(id: UUID)
 
     @Query(
         """
-        SELECT  sarr.id AS labAnalyzerId,
+        SELECT DISTINCT sarr.lab_analyzer_id AS id,
                 m.code_lis,
-                m.name AS labAnalyzerName,
+                m.name
         FROM system.lis_service_analyzer_ref_range sarr
         JOIN system.sys_machine m ON m.id = sarr.lab_analyzer_id AND m.is_active = TRUE AND m.is_deleted = FALSE
         WHERE sarr.service_id = :serviceId
     """, nativeQuery = true
     )
-    fun findAllAnalyzerByServiceId(serviceId: UUID): List<ServiceAnalyzerResponse>
+    fun findAllAnalyzerByServiceId(serviceId: UUID, pageable: Pageable): Page<AnalyzerProjection>
 
     @Query(
         """
@@ -81,7 +86,7 @@ interface ServiceAnalyzerRefRangeRepository : JpaRepository<ServiceAnalyzerRefRa
             sp.id AS parameterId,
             sp.parameter_code,
             sp.parameter_name,
-            sp.service_id 
+            sp.service_id,
             sp.type_data,
             sp.order_num
          FROM system.service_parameter sp
@@ -115,5 +120,15 @@ interface ServiceAnalyzerRefRangeRepository : JpaRepository<ServiceAnalyzerRefRa
         parameterIds: List<UUID>,
         serviceIds: List<UUID>
     ): List<String>
+
+    @Query(
+        """
+        SELECT m.id,m.code_lis
+        FROM system.sys_machine m
+        WHERE m.id IN :labAnalyzerIds AND m.is_active = TRUE AND m.is_deleted = FALSE
+    """, nativeQuery = true
+    )
+    fun findAllAnalyzerByLabAnalyzerId(labAnalyzerIds: Collection<UUID>): List<AnalyzerProjection>
+    fun countByParameterId(parameterId: UUID): Long
 
 }

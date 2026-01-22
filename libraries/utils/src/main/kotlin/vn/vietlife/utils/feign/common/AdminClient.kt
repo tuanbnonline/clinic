@@ -128,7 +128,7 @@ interface AdminClient {
     fun createOrUpdateServiceParameter(@RequestBody request: Map<String, Any?>): FeignResponse<ServiceParameterFeignResponse>
 
     @DeleteMapping("/api/v1/service-parameters")
-    fun softDeleteAllByIds(@RequestParam ids: List<UUID>): FeignResponse<Unit>
+    fun softDeleteAllServiceParameterByIds(@RequestParam ids: List<UUID>): FeignResponse<Unit>
 
     @GetMapping("/api/v1/machines/{id}")
     fun getMachineById(@PathVariable id: UUID): FeignResponse<MachineFeignResponse>

@@ -12,22 +12,27 @@ class ServiceAnalyzerRefRangerController(
 ) {
 
     @GetMapping("/{serviceId}")
-    fun findAllByServiceIdAndSiteId(serviceId: UUID, pageable: Pageable) =
-        BaseResponse(serviceAnalyzerRefRangeService.findAllByServiceId(serviceId, pageable))
+    fun getAllByServiceId(
+        @PathVariable serviceId: UUID,
+        @RequestParam(required = false) labAnalyzerIds: List<UUID>? = listOf(),
+        pageable: Pageable
+    ) =
+        BaseResponse(serviceAnalyzerRefRangeService.getAllByServiceId(serviceId, labAnalyzerIds!!, pageable))
 
     @GetMapping("/{serviceId}/analyzer")
-    fun findAllAnalyzerByServiceId(@PathVariable serviceId: UUID) =
-        BaseResponse(serviceAnalyzerRefRangeService.findAllAnalyzerByServiceId(serviceId))
+    fun getAllAnalyzerByServiceId(@PathVariable serviceId: UUID, pageable: Pageable) =
+        BaseResponse(serviceAnalyzerRefRangeService.getAllAnalyzerByServiceId(serviceId, pageable))
 
-    @GetMapping("/type-data")
-    fun findAllDisplayNameTypeData() = BaseResponse(serviceAnalyzerRefRangeService.findAllDisplayNameTypeData())
-
-    @PostMapping("/service-parameter")
+    @PostMapping("/abnormal")
     fun getRefRangeServiceParameter(@RequestBody param: PatientTestResultRequest) =
         BaseResponse(serviceAnalyzerRefRangeService.getRefRangeServiceParameter(param))
 
     @PostMapping
     fun createOrUpdate(@RequestBody param: ServiceParameterAnalyzerRefRequest) =
         BaseResponse(serviceAnalyzerRefRangeService.createOrUpdate(param))
+
+    @DeleteMapping("/{serviceAnalyzerRefId}")
+    fun softDeleteByServiceAnalyzerRefId(@PathVariable serviceAnalyzerRefId: UUID) =
+        BaseResponse(serviceAnalyzerRefRangeService.softDeleteByServiceAnalyzerRefId(serviceAnalyzerRefId))
 
 }

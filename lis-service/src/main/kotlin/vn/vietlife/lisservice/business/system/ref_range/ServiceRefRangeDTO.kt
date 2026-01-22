@@ -41,6 +41,8 @@ open class ServiceParameterAnalyzerRefRequest {
     var orderNum: Int? = null
 
     var hostCode: String? = null
+
+    var codeLis: String? = null
 }
 
 class ServiceParameterAnalyzerRefResponse : ServiceParameterAnalyzerRefRequest()
@@ -74,10 +76,10 @@ class ServiceParameterTestResultResponse {
     var abnormalFlag: LisAbnormalFlag? = null
 }
 
-interface ServiceAnalyzerResponse {
-    var labAnalyzerId: UUID?
+interface AnalyzerProjection {
+    var id: UUID?
     var codeLis: String?
-    var labAnalyzerName: String?
+    var name: String?
 }
 
 interface ServiceParameterTypeDataProjection {
