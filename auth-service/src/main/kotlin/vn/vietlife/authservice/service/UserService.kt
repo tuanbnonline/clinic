@@ -101,7 +101,10 @@ class UserService(
             throw UserCredentialValidateException("newPasswordInvalid", validateErrors.joinToString("\n"))
         }
 
-        userSessionRepository.saveAll(userSessionRepository.findByUserId(userId).onEach { it.revoked = true })
+        userSessionRepository.saveAll(userSessionRepository.findByUserId(userId).onEach {
+            it.revoked = true
+            it.revokedType = "CHANGE_PASSWORD"
+        })
 
         userCredential.password = passwordEncoder.encode(newPassword)
         userCredentialRepository.save(userCredential)
@@ -169,7 +172,10 @@ class UserService(
             throw UserCredentialValidateException("newPasswordInvalid", validateErrors.joinToString("\n"))
         }
 
-        userSessionRepository.saveAll(userSessionRepository.findByUserId(userId).onEach { it.revoked = true })
+        userSessionRepository.saveAll(userSessionRepository.findByUserId(userId).onEach {
+            it.revoked = true
+            it.revokedType = "ADMIN_CHANGE_PASSWORD"
+        })
 
         userCredential.password = passwordEncoder.encode(newPassword)
         userCredentialRepository.save(userCredential)

@@ -23,6 +23,7 @@ import vn.vietlife.utils.feign.common.AdminClient
 import vn.vietlife.utils.string.toUuidOrNull
 import java.time.Duration
 import java.time.LocalDateTime
+import java.util.*
 
 @Service
 class AuthenticateService(
@@ -124,14 +125,14 @@ class AuthenticateService(
     }
 
 
-    fun logout(accessToken: String, refreshToken: String, response: HttpServletResponse) {
-        val username = try {
-            jwtService.extractUsername(accessToken)
+    fun logout(refreshToken: String, response: HttpServletResponse) {
+        val userId = try {
+            jwtService.extractUserId(refreshToken)
         } catch (e: ExpiredJwtException) {
             e.claims.subject
-        }
+        } as UUID
 
-        val userCredential = userCredentialService.findUserCredential(username)
+        val userCredential = userCredentialService.findByUserId(userId)
         if (userCredential != null) {
             userCredential.lastLogoutAt = LocalDateTime.now()
             userCredentialService.saveUserCredential(userCredential)
@@ -156,9 +157,6 @@ class AuthenticateService(
 
         validateUserSession(userSession, request)
 
-        userSession.revoked = true
-        userSessionService.saveUserSession(userSession)
-
         val userDetails = userService.findUserDetail(userSession.userId)
         val claimsRefreshToken = jwtService.parseToken(refreshToken)
         val userSiteId = (claimsRefreshToken["siteId"] as String?)?.toUuidOrNull()
@@ -166,20 +164,30 @@ class AuthenticateService(
             siteId = userSiteId
             departmentId = (claimsRefreshToken["departmentId"] as String?)?.toUuidOrNull()
         }
-        val newRefreshToken = jwtService.generateRefreshToken(userDetails)
 
-        val newSession = UserSession(userSession, newRefreshToken, refreshExpirationMs)
-        userSessionService.saveUserSession(newSession)
+        var finalRefreshToken = refreshToken
+        if (jwtService.extractExpirationAt(refreshToken).before(Date())) {
+            userSession.revoked = true
+            userSession.revokedType = "REFRESH_TOKEN"
+            userSessionService.saveUserSession(userSession)
+
+            val newRefreshToken = jwtService.generateRefreshToken(userDetails)
+            finalRefreshToken = newRefreshToken
+
+            val newSession = UserSession(userSession, newRefreshToken, refreshExpirationMs)
+            userSessionService.saveUserSession(newSession)
+        }
+
         val expireDate = jwtService.getExpirationDate()
 
         val newAccessToken = jwtService.generateAccessToken(expireDate, userDetails)
 
         val userSiteMenus = adminClient.getUserMenu(userSession.userId, userSiteId!!).data
 
-        val responseCookie = ResponseCookie.from("refreshToken", newRefreshToken)
+        val responseCookie = ResponseCookie.from("refreshToken", finalRefreshToken)
             .httpOnly(true)
-            .secure(false)        // BẮT BUỘC khi dùng HTTPS
-            .sameSite("Lax")  // hoặc Lax
+            .secure(false)
+            .sameSite("Lax")
             .path("/")
             .maxAge(Duration.ofDays(1))
             .build()

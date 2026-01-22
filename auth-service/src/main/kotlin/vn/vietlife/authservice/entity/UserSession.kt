@@ -28,7 +28,8 @@ data class UserSession(
     val platform: Platform? = null,
     val issuedAt: LocalDateTime = LocalDateTime.now(),
     val expiresAt: LocalDateTime,
-    var revoked: Boolean = false
+    var revoked: Boolean = false,
+    var revokedType: String?
 ) : BaseEntity() {
     constructor(
         userDetails: AuthenticatedUserDetails,
@@ -45,7 +46,8 @@ data class UserSession(
         Platform.WEB,
         LocalDateTime.now(),
         LocalDateTime.now().plus(refreshExpirationMs, ChronoUnit.MILLIS),
-        false
+        false,
+        ""
     )
 
     constructor(userSession: UserSession, refreshToken: String, refreshExpirationMs: Long) : this(
@@ -58,6 +60,7 @@ data class UserSession(
         Platform.WEB,
         LocalDateTime.now(),
         LocalDateTime.now().plus(refreshExpirationMs, ChronoUnit.MILLIS),
-        false
+        false,
+        ""
     )
 }

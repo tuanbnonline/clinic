@@ -15,6 +15,7 @@ class UserSessionService(
         val userSession = findByRefreshToken(refreshToken)
         if (userSession != null) {
             userSession.revoked = true
+            userSession.revokedType = "LOGOUT"
             userSessionRepository.save(userSession)
         }
     }

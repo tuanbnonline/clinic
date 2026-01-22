@@ -56,6 +56,16 @@ class JwtService(
         return claims["username"] as? String ?: ""
     }
 
+    fun extractUserId(token: String): UUID {
+        val claims = parseToken(token)
+        return UUID.fromString(claims.subject)
+    }
+
+    fun extractExpirationAt(token: String): Date {
+        val claims = parseToken(token)
+        return claims.expiration
+    }
+
     fun getExpirationDate(): Date {
         return Date(System.currentTimeMillis() + jwtExpirationMs)
     }
