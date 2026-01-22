@@ -21,4 +21,7 @@ interface FeeInvoiceClient {
 
     @PostMapping("/invoices/{invoiceHeaderId}/publish")
     fun publishInvoice(@PathVariable invoiceHeaderId: UUID): InvoiceLogPublishResponse
+
+    @PostMapping("/invoices/{invoiceHeaderId}/pdf")
+    fun viewInvoiceHeader(@PathVariable invoiceHeaderId: UUID): InvoiceLogPublishResponse
 }
