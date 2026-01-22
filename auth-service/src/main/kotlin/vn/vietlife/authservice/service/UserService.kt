@@ -20,7 +20,6 @@ import vn.vietlife.authservice.payload.response.LoginValidateResponse
 import vn.vietlife.authservice.payload.response.SiteCategoryProjection
 import vn.vietlife.authservice.repository.UserCredentialRepository
 import vn.vietlife.authservice.repository.UserRepository
-import vn.vietlife.authservice.repository.UserSessionRepository
 import vn.vietlife.core.constant.user.UserConstants.Companion.ADMINISTRATOR_PASSWORD
 import vn.vietlife.core.constant.user.UserConstants.Companion.ADMINISTRATOR_USERNAME
 import vn.vietlife.core.constant.user.UserStatus
@@ -32,7 +31,7 @@ class UserService(
     private val userRepository: UserRepository,
     private val userCredentialRepository: UserCredentialRepository,
     private val passwordEncoder: PasswordEncoder,
-    private val userSessionRepository: UserSessionRepository
+    private val userSessionService: UserSessionService,
 ) : UserDetailsService {
     @Value("\${jwt.minPasswordLength}")
     val minPasswordLength: Int = 8
@@ -101,10 +100,7 @@ class UserService(
             throw UserCredentialValidateException("newPasswordInvalid", validateErrors.joinToString("\n"))
         }
 
-        userSessionRepository.saveAll(userSessionRepository.findByUserId(userId).onEach {
-            it.revoked = true
-            it.revokedType = "CHANGE_PASSWORD"
-        })
+        userSessionService.revokeByUserId(userId, "CHANGE_PASSWORD")
 
         userCredential.password = passwordEncoder.encode(newPassword)
         userCredentialRepository.save(userCredential)
@@ -172,10 +168,7 @@ class UserService(
             throw UserCredentialValidateException("newPasswordInvalid", validateErrors.joinToString("\n"))
         }
 
-        userSessionRepository.saveAll(userSessionRepository.findByUserId(userId).onEach {
-            it.revoked = true
-            it.revokedType = "ADMIN_CHANGE_PASSWORD"
-        })
+        userSessionService.revokeByUserId(userId, "ADMIN_CHANGE_PASSWORD")
 
         userCredential.password = passwordEncoder.encode(newPassword)
         userCredentialRepository.save(userCredential)
