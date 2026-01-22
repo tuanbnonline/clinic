@@ -69,7 +69,7 @@ class StockTransferService(
             type = StockDocumentType.X
             purposeId = getPurposeIdByCode(stockDocPurposeCode)
         }
-        super.create(stockDocument)
+        super.save(stockDocument)
         changeStatusDocRef(request, stockDocument)
         saveAllStockTransferItems(stockDocument, request)
         return stockDocument
@@ -88,7 +88,7 @@ class StockTransferService(
             stockDocumentRef = request.stockDocumentRef
             status = request.status
         }
-        super.create(stockDocument)
+        super.save(stockDocument)
         changeStatusDocRef(request, stockDocument)
         saveAllStockTransferItems(stockDocument, request)
         return stockDocument

@@ -72,7 +72,7 @@ open class StockDocumentService(
         return stockDocumentRepository.save(entity)
     }
 
-    fun create(stockDocumentEntity: StockDocument): StockDocument {
+    fun save(stockDocumentEntity: StockDocument): StockDocument {
         return stockDocumentRepository.save(stockDocumentEntity)
     }
 

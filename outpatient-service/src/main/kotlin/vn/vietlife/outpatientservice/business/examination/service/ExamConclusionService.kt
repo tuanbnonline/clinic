@@ -144,7 +144,7 @@ class ExamConclusionService(
 
             //TODO: hiện tại xóa 1, thêm 1 => xóa nhiều, thêm nhiều
             try {
-                detail.forEach {
+                prescriptionDetails.forEach {
                     pharmaClient.deletePharmaFromPres(
                         DeletePharmaFromPresRequest(
                             pharma = DeletePharmaFromPres(

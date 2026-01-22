@@ -85,7 +85,7 @@ class StockReturnService(
             purposeId = getPurposeIdByCode(stockDocPurposeCode)
             storageOutId = docRef.storageOutId
         }
-        super.create(stockDocument)
+        super.save(stockDocument)
         createAllStockReturnItems(stockDocument, request)
             .run { stockDocument.items = this }
         return stockDocument

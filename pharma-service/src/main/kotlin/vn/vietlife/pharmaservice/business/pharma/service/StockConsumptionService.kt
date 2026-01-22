@@ -76,7 +76,7 @@ class StockConsumptionService(
             type = StockDocumentType.X
             purposeId = getPurposeIdByCode(stockDocPurposeCode)
         }
-        super.create(stockDocument)
+        super.save(stockDocument)
         saveAllStockConsumptionItems(stockDocument, request)
             .run { stockDocument.items = this }
         return stockDocument
@@ -87,7 +87,7 @@ class StockConsumptionService(
         val stockDocument = request.applyToStockDocument(oldEntity).apply {
             this.id = id
         }
-        super.create(stockDocument)
+        super.save(stockDocument)
         saveAllStockConsumptionItems(stockDocument, request)
             .run { stockDocument.items = this }
         return stockDocument

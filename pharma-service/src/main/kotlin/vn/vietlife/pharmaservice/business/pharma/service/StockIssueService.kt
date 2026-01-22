@@ -70,7 +70,7 @@ class StockIssueService(
             date = request.date ?: LocalDate.now()
             type = StockDocumentType.PL
         }
-        super.create(stockDocument)
+        super.save(stockDocument)
         saveAllStockIssueItems(stockDocument.id!!, request)
         return stockDocument
     }
@@ -87,7 +87,7 @@ class StockIssueService(
             empCreateId = request.empCreateId
             empCreateName = request.empCreateName
         }
-        super.create(stockDocument)
+        super.save(stockDocument)
         saveAllStockIssueItems(id, request)
         return stockDocument
     }
