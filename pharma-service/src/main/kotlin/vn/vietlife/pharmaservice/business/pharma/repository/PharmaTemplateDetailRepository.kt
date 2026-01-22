@@ -19,6 +19,7 @@ interface PharmaTemplateDetailRepository : JpaRepository<PharmaTemplateDetail, U
                    ptd.total                        AS total,
                    ptd.route_id                     AS routeId,
                    ptd.unit_id                      AS unitId,
+                   ptd.guide                        AS guide,
                    ptd.morning_frequency            AS morningFrequency,
                    ptd.morning_quantity_per_time    AS morningQuantityPerTime,
                    ptd.noon_frequency               AS noonFrequency,

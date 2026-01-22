@@ -176,6 +176,7 @@ class ExamService(
         val departmentId = requestUtils.getDepartmentId()
 
         exam.doctorId = employee?.id
+        exam.deptId = requestUtils.getDepartmentId()
         if (exam.examStatus == ExaminationStatus.NEW) {
             exam.examStatus = ExaminationStatus.IN_PROGRESS
         }

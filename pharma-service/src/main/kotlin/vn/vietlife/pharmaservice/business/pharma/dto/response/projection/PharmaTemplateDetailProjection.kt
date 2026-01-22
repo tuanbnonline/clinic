@@ -11,6 +11,7 @@ interface PharmaTemplateDetailProjection {
     var total: Int?
     var routeId: UUID?
     var unitId: UUID?
+    var guide: String?
     var morningFrequency: UUID?
     var morningQuantityPerTime: Int?
     var noonFrequency: UUID?

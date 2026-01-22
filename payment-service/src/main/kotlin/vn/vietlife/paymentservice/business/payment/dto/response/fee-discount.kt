@@ -70,6 +70,7 @@ interface RegisterPolicyResponse {
 
 interface FeeDiscountSearchDataModel {
     var discountId: UUID?
+    var discountNo: String?
     var customerName: String?
     var description: String?
     var discountTotal: BigDecimal?

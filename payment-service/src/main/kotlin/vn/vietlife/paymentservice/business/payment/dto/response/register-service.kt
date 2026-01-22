@@ -36,4 +36,5 @@ interface RegisterServiceResponse {
     val insuranceAmount: BigDecimal?
     val feeDate: LocalDate?
     val feeId: String?
+    val payBefore: Boolean?
 }
