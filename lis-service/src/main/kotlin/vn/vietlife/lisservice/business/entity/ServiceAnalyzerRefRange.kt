@@ -13,24 +13,20 @@ import java.util.*
  * Giá trị tham chiếu cho chỉ tiêu xét nghiệm
  */
 @Entity
-@Table(name = "lis_service_ref_range", schema = "system")
+@Table(name = "lis_service_analyzer_ref_range", schema = "system")
 @SQLRestriction("is_deleted = FALSE AND is_active = TRUE")
-class ServiceRefRange(
+class ServiceAnalyzerRefRange(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     var id: UUID? = null,
+
+    var labAnalyzerId: UUID? = null,
 
     var serviceId: UUID? = null,
 
     var parameterId: UUID? = null,
 
-    var parameterCode: String? = null,
-
     var unit: String? = null,
-
-    @Type(LisTypeDataEnumType::class)
-    @Column(columnDefinition = "lis.type_data")
-    var typeData: LisTypeData? = null,
 
     var splitData: Boolean? = null,
 
@@ -53,4 +49,6 @@ class ServiceRefRange(
     var childRange: ReferenceRangeValue? = null,
 
     var description: String? = null,
+    var hostCode: String? = null,
+    var siteId: UUID? = null
 ) : SoftDeletableEntity()

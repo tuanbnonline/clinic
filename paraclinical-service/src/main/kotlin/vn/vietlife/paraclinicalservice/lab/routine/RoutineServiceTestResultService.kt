@@ -81,7 +81,7 @@ class RoutineServiceTestResultService(
     }
 
     @EventListener
-    fun onHBUPrescribedServiceEvent(event: RoutinePrescribedServiceEvent) {
+    fun onRoutinePrescribedServiceEvent(event: RoutinePrescribedServiceEvent) {
         val prescribedServices = event.prescribedServices
         val resultHeaderIdMap = prescribedServices.associate { it.serviceId to it.resultHeaderId }
         prescribedServices.groupBy { it.separatePrint }.forEach {
