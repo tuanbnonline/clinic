@@ -1,4 +1,4 @@
-package vn.vietlife.lisservice.business.system.lab_analyzer_config
+package vn.vietlife.lisservice.business.dto
 
 import vn.vietlife.core.constant.lis.LisTypeConnect
 import java.util.*

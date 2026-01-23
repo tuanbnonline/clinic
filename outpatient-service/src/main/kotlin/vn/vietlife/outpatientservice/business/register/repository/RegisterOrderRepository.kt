@@ -36,8 +36,8 @@ interface RegisterOrderRepository : JpaRepository<RegisterOrderEntity, UUID> {
                    WHEN rs.is_combo = FALSE THEN rs.price
                    END                  AS price,
                rs.quantity              AS quantity,
-               rs.cost                  AS totalAmount,
-               fd.fee_paid              AS payment,
+               fd.fee_total_revenue     AS totalAmount,
+               fd.fee_total_amount      AS payment,
                rs.additional_fee        AS additionalFee,
                rs.fee_status            AS feeStatus,
                rs.status                AS registerServiceStatus,

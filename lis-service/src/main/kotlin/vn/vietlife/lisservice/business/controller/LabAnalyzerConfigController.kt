@@ -1,4 +1,4 @@
-package vn.vietlife.lisservice.business.system.lab_analyzer_config
+package vn.vietlife.lisservice.business.controller
 
 import jakarta.validation.Valid
 import org.springframework.data.domain.Pageable
@@ -8,8 +8,10 @@ import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
+import vn.vietlife.lisservice.business.dto.UpdateLabAnalyzerConfigParam
+import vn.vietlife.lisservice.business.service.LabAnalyzerConfigService
 import vn.vietlife.utils.payload.BaseResponse
-import java.util.*
+import java.util.UUID
 
 @RestController
 @RequestMapping("/api/v1/lab-analyzer-configs")

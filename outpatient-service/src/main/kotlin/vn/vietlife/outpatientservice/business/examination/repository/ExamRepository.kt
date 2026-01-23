@@ -196,7 +196,7 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
                e.exam_status                  AS examStatus,
                e.finished_at                  AS finishedAt
         FROM hms.register r
-                 LEFT JOIN hms.exam e ON e.register_id = r.id AND e.patient_id = r.patient_id
+                 JOIN hms.exam e ON e.register_id = r.id AND e.patient_id = r.patient_id
                  LEFT JOIN system.sys_category c ON c.id = r.request_type AND c.is_deleted = false AND c.is_active = true
                  LEFT JOIN system.sys_site s ON s.id = r.site_id AND s.is_deleted = false AND s.is_active = true
                  LEFT JOIN hms.exam_prescription ep ON ep.exam_id = e.id

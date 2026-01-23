@@ -17,7 +17,6 @@ class CategoriesController(
 ) {
 
     @GetMapping("/search")
-    @Permission
     fun search(
         @PathVariable categoryName: CategoryType,
         searchModel: SearchModel,
