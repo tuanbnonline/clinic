@@ -21,10 +21,10 @@ import vn.vietlife.lisservice.business.lab_analyzer.dxh500.DxH500
 import vn.vietlife.lisservice.business.lab_analyzer.sensacore.SensacoreParser
 import vn.vietlife.lisservice.business.repository.SpecimenRepository
 import vn.vietlife.lisservice.business.repository.SpecimenTestRepository
-import vn.vietlife.lisservice.business.system.ref_range.PatientTestResultRequest
-import vn.vietlife.lisservice.business.system.ref_range.ServiceAnalyzerRefRangeRepository
-import vn.vietlife.lisservice.business.system.ref_range.ServiceAnalyzerRefRangeService
-import vn.vietlife.lisservice.business.system.ref_range.ServiceParameterTestResultRequest
+import vn.vietlife.lisservice.business.dto.PatientTestResultRequest
+import vn.vietlife.lisservice.business.repository.ServiceAnalyzerRefRangeRepository
+import vn.vietlife.lisservice.business.service.ServiceAnalyzerRefRangeService
+import vn.vietlife.lisservice.business.dto.ServiceParameterTestResultRequest
 import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.exception.OperationException
 import vn.vietlife.utils.feign.common.AdminClient

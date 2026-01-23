@@ -1,4 +1,4 @@
-package vn.vietlife.lisservice.business.system.ref_range
+package vn.vietlife.lisservice.business.service
 
 import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
@@ -9,15 +9,24 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.lis.LisAbnormalFlag
 import vn.vietlife.core.constant.lis.LisTypeData
+import vn.vietlife.lisservice.business.dto.AnalyzerProjection
+import vn.vietlife.lisservice.business.dto.ParameterHostCodeProjection
+import vn.vietlife.lisservice.business.dto.ParameterHostCodeRequest
+import vn.vietlife.lisservice.business.dto.PatientTestResultRequest
+import vn.vietlife.lisservice.business.dto.ServiceParameterAnalyzerRefRequest
+import vn.vietlife.lisservice.business.dto.ServiceParameterAnalyzerRefResponse
+import vn.vietlife.lisservice.business.dto.ServiceParameterTestResultResponse
 import vn.vietlife.lisservice.business.entity.ReferenceRangeValue
 import vn.vietlife.lisservice.business.entity.ServiceAnalyzerRefRange
 import vn.vietlife.lisservice.business.lab_analyzer.Gender
+import vn.vietlife.lisservice.business.repository.ServiceAnalyzerRefRangeRepository
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.exception.OperationException
 import vn.vietlife.utils.exception.ValidationException
 import vn.vietlife.utils.feign.common.AdminClient
-import java.util.*
+import java.util.UUID
+import kotlin.collections.get
 
 @Service
 class ServiceAnalyzerRefRangeService(
@@ -131,7 +140,7 @@ class ServiceAnalyzerRefRangeService(
         return when {
             ref.splitData == true -> ref.generateRange
             age != null && age < 15 -> ref.childRange
-            else -> when (Gender.parse(sex)) {
+            else -> when (Gender.Companion.parse(sex)) {
                 Gender.MALE -> ref.maleRange
                 Gender.FEMALE -> ref.femaleRange
                 else -> ref.generateRange
@@ -192,6 +201,27 @@ class ServiceAnalyzerRefRangeService(
         if (count == 0L)
             adminClient.softDeleteAllServiceParameterByIds(listOf(ref.parameterId!!))
 
+    }
+
+    fun getAllHostCodeByServiceIdAndLabAnalyzerId(
+        serviceId: UUID,
+        labAnalyzerId: UUID,
+        pageable: Pageable
+    ): Page<ParameterHostCodeProjection> {
+        return serviceAnalyzerRefRangeRepository.findAllHostCodeByServiceIdAndLabAnalyzerId(
+            serviceId,
+            labAnalyzerId,
+            pageable
+        )
+    }
+
+    @Transactional
+    fun updateHostCode(param: List<ParameterHostCodeRequest>) {
+        val ids = param.map { it.serviceAnalyzerRefId!! }
+        val paramMap = param.associate { it.serviceAnalyzerRefId!! to it.hostCode }
+        serviceAnalyzerRefRangeRepository.findAllById(ids).forEach {
+            it.hostCode = paramMap[it.id]
+        }
     }
 
 }

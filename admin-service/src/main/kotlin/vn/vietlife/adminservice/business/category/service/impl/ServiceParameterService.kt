@@ -8,7 +8,9 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.adminservice.business.category.entity.ClsServiceParameter
 import vn.vietlife.adminservice.business.category.repository.ServiceParameterRepository
+import vn.vietlife.utils.exception.ErrorCode
 import vn.vietlife.utils.exception.NotFoundException
+import vn.vietlife.utils.exception.ValidationException
 import java.util.*
 
 @Service
@@ -33,10 +35,10 @@ class ServiceParameterService(
 
     fun createOrUpdate(param: ClsServiceParameter): ClsServiceParameter {
         val entity =
-            if (param.id == null)
-                ClsServiceParameter()
-            else
-                serviceParameterRepository.findById(param.id!!).get()
+            serviceParameterRepository.findByServiceIdAndParameterCode(param.serviceId!!, param.parameterCode!!)
+                .orElse(
+                    ClsServiceParameter()
+                )
         modelMapper.map(param, entity)
         return serviceParameterRepository.save(entity)
     }

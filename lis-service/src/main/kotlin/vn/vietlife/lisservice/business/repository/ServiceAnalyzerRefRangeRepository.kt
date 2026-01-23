@@ -1,4 +1,4 @@
-package vn.vietlife.lisservice.business.system.ref_range
+package vn.vietlife.lisservice.business.repository
 
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
@@ -6,8 +6,12 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
+import vn.vietlife.lisservice.business.dto.AnalyzerProjection
+import vn.vietlife.lisservice.business.dto.ParameterHostCodeProjection
+import vn.vietlife.lisservice.business.dto.ServiceParameterProjection
+import vn.vietlife.lisservice.business.dto.ServiceParameterTypeDataProjection
 import vn.vietlife.lisservice.business.entity.ServiceAnalyzerRefRange
-import java.util.*
+import java.util.UUID
 
 @Repository
 interface ServiceAnalyzerRefRangeRepository : JpaRepository<ServiceAnalyzerRefRange, UUID> {
@@ -130,5 +134,16 @@ interface ServiceAnalyzerRefRangeRepository : JpaRepository<ServiceAnalyzerRefRa
     )
     fun findAllAnalyzerByLabAnalyzerId(labAnalyzerIds: Collection<UUID>): List<AnalyzerProjection>
     fun countByParameterId(parameterId: UUID): Long
+    @Query("""
+        SELECT sarr.id AS serviceAnalyzerRefId,
+        sarr.parameter_id,
+        sp.parameter_name,
+        sp.parameter_code,
+        sarr.host_code
+        FROM system.lis_service_analyzer_ref_range sarr
+        JOIN system.service_parameter sp ON sp.id = sarr.parameter_id AND sp.is_active = TRUE AND sp.is_deleted = FALSE
+        WHERE sarr.service_id = :serviceId AND sarr.lab_analyzer_id = :labAnalyzerId AND sarr.is_active = TRUE AND sarr.is_deleted = FALSE
+    """, nativeQuery = true)
+    fun findAllHostCodeByServiceIdAndLabAnalyzerId(serviceId: UUID, labAnalyzerId: UUID, pageable: Pageable) : Page<ParameterHostCodeProjection>
 
 }

@@ -1,4 +1,4 @@
-package vn.vietlife.lisservice.business.system.ref_range
+package vn.vietlife.lisservice.business.dto
 
 import vn.vietlife.core.constant.lis.LisAbnormalFlag
 import vn.vietlife.core.constant.lis.LisTypeData
@@ -94,5 +94,17 @@ interface ServiceParameterProjection {
     val serviceId: UUID?
     var typeData: LisTypeData?
     var orderNum: Int?
+}
 
+class ParameterHostCodeRequest {
+    var serviceAnalyzerRefId: UUID? = null
+    var hostCode: String? = null
+}
+
+interface ParameterHostCodeProjection {
+    var serviceAnalyzerRefId: UUID?
+    var parameterId: UUID?
+    var parameterName: String?
+    var parameterCode: String?
+    var hostCode: String?
 }
