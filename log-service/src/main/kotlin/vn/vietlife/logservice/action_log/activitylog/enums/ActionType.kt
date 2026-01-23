@@ -7,7 +7,7 @@ enum class ActionType(val label: String) {
     DELETE("Xóa");
 
     companion object {
-        fun getLabel(value: String?, defaultValue: String = "Không xác định"): String {
+        fun getLabel(value: String?, defaultValue: String = ""): String {
             if (value.isNullOrBlank()) return defaultValue
             return entries
                 .firstOrNull { it.name == value }

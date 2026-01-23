@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.logservice.action_log.activitylog.dto.request.ActivityLogSearchRequest
 import vn.vietlife.logservice.action_log.activitylog.service.ActivityLogService
 import vn.vietlife.utils.payload.BaseResponse
-import java.util.*
+import java.util.UUID
 
 @RestController
 @RequestMapping("/api/v1/action-log/activity-log")
