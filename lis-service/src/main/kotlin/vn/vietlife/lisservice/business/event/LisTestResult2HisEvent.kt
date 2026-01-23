@@ -4,7 +4,7 @@ import java.util.UUID
 
 class LisTestResult2HisEvent(
     val barcode: String,
-    val testResults: List<vn.vietlife.lisservice.business.event.TestResult2HisDTO>
+    val testResults: List<TestResult2HisDTO>
 )
 
 class TestResult2HisDTO {

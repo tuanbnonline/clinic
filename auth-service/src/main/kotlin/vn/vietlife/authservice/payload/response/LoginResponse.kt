@@ -19,5 +19,10 @@ class UserLoginResponse(
     val locale: String? = null,
     val employeeId: UUID? = null,
     val siteId: UUID? = null,
-    val siteCode: String? = null
+    val siteCode: String? = null,
+    val siteName: String? = null,
+    val departmentId: UUID? = null,
+    val departmentName: String? = null,
+    val storageId: UUID? = null,
+    val storageName: String? = null
 )

@@ -33,12 +33,5 @@ interface ServiceParameterRepository : JpaRepository<ClsServiceParameter, UUID> 
     )
     fun softDeleteAllByIds(ids: List<UUID>)
 
-    @Query(
-        """
-                SELECT sp
-                FROM ClsServiceParameter sp 
-                WHERE  sp.serviceId = :serviceId AND sp.parameterCode = :parameterCode
-    """
-    )
     fun findByServiceIdAndParameterCode(serviceId: UUID, parameterCode: String): Optional<ClsServiceParameter>
 }

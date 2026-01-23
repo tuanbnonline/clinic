@@ -58,7 +58,13 @@ class AuthenticatedUserDetails(
 
     override fun isEnabled(): Boolean = status == UserStatus.ACTIVE
 
-    fun toUserLoginResponse(userMenu: UserSiteMenuFeignResponse?): UserLoginResponse {
+    fun toUserLoginResponse(
+        userMenu: UserSiteMenuFeignResponse?,
+        siteName: String? = null,
+        departmentName: String? = null,
+        storageId: UUID? = null,
+        storageName: String? = null
+    ): UserLoginResponse {
         return UserLoginResponse(
             userId = userId!!,
             username = username,
@@ -68,6 +74,11 @@ class AuthenticatedUserDetails(
             employeeId = employeeId,
             siteId = siteId,
             siteCode = userMenu?.siteCode,
+            siteName = siteName,
+            departmentId = departmentId,
+            departmentName = departmentName,
+            storageId = storageId,
+            storageName = storageName
         )
     }
 }
