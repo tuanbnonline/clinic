@@ -510,7 +510,8 @@ class FeeService(
 
                     priceId = dto.isCombo
                         .takeIf { it == false }
-                        ?.let { dto.priceId }
+                        ?.let { dto.priceId },
+                    pacsCode = dto.pacsCode
                 )
                 lstRegisterService.add(mapped)
 

@@ -17,4 +17,8 @@ class SiteService(override val repository: SiteRepository, objectMapper: ObjectM
         get() = CategoryType.SITE
 
     fun getById(siteId: UUID) = repository.findByIdAndIsDeletedFalseAndIsActiveTrue(siteId)
+
+    fun getSitePacsCodeBySiteId(siteId: UUID): String? {
+        return repository.getSitePacsCodeBySiteId(siteId)
+    }
 }

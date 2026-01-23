@@ -2,7 +2,6 @@ package vn.vietlife.utils.feign.pacs
 
 import org.springframework.cloud.openfeign.FeignClient
 import org.springframework.web.bind.annotation.*
-import vn.vietlife.utils.feign.config.FeignInvoiceConfig
 import vn.vietlife.utils.feign.config.FeignPacsConfig
 import vn.vietlife.utils.feign.dto.request.pacs.OrderRequest
 import vn.vietlife.utils.feign.dto.response.pacs.OrderResponse
@@ -20,13 +19,13 @@ interface PacsFeignClient {
     fun createOrder(
         @PathVariable("siteID") siteID: String,
         @RequestBody request: OrderRequest
-    ): PacsBaseResponse<OrderResponse>
+    ): OrderRequest
 
     @DeleteMapping(value = ["/ris/{siteID}/his/hl7fhir/ermv1/Bundle/{id}"])
     fun deleteOrder(
         @PathVariable("siteID") siteID: String,
         @PathVariable("id") id: String,
-    ): PacsBaseResponse<OrderResponse>
+    ): Void
 
     @PutMapping(value = ["/ris/{siteID}/his/hl7fhir/ermv1/Bundle"])
     fun updateOrder(

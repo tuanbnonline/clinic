@@ -1,20 +1,20 @@
 package vn.vietlife.utils.feign.config
 
 import feign.RequestInterceptor
+import feign.auth.BasicAuthRequestInterceptor
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
 
 class FeignPacsConfig(
-    @param:Value("\${invoice.api.token:}")
-    private val apiToken: String?,
+
+    @Value("\${pacs.ris.username}")
+    private val userNamePacs: String?,
+    @Value("\${pacs.ris.password}")
+    private val passwordPacs: String?,
 ) {
 
     @Bean
-    fun invoiceAuthInterceptor(): RequestInterceptor {
-        return RequestInterceptor { template ->
-            apiToken?.let {
-                template.header("X-Internal-Authorization", it)
-            }
-        }
+    fun basicAuthRequestInterceptor(): RequestInterceptor {
+        return BasicAuthRequestInterceptor(userNamePacs, passwordPacs)
     }
 }
