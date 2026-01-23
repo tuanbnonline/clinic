@@ -139,7 +139,7 @@ interface AdminClient {
     @GetMapping("/api/v1/pharmas/list-all")
     fun getAllPharma(): FeignResponse<List<ServiceFeignResponse>>
 
-    @PostMapping("/api/v1/common/category/{categoryName}")
+    @PostMapping("/api/v1/wop/common/category/{categoryName}")
     fun saveCommonCategory(
         @PathVariable categoryName: String,
         @RequestBody category: Map<String, Any>,
