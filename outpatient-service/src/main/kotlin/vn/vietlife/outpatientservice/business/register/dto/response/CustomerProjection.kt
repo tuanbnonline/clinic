@@ -49,6 +49,8 @@ interface CustomerProjection {
     fun getWorkPlace(): String?
     fun getRegisterDate(): LocalDate?
     fun getMembershipCardName(): String?
+    fun getCityName(): String?
+    fun getWardName(): String?
 
 
 }

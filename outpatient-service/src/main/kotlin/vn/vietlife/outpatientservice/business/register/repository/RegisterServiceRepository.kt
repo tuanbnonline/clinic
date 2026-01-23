@@ -586,7 +586,11 @@ ORDER BY rs.created_at DESC
        rs.start_time                        AS startTime,
        rs.type_price_id                     AS priceType,
        priceType.name                       AS priceTypeName,
-       s.is_pacs                            AS pacs
+       s.is_pacs                            AS pacs,
+       e.code                               AS userOrderCode,
+       ep.note                              AS examPrescriptionNote,
+       sd.name                              AS departmentName,
+       sd.code                              AS departmentCode
 FROM hms.register_service rs
          LEFT JOIN hms.register r
                    ON r.id = rs.register_id
@@ -598,10 +602,16 @@ FROM hms.register_service rs
          LEFT JOIN system.sys_category gender
                    ON p.gender = gender.id AND gender.is_deleted = FALSE AND gender.is_active = TRUE
          LEFT JOIN system.sys_employee e ON rs.user_order = e.id
-         LEFT JOIN hms.exam ex ON rs.exam_id = ex.id 
+         LEFT JOIN hms.exam ex
+                   ON rs.service_id = ex.service_id
+                       AND rs.register_id = ex.register_id
+                       AND ex.is_deleted = FALSE
          LEFT JOIN hms.exam_overview eo ON eo.exam_id = ex.id 
+         LEFT JOIN hms.exam_prescription ep
+                   ON ex.id = ep.exam_id AND ep.is_deleted = FALSE
          LEFT JOIN system.sys_category registerType ON r.register_type = registerType.id
          LEFT JOIN system.sys_category priceType ON r.register_type = priceType.id
+         LEFT JOIN system.sys_department sd ON rs.dept_order = sd.id
 WHERE rs.is_active = TRUE
   AND rs.is_deleted = FALSE
   AND r.is_active = TRUE
@@ -892,11 +902,24 @@ where rs.id = :registerServiceId
 
     @Query(
         """
-            SELECT ss.* FROM system.sys_service ss
+            SELECT ss.*, sc.name AS groupMachineService
+             FROM system.sys_service ss
             LEFT JOIN hms.register_service rs ON ss.id = rs.service_id
+            LEFT JOIN system.service_machine sm ON ss.id = sm.service_id
+            LEFT JOIN system.sys_category sc ON sm.machine_group_id = sc.id
             WHERE rs.id = :registerServiceId
         """,
         nativeQuery = true
     )
     fun getServiceByRegisterServiceId(registerServiceId: UUID): SysServiceProjection
+
+    @Query(
+        """
+            SELECT rs.* FROM hms.register_service rs
+            INNER JOIN system.sys_service ss ON rs.service_id = ss.id AND ss.is_pacs = TRUE
+            WHERE rs.service_id IN (:lstServiceId);
+        """,
+        nativeQuery = true
+    )
+    fun getLstRegisterServiceIsPacs(lstServiceId: List<UUID>): List<RegisterServiceEntity>
 }
