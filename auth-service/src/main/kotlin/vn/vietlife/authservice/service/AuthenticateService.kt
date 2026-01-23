@@ -74,15 +74,11 @@ class AuthenticateService(
         val userSession = UserSession(userDetails, refreshToken, refreshExpirationMs, requestUtils)
         userSessionService.saveUserSession(userSession)
 
-        val responseCookie = ResponseCookie.from("refreshToken", refreshToken)
-            .httpOnly(true)
-            .secure(false)        // BẮT BUỘC khi dùng HTTPS
-            .sameSite("Lax")  // hoặc Lax
-            .path("/")
-            .maxAge(Duration.ofDays(1))
-            .build()
+        // ✅ Set cookie cho refreshToken (httpOnly=true, maxAge=1 ngày)
+        setCookie(response, "refreshToken", refreshToken, maxAgeDays = 1, httpOnly = true)
 
-        response.addHeader(HttpHeaders.SET_COOKIE, responseCookie.toString())
+        // ✅ Set cookie cho departmentId (httpOnly=true vì frontend không đọc từ cookie)
+        setCookie(response, "departmentId", loginRequest.departmentId?.toString(), httpOnly = true)
 
         val userSiteMenus = adminClient.getUserMenu(userSession.userId, loginRequest.siteId!!).data
         return LoginResponse(
@@ -144,15 +140,8 @@ class AuthenticateService(
 
         userSessionService.revokedSession(refreshToken)
 
-        val responseCookie = ResponseCookie.from("refreshToken", "")
-            .httpOnly(true)
-            .secure(false)
-            .sameSite("Lax")
-            .maxAge(0) // Xóa cookie
-            .path("/")
-            .build()
-
-        response.addHeader("Set-Cookie", responseCookie.toString())
+        // ✅ Xóa cookie refreshToken bằng setCookie helper (value=null để xóa)
+        setCookie(response, "refreshToken", null, httpOnly = true)
     }
 
     @Transactional
@@ -170,7 +159,7 @@ class AuthenticateService(
 
             val replacedSession = userSessionService.getById(replacedSessionId)
 
-            return refreshTokenResponse(replacedSession, response)
+            return refreshTokenResponse(replacedSession, request, response)
         }
 
         val now = LocalDateTime.now()
@@ -191,7 +180,7 @@ class AuthenticateService(
 
             if (refreshed.revoked && refreshed.sessionReplaced != null) {
                 val replaced = userSessionService.getById(refreshed.sessionReplaced!!)
-                return refreshTokenResponse(replaced, response)
+                return refreshTokenResponse(replaced, request, response)
             }
             throw e
         }
@@ -204,7 +193,7 @@ class AuthenticateService(
         }
         userSessionService.saveUserSession(userSession)
 
-        return refreshTokenResponse(newSession, response)
+        return refreshTokenResponse(newSession, request, response)
     }
 
     private fun validateUserSession(userSession: UserSession, request: HttpServletRequest) {
@@ -230,37 +219,94 @@ class AuthenticateService(
         }
     }
 
+    // ✅ Helper method để đọc cookie từ request
+    private fun getCookieValue(request: HttpServletRequest, name: String): String? {
+        return request.cookies?.find { it.name == name }?.value
+    }
+
+    // ✅ Helper method để set cookie
+    // httpOnly: true cho refreshToken (bảo mật), false cho departmentId/storageId (nếu frontend cần đọc)
+    private fun setCookie(response: HttpServletResponse, name: String, value: String?, maxAgeDays: Long = 365, httpOnly: Boolean = true) {
+        if (value == null) {
+            // ✅ Xóa cookie nếu value là null
+            val cookie = ResponseCookie.from(name, "")
+                .httpOnly(httpOnly)
+                .secure(false)
+                .sameSite("Lax")
+                .path("/")
+                .maxAge(0)
+                .build()
+            response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString())
+        } else {
+            val cookie = ResponseCookie.from(name, value)
+                .httpOnly(httpOnly)
+                .secure(false)
+                .sameSite("Lax")
+                .path("/")
+                .maxAge(Duration.ofDays(maxAgeDays))
+                .build()
+            response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString())
+        }
+    }
+
+    /**
+     * ✅ Set departmentId và storageId vào cookie
+     * httpOnly=true vì frontend không đọc từ cookie, chỉ backend đọc để trả về trong response
+     */
+    fun setDepartmentStorage(
+        departmentId: UUID?,
+        storageId: UUID?,
+        response: HttpServletResponse
+    ): Map<String, Any> {
+        setCookie(response, "departmentId", departmentId?.toString(), httpOnly = true)
+        setCookie(response, "storageId", storageId?.toString(), httpOnly = true)
+        return mapOf(
+            "departmentId" to (departmentId?.toString() ?: ""),
+            "storageId" to (storageId?.toString() ?: "")
+        )
+    }
+
     fun refreshTokenResponse(
         session: UserSession,
+        request: HttpServletRequest,
         response: HttpServletResponse
     ): LoginResponse {
 
         val userDetails = userService.findUserDetail(session.userId)
         val claimsRefreshToken = jwtService.parseToken(session.refreshToken)
         val userSiteId = (claimsRefreshToken["siteId"] as String?)?.toUuidOrNull()
+        
+        // ✅ Đọc departmentId và storageId từ cookie
+        val departmentIdFromCookie = getCookieValue(request, "departmentId")?.toUuidOrNull()
+        val storageIdFromCookie = getCookieValue(request, "storageId")?.toUuidOrNull()
+        
         (userDetails as AuthenticatedUserDetails).apply {
             siteId = userSiteId
+            departmentId = departmentIdFromCookie
         }
         val expireDate = jwtService.getExpirationDate()
         val accessToken = jwtService.generateAccessToken(expireDate, userDetails)
 
-        val cookie = ResponseCookie.from("refreshToken", session.refreshToken)
-            .httpOnly(true)
-            .secure(false)
-            .sameSite("Lax")
-            .path("/")
-            .maxAge(Duration.ofDays(1))
-            .build()
-
-        response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString())
+        // ✅ Set cookie cho refreshToken (httpOnly=true, maxAge=1 ngày)
+        setCookie(response, "refreshToken", session.refreshToken, maxAgeDays = 1, httpOnly = true)
 
         val userSiteMenus = adminClient.getUserMenu(session.userId, userSiteId!!).data
+        
+        // ✅ Lấy thông tin site, department, storage từ database
+        val userSiteDepartmentStorage = userService.findUserSiteDepartmentStorage(session.userId)
+        val siteName = userSiteDepartmentStorage?.sites?.find { it.getId() == userSiteId }?.getName()
+        val departmentName = userSiteDepartmentStorage?.departments?.find { it.getId() == departmentIdFromCookie }?.getName()
+        val storageName = userSiteDepartmentStorage?.storages?.find { it.getId() == storageIdFromCookie }?.getName()
+
+        // ✅ Set cookie cho departmentId và storageId (httpOnly=true vì frontend không đọc từ cookie)
+        setCookie(response, "departmentId", departmentIdFromCookie?.toString(), httpOnly = true)
+        setCookie(response, "storageId", storageIdFromCookie?.toString(), httpOnly = true)
 
         return LoginResponse(
             accessToken,
             "",
             expireDate = expireDate,
-            userDetails.toUserLoginResponse(userSiteMenus),
+            userDetails.toUserLoginResponse(userSiteMenus, siteName, departmentName, storageIdFromCookie, storageName),
             userSiteMenus?.menus
         )
     }
