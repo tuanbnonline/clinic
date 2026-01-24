@@ -20,7 +20,7 @@ class ActivityLogRepositoryCustomImpl (
     private val entityManager: EntityManager
     ) : ActivityLogRepositoryCustom {
 
-    val logger = LoggerFactory.getLogger(this::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
     private fun buildSearchActivityLogQuery(
         searchParam: ActivityLogSearchRequest
@@ -132,6 +132,12 @@ class ActivityLogRepositoryCustomImpl (
             return PageImpl(content, pageable, total)
 
         } catch (ex: Exception) {
+            logger.error(
+                "DB error when searching activity log, param={}, pageable={}",
+                searchParam,
+                pageable,
+                ex
+            )
             throw RuntimeException("Failed to search activity log", ex)
         }
     }
@@ -154,8 +160,12 @@ class ActivityLogRepositoryCustomImpl (
                 .map { ListActivityLogResponseDTO.from(it) }
 
         } catch (ex: Exception) {
-            logger.error("Failed to export activity log: ", ex)
-            throw RuntimeException("Failed to export activity log", ex)
+            logger.error(
+                "DB error when searchAll activity log, param={}",
+                searchParam,
+                ex
+            )
+            throw RuntimeException("Failed to searchAll activity log", ex)
         }
     }
 
@@ -170,6 +180,12 @@ class ActivityLogRepositoryCustomImpl (
         while (true) {
 
             if (page > maxPage) {
+                logger.warn(
+                    "Export activity log exceeded max page limit, param={}, page={}, pageSize={}",
+                    searchParam,
+                    page,
+                    pageSize
+                )
                 throw IllegalStateException(
                     "Export exceeded max page limit: page=$page, pageSize=$pageSize"
                 )

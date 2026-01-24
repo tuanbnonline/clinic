@@ -20,7 +20,7 @@ class AuditLogRepositoryCustomImpl (
     private val entityManager: EntityManager
     ) : AuditLogRepositoryCustom {
 
-    val logger = LoggerFactory.getLogger(this::class.java)
+    private val logger = LoggerFactory.getLogger(javaClass)
 
     private fun buildSearchAuditLogQuery(
         searchParam: AuditLogSearchRequest
@@ -132,6 +132,12 @@ class AuditLogRepositoryCustomImpl (
             return PageImpl(content, pageable, total)
 
         } catch (ex: Exception) {
+            logger.error(
+                "DB error when searching audit log, param={}, pageable={}",
+                searchParam,
+                pageable,
+                ex
+            )
             throw RuntimeException("Failed to search Audit log: ",ex)
         }
     }
@@ -154,8 +160,12 @@ class AuditLogRepositoryCustomImpl (
                 .map { AuditLogListResponseDTO.from(it) }
 
         } catch (ex: Exception) {
-            logger.error("Failed to export Audit log: ", ex)
-            throw RuntimeException("Failed to export Audit log: ",ex)
+            logger.error(
+                "DB error when searchAll audit log, param={}",
+                searchParam,
+                ex
+            )
+            throw RuntimeException("Failed to searchAll Audit log: ",ex)
         }
     }
 
@@ -170,6 +180,12 @@ class AuditLogRepositoryCustomImpl (
         while (true) {
 
             if (page > maxPage) {
+                logger.warn(
+                    "Export audit log exceeded max page limit, param={}, page={}, pageSize={}",
+                    searchParam,
+                    page,
+                    pageSize
+                )
                 throw IllegalStateException(
                     "Export exceeded max page limit: page=$page, pageSize=$pageSize"
                 )
