@@ -139,6 +139,14 @@ class VoucherSerialService(
         }
     }
 
+    fun deleteSerialByVoucherId(voucherId: UUID) {
+        repository.findAllByVoucherIdAndUsed(voucherId, false).map {
+            it.id
+        }.run {
+            voucherSerialRepository.deleteAllById(this)
+        }
+    }
+
 //    fun getAndUpdate(serial: String?, patientId: UUID?, registerId: UUID?): UUID? {
 //        if (serial == null) return null
 //        val voucherSerial = voucherSerialRepository.findBySerialAndUsedFalse(serial) ?: return null

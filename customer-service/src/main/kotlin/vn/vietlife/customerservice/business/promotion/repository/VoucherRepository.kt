@@ -48,15 +48,17 @@ interface VoucherRepository : JpaRepository<Voucher, UUID> {
         """
         select  
                 voucherType.name as typeName,
-                mc.code as code,
-                mc.name as name,
-                mc.id as id
-        from hms.voucher mc
-            left join system.sys_category voucherType on voucherType.id = mc.type and voucherType.is_active = true and voucherType.is_deleted = false
-        where (coalesce(:#{#search.voucherCode},null) is null or lower(mc.code) like concat('%',lower(:#{#search.voucherCode}) ,'%'))
-        and (coalesce(:#{#search.voucherName},null) is null or unaccent(mc.name) ilike concat('%',unaccent(:#{#search.voucherName}) ,'%'))
-        and (coalesce(:#{#search.voucherTypeId},null) is null or mc.type= :#{#search.voucherTypeId})
-        and mc.is_active = true
+                v.code as code,
+                v.name as name,
+                v.id as id
+        from hms.voucher v
+            left join system.sys_category voucherType on voucherType.id = v.type and voucherType.is_active = true and voucherType.is_deleted = false
+        where (coalesce(:#{#search.voucherCode},null) is null or lower(v.code) like concat('%',lower(:#{#search.voucherCode}) ,'%'))
+        and (coalesce(:#{#search.voucherName},null) is null or unaccent(v.name) ilike concat('%',unaccent(:#{#search.voucherName}) ,'%'))
+        and (coalesce(:#{#search.voucherTypeId},null) is null or v.type= :#{#search.voucherTypeId})
+        and v.is_active = true
+        and v.is_deleted = false
+        
     """, nativeQuery = true
     )
     fun searchDetail(search: SearchVoucherRequest, pageable: Pageable): Page<VoucherProjection>
