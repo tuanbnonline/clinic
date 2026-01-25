@@ -9,7 +9,9 @@ import vn.vietlife.logservice.action_log.activitylog.dto.response.ActivityLogRes
 import vn.vietlife.logservice.action_log.activitylog.dto.response.ListActivityLogResponseDTO
 import vn.vietlife.logservice.action_log.activitylog.repository.ActivityLogRepository
 import vn.vietlife.logservice.action_log.activitylog.exception.ActivityLogNotFoundException
+import vn.vietlife.logservice.action_log.activitylog.enums.ActionType
 import vn.vietlife.utils.EasyExcelUtil
+import vn.vietlife.utils.EasyExcelUtil.setLocalDate
 import vn.vietlife.utils.EasyExcelUtil.setLocalDateTime
 import java.io.FileNotFoundException
 import java.time.LocalDate
@@ -25,29 +27,41 @@ class ActivityLogService(
         pageable: Pageable
     ): Page<ListActivityLogResponseDTO> {
 
-        val from = searchModel.startTimeFrom
-        val to = searchModel.startTimeTo
         val today = LocalDate.now()
 
-        val finalSearchModel = when {
-            from == null && to == null ->
-                searchModel.copy(
-                    startTimeFrom = today.minusDays(3),
-                    startTimeTo = today
-                )
+        val from = searchModel.startTimeFrom
+        val to = searchModel.startTimeTo
 
-            from != null && to == null ->
-                searchModel.copy(
-                    startTimeTo = from.plusDays(3)
-                )
+        val finalFrom: LocalDate
+        val finalTo: LocalDate
 
-            from == null && to != null ->
-                searchModel.copy(
-                    startTimeFrom = to.minusDays(3)
-                )
+        when {
+            from != null && to != null -> {
+                val maxTo = from.plusDays(3)
+                finalFrom = from
+                finalTo = if (to.isAfter(maxTo)) maxTo else to
+            }
 
-            else -> searchModel
+            from != null -> {
+                finalFrom = from
+                finalTo = from.plusDays(3)
+            }
+
+            to != null -> {
+                finalTo = to
+                finalFrom = to.minusDays(3)
+            }
+
+            else -> {
+                finalTo = today
+                finalFrom = today.minusDays(3)
+            }
         }
+
+        val finalSearchModel = searchModel.copy(
+            startTimeFrom = finalFrom,
+            startTimeTo = finalTo
+        )
 
         return activityLogRepository.searchActivityLog(finalSearchModel, pageable)
     }
@@ -69,24 +83,45 @@ class ActivityLogService(
             sheetName = "Sheet1"
         ) { sheet ->
 
-            val dataStream = activityLogRepository
+            sheet.getRow(1)?.apply {
+                getCell(2)?.setCellValue(searchParam.userName ?: "")
+                setLocalDate(5, searchParam.startTimeFrom, 2)
+            }
+
+            sheet.getRow(2)?.apply {
+                getCell(2)?.setCellValue(
+                    ActionType.getLabel(searchParam.actionName ?: "")
+                )
+                setLocalDate(5, searchParam.startTimeTo, 2)
+            }
+
+            val iterator = activityLogRepository
                 .streamAllActivityLog(searchParam)
                 .iterator()
 
+            var index = 1
+
             EasyExcelUtil.renderFixedColumnsStream(
                 sheet = sheet,
-                dataIterator = dataStream,
-                startRowIndex = 1
+                dataIterator = iterator,
+                startRowIndex = 5
             ) { row, dto ->
-                row.createCell(0).setCellValue(row.rowNum.toString())
+
+                row.createCell(0).setCellValue(index++.toDouble())
                 row.createCell(1).setCellValue(dto.userName ?: "")
                 row.createCell(2).setCellValue(dto.actionName ?: "")
                 row.setLocalDateTime(3, dto.startTime, 2)
-                row.createCell(4).setCellValue(dto.serviceName ?: "")
-                row.createCell(5).setCellValue(dto.siteName ?: "")
+                row.setLocalDateTime(4, dto.endTime, 2)
+                row.createCell(5).setCellValue(dto.serviceName ?: "")
+                row.createCell(6).setCellValue(dto.siteName ?: "")
+                row.createCell(7).setCellValue(dto.errorMessage ?: "")
+                row.createCell(8).setCellValue(dto.ipAddress ?: "")
+
+                val statusCell = row.createCell(9)
+                dto.status?.let { statusCell.setCellValue(it.toDouble()) }
+                    ?: statusCell.setCellValue("")
             }
         }
     }
-
 
 }

@@ -3,6 +3,7 @@ package vn.vietlife.logservice.action_log.activitylog.repository
 import jakarta.persistence.EntityManager
 import jakarta.persistence.PersistenceContext
 import jakarta.persistence.Tuple
+import org.slf4j.LoggerFactory
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.PageRequest
@@ -19,6 +20,7 @@ class ActivityLogRepositoryCustomImpl (
     private val entityManager: EntityManager
     ) : ActivityLogRepositoryCustom {
 
+    private val logger = LoggerFactory.getLogger(javaClass)
 
     private fun buildSearchActivityLogQuery(
         searchParam: ActivityLogSearchRequest
@@ -47,8 +49,12 @@ class ActivityLogRepositoryCustomImpl (
                 user_employee.full_name userName,
                 action_log.action actionName,
                 action_log.start_time startTime,
+                action_log.end_time endTime,
                 action_log.service_name serviceName,
-                sys_site.full_name siteName
+                sys_site.full_name siteName,
+                action_log.error_message errorMessage,
+                action_log.ip_address ipAddress,
+                action_log.status status
             from log.action_log
         """
         )
@@ -64,7 +70,7 @@ class ActivityLogRepositoryCustomImpl (
         appendWhere(" WHERE 1 = 1 ")
 
         if (!searchParam.userName.isNullOrBlank() && searchParam.userName != "null") {
-            appendWhere(" AND unaccent(user_employee.full_name) ILIKE :userName")
+            appendWhere(" AND unaccent(user_employee.full_name) ILIKE unaccent(:userName)")
             params["userName"] = "%${searchParam.userName}%"
         }
 
@@ -126,6 +132,12 @@ class ActivityLogRepositoryCustomImpl (
             return PageImpl(content, pageable, total)
 
         } catch (ex: Exception) {
+            logger.error(
+                "DB error when searching activity log, param={}, pageable={}",
+                searchParam,
+                pageable,
+                ex
+            )
             throw RuntimeException("Failed to search activity log", ex)
         }
     }
@@ -148,7 +160,12 @@ class ActivityLogRepositoryCustomImpl (
                 .map { ListActivityLogResponseDTO.from(it) }
 
         } catch (ex: Exception) {
-            throw RuntimeException("Failed to export activity log", ex)
+            logger.error(
+                "DB error when searchAll activity log, param={}",
+                searchParam,
+                ex
+            )
+            throw RuntimeException("Failed to searchAll activity log", ex)
         }
     }
 
@@ -163,6 +180,12 @@ class ActivityLogRepositoryCustomImpl (
         while (true) {
 
             if (page > maxPage) {
+                logger.warn(
+                    "Export activity log exceeded max page limit, param={}, page={}, pageSize={}",
+                    searchParam,
+                    page,
+                    pageSize
+                )
                 throw IllegalStateException(
                     "Export exceeded max page limit: page=$page, pageSize=$pageSize"
                 )
