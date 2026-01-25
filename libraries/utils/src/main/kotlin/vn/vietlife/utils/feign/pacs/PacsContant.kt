@@ -1,0 +1,23 @@
+package vn.vietlife.utils.feign.pacs
+
+const val PACS_BUNDLE = "Bundle"
+const val PACS_TYPE_COLLECTION = "collection"
+const val PACS_PATIENT = "Patient"
+const val PACS_PATIENT_ID = "PatientID"
+const val PACS_CCCD = "CMT/CCCD"
+const val PACS_MSCS = "MSCS"  // Mã số chứng sinh với trẻ chưa có CCCD
+const val PACS_BHYT = "BHYT"
+const val PACS_OFFICIAL = "official"
+const val PACS_PHONE = "phone"
+const val PACS_ADDRESS_HOME = "home"
+const val PACS_ENCOUNTER = "Encounter"
+const val PACS_STATUS_IN_PROGRESS = "in-progress"
+const val PACS_SERVICE_REQUEST = "ServiceRequest"
+const val PACS_STATUS_ACTIVE = "active"
+const val PACS_INTENT_ORDER = "order"
+const val PACS_PRIORITY_ROUTINE = "routine"
+const val PACS_IMAGING_STUDY = "ImagingStudy"
+const val PACS_HIS = "HIS"
+const val PACS_PRACTITIONER = "Practitioner"
+const val PACS_LOCAL = "local"
+const val PACS_NUMBER = "Số phiếu"

@@ -68,6 +68,7 @@ data class RegisterServiceFeignResponse(
     @Column(columnDefinition = "hms.register_service_source")
     var source: RegisterServiceSource? = null,
     var deptType: UUID? = null,
+    var pacsCode: String? = null,
 )
 
 enum class OrderType {

@@ -182,4 +182,14 @@ interface AdminClient {
 
     @GetMapping("/api/v1/invoice-series/{symbol}/details-by-symbol")
     fun getInvoiceDetailBySymbol(@PathVariable symbol: String): FeignResponse<InvoiceSeriesDetailFeignResponse>
+
+    @GetMapping("/api/v1/site/get-site-pacs-code")
+    fun getSitePacsCodeBySiteId(
+        @RequestParam siteId: UUID,
+    ): FeignResponse<String>
+
+    @GetMapping("/api/v1/services/check-to-pacs")
+    fun checkServiceToPacs(
+        @RequestParam serviceId: UUID,
+    ): FeignResponse<Boolean>
 }

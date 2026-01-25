@@ -64,4 +64,7 @@ class ServiceController(
     @GetMapping("getListService")
     fun getListService() =
         BaseResponse(serviceService.getListServiceToPacs())
+
+    @GetMapping("/check-to-pacs")
+    fun checkServiceToPacs(@RequestParam serviceId: UUID) = BaseResponse(serviceService.checkToPacs(serviceId))
 }

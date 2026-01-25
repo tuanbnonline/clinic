@@ -21,4 +21,5 @@ class Site(
     var provinceId: UUID? = null,
     var districtId: UUID? = null,
     var wardId: UUID? = null,
+    var sitePacsCode: String? = null,
 ) : ACategory(), ICategoryCanDelete
