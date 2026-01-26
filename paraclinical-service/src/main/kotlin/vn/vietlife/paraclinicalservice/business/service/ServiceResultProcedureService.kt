@@ -244,7 +244,7 @@ class ServiceResultProcedureService(
     fun releaseResult(id: UUID): RegisterServiceProjection {
         return getRegisterServiceById(id).apply {
 
-            serviceResultHeaderService.getById(id).apply {
+            serviceResultHeaderService.getById(this.serviceResultHeader).apply {
                 signedAt = LocalDateTime.now()
                 signedBy = requestUtils.getEmployeeId()
                 status = ClsServiceResultHeaderStatus.COMPLETE
@@ -324,6 +324,8 @@ class ServiceResultProcedureService(
                 request.toServiceResultHeader().apply {
                     serviceGroupId = registerService?.serviceGroupId
                     status = headerStatus
+                    registerOrderNumber = registerService?.registerOrderNumber
+                    registerOrderId = registerService?.registerOrderId
                 }, ServiceType.PTTT
             )
 

@@ -217,5 +217,21 @@ class StockIssueService(
         return stockDocumentRepository.getDetailPatientByPharmaIdAndStockWastageIds(request)
     }
 
+    fun transfer(id: UUID): Boolean {
+        return true
+    }
+
+    fun approve(id: UUID): Boolean {
+        return true
+    }
+
+    fun updateTemp(id: UUID): Boolean {
+        return true
+    }
+
+    fun createTemp(id: UUID): Boolean {
+        return true
+    }
+
 
 }

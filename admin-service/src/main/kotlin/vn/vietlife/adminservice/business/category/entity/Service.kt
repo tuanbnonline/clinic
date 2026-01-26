@@ -43,4 +43,5 @@ class Service(
     var scope: Scope? = null,
     var separatePrint: Boolean? = true,
     var isPacs: Boolean? = false,
+    var maxQuantity: Int? = 1
 ) : ACategory(), ICategoryCanDelete
