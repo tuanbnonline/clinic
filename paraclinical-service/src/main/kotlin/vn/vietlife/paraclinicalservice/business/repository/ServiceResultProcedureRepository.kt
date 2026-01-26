@@ -46,10 +46,10 @@ interface ServiceResultProcedureRepository : JpaRepository<ServiceResultProcedur
 
     @Query(
         """
-        select rs.id as id, rs.status as status
+        select rs.id as id, rs.status as status,srh.id as serviceResultHeader
         from hms.service_result_procedure srp
-                 join hms.service_result_header srh on srp.result_header_id = srh.id
-                 join hms.register_service rs on srh.register_service_id = rs.id
+                 join hms.service_result_header srh on srp.result_header_id = srh.id and srh.is_deleted = false and srh.is_active = true
+                 join hms.register_service rs on srh.register_service_id = rs.id and rs.is_deleted = false and rs.is_active = true 
         where srp.id = :id
     """, nativeQuery = true
     )

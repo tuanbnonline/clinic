@@ -8,6 +8,7 @@ import vn.vietlife.core.constant.FixedCategoryCode
 import vn.vietlife.core.constant.ServiceType
 import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
+import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.paraclinicalservice.business.dto.projection.RegisterServiceProjection
 import vn.vietlife.paraclinicalservice.business.dto.request.SurgeryProcedureResultRequest
 import vn.vietlife.paraclinicalservice.business.dto.response.SurgeryProcedureResultResponse
@@ -25,6 +26,7 @@ import vn.vietlife.utils.feign.common.OutpatientClient
 import vn.vietlife.utils.feign.dto.request.CategorySearchModel
 import vn.vietlife.utils.feign.dto.response.CategoryFeignResponseDTO
 import vn.vietlife.utils.feign.dto.response.feign.RegisterServiceFeignResponse
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
 
@@ -85,7 +87,7 @@ class ServiceResultProcedureService(
     }
 
     fun createSurgeryProcedureResult(request: SurgeryProcedureResultRequest): ServiceResultHeader {
-        val rs = createCommon(request)
+        val rs = createCommon(request, ClsServiceResultHeaderStatus.PENDING_CONFIRMATION)
         request.general?.let {
             outpatientClient.changeStatusRegisterService(
                 it.registerServiceId,
@@ -96,10 +98,11 @@ class ServiceResultProcedureService(
     }
 
     fun confirmAndSaveSurgeryProcedureResult(request: SurgeryProcedureResultRequest) {
-        val resultHeader = createCommon(request)
+        val resultHeader = createCommon(request, ClsServiceResultHeaderStatus.PENDING_RESULT)
+        val general = request.general
         resultHeader.apply {
-            signedAt = LocalDateTime.now()
-            signedBy = requestUtils.getEmployeeId()
+            reportedBy = general?.reportedById
+            reportedAt = LocalDateTime.now()
         }
         serviceResultHeaderService.save(resultHeader)
         request.general?.let {
@@ -114,8 +117,9 @@ class ServiceResultProcedureService(
     fun confirmSurgeryProcedureResult(id: UUID, request: SurgeryProcedureResultRequest) {
         getById(id).run {
             serviceResultHeaderService.getById(this.resultHeaderId!!).apply {
-                signedAt = LocalDateTime.now()
-                signedBy = requestUtils.getEmployeeId()
+                reportedBy = request.general?.reportedById
+                reportedAt = LocalDateTime.now()
+                status = ClsServiceResultHeaderStatus.PENDING_RESULT
                 serviceResultHeaderService.save(this)
 
             }
@@ -147,10 +151,6 @@ class ServiceResultProcedureService(
         serviceResultHeaderService.getByRegisterServiceId(request.general!!.registerServiceId).apply {
             registerServiceId = request.general?.registerServiceId
             deptService = request.general?.deptServiceId
-            reportedBy = request.general?.reportedById
-            reportedAt = request.general?.reportedTime
-            signedBy = request.general?.signedById
-            signedAt = request.general?.signedTime
             practiceMethod = request.general?.practiceMethodId
             serviceResultHeaderService.save(this)
         }
@@ -210,6 +210,7 @@ class ServiceResultProcedureService(
             serviceResultHeaderService.getById(this.resultHeaderId!!).apply {
                 signedAt = null
                 signedBy = null
+                status = ClsServiceResultHeaderStatus.PENDING_CONFIRMATION
                 serviceResultHeaderService.save(this)
             }
         }
@@ -219,7 +220,7 @@ class ServiceResultProcedureService(
     }
 
     fun createTempSurgeryProcedureResult(request: SurgeryProcedureResultRequest): ServiceResultHeader {
-        val rs = createCommon(request)
+        val rs = createCommon(request, ClsServiceResultHeaderStatus.DRAFT)
         request.general?.let {
             outpatientClient.changeStatusRegisterService(
                 it.registerServiceId,
@@ -242,6 +243,13 @@ class ServiceResultProcedureService(
 
     fun releaseResult(id: UUID): RegisterServiceProjection {
         return getRegisterServiceById(id).apply {
+
+            serviceResultHeaderService.getById(id).apply {
+                signedAt = LocalDateTime.now()
+                signedBy = requestUtils.getEmployeeId()
+                status = ClsServiceResultHeaderStatus.COMPLETE
+            }
+
             outpatientClient.changeStatusRegisterService(
                 this.id,
                 status = RegisterServiceStatus.RELEASE_RESULTS
@@ -256,6 +264,12 @@ class ServiceResultProcedureService(
                 this.startTime = null
             serviceResultProcedureRepository.save(this)
         }
+        proc?.resultHeaderId?.let {
+            val header = serviceResultHeaderService.getById(it)
+            header.status = ClsServiceResultHeaderStatus.PENDING_EXECUTION
+            serviceResultHeaderService.save(header)
+        }
+
         return outpatientClient.changeStatusRegisterService(
             registerServiceId,
             status = RegisterServiceStatus.PENDING_EXECUTION,
@@ -270,8 +284,16 @@ class ServiceResultProcedureService(
         val proc = getByRegisterServiceId(registerServiceId)?.run {
             if (this.startTime != null)
                 this.startTime = LocalDateTime.now()
+            procedureDatetime = LocalDate.now()
+
             serviceResultProcedureRepository.save(this)
         }
+        proc?.resultHeaderId?.let {
+            val header = serviceResultHeaderService.getById(it)
+            header.status = ClsServiceResultHeaderStatus.PROCESSING
+            serviceResultHeaderService.save(header)
+        }
+
         return outpatientClient.changeStatusRegisterService(
             registerServiceId,
             status = RegisterServiceStatus.EXECUTING,
@@ -281,7 +303,10 @@ class ServiceResultProcedureService(
             ?.data
     }
 
-    private fun createCommon(request: SurgeryProcedureResultRequest): ServiceResultHeader {
+    private fun createCommon(
+        request: SurgeryProcedureResultRequest,
+        headerStatus: ClsServiceResultHeaderStatus
+    ): ServiceResultHeader {
 
         return if (request.general != null) {
             val general = request.general!!
@@ -297,12 +322,10 @@ class ServiceResultProcedureService(
             //Save result header
             val resultHeader = serviceResultHeaderService.createServiceResultHeader(
                 request.toServiceResultHeader().apply {
-                    reportedAt = LocalDateTime.now()
                     serviceGroupId = registerService?.serviceGroupId
-
+                    status = headerStatus
                 }, ServiceType.PTTT
             )
-
 
             //save result procedure
             val serviceResultProcedure = ServiceResultProcedure(
@@ -314,6 +337,8 @@ class ServiceResultProcedureService(
                 practiceMethod = general.practiceMethodId,
                 summary = general.summary,
                 resultConclusion = general.resultConclusion,
+                patientId = registerService?.patientId,
+                procedureDatetime = LocalDate.now(),
             )
             serviceResultProcedureRepository.save(serviceResultProcedure)
 
