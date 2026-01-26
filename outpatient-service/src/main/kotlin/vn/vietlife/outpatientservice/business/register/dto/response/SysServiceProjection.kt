@@ -24,4 +24,6 @@ interface SysServiceProjection {
     fun getScope(): Scope?
     fun getSeparatePrint(): Boolean?
     fun getIsPacs(): Boolean?
+    fun getName(): String?
+    fun getGroupMachineService(): String?
 }

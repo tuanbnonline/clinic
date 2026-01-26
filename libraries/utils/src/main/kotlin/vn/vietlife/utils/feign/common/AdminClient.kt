@@ -128,7 +128,7 @@ interface AdminClient {
     fun createOrUpdateServiceParameter(@RequestBody request: Map<String, Any?>): FeignResponse<ServiceParameterFeignResponse>
 
     @DeleteMapping("/api/v1/service-parameters")
-    fun softDeleteAllByIds(@RequestParam ids: List<UUID>): FeignResponse<Unit>
+    fun softDeleteAllServiceParameterByIds(@RequestParam ids: List<UUID>): FeignResponse<Unit>
 
     @GetMapping("/api/v1/machines/{id}")
     fun getMachineById(@PathVariable id: UUID): FeignResponse<MachineFeignResponse>
@@ -182,4 +182,14 @@ interface AdminClient {
 
     @GetMapping("/api/v1/invoice-series/{symbol}/details-by-symbol")
     fun getInvoiceDetailBySymbol(@PathVariable symbol: String): FeignResponse<InvoiceSeriesDetailFeignResponse>
+
+    @GetMapping("/api/v1/site/get-site-pacs-code")
+    fun getSitePacsCodeBySiteId(
+        @RequestParam siteId: UUID,
+    ): FeignResponse<String>
+
+    @GetMapping("/api/v1/services/check-to-pacs")
+    fun checkServiceToPacs(
+        @RequestParam serviceId: UUID,
+    ): FeignResponse<Boolean>
 }

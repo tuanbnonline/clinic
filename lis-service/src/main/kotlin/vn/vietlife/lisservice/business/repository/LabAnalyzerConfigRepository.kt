@@ -1,4 +1,4 @@
-package vn.vietlife.lisservice.business.system.lab_analyzer_config
+package vn.vietlife.lisservice.business.repository
 
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable

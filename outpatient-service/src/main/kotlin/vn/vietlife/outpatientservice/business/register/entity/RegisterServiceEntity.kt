@@ -81,6 +81,7 @@ class RegisterServiceEntity(
     @Column(columnDefinition = "hms.register_service_source")
     var source: RegisterServiceSource? = null,
     var deptType: UUID? = null,
+    var pacsCode: String? = null,
 ) : BaseEntity(), HasSiteIdEntity {
     constructor(
         register: RegisterEntity,
@@ -122,6 +123,7 @@ class RegisterServiceEntity(
         status = RegisterServiceStatus.CREATED,
         isActive = true,
         isDeleted = false,
+        pacsCode = null,
     )
 
     fun patchValue(value: Map<String, Any?>) {
@@ -170,6 +172,7 @@ class RegisterServiceEntity(
                 "confirmAt" -> this.confirmAt = v as? LocalDateTime
                 "userConfirm" -> this.userConfirm = v as UUID?
                 "source" -> this.source = v as? RegisterServiceSource
+                "pacsCode" -> this.pacsCode = v as? String
             }
         }
     }

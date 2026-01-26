@@ -16,8 +16,12 @@ data class ListActivityLogResponseDTO(
     val userName: String? = null,
     val actionName: String? = null,
     val startTime: LocalDateTime? = null,
+    val endTime: LocalDateTime? = null,
     val serviceName: String? = null,
     val siteName: String? = null,
+    val errorMessage: String? = null,
+    val ipAddress: String? = null,
+    val status: Int? = null,
 ) {
     companion object {
 
@@ -44,8 +48,12 @@ data class ListActivityLogResponseDTO(
                 userName = t["userName"] as String?,
                 actionName = ActionType.getLabel(t["actionName"] as String?),
                 startTime = t["startTime"].toLocalDateTime(),
+                endTime = t["endTime"].toLocalDateTime(),
                 serviceName = t["serviceName"] as String?,
                 siteName = t["siteName"] as String?,
+                errorMessage = t["errorMessage"] as String?,
+                ipAddress = t["ipAddress"] as String?,
+                status = t["status"] as Int?,
             )
     }
 }
