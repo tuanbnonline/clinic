@@ -74,7 +74,7 @@ class StockTransferSiteService(
             type = StockDocumentType.X
             purposeId = getPurposeIdByCode(stockDocPurposeCode)
         }
-        super.create(stockDocument)
+        super.save(stockDocument)
         saveAllStockTransferSiteItems(stockDocument.id!!, request)
         return stockDocument
     }
@@ -92,7 +92,7 @@ class StockTransferSiteService(
             stockDocumentRef = request.stockDocumentRef
             status = request.status
         }
-        super.create(stockDocument)
+        super.save(stockDocument)
         saveAllStockTransferSiteItems(id, request)
         return stockDocument
     }

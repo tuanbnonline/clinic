@@ -106,7 +106,7 @@ class StockSupplierService(
             date = request.date ?: LocalDate.now()
             type = StockDocumentType.N
         }
-        super.create(stockDocument)
+        super.save(stockDocument)
         val purposeTransferSiteId = getPurposeIdByCode(stockDocPurposeNDCCSCode)
         //TODO: kiểm tra lại khi có DB trung tâm
         if (request.status != StockDocumentStatus.DRAFT && request.purposeId == purposeTransferSiteId && request.stockDocumentRef != null) {
@@ -152,7 +152,7 @@ class StockSupplierService(
             status = request.status
 
         }
-        super.create(stockDocument)
+        super.save(stockDocument)
         val purposeTransferSiteId = getPurposeIdByCode(stockDocPurposeNDCCSCode)
         //TODO: kiểm tra lại khi có DB trung tâm
         if (request.status != StockDocumentStatus.DRAFT && request.purposeId == purposeTransferSiteId && request.stockDocumentRef != null) {

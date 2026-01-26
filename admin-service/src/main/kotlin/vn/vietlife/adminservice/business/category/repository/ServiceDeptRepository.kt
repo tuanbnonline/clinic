@@ -92,6 +92,7 @@ interface ServiceDeptRepository : ICategoryRepository<ServiceDept> {
        where pd.siteId = :siteId 
        and s.id = :serviceId
        and deptType.code = 'KV'
+       group by pd.id
     """
     )
     fun findDepartmentTypeByService(siteId: UUID, serviceId: UUID): List<BaseCategory>

@@ -76,7 +76,8 @@ data class PatientEntity(
     var isDeleted: Boolean? = false,
     override var siteId: UUID? = null,
     var version: Int? = null,
-) : BaseEntity(), HasSiteIdEntity {
+
+    ) : BaseEntity(), HasSiteIdEntity {
     constructor(dto: RegisterRequest) : this(
         id = dto.administrativeInfo.id,
         fullName = dto.administrativeInfo.fullName,

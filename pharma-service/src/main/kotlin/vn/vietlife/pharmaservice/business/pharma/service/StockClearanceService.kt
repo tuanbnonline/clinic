@@ -78,7 +78,7 @@ class StockClearanceService(
             type = StockDocumentType.X
             purposeId = getPurposeIdByCode(stockDocPurposeCode)
         }
-        super.create(stockDocument)
+        super.save(stockDocument)
         //SAVE councils
         stockCouncilService.saveAllCouncilsWithPsdId(
             stockDocument.id!!,
@@ -116,7 +116,7 @@ class StockClearanceService(
             note = request.note
         }
         //Save councils
-        super.create(stockDocument)
+        super.save(stockDocument)
         when (deleteFile) {
             true -> fileClient.deleteByObjectIdAndObjectType(id, ObjectType.STOCK_CLEARANCE)
             false -> if (file != null) fileClient.editSingleFile(

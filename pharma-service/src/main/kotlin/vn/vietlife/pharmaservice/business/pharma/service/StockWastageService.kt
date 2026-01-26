@@ -65,7 +65,7 @@ class StockWastageService(
             type = StockDocumentType.X
             purposeId = getPurposeIdByCode(stockDocPurposeCode)
         }
-        super.create(stockDocument)
+        super.save(stockDocument)
         saveAllStockWastageItems(stockDocument, request)
             .run { stockDocument.items = this }
         return stockDocument
@@ -73,7 +73,7 @@ class StockWastageService(
 
     fun updateStockWastage(id: UUID, request: StockWastageRequest): StockDocument {
         val stockDocument = request.toStockDocument()
-        super.create(stockDocument)
+        super.save(stockDocument)
         saveAllStockWastageItems(stockDocument, request)
             .run { stockDocument.items = this }
         return stockDocument

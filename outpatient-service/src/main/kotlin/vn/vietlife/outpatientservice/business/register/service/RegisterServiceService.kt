@@ -1288,7 +1288,7 @@ class RegisterServiceService(
             regNum = registerEntity.code,
             patientId = registerEntity.patientId,
             registerId = registerEntity.id,
-            examId = exam?.id,
+//            examId = exam?.id,
             registerOrderNumber = registerOrder.registerOrderNumber,
             registerOrderId = registerOrder.id,
             orderType = RegisterOrderType.BY_REGISTER,

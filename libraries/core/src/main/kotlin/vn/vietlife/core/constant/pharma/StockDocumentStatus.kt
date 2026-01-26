@@ -20,6 +20,9 @@ enum class StockDocumentStatus {
     //Đã nhập kho
     RECEIVED,
 
+    //Nhận 1 phần
+    RECEIVED_PARTIAL,
+
     //Đã hoàn tất
     COMPLETED,
 
@@ -29,6 +32,12 @@ enum class StockDocumentStatus {
     //Chờ xác nhận
     WAITING_CONFIRM,
 
+    //Chờ duyệt
+    WAITING_APPROVE,
+
     //Từ chối nhận
     RECEIVE_REJECTED,
+
+    //Từ chối
+    REJECTED,
 }

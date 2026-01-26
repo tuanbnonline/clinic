@@ -37,6 +37,7 @@ class SurgeryReport(
     var surgeryBrief: String? = null,
     @Column(columnDefinition = "TEXT")
     var resultSummary: String? = null,
+    @Column(columnDefinition = "TEXT")
     var recommendation: String? = null,
     @Type(SurgeryReportStatusEnumType::class)
     @Column(columnDefinition = "hms.surgery_report_status")

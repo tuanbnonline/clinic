@@ -70,7 +70,7 @@ class StockIssueService(
             date = request.date ?: LocalDate.now()
             type = StockDocumentType.PL
         }
-        super.create(stockDocument)
+        super.save(stockDocument)
         saveAllStockIssueItems(stockDocument.id!!, request)
         return stockDocument
     }
@@ -87,7 +87,7 @@ class StockIssueService(
             empCreateId = request.empCreateId
             empCreateName = request.empCreateName
         }
-        super.create(stockDocument)
+        super.save(stockDocument)
         saveAllStockIssueItems(id, request)
         return stockDocument
     }
@@ -215,6 +215,22 @@ class StockIssueService(
 
     fun getDetailPatientByPharmaIdAndStockWastageIds(request: GetDetailPatientStockWastageRequest): List<DetailPatientStockWastageProjection> {
         return stockDocumentRepository.getDetailPatientByPharmaIdAndStockWastageIds(request)
+    }
+
+    fun transfer(id: UUID): Boolean {
+        return true
+    }
+
+    fun approve(id: UUID): Boolean {
+        return true
+    }
+
+    fun updateTemp(id: UUID): Boolean {
+        return true
+    }
+
+    fun createTemp(id: UUID): Boolean {
+        return true
     }
 
 
