@@ -502,7 +502,7 @@ class RegisterServiceService(
     }
 
     fun getPrescribedServices(registerId: UUID, examId: UUID?): PrescribedServiceResponse {
-        val registerTotalPrice = registerServiceRepository.calculateRegisterPrice(registerId, FeeStatus.PAID)
+        val registerTotalPrice = registerServiceRepository.calculateRegisterPrice(registerId, RegisterServiceStatus.EXECUTED)
         val defaultPriceType = registerRepository.findDefaultRegisterType(registerId)
         val prescribedServices: List<PrescribedServicesProjection>
         if (examId != null) {
