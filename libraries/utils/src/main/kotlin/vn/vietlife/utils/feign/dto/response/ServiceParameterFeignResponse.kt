@@ -1,5 +1,6 @@
 package vn.vietlife.utils.feign.dto.response
 
+import vn.vietlife.core.constant.lis.LisTypeData
 import java.util.*
 
 data class ServiceParameterFeignResponse(
@@ -8,6 +9,6 @@ data class ServiceParameterFeignResponse(
     var serviceId: UUID? = null,
     var parameterCode: String? = null,
     var parameterName: String? = null,
-    var unit: String? = null,
+    var typeData: LisTypeData? = null,
     var orderNum: Int? = null,
 )

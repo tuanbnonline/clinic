@@ -38,6 +38,7 @@ jwt:
   secret: "R2nhuqNpIG3DoyByYSBsw6BtIGfDrD8gVMOyIG3DsiDEkeG6v24gduG6rXkgYWs/"
   expirationMilliseconds: 900000
   refreshExpirationMilliseconds: 86400000
+  refreshGraceWindowSeconds: 5  # ✅ Grace window cho refresh token (giây) - cho phép nhiều requests cùng lúc trong khoảng thời gian này
   minPasswordLength: 8
   maxPasswordLength: 64
   allowPasswordSpecialCharacters: "@#$%^&+=!?.*_-"

@@ -20,6 +20,7 @@ class JwtService(
 
     fun generateAccessToken(expirationDate: Date, userDetails: AuthenticatedUserDetails): String {
         return Jwts.builder()
+            .id(UUID.randomUUID().toString())
             .subject(userDetails.userId.toString())
             .claim("username", userDetails.username)
             .claim("roles", userDetails.authorities.map { it.authority })
@@ -33,6 +34,7 @@ class JwtService(
 
     fun generateRefreshToken(userDetails: AuthenticatedUserDetails): String {
         return Jwts.builder()
+            .id(UUID.randomUUID().toString())
             .subject(userDetails.userId.toString())
             .claim("siteId", userDetails.siteId)
             .issuedAt(Date())
@@ -54,6 +56,16 @@ class JwtService(
     fun extractUsername(token: String): String {
         val claims = parseToken(token)
         return claims["username"] as? String ?: ""
+    }
+
+    fun extractUserId(token: String): UUID {
+        val claims = parseToken(token)
+        return UUID.fromString(claims.subject)
+    }
+
+    fun extractExpirationAt(token: String): Date {
+        val claims = parseToken(token)
+        return claims.expiration
     }
 
     fun getExpirationDate(): Date {

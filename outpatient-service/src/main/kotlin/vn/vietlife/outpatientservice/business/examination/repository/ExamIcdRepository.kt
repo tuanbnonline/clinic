@@ -11,4 +11,7 @@ interface ExamIcdRepository : JpaRepository<ExamIcdEntity, UUID> {
 
     @Transactional
     fun deleteByExamId(examId: UUID)
+
+    @Transactional
+    fun deleteByExamIdAndType(examId: UUID, type: ExamIcdType)
 }

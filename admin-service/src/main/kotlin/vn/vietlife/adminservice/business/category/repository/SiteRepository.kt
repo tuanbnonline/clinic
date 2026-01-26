@@ -29,4 +29,15 @@ interface SiteRepository : ICategoryHasCodeRepository<Site> {
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<SiteDTO>
 
     fun findByIdAndIsDeletedFalseAndIsActiveTrue(siteId: UUID): Site?
+
+    @Query(
+        """
+        select s.sitePacsCode 
+        from Site s
+        where (coalesce(:#{#siteId},null) is null or s.id = :#{#siteId})
+        and s.isDeleted = false
+    """
+    )
+    fun getSitePacsCodeBySiteId(siteId: UUID): String?
+
 }

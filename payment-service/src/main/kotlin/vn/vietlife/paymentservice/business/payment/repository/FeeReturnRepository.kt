@@ -90,6 +90,8 @@ WHERE fr.is_active = TRUE
   AND (coalesce(:#{#searchModel.returnToDate}, null) IS NULL OR fr.fee_return_time <= TO_TIMESTAMP(:#{#searchModel.returnToDate}, 'YYYY-MM-DD HH24:MI:SS'))
   AND (coalesce(:#{#searchModel.customerCode}, null) is null or
        lower(hp.code) like concat('%', lower(:#{#searchModel.customerCode}), '%'))
+  AND (coalesce(:#{#searchModel.employeeName}, null) is null or
+       lower(se.full_name) like concat('%', lower(:#{#searchModel.employeeName}), '%'))
   AND (coalesce(:#{#searchModel.customerName}, null) is null or
        lower(hp.full_name) like concat('%', lower(:#{#searchModel.customerName}), '%'))
   AND (coalesce(:#{#searchModel.typeReturn}, null) IS NULL OR fr.type_return = :#{#searchModel.typeReturn})

@@ -5,6 +5,7 @@ import jakarta.servlet.http.HttpServletResponse
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.authservice.payload.request.ChangePasswordRequest
 import vn.vietlife.authservice.payload.request.LoginRequest
+import vn.vietlife.authservice.payload.request.SetDepartmentStorageRequest
 import vn.vietlife.authservice.service.AuthenticateService
 import vn.vietlife.authservice.service.UserService
 import vn.vietlife.utils.payload.BaseResponse
@@ -29,13 +30,11 @@ class AuthController(
 
     @PostMapping("/logout")
     fun logout(
-        @RequestHeader("Authorization") authorizationHeader: String,
         @CookieValue(name = "refreshToken", required = false) refreshToken: String?,
         response: HttpServletResponse
     ) =
         BaseResponse(
             authenticateService.logout(
-                authorizationHeader,
                 refreshToken ?: throw IllegalArgumentException("Refresh token not found"),
                 response
             )
@@ -61,4 +60,16 @@ class AuthController(
     @PostMapping("/change-password-other")
     fun changePasswordByOther(@RequestBody changePasswordRequest: ChangePasswordRequest) =
         BaseResponse(userService.changePasswordByOther(changePasswordRequest))
+
+    @PostMapping("/set-department-storage")
+    fun setDepartmentStorage(
+        @RequestBody request: SetDepartmentStorageRequest,
+        response: HttpServletResponse
+    ) = BaseResponse(
+        authenticateService.setDepartmentStorage(
+            request.departmentId,
+            request.storageId,
+            response
+        )
+    )
 }

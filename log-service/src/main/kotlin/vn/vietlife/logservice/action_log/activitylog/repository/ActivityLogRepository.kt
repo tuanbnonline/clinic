@@ -2,10 +2,12 @@ package vn.vietlife.logservice.action_log.activitylog.repository
 
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
+import org.springframework.stereotype.Repository
 import vn.vietlife.logservice.action_log.activitylog.dto.projection.ActivityLogProjection
 import vn.vietlife.logservice.entity.ActionLog
 import java.util.UUID
 
+@Repository
 interface ActivityLogRepository: JpaRepository<ActionLog, UUID>, ActivityLogRepositoryCustom {
 
     @Query(

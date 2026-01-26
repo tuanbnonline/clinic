@@ -31,7 +31,7 @@ interface PaymentWaitingRepository : JpaRepository<Fee, UUID> {
        hr.request_type               AS requestType,
        hr.id                         AS registerId,
        NULL::uuid                    AS serviceComboCustomerId,
-       SUM(hrs.price * hrs.quantity) AS amountWaiting,
+       SUM((hrs.price + COALESCE(hrs.additional_fee, 0)) * hrs.quantity) AS amountWaiting,
        hr.register_date              AS receptionDate,
        'Thu phí dịch vụ'             AS revenueType,
        hr.site_id                    AS siteId
@@ -129,7 +129,7 @@ FROM all_data
        hr.request_type               AS requestType,
        hr.id                         AS registerId,
        NULL::uuid                    AS serviceComboCustomerId,
-       SUM(hrs.price * hrs.quantity) AS amountWaiting,
+       SUM((hrs.price + COALESCE(hrs.additional_fee, 0)) * hrs.quantity) AS amountWaiting,
        hr.register_date              AS receptionDate,
        'Thu phí dịch vụ'             AS revenueType,
        hr.site_id                    AS siteId

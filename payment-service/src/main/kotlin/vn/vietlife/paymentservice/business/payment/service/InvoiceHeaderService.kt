@@ -122,7 +122,7 @@ class InvoiceHeaderService(
         val feeIds: MutableCollection<UUID> =
             model.invoiceHeader.lstFeeIds.filterNotNull().toMutableList()
         val invoiceHeader: InvoiceHeader
-        if (invoiceHeaderRequest.invoiceTypeCode == "XUAT_THUOC") {
+        if (invoiceHeaderRequest.invoiceTypeCode == "XDV") {
             invoiceHeader = createByFee(model, feeIds)
         } else {
             invoiceHeader = createByFeePharma(model, feeIds)

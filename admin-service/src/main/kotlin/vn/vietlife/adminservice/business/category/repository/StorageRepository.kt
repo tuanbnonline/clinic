@@ -8,6 +8,7 @@ import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.response.StorageDTO
 import vn.vietlife.adminservice.business.category.dto.response.StorageProjection
 import vn.vietlife.adminservice.business.category.entity.Storage
+import vn.vietlife.core.constant.user.UserStatus
 import java.util.*
 
 
@@ -48,10 +49,11 @@ interface StorageRepository : ICategoryHasCodeRepository<Storage> {
         SELECT s FROM Storage s
             JOIN Site site ON s.siteId = site.id AND site.isDeleted = FALSE AND site.isActive = TRUE
             JOIN StorageUser su ON s.id = su.storageId AND su.isDeleted = FALSE AND su.isActive = TRUE 
-        WHERE s.siteId = :siteId AND su.userId = :userId
+            JOIN User u ON su.userId = u.id AND u.status = :status
+        WHERE s.siteId = :siteId AND u.id = :userId
     """
     )
-    fun findBySiteUser(siteId: UUID, userId: UUID): List<Storage>
+    fun findBySiteUser(siteId: UUID, userId: UUID, status: UserStatus = UserStatus.ACTIVE): List<Storage>
 
     @Query(
         """

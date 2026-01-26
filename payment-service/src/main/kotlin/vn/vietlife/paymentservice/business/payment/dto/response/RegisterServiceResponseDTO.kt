@@ -28,4 +28,5 @@ data class RegisterServiceResponseDTO(
     val sId: UUID? = null,
     val priceId: UUID? = null,
     val insuranceAmount: BigDecimal? = null,
+    val pacsCode: String? = null,
 )

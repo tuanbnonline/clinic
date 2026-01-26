@@ -6,7 +6,6 @@ import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource
 import net.sf.jasperreports.export.SimpleExporterInput
 import net.sf.jasperreports.export.SimpleOutputStreamExporterOutput
 import net.sf.jasperreports.pdf.JRPdfExporter
-import org.modelmapper.ModelMapper
 import org.slf4j.LoggerFactory
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
@@ -53,7 +52,6 @@ class FeeService(
     private val feeRepository: FeeRepository,
     private val feeDetailRepository: FeeDetailRepository,
     private val outpatientClient: OutpatientClient,
-    private val modelMapper: ModelMapper,
     private val hmsFeeGenerateSeqService: HmsFeeGenerateSeqService,
     private val customerClient: CustomerClient,
     private val requestUtils: RequestUtils,
@@ -355,7 +353,7 @@ class FeeService(
             handleFeeMethod(request, fee)
             handleInsurance(request, fee)
 
-            var invoiceHeader : InvoiceHeader? = null
+            var invoiceHeader: InvoiceHeader? = null
             if (request.feeModel?.isIssueInvoice == true) {
                 invoiceHeader = createInvoice(
                     request.feeModel,
@@ -465,23 +463,58 @@ class FeeService(
                 val registerServiceResponse = outpatientClient.findRegisterServiceById(dto.serviceId)
                 val registerService = registerServiceResponse.data
 
-                val mapped = modelMapper.map(registerService, RegisterServiceFeignResponse::class.java)
-                mapped.status = RegisterServiceStatus.PENDING_EXECUTION
-                mapped.feeStatus = FeeStatus.PAID
-                mapped.feeId = fee.id
-                mapped.price = dto.price
-                mapped.isCombo = dto.isCombo
-                mapped.comboId = dto.isCombo
-                    .takeIf { it == true }
-                    ?.let { request.feeModel?.comboId ?: dto.comboId }
-                mapped.comboPrice = dto.isCombo
-                    .takeIf { it == true }
-                    ?.let { dto.price }
+                val mapped = RegisterServiceFeignResponse(
+                    id = registerService?.id,
+                    siteId = registerService?.siteId,
+                    regNum = registerService?.regNum,
+                    patientId = registerService?.patientId,
+                    registerId = registerService?.registerId,
+                    examId = registerService?.examId,
+                    registerOrderNumber = registerService?.registerOrderNumber,
+                    registerOrderId = registerService?.registerOrderId,
+                    extraRegisterOrderId = registerService?.extraRegisterOrderId,
+                    orderType = registerService?.orderType,
+                    serviceTypeId = registerService?.serviceTypeId,
+                    serviceGroupId = registerService?.serviceGroupId,
+                    serviceId = registerService?.serviceId,
+                    typePriceId = registerService?.typePriceId,
+                    price = registerService?.price,
+                    quantity = registerService?.quantity,
+                    additionalFee = registerService?.additionalFee,
+                    cost = registerService?.cost,
+                    isPayBefore = registerService?.isPayBefore,
+                    isCancel = registerService?.isCancel,
+                    isVnIns = registerService?.isVnIns,
+                    vnInsRate = registerService?.vnInsRate,
+                    vnInsPay = registerService?.vnInsPay,
+                    pay = registerService?.pay,
+                    deptOrder = registerService?.deptOrder,
+                    userOrder = registerService?.userOrder,
+                    areaId = registerService?.areaId,
+                    deptService = registerService?.deptService,
+                    userService = registerService?.userService,
+                    status = when (registerService?.status) {
+                        RegisterServiceStatus.CREATED,
+                        RegisterServiceStatus.PENDING_PAYMENT -> RegisterServiceStatus.PENDING_EXECUTION
 
-                mapped.priceId = dto.isCombo
-                    .takeIf { it == false }
-                    ?.let { dto.priceId }
+                        else -> registerService?.status
+                    },
+                    feeStatus = FeeStatus.PAID,
+                    feeId = fee.id,
+                    isCombo = dto.isCombo,
+                    comboId = dto.isCombo.takeIf { it == true }
+                        ?.let { request.feeModel?.comboId ?: dto.comboId },
+                    comboPrice = dto.isCombo
+                        .takeIf { it == true }
+                        ?.let { dto.price },
+
+                    priceId = dto.isCombo
+                        .takeIf { it == false }
+                        ?.let { dto.priceId },
+                    pacsCode = dto.pacsCode
+                )
                 lstRegisterService.add(mapped)
+
                 val feeItemIdCheck = when {
                     registerService?.comboId != null && registerService.isCombo == true -> registerService.comboId
                     else -> dto.serviceId
@@ -712,15 +745,15 @@ class FeeService(
             feeInvoiceClient.createInvoice(invoiceRequest!!)
 
             //phát hành hóa đơn
-//                try {
-//                    val invoiceLogPublish = invoiceClient.publishInvoice(invoiceHeaderId!!)
-//                    invoiceLogService.create(invoiceHeaderId, invoiceLogPublish)
-//                    hmsFee.feeStatus = 1
-//                    feeRepository.save(hmsFee)
-//                } catch (e: Exception) {
-//                    logger.error("Lỗi phát hành hóa đơn khi thanh toán: ${e.message}", e)
-//                    throw e
-//                }
+//            try {
+//                val invoiceLogPublish = feeInvoiceClient.publishInvoice(invoiceHeader.id!!)
+//                invoiceLogService.create(invoiceHeader.id!!, invoiceLogPublish)
+//                hmsFee.feeStatus = 1
+//                feeRepository.save(hmsFee)
+//            } catch (e: Exception) {
+//                logger.error("Lỗi phát hành hóa đơn khi thanh toán: ${e.message}", e)
+//                throw e
+//            }
 
             // Update invoice series
             feeModel.invoiceSeriesSymbol?.let {

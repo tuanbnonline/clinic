@@ -34,4 +34,8 @@ interface RegisterServiceCoordination {
     val priceType: UUID?
     val priceTypeName: String?
     val pacs: Boolean?
+    val userOrderCode: String?
+    val examPrescriptionNote: String?
+    val departmentName: String?
+    val departmentCode: String?
 }
