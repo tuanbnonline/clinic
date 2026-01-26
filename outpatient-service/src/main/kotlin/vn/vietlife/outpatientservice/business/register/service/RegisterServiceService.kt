@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper
 import org.apache.commons.lang3.StringUtils
 import org.modelmapper.ModelMapper
 import org.slf4j.LoggerFactory
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.context.event.EventListener
 import org.springframework.data.domain.Page
@@ -77,6 +78,8 @@ class RegisterServiceService(
     private val seqGenerateTableService: SeqGenerateTableService,
     private val pacsRepository: PacsRepository,
     feignClient: PacsFeignClient,
+    @Value("\${pacs.ris.ip}")
+    private val pacsRisIp: String
 ) {
     val logger = LoggerFactory.getLogger(this::class.java)
 
@@ -614,6 +617,14 @@ class RegisterServiceService(
                 order
             }
             registerOrderRepository.saveAll(updatedOrders)
+
+
+            // sau khi thanh toán check dịch vụ nào làm pacs thì đẩy sang pacs
+            updatedEntities.forEach { rs ->
+                if (!rs.pacsCode.isNullOrBlank()) {
+                    createOrderToPacs(rs)
+                }
+            }
 
             return registerServices
         } catch (e: Exception) {
@@ -1362,7 +1373,6 @@ class RegisterServiceService(
 //            }
 //    }
 
-    //test xóa dvu đẩy sang pacs
     fun deleteAllRegisterServiceByRegisterId(registerId: UUID): List<RegisterServiceEntity> {
         val lstRegisterService =
             registerServiceRepository.findAllByRegisterIdAndIsDeletedFalseAndIsActiveTrue(registerId = registerId)
@@ -1372,6 +1382,7 @@ class RegisterServiceService(
             registerServiceRepository.save(it)
         }
 
+        // xóa dvu đẩy sang pacs
         val lstRSDeletedInPacs = lstRegisterService.filter { !it.pacsCode.isNullOrBlank() }
         lstRSDeletedInPacs.forEach {
             deletedRSInPacs(it.pacsCode!!)
@@ -1379,6 +1390,7 @@ class RegisterServiceService(
         return lstRegisterService
     }
 
+    // xóa dvu đẩy sang pacs
     fun deletedRSInPacs(pacsCode: String) {
         val sitePacsCode = getSitePacsCode()
         pacsFeignClient.deleteOrder(sitePacsCode, pacsCode)
@@ -1673,5 +1685,13 @@ class RegisterServiceService(
                     date = date
                 )
             )
+    }
+
+    fun previewResult(pacsCode: String): String {
+        return "$pacsRisIp/ris/hisPreview?serviceID=$pacsCode"
+    }
+
+    fun previewImage(pacsCode: String): String {
+        return "$pacsRisIp/ris/his/viewer?serviceID=$pacsCode"
     }
 }

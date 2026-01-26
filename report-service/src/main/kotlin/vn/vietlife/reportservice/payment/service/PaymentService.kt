@@ -108,6 +108,7 @@ class PaymentService(
             "customerName" to feeAdvanceItem.customerName.toString(),
             "gender" to feeAdvanceItem.gender.toString(),
             "age" to feeAdvanceItem.age.toString(),
+            "fullAddress" to feeAdvanceItem.fullAddress.toString(),
             "feeAdvanceTime" to feeAdvanceTime,
             "feeAdvance" to formatCurrency(feeAdvanceItem.feeAdvance),
             "feeAdvanceDoc" to numberToVietnameseCurrency(feeAdvanceItem.feeAdvance),

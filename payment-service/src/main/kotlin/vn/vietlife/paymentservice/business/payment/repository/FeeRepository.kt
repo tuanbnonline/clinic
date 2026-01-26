@@ -53,8 +53,13 @@ FROM hms.register_service hrs
          JOIN hms.patient hp ON hrs.patient_id = hp.id AND hp.is_deleted = FALSE AND hp.is_active = TRUE
          LEFT JOIN system.sys_service ss ON hrs.service_id = ss.id
          LEFT JOIN system.sys_category sc ON hrs.type_price_id = sc.id
-         LEFT JOIN hms.fee f ON hrs.register_id = f.register_id
-         LEFT JOIN hms.fee_detail fd ON hrs.id = fd.fee_item_id AND fd.fee_id = f.id
+         LEFT JOIN LATERAL (
+            SELECT f.*
+            FROM hms.fee f
+             JOIN hms.fee_detail fd ON fd.fee_id = f.id
+            WHERE fd.fee_item_id = hrs.id
+            LIMIT 1
+        ) f ON TRUE
          LEFT JOIN hms.fee_cancel_detail fcd ON hrs.id = fcd.cancel_item
          LEFT JOIN hms.fee_cancel fc ON fcd.cancel_id = fc.id
          LEFT JOIN hms.service_insurance_detail si ON hrs.id = si.register_service_id
