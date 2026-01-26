@@ -390,7 +390,7 @@ class RegisterServiceService(
                     RegisterServiceEntity(
                         register,
                         it,
-                        exam.id,
+                        if (it.source == RegisterServiceSource.EXAM) examId else null,
                         siteId,
                         services[it.serviceId]?.serviceTypeId
                     )

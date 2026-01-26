@@ -121,6 +121,7 @@ class RegisterServiceEntity(
         deptService = prescribedService.deptService,
         userService = prescribedService.userService,
         status = RegisterServiceStatus.CREATED,
+        source = prescribedService.source,
         isActive = true,
         isDeleted = false,
         pacsCode = null,
