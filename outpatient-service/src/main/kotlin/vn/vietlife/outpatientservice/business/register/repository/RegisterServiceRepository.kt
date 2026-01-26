@@ -718,10 +718,10 @@ where rs.is_active = true
         """
         SELECT SUM(rs.price * rs.quantity)
         FROM RegisterServiceEntity rs
-        WHERE rs.registerId = :registerId AND rs.feeStatus = :feeStatus
+        WHERE rs.registerId = :registerId AND rs.status = :registerServiceStatus
     """
     )
-    fun calculateRegisterPrice(registerId: UUID, feeStatus: FeeStatus): BigDecimal?
+    fun calculateRegisterPrice(registerId: UUID, registerServiceStatus: RegisterServiceStatus): BigDecimal?
 
 
     fun findByServiceIdAndRegisterId(serviceId: UUID, registerId: UUID): RegisterServiceEntity?

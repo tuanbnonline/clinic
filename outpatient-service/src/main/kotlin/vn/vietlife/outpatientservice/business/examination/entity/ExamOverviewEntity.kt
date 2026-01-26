@@ -15,15 +15,15 @@ data class ExamOverviewEntity(
     var reasonOther: String? = null,
 
 //    var pathologicalProcess: String? = null,
-    @Column(length = 200)
+    @Column(length = 500)
     var pastMedicalHistory: String? = null,
-    @Column(length = 200)
+    @Column(length = 500)
     var presentIllnessHistory: String? = null,
-    @Column(length = 500)
+    @Column(length = 1000)
     var compPhysicalExam: String? = null,
-    @Column(length = 200)
-    var systemicExamination: String? = null,
     @Column(length = 500)
+    var systemicExamination: String? = null,
+    @Column(length = 1000)
     var preliminaryDiagnosis: String? = null,
 ) : SoftDeletableEntity() {
     constructor(examId: UUID, general: ExamTemplateGeneralResponse) : this(

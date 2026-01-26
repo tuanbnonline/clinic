@@ -1,5 +1,6 @@
 package vn.vietlife.outpatientservice.business.register.dto.request
 
+import vn.vietlife.core.constant.outpatient.RegisterServiceSource
 import java.math.BigDecimal
 import java.util.*
 
@@ -28,5 +29,6 @@ class PrescribedService(
     var deptService: UUID? = null,
     var userService: UUID? = null,
     var feeId: UUID? = null,
+    var source: RegisterServiceSource? = null,
     var isDeleted: Boolean? = null,
 )
