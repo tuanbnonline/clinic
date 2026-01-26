@@ -138,8 +138,8 @@ ep.prescription_date
                 eo.past_medical_history           AS pastMedicalHistory,
                 'Summary of Paraclinical Results' AS paraclinicalResults,
                 eo.comp_physical_exam             AS compPhysicalExam,
-                ei.icd_code                       AS icdCode,
-                ei.icd_content                    AS icdContent,
+                eo.systemic_examination           AS systemicExamination,
+                icd.icd_summary                   AS icdSummary,
                 ec.treatment_conclusion           AS treatmentConclusion,
                 ec.treatment_consultation         AS treatmentConsultation,
                 ec.treatment_plan                 AS treatmentPlan,
@@ -156,10 +156,18 @@ ep.prescription_date
             LEFT JOIN system.sys_category c ON p.gender = c.id
             LEFT JOIN system.sys_employee emp ON e.doctor_id = emp.id
             LEFT JOIN system.sys_service s ON e.service_id = s.id
-            LEFT JOIN hms.exam_icd ei 
-                ON e.id = ei.exam_id 
-               AND ei.type = CAST(:examIcdType AS hms.exam_icd_type) 
-               AND ei.is_primary = TRUE
+            LEFT JOIN (
+                SELECT
+                    ei.exam_id,
+                    string_agg(
+                        concat_ws(' - ', ei.icd_code, ei.icd_content),
+                        '; '
+                        ORDER BY icd_code
+                    ) AS icd_summary
+                FROM hms.exam_icd ei
+                 WHERE ei.type = CAST(:examIcdType AS hms.exam_icd_type) 
+                GROUP BY exam_id
+            ) icd ON icd.exam_id = e.id
             WHERE e.exam_number = :examNumber      
     """, nativeQuery = true
     )
@@ -173,7 +181,7 @@ ep.prescription_date
 //    eo.reason_other                   AS examOtherReason,
     fun findSpecialistExaminationResult(
         examNumber: String,
-        examIcdType: String = ExamIcdType.PRELIMINARY.name
+        examIcdType: String = ExamIcdType.DEFINITIVE.name
     ): SpecialistExaminationResultProjection
 
     @Query(

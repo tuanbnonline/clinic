@@ -27,11 +27,10 @@
 	<parameter name="EXAM_OTHER_REASON" class="java.lang.String"/>
 	<parameter name="PAST_MEDICAL_HISTORY" class="java.lang.String"/>
 	<parameter name="PRESENT_ILLNESS_HISTORY" class="java.lang.String"/>
-	<parameter name="PARACLINICAL_RESULT" class="java.lang.String"/>
+	<parameter name="PARACLINICAL_RESULTS" class="java.lang.String"/>
 	<parameter name="COMP_PHYSICAL_EXAM" class="java.lang.String"/>
 	<parameter name="SYSTEMIC_EXAMINATION" class="java.lang.String"/>
-	<parameter name="ICD_CODE" class="java.lang.String"/>
-	<parameter name="ICD_CONTENT" class="java.lang.String"/>
+	<parameter name="ICD_SUMMARY" class="java.lang.String"/>
 	<parameter name="TREATMENT_CONCLUSION" class="java.lang.String"/>
 	<parameter name="TREATMENT_CONSULTATION" class="java.lang.String"/>
 	<parameter name="TREATMENT_PLAN" class="java.lang.String"/>
@@ -174,7 +173,7 @@
 			</element>
 			<element kind="textField" uuid="2e5916d8-29c7-4156-96ea-99c2b5c9a647" positionType="Float" x="0" y="245" width="555" height="15" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="base">
 				<paragraph firstLineIndent="6"/>
-				<expression><![CDATA[$P{PARACLINICAL_RESULT}]]></expression>
+				<expression><![CDATA[$P{PARACLINICAL_RESULTS}]]></expression>
 				<property name="com.jaspersoft.studio.unit.firstLineIndent" value="px"/>
 			</element>
 			<element kind="staticText" uuid="09d30e2c-2970-4202-8313-e8f4651d7c1c" positionType="Float" x="0" y="225" width="555" height="15" bold="true" vTextAlign="Middle">
@@ -184,10 +183,10 @@
 				<text><![CDATA[4. Kết luận]]></text>
 			</element>
 			<element kind="textField" uuid="cf521305-a583-4a73-9a08-69637ccaac3a" positionType="Float" x="0" y="285" width="555" height="15" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="base">
-				<printWhenExpression><![CDATA[$P{ICD_CODE} != null || $P{ICD_CONTENT} != null]]></printWhenExpression>
+				<printWhenExpression><![CDATA[$P{ICD_SUMMARY} != null]]></printWhenExpression>
 				<paragraph firstLineIndent="6"/>
 				<expression><![CDATA[
-                    "ICD: " + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{ICD_CODE}) + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{ICD_CONTENT})]]></expression>
+                    "ICD: " + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{ICD_SUMMARY})]]></expression>
 				<property name="com.jaspersoft.studio.unit.firstLineIndent" value="px"/>
 			</element>
 			<element kind="textField" uuid="ae58bc71-bb62-4f71-8f40-4b106f049d5e" positionType="Float" x="0" y="300" width="555" height="15" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="base">
