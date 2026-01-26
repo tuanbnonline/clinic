@@ -705,12 +705,13 @@ where rs.is_active = true
 		LEFT JOIN hms.register_service rs ON srh.register_service_id =  rs.id AND rs.is_deleted = FALSE AND rs.is_active = TRUE
         LEFT JOIN system.sys_service s ON rs.service_id= s.id AND s.is_deleted = FALSE AND s.is_active = TRUE
         WHERE srh.register_order_id = :registerOrderId AND srh.is_deleted = FALSE AND srh.is_active = TRUE
-        AND srh.status = ANY(CAST(:resultHeaderStatuses AS hms.cls_service_result_header_status[]))
+        
     """, nativeQuery = true
     )
+//    AND srh.status = ANY(CAST(:resultHeaderStatuses AS hms.cls_service_result_header_status[]))
     fun findByRegisterOrder(
         registerOrderId: UUID,
-        resultHeaderStatuses: Array<String>
+//        resultHeaderStatuses: Array<String>
     ): List<RegisterServiceInfo>
 
     @Query(
