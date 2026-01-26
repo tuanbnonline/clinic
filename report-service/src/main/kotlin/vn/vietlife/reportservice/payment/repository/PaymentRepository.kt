@@ -96,7 +96,10 @@ WHERE fa.id = :#{#feeAdvanceId}
        hr.code                                                       AS registerCode,
        hp.full_name                                                  AS customerName,
        gender.name                                                   as gender,
-       ((SELECT EXTRACT(YEAR FROM CURRENT_DATE)) - hp.year_of_birth) AS age,
+       Case 
+            WHEN hr.age is not null THEN hr.age
+            WHEN hp.year_of_birth is not null THEN
+       ((SELECT EXTRACT(YEAR FROM CURRENT_DATE)) - hp.year_of_birth) END AS age,
        hp.full_address                                               AS fullAddress,
        ss.name                                                       AS siteName,
        ss.full_add                                                   AS siteAddress,

@@ -38,4 +38,5 @@ interface RegisterServiceCoordination {
     val examPrescriptionNote: String?
     val departmentName: String?
     val departmentCode: String?
+    val pacsCode: String?
 }

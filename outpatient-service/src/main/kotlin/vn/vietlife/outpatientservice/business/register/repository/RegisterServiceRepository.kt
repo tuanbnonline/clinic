@@ -414,7 +414,7 @@ WHERE rs.is_active = TRUE
             )
   AND (
             coalesce(:#{#request.toDateOrder}, null) IS NULL
-            OR rs.created_at < TO_TIMESTAMP(:#{#request.toDateOrder}, 'YYYY-MM-DD') + interval '1 day'
+            OR rs.created_at <= TO_TIMESTAMP(:#{#request.toDateOrder}, 'YYYY-MM-DD') + interval '1 day'
             )
   AND (coalesce(:#{#request.requestType}, null) IS NULL OR r.request_type = :#{#request.requestType})
   AND (coalesce(:#{#request.deptService}, null) IS NULL OR rs.dept_service = :#{#request.deptService})
@@ -587,6 +587,7 @@ ORDER BY rs.created_at DESC
        rs.type_price_id                     AS priceType,
        priceType.name                       AS priceTypeName,
        s.is_pacs                            AS pacs,
+       rs.pacs_code                         AS pacsCode,
        e.code                               AS userOrderCode,
        ep.note                              AS examPrescriptionNote,
        sd.name                              AS departmentName,
