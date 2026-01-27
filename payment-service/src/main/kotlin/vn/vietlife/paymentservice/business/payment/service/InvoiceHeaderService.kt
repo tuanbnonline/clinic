@@ -55,7 +55,8 @@ class InvoiceHeaderService(
     private val pharmaClient: PharmaClient,
     private val invoiceClient: InvoiceClient,
     private val modelMapper: ModelMapper,
-) {
+
+    ) {
 
     val logger = LoggerFactory.getLogger(this::class.java)
 
@@ -391,5 +392,10 @@ class InvoiceHeaderService(
 
     fun getInfoBuyerByPatientId(patientId: UUID): BuyerResponse? {
         return invoiceHeaderRepository.getInfoBuyerByPatientId(patientId)
+    }
+
+    fun printInvoice(invoiceHeaderId: UUID): ByteArray? {
+        val result = feeInvoiceClient.viewInvoiceHeader(invoiceHeaderId)
+        return result
     }
 }
