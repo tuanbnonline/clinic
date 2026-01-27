@@ -107,9 +107,9 @@ class ServiceService(
 
     fun getListServiceToPacs() = repository.getListServiceToPacs()
 
-    fun checkToPacs(serviceId: UUID): Boolean? {
-        val service = repository.findById(serviceId)
+    fun checkToPacs(id: UUID): Boolean? {
+        val service = repository.findById(id)
             .orElseThrow { RuntimeException("Service not found") }
-        return service.isPacs
+        return service.isPacs ?: false
     }
 }
