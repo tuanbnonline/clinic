@@ -1222,7 +1222,7 @@ class RegisterServiceService(
                 intent = PACS_INTENT_ORDER,
                 priority = PACS_PRIORITY_ROUTINE,
                 code = CodeAbleConcept(
-                    coding = mutableListOf(Coding(system = PACS_LOCAL, code = item.pacsCode)),
+                    coding = mutableListOf(Coding(system = PACS_LOCAL, code = sysService.getCode())),
                     text = sysService.getName()
                 ),
                 subject = Reference(reference = patient.fullUrl),
