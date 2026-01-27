@@ -4,9 +4,11 @@ import org.modelmapper.ModelMapper
 import org.slf4j.LoggerFactory
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
+import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.config.I18n
+import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.outpatientservice.business.register.dto.request.CustomerRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.PatientSearchRequestDTO
 import vn.vietlife.outpatientservice.business.register.dto.response.CustomerProjection
@@ -15,7 +17,7 @@ import vn.vietlife.outpatientservice.business.register.dto.response.CustomerResp
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 import vn.vietlife.outpatientservice.business.register.exception.PatientNotFoundException
 import vn.vietlife.outpatientservice.business.register.repository.PatientRepository
-import vn.vietlife.utils.feign.common.AdminClient
+import vn.vietlife.utils.feign.common.FileClient
 import java.util.*
 
 @Service
@@ -24,8 +26,7 @@ class CustomerService(
     private val patientRepository: PatientRepository,
     private val modelMapper: ModelMapper,
     private val i18n: I18n,
-    private val seqGenerateTableService: SeqGenerateTableService,
-    private val adminClient: AdminClient,
+    private val fileClient: FileClient,
     private val patientService: PatientService,
     private val patientRelativesService: PatientRelativesService,
 ) {
@@ -59,9 +60,21 @@ class CustomerService(
 //        val register = findById(id)
         val patient = patientService.findById(id)
         //Khong co nguoi than vi load theo loai
+        val avatar = try {
+            fileClient.getByObjectIdAndObjectType(patient.id!!, ObjectType.PATIENT).run {
+                if (this.status == HttpStatus.OK.value()) {
+                    this.data?.firstOrNull()
+                } else {
+                    null
+                }
+            }
+        } catch (e: Exception) {
+            null
+        }
         modelMapper.map(patient, rs.administrativeInfo)
 
         modelMapper.map(patient, rs.additionalInfo)
+        rs.administrativeInfo.avatarAttachment = avatar
         return rs
     }
 

@@ -158,6 +158,13 @@ class PatientService(
             }
     }
 
+    fun findGeneralById(id: UUID): PatientEntityProjection {
+        return patientRepository.findGeneralById(id) ?: throw PatientNotFoundException(
+            "notFound", i18n.getMessage("patient.notFound")
+        )
+
+    }
+
 
     fun generateCode(): String {
         val year = LocalDate.now().format(DateTimeFormatter.ofPattern("yy"))

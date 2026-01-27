@@ -31,6 +31,7 @@ interface RegisterServiceProjection {
     fun getServiceTypeCode(): String?
     fun getServiceTypeName(): String?
     fun getServiceGroupId(): UUID?
+    fun getServiceGroupCode(): String?
     fun getServiceGroupName(): String?
     fun getServiceId(): UUID?
     fun getTypePriceId(): UUID?
@@ -81,7 +82,9 @@ interface RegisterServiceProjection {
     fun getUnregisteredConsumable(): Boolean?
 
 
+    fun getServiceResultId(): UUID?
     fun getServiceResultStatus(): String?
     fun getServiceResultSignedAt(): LocalDateTime?
     fun getServiceResultSignedByName(): String?
+    fun getExamNumber(): String?
 }

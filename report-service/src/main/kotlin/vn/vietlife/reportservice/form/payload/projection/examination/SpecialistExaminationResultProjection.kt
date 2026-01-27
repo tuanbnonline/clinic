@@ -33,4 +33,5 @@ interface SpecialistExaminationResultProjection {
     val examFinishedAt: LocalDateTime
     var patientPhoneNumber: String?
     var examId: UUID
+    var icdSummary: String?
 }

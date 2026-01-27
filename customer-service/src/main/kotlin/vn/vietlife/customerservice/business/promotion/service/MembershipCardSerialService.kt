@@ -1,6 +1,8 @@
 package vn.vietlife.customerservice.business.promotion.service
 
+import org.hibernate.exception.ConstraintViolationException
 import org.modelmapper.ModelMapper
+import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
@@ -15,10 +17,11 @@ import vn.vietlife.customerservice.business.promotion.entity.MembershipCardMembe
 import vn.vietlife.customerservice.business.promotion.entity.MembershipPublish
 import vn.vietlife.customerservice.business.promotion.entity.MembershipSerial
 import vn.vietlife.customerservice.business.promotion.exception.MembershipCardNotFoundException
+import vn.vietlife.customerservice.business.promotion.exception.MembershipSerialException
 import vn.vietlife.customerservice.business.promotion.exception.MembershipSerialNotFoundException
 import vn.vietlife.customerservice.business.promotion.repository.MembershipCardRepository
 import vn.vietlife.customerservice.business.promotion.repository.MembershipCardSerialRepository
-import vn.vietlife.utils.string.generateRandomString
+import vn.vietlife.utils.string.SerialGenerator
 import java.time.LocalDate
 import java.util.*
 
@@ -33,6 +36,10 @@ class MembershipCardSerialService(
 
     fun save(entity: MembershipSerial): MembershipSerial {
         return repository.save(entity)
+    }
+
+    fun saveAndFlush(entity: MembershipSerial): MembershipSerial {
+        return repository.saveAndFlush(entity)
     }
 
     fun saveWithCardId(entity: MembershipSerial, cardId: UUID): MembershipSerial {
@@ -58,7 +65,7 @@ class MembershipCardSerialService(
     }
 
     private fun generateSerial(card: MembershipCard): String {
-        return "${card.code}_${generateRandomString(12)}"
+        return SerialGenerator.generate(card.code)
     }
 
     fun search(search: SearchCardSerialRequest, pageable: Pageable): Page<MembershipSerialProjection> {
@@ -105,27 +112,66 @@ class MembershipCardSerialService(
         return repository.save(serial)
     }
 
+    private fun isDuplicateKey(ex: Throwable): Boolean {
+        var cause: Throwable? = ex
+        while (cause != null) {
+            if (cause is ConstraintViolationException) {
+                return cause.sqlState == "23505"
+            }
+            cause = cause.cause
+        }
+        return false
+    }
 
     fun createByMembershipPublish(
         membershipPublish: MembershipPublish,
         membershipCard: MembershipCard,
     ): MutableList<MembershipSerial> {
         val rs = mutableListOf<MembershipSerial>()
-        val validForm = membershipPublish.issuedDate ?: LocalDate.now()
-        val validTo = validForm.plusMonths((membershipCard.duration ?: 0).toLong())
-        repeat(membershipPublish.quantity?.toInt() ?: 0) {
-            rs.add(
-                save(
-                    MembershipSerial(
-                        membershipPublishId = membershipPublish.id,
-                        serial = generateSerial(membershipCard),
-                        membershipId = membershipPublish.membershipId,
-                        status = MembershipSerialStatus.NEW,
-                        issueDate = validForm,
-                        expireDate = validTo,
-                    ),
-                )
-            )
+        val validFrom = membershipPublish.issuedDate ?: LocalDate.now()
+        val validTo = validFrom.plusMonths((membershipCard.duration ?: 0).toLong())
+
+
+        val quantity = membershipPublish.quantity?.toInt() ?: 0
+        val maxRetry = 5
+
+        repeat(quantity) {
+            var attempt = 0
+
+            while (true) {
+                try {
+                    val serial = saveAndFlush(
+                        MembershipSerial(
+                            membershipPublishId = membershipPublish.id,
+                            serial = generateSerial(membershipCard),
+                            membershipId = membershipPublish.membershipId,
+                            status = MembershipSerialStatus.NEW,
+                            issueDate = validFrom,
+                            expireDate = validTo,
+                        ),
+                    )
+
+                    rs.add(serial)
+                    break
+
+                } catch (ex: DataIntegrityViolationException) {
+                    if (isDuplicateKey(ex)) {
+                        attempt++
+                        if (attempt >= maxRetry) {
+                            throw MembershipSerialException(
+                                "DUPLICATE_SERIAL",
+                                "Không thể sinh mã serial duy nhất sau $maxRetry lần thử"
+                            )
+                        }
+                    } else {
+                        throw MembershipSerialException(
+                            "SYSTEM_ERROR",
+                            "Lỗi hệ thống khi tạo thẻ serial",
+                            ex
+                        )
+                    }
+                }
+            }
         }
         return rs
     }

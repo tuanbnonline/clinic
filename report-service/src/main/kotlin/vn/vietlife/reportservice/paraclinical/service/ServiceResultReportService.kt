@@ -117,6 +117,15 @@ class ServiceResultReportService(
         return exportPdfResultFunctionTests(serviceResultFunctionTestIds)
     }
 
+    private fun getFunctionTestIdByResultHeaderId(resultHeaderId: UUID): UUID? {
+        return serviceResultRepository.getFunctionTestIdByResultHeaderId(resultHeaderId)
+    }
+
+    fun exportPdfResultFunctionTestByResultHeaderId(resultHeaderId: UUID): ByteArray {
+        return getFunctionTestIdByResultHeaderId(resultHeaderId)?.let {
+            exportPdfResultFunctionTest(it)
+        } ?: byteArrayOf()
+    }
 
     private fun getResultRadiology(resultRadiologyId: UUID): ServiceResultRadiologyData {
         val rs = serviceResultRepository.getServiceResultRadiology(resultRadiologyId)
@@ -201,6 +210,17 @@ class ServiceResultReportService(
             .exportReportToPdf(mergedPrint!!)
     }
 
+    private fun getResultRadiologyIdByResultHeaderId(resultHeaderId: UUID): UUID? {
+        return serviceResultRepository.getResultRadiologyIdByResultHeaderId(resultHeaderId)
+    }
+
+    fun exportPdfResultRadiologyByResultHeader(resultHeaderId: UUID): ByteArray {
+        return getResultRadiologyIdByResultHeaderId(resultHeaderId)?.let {
+            exportPdfResultRadiology(it)
+        } ?: byteArrayOf()
+    }
+
+
     fun exportPdfResultRadiologyByRegisterId(
         registerId: UUID
     ): ByteArray {
@@ -218,5 +238,6 @@ class ServiceResultReportService(
     private fun getEmployee(): MutableMap<String, Any?> {
         return categoryReportService.findEmployeeById()
     }
+
 
 }

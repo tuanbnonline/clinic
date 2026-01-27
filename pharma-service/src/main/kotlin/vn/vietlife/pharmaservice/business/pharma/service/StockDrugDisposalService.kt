@@ -84,7 +84,7 @@ class StockDrugDisposalService(
             type = StockDocumentType.X
             purposeId = getPurposeIdByCode(stockDocPurposeCode)
         }
-        super.create(stockDocument)
+        super.save(stockDocument)
         if (file != null) {
             fileClient.uploadLocalSingleFile(
                 file,
@@ -121,7 +121,7 @@ class StockDrugDisposalService(
             note = request.note
         }
         //Save councils
-        super.create(stockDocument)
+        super.save(stockDocument)
         when (deleteFile) {
             true -> fileClient.deleteByObjectIdAndObjectType(stockDocument.id!!, ObjectType.STOCK_DRUG_DISPOSAL)
             false -> if (file != null) fileClient.editSingleFile(

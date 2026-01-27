@@ -17,6 +17,11 @@ class ServiceResultController(
         serviceResultReportService.exportPdfResultFunctionTest(resultFunctionTestId)
             .toPdfResponse("ThamDoChucNang")
 
+    @PostMapping("/function-test/result-header/{resultHeaderId}")
+    fun getResultFunctionTestByResultHeader(@PathVariable resultHeaderId: UUID) =
+        serviceResultReportService.exportPdfResultFunctionTestByResultHeaderId(resultHeaderId)
+            .toPdfResponse("ThamDoChucNang")
+
 
     @PostMapping("/function-test/register/{registerId}")
     fun getResultFunctionTestByRegisterId(@PathVariable registerId: UUID) =
@@ -27,6 +32,11 @@ class ServiceResultController(
     @PostMapping("/radiology/{resultRadiologyId}")
     fun getResultRadiology(@PathVariable resultRadiologyId: UUID) =
         serviceResultReportService.exportPdfResultRadiology(resultRadiologyId).toPdfResponse("ChanDoanHinhAnh")
+
+    @PostMapping("/radiology/result-header/{resultHeaderId}")
+    fun getResultRadiologyByResultHeader(@PathVariable resultHeaderId: UUID) =
+        serviceResultReportService.exportPdfResultRadiologyByResultHeader(resultHeaderId)
+            .toPdfResponse("ChanDoanHinhAnh")
 
 
     @PostMapping("/radiology/register/{registerId}")

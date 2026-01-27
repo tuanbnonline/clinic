@@ -63,4 +63,19 @@ class StockIssueController(
     @PostMapping("/{id}/cancel")
     fun cancel(@PathVariable id: UUID) =
         BaseResponse(stockIssueService.cancel(id))
+
+    @PostMapping("/{id}/transfer")
+    fun transfer(@PathVariable id: UUID) = BaseResponse(stockIssueService.transfer(id))
+
+    @PostMapping("/{id}/approve")
+    fun approve(@PathVariable id: UUID) = BaseResponse(stockIssueService.approve(id))
+
+    @PostMapping("/{id}/reject")
+    fun reject(@PathVariable id: UUID) = BaseResponse(stockIssueService.approve(id))
+
+    @PostMapping("/{id}/temp")
+    fun updateTemp(@PathVariable id: UUID) = BaseResponse(stockIssueService.updateTemp(id))
+
+    @PostMapping("/temp")
+    fun createTemp(@PathVariable id: UUID) = BaseResponse(stockIssueService.createTemp(id))
 }
