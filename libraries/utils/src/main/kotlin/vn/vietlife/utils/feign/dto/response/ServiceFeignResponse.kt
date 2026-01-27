@@ -23,6 +23,7 @@ data class ServiceFeignResponse(
     var unitName: String? = null,
     var isLis: Boolean? = false,
     var isOutService: Boolean? = false,
+    var isPacs: Boolean? = false,
     var separatePrint: Boolean? = true,
     var onTheSpot: Boolean? = null,
     var testParameter: Boolean? = false,

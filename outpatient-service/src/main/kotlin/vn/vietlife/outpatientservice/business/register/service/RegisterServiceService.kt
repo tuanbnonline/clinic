@@ -400,12 +400,19 @@ class RegisterServiceService(
 
             mapRegisterOrders(restServices, register, examId, siteId!!)
             newRegisterServices = registerServiceRepository.saveAll(restServices.map {
+                val service = services[it.serviceId]
+                var pacsCode: String? = null
+                if (service != null && service.isPacs == true) {
+                    pacsCode = generateCodeByTableNameAndDate()
+                }
+
                 RegisterServiceEntity(
                     register,
                     it,
                     examId,
                     siteId,
-                    services[it.serviceId]?.serviceTypeId
+                    services[it.serviceId]?.serviceTypeId,
+                    pacsCode
                 )
             })
             pacRegisterServices.addAll(newRegisterServices)

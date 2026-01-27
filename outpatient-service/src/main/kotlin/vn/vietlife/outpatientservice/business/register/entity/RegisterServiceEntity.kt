@@ -89,6 +89,7 @@ class RegisterServiceEntity(
         examId: UUID?,
         siteId: UUID?,
         serviceTypeId: UUID?,
+        pacsCode: String? = null
     ) : this(
         id = prescribedService.registerServiceId,
         siteId = siteId,
@@ -124,7 +125,7 @@ class RegisterServiceEntity(
         source = prescribedService.source,
         isActive = true,
         isDeleted = false,
-        pacsCode = null,
+        pacsCode = pacsCode,
     )
 
     fun patchValue(value: Map<String, Any?>) {
