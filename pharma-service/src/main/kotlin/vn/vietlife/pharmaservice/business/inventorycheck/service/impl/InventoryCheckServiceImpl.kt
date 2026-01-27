@@ -263,7 +263,7 @@ class InventoryCheckServiceImpl(
                 requestUtils.getUserId()?.let { jpaUtils.getEmployeeByUserId(it) }?.name else null,
 
             ).apply {
-            stockDocumentService.create(this)
+            stockDocumentService.save(this)
         }
 
         details.forEach {

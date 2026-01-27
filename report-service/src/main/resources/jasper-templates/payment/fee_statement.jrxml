@@ -67,7 +67,7 @@
 			</band>
 		</groupHeader>
 	</group>
-	<pageHeader height="300">
+	<title height="300">
 		<element kind="image" uuid="fbeff700-f312-491d-ae63-4ba6623841a6" x="0" y="0" width="100" height="40">
 			<expression><![CDATA["assets/logo-vietlife-clinic.png"]]></expression>
 		</element>
@@ -137,7 +137,7 @@
 			<expression><![CDATA["II. Phần chi phí khám bệnh:"]]></expression>
 		</element>
 		<property name="com.jaspersoft.studio.unit.height" value="px"/>
-	</pageHeader>
+	</title>
 	<columnHeader height="15">
 		<element kind="staticText" uuid="5fdf7935-85e5-41e8-80f4-136b92d34802" x="0" y="0" width="25" height="15" hTextAlign="Center" vTextAlign="Middle" style="cell">
 			<text><![CDATA[STT]]></text>

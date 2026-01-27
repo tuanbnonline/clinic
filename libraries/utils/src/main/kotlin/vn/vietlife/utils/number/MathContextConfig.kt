@@ -2,7 +2,6 @@ package vn.vietlife.utils.number
 
 import jakarta.annotation.PostConstruct
 import org.springframework.context.annotation.Configuration
-import java.math.MathContext
 import java.math.RoundingMode
 
 @Configuration
@@ -15,11 +14,16 @@ class MathContextConfig(
     val roundingMode: RoundingMode
         get() = mathContextProperties.roundingMode
 
+    val scale: Int
+        get() = mathContextProperties.scale
+
 
     @PostConstruct
     fun init() {
         GlobalMathContext.init(
-            MathContext(precision, roundingMode)
+            precision = precision,
+            scale = scale,
+            roundingMode = roundingMode,
         )
     }
 }

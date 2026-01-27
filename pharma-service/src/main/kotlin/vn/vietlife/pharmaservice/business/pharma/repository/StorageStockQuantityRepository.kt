@@ -340,6 +340,15 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, U
 
     @Query(
         """
+            with sumQuantity as (select ssq.pharma_id as pharmaId,sum(ssq.quantity) as quantity
+                     from hms.storage_stock_quantity ssq
+                     where (coalesce(:#{#storageId}, null) is null or :#{#storageId} = ssq.storage_id)
+                     group by ssq.pharma_id),
+            sumBooking as (select ssb.pharma_id as pharmaId,sum(ssb.booking_value) as bookingQuantity
+                            from hms.storage_stock_booking ssb
+                            where (coalesce(:#{#storageId}, null) is null or :#{#storageId} = ssb.storage_id)
+                            group by ssb.pharma_id)
+            
             SELECT pharma.* FROM (
                  SELECT p.id AS pharmaId,
                         p.code AS pharmaCode,
@@ -351,15 +360,50 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, U
                         p.active_pharma_ingredient AS activePharmaIngredient,
                         p.strength AS strength,
                         p.packaging AS packaging,
-                        COALESCE(SUM(ssq.quantity), 0) AS remainQuantity
+                        (COALESCE(q.quantity, 0) - COALESCE(b.bookingQuantity, 0)) AS remainQuantity 
                     FROM system.sys_pharma p
-                        LEFT JOIN hms.storage_stock_quantity ssq ON p.id = ssq.pharma_id AND ssq.storage_id = :storageId
+                        LEFT JOIN sumQuantity q on q.pharmaId = p.id
+                        LEFT JOIN sumBooking b on b.pharmaId = p.id
                         LEFT JOIN system.sys_pharma_class pc ON p.pharma_class = pc.id AND pc.is_active = true AND pc.is_deleted = false
                 WHERE (unaccent(p.code) ilike unaccent(:keyword) OR unaccent(p.name) ilike unaccent(:keyword))
-                GROUP BY p.id, p.code, p.name, pc.name
             ) pharma
             WHERE :remain = FALSE OR pharma.remainQuantity > 0
-    """, nativeQuery = true
+    """, countQuery = """
+        WITH sumQuantity AS (
+            SELECT
+                ssq.pharma_id AS pharmaId,
+                SUM(ssq.quantity) AS quantity
+            FROM hms.storage_stock_quantity ssq
+            WHERE (COALESCE(:#{#storageId}, NULL) IS NULL OR :#{#storageId} = ssq.storage_id)
+            GROUP BY ssq.pharma_id
+        ),
+        sumBooking AS (
+            SELECT
+                ssb.pharma_id AS pharmaId,
+                SUM(ssb.booking_value) AS bookingQuantity
+            FROM hms.storage_stock_booking ssb
+            WHERE (COALESCE(:#{#storageId}, NULL) IS NULL OR :#{#storageId} = ssb.storage_id)
+            GROUP BY ssb.pharma_id
+        )
+        SELECT COUNT(1) 
+        FROM (
+            SELECT
+                p.id,
+                (COALESCE(q.quantity, 0) - COALESCE(b.bookingQuantity, 0)) AS remainQuantity
+            FROM system.sys_pharma p
+                LEFT JOIN sumQuantity q ON q.pharmaId = p.id
+                LEFT JOIN sumBooking b ON b.pharmaId = p.id
+                LEFT JOIN system.sys_pharma_class pc 
+                    ON p.pharma_class = pc.id
+                    AND pc.is_active = TRUE
+                    AND pc.is_deleted = FALSE
+            WHERE (unaccent(p.code) ILIKE unaccent(:keyword)
+                OR unaccent(p.name) ILIKE unaccent(:keyword))
+        ) pharma
+        WHERE :remain = FALSE OR pharma.remainQuantity > 0
+    """,
+
+        nativeQuery = true
     )
     fun findPharmaRemainStorage(keyword: String, storageId: UUID, remain: Boolean): List<PharmaStorageStockRemainProjection>
 

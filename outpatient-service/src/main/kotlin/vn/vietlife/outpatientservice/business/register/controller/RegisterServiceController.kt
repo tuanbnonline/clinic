@@ -202,4 +202,14 @@ class RegisterServiceController(
             lstRegisterServiceId
         )
     )
+
+    @GetMapping("{pacsCode}/preview-result-pacs-to-his")
+    fun previewResultPacsToHis(@PathVariable pacsCode: String) = BaseResponse(
+        registerServiceService.previewResult(pacsCode)
+    )
+
+    @GetMapping("{pacsCode}/preview-image-pacs-to-his")
+    fun previewImagePacsToHis(@PathVariable pacsCode: String) = BaseResponse(
+        registerServiceService.previewImage(pacsCode)
+    )
 }

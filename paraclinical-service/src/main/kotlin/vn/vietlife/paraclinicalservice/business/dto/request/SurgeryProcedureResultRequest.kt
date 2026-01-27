@@ -19,10 +19,7 @@ data class SurgeryProcedureResultRequest(
             id = this.general?.serviceResultHeaderId,
             registerServiceId = this.general?.registerServiceId,
             deptService = this.general?.deptServiceId,
-            reportedBy = this.general?.reportedById,
-            reportedAt = this.general?.reportedTime,
-            signedBy = this.general?.signedById,
-            signedAt = this.general?.signedTime,
+
             practiceMethod = this.general?.practiceMethodId
 
         )

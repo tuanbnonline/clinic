@@ -493,6 +493,14 @@ class FeeService(
                     areaId = registerService?.areaId,
                     deptService = registerService?.deptService,
                     userService = registerService?.userService,
+                    isActive = registerService?.isActive,
+                    isDeleted = registerService?.isDeleted,
+                    isFilm = registerService?.isFilm,
+                    startTime = registerService?.startTime,
+                    confirmAt = registerService?.confirmAt,
+                    userConfirm = registerService?.userConfirm,
+                    source = registerService?.source,
+                    deptType = registerService?.deptType,
                     status = when (registerService?.status) {
                         RegisterServiceStatus.CREATED,
                         RegisterServiceStatus.PENDING_PAYMENT -> RegisterServiceStatus.PENDING_EXECUTION
@@ -511,7 +519,7 @@ class FeeService(
                     priceId = dto.isCombo
                         .takeIf { it == false }
                         ?.let { dto.priceId },
-                    pacsCode = dto.pacsCode
+                    pacsCode = registerService?.pacsCode
                 )
                 lstRegisterService.add(mapped)
 

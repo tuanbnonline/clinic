@@ -45,7 +45,7 @@ class VoucherService(
 
     fun getById(id: UUID): Voucher {
         return repository.findByIdAndIsActiveAndIsDeleted(id)
-            .orElseThrow { throw MembershipCardNotFoundException("notFound", "Membership card not found") }
+            .orElseThrow { throw MembershipCardNotFoundException("notFound", "Không tìm thấy voucher") }
     }
 
     fun update(id: UUID, request: VoucherRequest): Voucher? {
@@ -145,6 +145,7 @@ class VoucherService(
         return getById(id).apply {
             isDeleted = true
             repository.save(this)
+            voucherSerialService.deleteSerialByVoucherId(id)
         }
     }
 

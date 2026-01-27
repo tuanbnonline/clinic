@@ -40,6 +40,7 @@ data class ServiceDTO(
     var serviceTypeName: String? = null,
     var serviceTypeCode: String? = null,
     var specialityName: String? = null,
+    var maxQuantity: Int? = null,
 ) : Serializable {
     constructor(
         s: Service,
@@ -72,6 +73,7 @@ data class ServiceDTO(
         typeProcedureSurgeryName = typeProcedureSurgeryName,
         timeProcess = s.timeProcess,
         scope = s.scope,
+        maxQuantity = s.maxQuantity,
         specialityName = specialityName
     )
 

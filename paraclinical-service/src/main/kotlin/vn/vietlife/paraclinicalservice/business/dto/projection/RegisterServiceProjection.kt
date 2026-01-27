@@ -7,4 +7,5 @@ interface RegisterServiceProjection {
     val id: UUID
     val name: String
     val status: RegisterServiceStatus
+    val serviceResultHeader: UUID
 }

@@ -120,4 +120,24 @@ interface ServiceResultRepository : JpaRepository<PrintReportEntity, UUID> {
         registerId: UUID, status: ClsServiceResultHeaderStatus?,
         registerServiceStatus: RegisterServiceStatus?
     ): List<UUID>
+
+    @Query(
+        """
+        select rsr.id
+        from hms.service_result_header h 
+            join hms.service_result_function_test rsr on rsr.result_header_id = h.id
+        where h.id = :resultHeaderId and h.is_deleted = false and h.is_active = true
+    """, nativeQuery = true
+    )
+    fun getFunctionTestIdByResultHeaderId(resultHeaderId: UUID): UUID?
+
+    @Query(
+        """
+        select rsr.id
+        from hms.service_result_header h 
+            join hms.service_result_radiology rsr on rsr.result_header_id = h.id and rsr.is_deleted = false and rsr.is_active = true
+        where h.id = :resultHeaderId and h.is_deleted = false and h.is_active = true
+    """, nativeQuery = true
+    )
+    fun getResultRadiologyIdByResultHeaderId(resultHeaderId: UUID): UUID?
 }
