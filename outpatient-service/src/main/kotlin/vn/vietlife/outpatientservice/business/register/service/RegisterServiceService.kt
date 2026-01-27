@@ -1,6 +1,5 @@
 package vn.vietlife.outpatientservice.business.register.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
 import org.apache.commons.lang3.StringUtils
 import org.modelmapper.ModelMapper
 import org.slf4j.LoggerFactory
@@ -47,7 +46,6 @@ import vn.vietlife.utils.feign.dto.response.CategoryFeignResponseDTO
 import vn.vietlife.utils.feign.dto.response.ServiceFeignResponse
 import vn.vietlife.utils.feign.dto.response.ServiceGroupFeignResponse
 import vn.vietlife.utils.feign.pacs.*
-import vn.vietlife.utils.jpa.JpaUtils
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -64,19 +62,14 @@ class RegisterServiceService(
     val eventPublisher: ApplicationEventPublisher,
     private val registerServiceRepository: RegisterServiceRepository,
     private val registerOrderService: RegisterOrderService,
-    private val objectMapper: ObjectMapper,
     private val adminClient: AdminClient,
-//    private val lisClient: LisClient,
     private val requestUtils: RequestUtils,
     private val examService: ExamService,
     private val registerRepository: RegisterRepository,
     private val registerOrderRepository: RegisterOrderRepository,
     private val pacsFeignClient: PacsFeignClient,
     private val patientRepository: PatientRepository,
-    private val jpaUtils: JpaUtils,
-    private val seqGenerateTableService: SeqGenerateTableService,
     private val pacsRepository: PacsRepository,
-    feignClient: PacsFeignClient,
     @Value("\${pacs.ris.ip}")
     private val pacsRisIp: String
 ) {
@@ -295,12 +288,17 @@ class RegisterServiceService(
         val updatedServices = prescribedServices.filter { it.registerServiceId != null && !it.isDeleted!! }
         val deletedServices = prescribedServices.filter { it.registerServiceId != null && it.isDeleted == true }
 
+        val pacRegisterServices = mutableListOf<RegisterServiceEntity>()
+        val deleteRegisterIds = mutableSetOf<UUID>()
+        val updateRegisterIds = mutableSetOf<UUID>()
+
         val registerServices = mutableListOf<RegisterServiceEntity>()
 
         if (deletedServices.isNotEmpty()) {
             registerServices.addAll(deletedServices.map {
                 RegisterServiceEntity(id = it.registerServiceId, isDeleted = true)
             })
+            deleteRegisterIds.addAll(deletedServices.mapNotNull { it.registerServiceId })
         }
 
         if (updatedServices.isNotEmpty()) {
@@ -337,6 +335,7 @@ class RegisterServiceService(
                     }
                 }
                 registerServices.addAll(changedOtherServices)
+                updateRegisterIds.addAll(changedOtherServices.mapNotNull { it.id })
             }
 
             if (changedDepartmentPrescribedServices.isNotEmpty()) {
@@ -409,11 +408,20 @@ class RegisterServiceService(
                     services[it.serviceId]?.serviceTypeId
                 )
             })
+            pacRegisterServices.addAll(newRegisterServices)
         }
 
-        registerServiceRepository.saveAll(registerServices)
+        pacRegisterServices.addAll(registerServiceRepository.saveAll(registerServices))
+
+        prescribePacs(pacRegisterServices, deleteRegisterIds, updateRegisterIds)
 
         //Anh Cử xử lý tiếp sinh SID theo newRegisterServices, deletedServices
+        creatSID(newRegisterServices, deletedServices)
+
+        return getPrescribedServices(register.id!!, examId)
+    }
+
+    fun creatSID(newRegisterServices: MutableList<RegisterServiceEntity>, deletedServices: List<PrescribedService>) {
         newRegisterServices.map { it.id!! }.takeIf { it.isNotEmpty() }?.let {
             eventPublisher.publishEvent(RegistrationServicePendingEvent(it))
         }
@@ -437,8 +445,31 @@ class RegisterServiceService(
         }.let {
             eventPublisher.publishEvent(RegistrationServiceDeletedEvent(it))
         }
+    }
 
-        return getPrescribedServices(register.id!!, examId)
+    fun prescribePacs(
+        pacRegisterServices: List<RegisterServiceEntity>,
+        deletedRegisterIds: Set<UUID>,
+        updatedRegisterIds: Set<UUID>
+    ) {
+        val registerServiceIdSet = pacRegisterServices.mapNotNull { it.id }.toSet()
+
+        val deletedPacCodes = pacRegisterServices.filter { it.id in deletedRegisterIds }.mapNotNull { it.pacsCode }
+        val updatedRegisterServices = pacRegisterServices.filter { it.id in updatedRegisterIds }
+        val newRegisterServiceIds = registerServiceIdSet - deletedRegisterIds - updatedRegisterIds
+        val newRegisterServices = pacRegisterServices.filter { it.id in newRegisterServiceIds }
+
+        deletedPacCodes.forEach {
+            deletedRSInPacs(it)
+        }
+
+        updatedRegisterServices.forEach {
+            updateOrderToPacs(it)
+        }
+
+        newRegisterServices.forEach {
+            createOrderToPacs(it)
+        }
     }
 
     fun mapRegisterOrders(
