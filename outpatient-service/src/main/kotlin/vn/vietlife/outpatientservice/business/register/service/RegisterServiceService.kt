@@ -1353,7 +1353,10 @@ class RegisterServiceService(
             }
         }
 
-        val flagCheckToPacs = registerServiceInfo.serviceId?.let { adminClient.checkServiceToPacs(it).data }
+        val serviceId = registerServiceInfo.serviceId
+        val flagCheckToPacs = serviceId?.let {
+            adminClient.checkServiceToPacs(it).data
+        }
 
         val registerServiceEntity = RegisterServiceEntity(
             regNum = registerEntity.code,
