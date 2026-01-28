@@ -12,7 +12,7 @@ import vn.vietlife.core.constant.CategoryGroupCode
 import java.util.UUID
 
 @Repository
-interface AdviceTemplateRepository : ICategoryHasCodeRepository<AdviceTemplate> {
+interface AdviceTemplateRepository : ICategoryRepository<AdviceTemplate> {
 
     @Query(
         """
@@ -72,19 +72,4 @@ interface AdviceTemplateRepository : ICategoryHasCodeRepository<AdviceTemplate> 
     )
     fun getAdviceTemplateById(adviceTemplateId: UUID,
                              categoryGroupCode: String = CategoryGroupCode.SPECIALITY.name): AdviceTemplateDetailProjection?
-
-    @Query(
-        """
-         SELECT
-             scat_speciality.id as specialityId,
-             scat_speciality.name as specialityName
-         FROM system.sys_category scat_speciality
-         WHERE scat_speciality.is_active = TRUE
-         AND scat_speciality.is_deleted = FALSE
-         AND scat_speciality.group_code = :categoryGroupCode
-    """, nativeQuery = true
-    )
-    fun getSpecialityList(
-        categoryGroupCode: String = CategoryGroupCode.SPECIALITY.name,
-    ): List<SpecialityProjection>
 }
