@@ -19,6 +19,7 @@ SELECT hfd.id                   AS feeDetailId,
        ss.name                  AS serviceName,
        ss.id                    AS serviceId,
        hrs.price * hrs.quantity AS intoMoney,
+       hfd.fee_total_amount     AS feeTotalAmount,
        hfd.fee_item_id          AS feeItemId,
        hrs.quantity             AS quantity,
        hrs.price                AS price
