@@ -47,7 +47,7 @@ interface FeeAdvanceRepository : JpaRepository<HmsFeeAdvance, UUID> {
 
     @Query(
         """
-        SELECT (sum(rs.price * rs.quantity))
+        SELECT (((rs.price + COALESCE(rs.additional_fee, 0)) * rs.quantity))
 FROM hms.register_service rs
 WHERE rs.is_active = TRUE AND rs.is_deleted = FALSE
   AND rs.patient_id = :patientId
