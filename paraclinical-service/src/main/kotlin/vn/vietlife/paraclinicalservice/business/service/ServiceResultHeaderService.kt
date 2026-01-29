@@ -14,12 +14,9 @@ import vn.vietlife.paraclinicalservice.business.repository.LabServiceResultHeade
 import vn.vietlife.paraclinicalservice.business.repository.ServiceResultHeaderRepository
 import vn.vietlife.paraclinicalservice.business.shared.AttachmentService
 import vn.vietlife.paraclinicalservice.lab.event.LabDeletedService
-import vn.vietlife.paraclinicalservice.lab.event.LabServicePrescribedEvent
-import vn.vietlife.paraclinicalservice.lab.event.LabDeletedPrescribedService
 import vn.vietlife.paraclinicalservice.lab.event.LabPrescribedService
 import vn.vietlife.paraclinicalservice.lab.event.LabServiceDeletedEvent
-import vn.vietlife.paraclinicalservice.lab.event.LabPrescribedServiceDeletedEvent
-import vn.vietlife.paraclinicalservice.lab.event.LabPrescribedServiceEvent
+import vn.vietlife.paraclinicalservice.lab.event.LabServicePrescribedEvent
 import vn.vietlife.paraclinicalservice.lab.routine.ResultHeaderPatientProjection
 import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.feign.dto.request.paraclinical.DeletedServiceFeignRequest
