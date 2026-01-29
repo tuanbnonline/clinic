@@ -85,7 +85,7 @@ class ExamConsumableService(
 
     fun deleteExamPrescriptionConsumable(examId: UUID, consumableDetailId: UUID) {
         examPrescriptionRepository.findByExamIdAndType(examId, ExamPrescriptionType.CONSUMABLE)
-            ?: throw ExamPrescriptionNotFoundException("examPrescriptionNotFound", "Exam prescription not found")
+            ?: throw ExamPrescriptionNotFoundException("examPrescriptionNotFound", "Không tìm thấy phiếu kê VTTH")
 
         examPrescriptionDetailRepository.deleteById(consumableDetailId)
     }

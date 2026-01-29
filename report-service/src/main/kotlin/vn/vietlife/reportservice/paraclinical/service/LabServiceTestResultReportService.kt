@@ -234,7 +234,7 @@ class LabTestResultReportService(
     private fun getJasperReport(fileName: String): JasperReport {
         return reportCache.getOrPut(fileName) {
             val stream = javaClass.getResourceAsStream("$JRXML_DIRECTORY_PATH/$fileName")
-                ?: throw IllegalStateException("JRXML not found: $fileName")
+                ?: throw IllegalStateException("Không tìm thấy file JRXML: $fileName")
             JasperCompileManager.compileReport(stream)
         }
     }

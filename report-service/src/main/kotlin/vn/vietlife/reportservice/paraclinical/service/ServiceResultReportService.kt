@@ -31,7 +31,7 @@ class ServiceResultReportService(
     private val functionTestReport by lazy {
         val stream = javaClass.getResourceAsStream(
             "/jasper-templates/service-result/service-result-function-test.jrxml"
-        ) ?: throw IllegalStateException("JRXML not found")
+        ) ?: throw IllegalStateException("Không tìm thấy file JRXML")
 
         JasperCompileManager.compileReport(stream)
     }

@@ -91,11 +91,11 @@ data class ExamPrescriptionDetailEntity(
     ): AddNewPharmaToPres {
         return AddNewPharmaToPres(
             pharmaId = this.itemId
-                ?: throw IllegalArgumentException("itemId (pharmaId) is required"),
+                ?: throw IllegalArgumentException("itemId (pharmaId) bắt buộc"),
             storageId = storageId,
             quantity = totalQty?.toDouble() ?: 0.0,
             presDetailId = this.id
-                ?: throw IllegalArgumentException("presDetailId is required"),
+                ?: throw IllegalArgumentException("presDetailId bắt buộc"),
             batchNumber = this.batchNumber ?: "",
 
             unitSell = this.unitSell,

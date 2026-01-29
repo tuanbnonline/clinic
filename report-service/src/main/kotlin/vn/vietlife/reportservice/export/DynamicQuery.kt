@@ -144,7 +144,7 @@ open class SelectFieldSpec {
                     mapper.treeToValue(node, Case.WhenCondition.Condition::class.java)
 
                 else ->
-                    throw IllegalArgumentException("Unknown WhenCondition structure: $node")
+                    throw IllegalArgumentException("Cấu trúc WhenCondition không xác định: $node")
             }
         }
     }

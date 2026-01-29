@@ -105,14 +105,14 @@ class ExamNursingService(
 
     fun completeNursing(registerId: UUID, examId: UUID, examNursingId: UUID) {
         val examNursing = examNursingRepository.findByRegisterIdAndExamIdAndId(registerId, examId, examNursingId)
-            ?: throw ExamNursingNotFoundException("notFound", "Exam nursing not found")
+            ?: throw ExamNursingNotFoundException("notFound", "Không tìm thấy phiếu điều dưỡng khám")
         examNursing.status = ExamNursingStatus.COMPLETED
         examNursingRepository.save(examNursing)
     }
 
     fun getNursing(examNursingId: UUID): ExamNursingResponse? {
         val nursing = examNursingRepository.findById(examNursingId).orElseThrow {
-            ExamNursingNotFoundException("notFound", "Exam nursing not found")
+            ExamNursingNotFoundException("notFound", "Không tìm thấy phiếu điều dưỡng khám")
         }
         return getNursing(nursing)
     }

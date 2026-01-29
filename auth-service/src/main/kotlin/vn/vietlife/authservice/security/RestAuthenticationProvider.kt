@@ -25,7 +25,7 @@ class RestAuthenticationProvider(
                 this.isAuthenticated = true
             }
         } else {
-            throw BadCredentialsException("Invalid username or password")
+            throw BadCredentialsException("Tên đăng nhập hoặc mật khẩu không đúng")
         }
     }
 

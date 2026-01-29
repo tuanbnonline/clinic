@@ -23,7 +23,7 @@ class CacheDistributedLockManager(private val redisson: RedissonClient) {
                     distLock.unlock()
                 }
             } else {
-                throw IllegalStateException("Cannot acquire distributed lock for $key")
+                throw IllegalStateException("Không thể lấy khóa phân tán cho $key")
             }
         } finally {
             localLock.unlock()

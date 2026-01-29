@@ -9,5 +9,5 @@ class BankQrClientFactory(
 ) {
     fun get(bank: BankType) =
         clients.firstOrNull { it.getBankType() == bank }
-            ?: throw IllegalArgumentException("No client found for ${bank.name}")
+            ?: throw IllegalArgumentException("Không tìm thấy client cho ${bank.name}")
 }

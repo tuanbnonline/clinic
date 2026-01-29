@@ -127,7 +127,7 @@ class ServiceCustomerComboService(
 
     fun getById(id: UUID): ServiceComboCustomer {
         return repository.findFirstByIdAndIsDeleted(id)
-            ?: throw ServiceCustomerComboNotFoundException("notFound", "ServiceComboCustomer not found")
+            ?: throw ServiceCustomerComboNotFoundException("notFound", "Không tìm thấy gói dịch vụ khách hàng")
     }
 
     fun getByIdDetail(id: UUID): ServiceCustomerComboDTO {

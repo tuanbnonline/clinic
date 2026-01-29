@@ -14,7 +14,7 @@ class UserSessionService(
     fun saveUserSession(userSession: UserSession): UserSession = userSessionRepository.save(userSession)
 
     @Transactional
-    fun findByRefreshToken(refreshToken: String) = userSessionRepository.findByRefreshTokenAndRevoked(refreshToken)
+    fun findByRefreshToken(refreshToken: String) = userSessionRepository.findByRefreshToken(refreshToken)
 
     fun getById(sessionId: UUID): UserSession = userSessionRepository.findById(sessionId).orElseThrow {
         UserSessionNotFoundException(

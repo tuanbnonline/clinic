@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.lis.LisAbnormalFlag
 import vn.vietlife.core.constant.lis.LisTypeData
+import vn.vietlife.lisservice.business.dto.*
 import vn.vietlife.lisservice.business.dto.AnalyzerProjection
 import vn.vietlife.lisservice.business.dto.ParameterHostCodeProjection
 import vn.vietlife.lisservice.business.dto.ParameterHostCodeRequest
@@ -26,8 +27,7 @@ import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.exception.OperationException
 import vn.vietlife.utils.exception.ValidationException
 import vn.vietlife.utils.feign.common.AdminClient
-import java.util.UUID
-import kotlin.collections.get
+import java.util.*
 
 @Service
 class ServiceAnalyzerRefRangeService(
@@ -42,7 +42,7 @@ class ServiceAnalyzerRefRangeService(
             if (status == HttpStatus.OK.value())
                 data!!
             else
-                throw NotFoundException("service.notFound", "service.notFound")
+                throw NotFoundException("service.notFound", "Không tìm thấy dịch vụ")
         }
 
         val serviceParameterRequest = mutableMapOf(
@@ -59,7 +59,7 @@ class ServiceAnalyzerRefRangeService(
         val serviceParameter =
             adminClient.createOrUpdateServiceParameter(serviceParameterRequest).run {
                 if (status == HttpStatus.OK.value()) data
-                else throw OperationException("serviceParameter.createFailed", "serviceParameter.createFailed")
+                else throw OperationException("serviceParameter.createFailed", "Tạo tham số dịch vụ thất bại")
             }
 
 
@@ -146,7 +146,7 @@ class ServiceAnalyzerRefRangeService(
     }
 
     fun getRefRange(ref: ServiceAnalyzerRefRange, sex: String?, age: Int?): ReferenceRangeValue {
-        if (ref.splitData == null) throw ValidationException("refRange.splitData.null", "refRange.splitData.null")
+        if (ref.splitData == null) throw ValidationException("refRange.splitData.null", "splitData của refRange không được null")
         return when {
             ref.splitData == true -> ref.generateRange
             age != null && age < 15 -> ref.childRange

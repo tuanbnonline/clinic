@@ -65,7 +65,7 @@ class ServicePharmaStandardService(
 
     fun getById(id: UUID): ServicePharmaStandard {
         return servicePharmaStandardRepository.findByIdAndIsDeleted(id)
-            ?: throw StoragePharmaStandardNotFoundException("notFound", "Service pharma standard not found")
+            ?: throw StoragePharmaStandardNotFoundException("notFound", "Không tìm thấy định mức dược")
     }
 
     fun deleteServicePharmaStandard(id: UUID): ServicePharmaStandard {

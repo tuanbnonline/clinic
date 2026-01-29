@@ -49,7 +49,7 @@ class InventoryCheckDetailServiceImpl(
             .orElseThrow { IllegalArgumentException("Member not found with id $id") }
 
         if (existing.inventoryCheckId != inventoryCheckId) {
-            throw IllegalArgumentException("Member does not belong to this inventory check")
+            throw IllegalArgumentException("Thành viên không thuộc phiên kiểm kê này")
         }
         existing.apply {
             pharmaId = request.pharmaId

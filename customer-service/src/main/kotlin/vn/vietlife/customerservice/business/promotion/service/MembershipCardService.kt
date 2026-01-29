@@ -48,13 +48,13 @@ class MembershipCardService(
 
     fun getById(id: UUID): MembershipCard {
         return repository.findByIdAndIsActiveAndIsDeleted(id)
-            .orElseThrow { throw MembershipCardNotFoundException("notFound", "Membership card not found") }
+            .orElseThrow { throw MembershipCardNotFoundException("notFound", "Không tìm thấy thẻ thành viên") }
     }
 
     fun update(id: UUID, request: MembershipCardRequestDTO): MembershipCard {
         val card = getById(id)
         if (card.status != MembershipCardStatus.NEW) {
-            throw MembershipNotValidException("notValid", "Membership cannot update")
+            throw MembershipNotValidException("notValid", "Thẻ thành viên không thể cập nhật")
         }
         card.apply {
             type = request.type

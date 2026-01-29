@@ -31,7 +31,7 @@ class FeePharmaStockDocService(
             stockDocId = stockDocId,
         ).run {
             if (this == null) {
-                throw RuntimeException("FeePharmaStockDoc ID $stockDocId not found")
+                throw RuntimeException("Không tìm thấy FeePharmaStockDoc với ID $stockDocId")
             } else {
                 this.storageStatus = storageExportStatus
             }

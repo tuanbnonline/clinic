@@ -185,8 +185,8 @@ interface AdminClient {
         @RequestParam siteId: UUID,
     ): FeignResponse<String>
 
-    @GetMapping("/api/v1/services/check-to-pacs")
+    @GetMapping("/api/v1/services/check-pacs")
     fun checkServiceToPacs(
-        @RequestParam serviceId: UUID,
+        @RequestParam("serviceId") serviceId: UUID
     ): FeignResponse<Boolean>
 }

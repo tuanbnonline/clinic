@@ -23,13 +23,13 @@ class StockDocumentPatientService(
     fun getByIdMoreDetail(id: UUID): StockDocumentPatientDTO {
         return StockDocumentPatientDTO(
             stockDocumentPatientRepository.findByIdAndIsActiveTrueAndIsDeletedFalse(id)
-                ?: throw RuntimeException("Unknown error occurred")
+                ?: throw RuntimeException("Không tìm thấy chứng từ xuất của bệnh nhân")
         )
     }
 
     fun getById(id: UUID): StockDocumentPatient {
         return stockDocumentPatientRepository.findByIdAndIsActiveTrueAndIsDeletedFalse(id)
-            ?: throw RuntimeException("Unknown error occurred")
+            ?: throw RuntimeException("Không tìm thấy chứng từ xuất của bệnh nhân")
 
     }
 

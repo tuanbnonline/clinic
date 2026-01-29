@@ -87,7 +87,7 @@ interface ServiceRepository : ICategoryHasCodeRepository<Service> {
 
     @Query(
         """
-        SELECT new vn.vietlife.adminservice.business.category.dto.response.service.ServicePriceDTO(s.id, s.code, s.name, s.orderNum, s.serviceGroupId, '', 0, spd.price, spd.cspId, spd.typePriceId, spd.id)
+        SELECT new vn.vietlife.adminservice.business.category.dto.response.service.ServicePriceDTO(s, null , spd)
         FROM Service s
             LEFT JOIN ServiceCombo sc ON sc.id = :serviceComboId AND sc.isActive = true and sc.isDeleted = false
             LEFT JOIN ServicePriceDetail spd ON s.id = spd.serviceId AND spd.typePriceId = sc.servicePriceType
@@ -109,7 +109,7 @@ interface ServiceRepository : ICategoryHasCodeRepository<Service> {
 
     @Query(
         """
-        SELECT new vn.vietlife.adminservice.business.category.dto.response.service.ServicePriceDTO(s.id, s.code, s.name, s.orderNum, s.serviceGroupId, sg.name, sg.orderNum, spd.price, spd.cspId, spd.typePriceId, spd.id)
+        SELECT new vn.vietlife.adminservice.business.category.dto.response.service.ServicePriceDTO(s, sg, spd)
         FROM Service s
             LEFT JOIN CustomerPriceService cps ON cps.customerType = :registerTypeId AND cps.isDefault = TRUE 
             LEFT JOIN ServiceGroup sg ON sg.id = s.serviceGroupId AND sg.isActive = true AND sg.isDeleted = false

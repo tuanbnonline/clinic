@@ -22,7 +22,7 @@ class SupplierService(
 ) {
     fun getById(id: UUID): Supplier {
         return supplierRepository.findById(id)
-            .orElseThrow { SupplierNotFoundException("notFound", "Supplier with id $id not found") }
+            .orElseThrow { SupplierNotFoundException("notFound", "Không tìm thấy nhà cung cấp với mã $id") }
     }
 
     fun getFullInfoById(id: UUID): SupplierResponseDTO {

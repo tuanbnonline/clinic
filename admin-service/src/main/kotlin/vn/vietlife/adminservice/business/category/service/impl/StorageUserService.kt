@@ -45,7 +45,7 @@ class StorageUserService(
 
     fun getById(id: UUID): StorageUser {
         return storageUserRepository.findByIdAndIsActiveAndIsDeleted(id)
-            ?: throw StorageUserNotFoundException("notFound", "Storage user not found")
+            ?: throw StorageUserNotFoundException("notFound", "Không tìm thấy người dùng kho")
     }
 
     fun getAllByIds(ids: List<UUID>): List<StorageUser> {
