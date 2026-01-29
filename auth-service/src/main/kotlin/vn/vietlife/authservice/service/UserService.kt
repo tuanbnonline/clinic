@@ -58,7 +58,7 @@ class UserService(
     }
 
     fun findByUserId(userId: UUID) =
-        userRepository.findByIdAndStatus(userId) ?: throw UserNotFoundException("userNotFound", "User not found")
+        userRepository.findByIdAndStatus(userId) ?: throw UserNotFoundException("userNotFound", "Không tìm thấy người dùng")
 
     fun findUserDetail(username: String, status: UserStatus? = UserStatus.ACTIVE) =
         userCredentialRepository.findUserDetail(username, status)
@@ -69,8 +69,8 @@ class UserService(
     fun existByUsername(username: String) = userCredentialRepository.existByUsername(username)
 
     override fun loadUserByUsername(username: String?): UserDetails {
-        require(!username.isNullOrBlank()) { "Username must not be null or blank" }
-        return findUserDetail(username) ?: throw UsernameNotFoundException("User not found with username: $username")
+        require(!username.isNullOrBlank()) { "Tên đăng nhập không được để trống" }
+        return findUserDetail(username) ?: throw UsernameNotFoundException("Không tìm thấy người dùng với tên đăng nhập: $username")
     }
 
     @Transactional
@@ -81,16 +81,16 @@ class UserService(
 
         val user = findByUserId(userId)
         val userCredential = userCredentialRepository.findByUserId(user.id!!)
-            ?: throw UserCredentialNotFoundException("userCredentialNotFound", "User credential not found")
+            ?: throw UserCredentialNotFoundException("userCredentialNotFound", "Không tìm thấy thông tin đăng nhập")
 
         if (!passwordEncoder.matches(currentPassword, userCredential.password)) {
-            throw UserCredentialValidateException("passwordNotMatch", "Passwords do not match")
+            throw UserCredentialValidateException("passwordNotMatch", "Mật khẩu không khớp")
         }
 
         if (currentPassword == newPassword) {
             throw UserCredentialDuplicateCodeException(
                 "newPasswordNotSame",
-                "New password do not allow same old password"
+                "Mật khẩu mới không được trùng mật khẩu cũ"
             )
         }
 

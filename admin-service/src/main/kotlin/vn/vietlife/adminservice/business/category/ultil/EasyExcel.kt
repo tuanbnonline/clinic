@@ -26,7 +26,7 @@ object EasyExcel {
                 .doFill(list)
         } catch (ex: Exception) {
             logger.error("EasyExcel.writeExcelFromTemplate Failed to write Excel template: ${ex.message}")
-            throw RuntimeException("Failed to write Excel template")
+            throw RuntimeException("Không ghi được file Excel từ mẫu")
         }
 
         return outputStream.toByteArray()
@@ -50,7 +50,7 @@ object EasyExcel {
 
         } catch (ex: Exception) {
             logger.error("EasyExcel.readExcelFromTemplate Failed to read Excel template: ${ex.message}")
-            throw RuntimeException("Failed to read Excel template")
+            throw RuntimeException("Không đọc được file Excel từ mẫu")
         }
         return list
     }

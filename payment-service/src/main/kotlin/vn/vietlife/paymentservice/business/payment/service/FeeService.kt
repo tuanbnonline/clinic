@@ -1013,7 +1013,7 @@ class FeeService(
         val numLong = try {
             amount.setScale(0, BigDecimal.ROUND_DOWN).toLong()
         } catch (e: ArithmeticException) {
-            return "Invalid number format"
+            return "Định dạng số không hợp lệ"
         }
 
         val units = arrayOf("", "nghìn", "triệu", "tỷ")

@@ -85,7 +85,7 @@ class ServicePriceService(
         val approveStateId =
             categoryRepository.findApproveId(groupCode = "PRICE_STATE") ?: throw CategoryNotFoundException(
                 "notFound",
-                "Can not find approve state id"
+                "Không tìm thấy trạng thái phê duyệt"
             )
         //Kiem tra trang thai duyet neu chua thi bao loi
         findById(id).run {
@@ -139,7 +139,7 @@ class ServicePriceService(
             categoryRepository.findApproveId(groupCode = CategoryGroupCode.PRICE_STATE.code)
                 ?: throw CategoryNotFoundException(
                     "notFound",
-                    "Can not find approve state id"
+                    "Không tìm thấy trạng thái phê duyệt"
                 )
         //Chuyen trang thai hien tai
         findById(id).run {

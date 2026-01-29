@@ -124,7 +124,7 @@ class ServiceResultService(
                     )
                 }
 
-                else -> throw IllegalArgumentException("Unsupported serviceTypeCode: $serviceTypeCode")
+                else -> throw IllegalArgumentException("Mã loại dịch vụ không hỗ trợ: $serviceTypeCode")
             }
             // luu log thay doi trang thai
             serviceProcessService.create(registerServiceId, serviceResultRequest?.registerServiceStatus)

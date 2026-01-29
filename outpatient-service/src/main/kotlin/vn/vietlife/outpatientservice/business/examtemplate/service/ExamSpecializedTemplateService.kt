@@ -34,7 +34,7 @@ class ExamSpecializedTemplateService(
     ): List<ExamSpecializedTemplate> {
 
         examTemplate.id?.let { examSpecializedTemplateRepository.deleteAllByExamTemplateId(examTemplateId = it) }
-            ?: throw ExamTemplateException("idMustNotBeNull", "Id exam template is null")
+            ?: throw ExamTemplateException("idMustNotBeNull", "Id phiếu khám mẫu không được null")
 
         return createSpecializedTemplate(examTemplate, request)
     }

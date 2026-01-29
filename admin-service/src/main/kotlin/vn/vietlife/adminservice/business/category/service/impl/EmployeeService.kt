@@ -30,7 +30,7 @@ class EmployeeService(
 
     fun findByEmployeeId(employeeId: UUID) = repository.findByEmployeeId(employeeId) ?: throw EmployeeNotFoundException(
         "employeeNotFound",
-        "Employee not found"
+        "Không tìm thấy nhân viên"
     )
 
     fun getCollaboratingDoctors(code: String, name: String, pageable: Pageable) =

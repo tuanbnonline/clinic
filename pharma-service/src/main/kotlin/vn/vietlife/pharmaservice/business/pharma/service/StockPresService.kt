@@ -112,7 +112,7 @@ class StockPresService(
     }
 
     override fun delete(id: UUID): UUID {
-        throw RuntimeException("Can not do this")
+        throw RuntimeException("Không thể thực hiện")
     }
 
 
@@ -536,7 +536,7 @@ class StockPresService(
     fun createStockDocumentForPres(request: ExamPrescriptionFeignRequest) {
         //Ktra neu co chung tu roi thi khong tao lai nua
         val pres = request.prescriptionId?.let { stockDocumentPresRepository.findFirstByPrescriptionId(it) }
-            ?: throw StockDocumentPresException("prescriptionIdNull", "PrescriptionIdNull")
+            ?: throw StockDocumentPresException("prescriptionIdNull", "Mã đơn thuốc không được null")
         //Tim chung tu theo id don thuoc, neu co roi thi thoi khong tao nua
         if (stockDocumentService.existById(pres.psdId!!)) throw StockDocumentPresException(
             "stockDocumentExist",
@@ -546,15 +546,15 @@ class StockPresService(
 
         val conclusion = modelMapper.map(request.conclusion, ConclusionFeignRequest::class.java)
         if (conclusion?.storageId == null) {
-            throw StockDocumentPresException("storageNotFound", "Storage not found for stock document")
+            throw StockDocumentPresException("storageNotFound", "Không tìm thấy kho cho chứng từ tồn")
         }
         val exam = outPatientClient.getByExamId(request.examId).run {
             if (this.status == HttpStatus.OK.value()) {
                 this.data
             } else {
-                throw FeignException("examNotFound", "Exam not found")
+                throw FeignException("examNotFound", "Không tìm thấy phiếu khám")
             }
-        } ?: throw StockDocumentPresException("examNotFound", "Exam not found")
+        } ?: throw StockDocumentPresException("examNotFound", "Không tìm thấy phiếu khám")
 
         val patient = outPatientClient.getById(
             exam.patientId!!
@@ -562,10 +562,10 @@ class StockPresService(
             if (this.status == HttpStatus.OK.value()) {
                 this.data
             } else {
-                throw FeignException("patientNotFound", "Patient not found")
+                throw FeignException("patientNotFound", "Không tìm thấy bệnh nhân")
 
             }
-        } ?: throw StockDocumentPresException("patientNotFound", "Patient not found")
+        } ?: throw StockDocumentPresException("patientNotFound", "Không tìm thấy bệnh nhân")
 
         val stockDocument = StockDocument(
             purposeId = getPurposeIdByCode(stockDocPurposeCodeBL),

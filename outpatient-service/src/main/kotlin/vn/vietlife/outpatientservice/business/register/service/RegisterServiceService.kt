@@ -117,7 +117,7 @@ class RegisterServiceService(
             )
         }
         if (serviceIds.size != services.size)
-            throw ValidationException("serviceId.size.invalid", "serviceId.size.invalid")
+            throw ValidationException("serviceId.size.invalid", "Số lượng dịch vụ không khớp")
         return services
     }
 
@@ -127,11 +127,11 @@ class RegisterServiceService(
         val serviceGroups = adminClient.findAllServiceGroupByIdIn(serviceGroupIds).run {
             if (status == HttpStatus.OK.value()) this.data.content else throw ValidationException(
                 "serviceGroup.notFound",
-                "serviceGroupIds not found"
+                "Không tìm thấy nhóm dịch vụ"
             )
         }
         if (serviceGroupIds.size != serviceGroups.size)
-            throw ValidationException("serviceId.size.invalid", "serviceId.size.invalid")
+            throw ValidationException("serviceId.size.invalid", "Số lượng dịch vụ không khớp")
         return serviceGroups
     }
 
@@ -240,7 +240,7 @@ class RegisterServiceService(
         if (oldRegisterService.feeStatus == FeeStatus.PAID)
             throw OperationException(
                 "edit.PrescribedService",
-                "Cannot edit PrescribedService because feeStatus is PAID"
+                "Không thể sửa dịch vụ kê đơn vì đã thanh toán"
             )
 
         return RegisterServiceEntity()
@@ -281,7 +281,7 @@ class RegisterServiceService(
         prescribedServices: List<PrescribedService>,
     ): PrescribedServiceResponse {
         val register = registerRepository.findById(registerId)
-            .orElseThrow { RegisterNotFoundException("notFound", "Register not found") }
+            .orElseThrow { RegisterNotFoundException("notFound", "Không tìm thấy hồ sơ tiếp nhận") }
         val siteId = requestUtils.getSiteId()
 
         val newServices = prescribedServices.filter { it.registerServiceId == null && !it.isDeleted!! }.toMutableList()
@@ -604,7 +604,7 @@ class RegisterServiceService(
 
     fun findById(id: UUID): RegisterServiceEntity {
         return registerServiceRepository.findById(id)
-            .orElseThrow { NotFoundException("registerService.notFound", "RegisterService not found: $id") }
+            .orElseThrow { NotFoundException("registerService.notFound", "Không tìm thấy dịch vụ chỉ định: $id") }
     }
 
     //update sau khi thanh toan
@@ -741,7 +741,7 @@ class RegisterServiceService(
 
         // VALIDATE registerId, serviceIds, serviceGroupIds EXISTS
         val register = registerRepository.findById(registerId)
-            .orElseThrow { NotFoundException("notFound", "RegisterNotFoundException") }
+            .orElseThrow { NotFoundException("notFound", "Không tìm thấy hồ sơ tiếp nhận") }
 
         val serviceIds = prescribedServices.map { prescribedService -> prescribedService.serviceId!! }.toSet()
 
@@ -774,7 +774,7 @@ class RegisterServiceService(
                 if (oldRegisterServiceMap[oldServiceId]?.feeStatus == FeeStatus.PAID)
                     throw OperationException(
                         "remove.PrescribedService",
-                        "Cannot remove Service because feeStatus is PAID"
+                        "Không thể xóa dịch vụ vì đã thanh toán"
                     )
             }
 
@@ -871,13 +871,13 @@ class RegisterServiceService(
             val service =
                 serviceMap[it.serviceId] ?: throw ValidationException(
                     "service.notFound",
-                    "serviceId not found"
+                    "Không tìm thấy dịch vụ với id ${it.serviceId}"
                 )
             val registerOrder =
                 registerOrderByServiceGroupMap["${serviceMap[it.serviceId]?.isOutService}${serviceMap[it.serviceId]?.serviceGroupId}"]
                     ?: throw ValidationException(
                         "registerOrder.notFound",
-                        " not found registerOrder in service.serviceGroupId"
+                        "Không tìm thấy phiếu chỉ định cho nhóm dịch vụ"
                     )
             it.apply {
                 this.registerId = register.id
@@ -1178,7 +1178,7 @@ class RegisterServiceService(
 //
 //        val sitePacsCode = requestUtils.getSiteId()
 //            ?.let { adminClient.getSitePacsCodeBySiteId(it).data }
-//            ?: throw IllegalArgumentException("Site PACS code not found")
+//            ?: throw IllegalArgumentException("Không tìm thấy mã PACS site")
 //
 //        if(flagCheckCreateOrUpdate) {
 //            pacsFeignClient.createOrder(sitePacsCode, orderRequest)
@@ -1204,7 +1204,7 @@ class RegisterServiceService(
     private fun buildOrderRequest(item: RegisterServiceEntity): OrderRequest {
         val patientInfo = patientRepository.findByIdGeneral(item.patientId!!)
         val register = registerRepository.findById(item.registerId!!)
-            .orElseThrow { RuntimeException("Patient not found") }
+            .orElseThrow { RuntimeException("Không tìm thấy hồ sơ tiếp nhận") }
         val sysService = registerServiceRepository.getServiceByRegisterServiceId(item.id!!)
         val registerService = registerServiceRepository.findInforRegisterServiceById(item.id!!)
 
@@ -1475,7 +1475,7 @@ class RegisterServiceService(
     fun getSitePacsCode(): String {
         val sitePacsCode = requestUtils.getSiteId()
             ?.let { adminClient.getSitePacsCodeBySiteId(it).data }
-            ?: throw IllegalArgumentException("Site PACS code not found")
+            ?: throw IllegalArgumentException("Không tìm thấy mã PACS site")
         return sitePacsCode
     }
 
@@ -1519,14 +1519,14 @@ class RegisterServiceService(
         val registerServiceId = statusOtherMedicalServiceOrdersListRequest.registerServiceId
             ?: throw ValidationException(
                 "registerServiceId.notFound",
-                "registerServiceId is null"
+                "registerServiceId không được null"
             )
 
         val registerServiceUpdate = registerServiceRepository.findById(registerServiceId)
             .orElseThrow {
                 ValidationException(
                     "registerService.notFound",
-                    "registerService is not found"
+                    "Không tìm thấy dịch vụ chỉ định"
                 )
             }
 
@@ -1657,18 +1657,18 @@ class RegisterServiceService(
 
     fun updateRegisterOrderRequest(updateRegisterOrderRequest: UpdateRegisterOrderRequest) {
         val registerOrderId = updateRegisterOrderRequest.registerOrderId
-            ?: throw NotFoundException("registerOrder.registerOrderId", "registerOrderId cannot be null")
+            ?: throw NotFoundException("registerOrder.registerOrderId", "registerOrderId không được null")
 
         val registerOrder = registerOrderRepository.findById(registerOrderId)
             .orElseThrow {
                 NotFoundException(
                     "registerOrder.registerOrderId",
-                    "RegisterOrder with id $registerOrderId not found"
+                    "Không tìm thấy phiếu chỉ định với id $registerOrderId"
                 )
             }
 
         if (updateRegisterOrderRequest.userAdditional == null) {
-            throw NotFoundException("updateRegisterOrderRequest.userAdditional", "userAdditional cannot be null")
+            throw NotFoundException("updateRegisterOrderRequest.userAdditional", "userAdditional không được null")
         }
 //        if (updateRegisterOrderRequest.specialityAdditional == null) {
 //            throw NotFoundException(

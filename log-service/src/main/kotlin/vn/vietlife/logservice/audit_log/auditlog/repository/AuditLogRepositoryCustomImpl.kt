@@ -138,7 +138,7 @@ class AuditLogRepositoryCustomImpl (
                 pageable,
                 ex
             )
-            throw RuntimeException("Failed to search Audit log: ",ex)
+            throw RuntimeException("Tìm kiếm nhật ký kiểm toán thất bại: ",ex)
         }
     }
 
@@ -165,7 +165,7 @@ class AuditLogRepositoryCustomImpl (
                 searchParam,
                 ex
             )
-            throw RuntimeException("Failed to searchAll Audit log: ",ex)
+            throw RuntimeException("Tìm kiếm tất cả nhật ký kiểm toán thất bại: ",ex)
         }
     }
 
@@ -187,7 +187,7 @@ class AuditLogRepositoryCustomImpl (
                     pageSize
                 )
                 throw IllegalStateException(
-                    "Export exceeded max page limit: page=$page, pageSize=$pageSize"
+                    "Xuất dữ liệu vượt quá gới hạn cho phép: page=$page, pageSize=$pageSize"
                 )
             }
             val pageable = PageRequest.of(page, pageSize)

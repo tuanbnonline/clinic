@@ -37,7 +37,7 @@ class CategoryService(
         }
         val sameCodeEntities = repository.findAllByGroupIdAndCodeAndIsDeleted(entity.groupId!!, entity.code!!)
         if (sameCodeEntities.isNotEmpty()) {
-            throw CategoryDuplicateCodeException("duplicateCode", "Duplicate code")
+            throw CategoryDuplicateCodeException("duplicateCode", "Mã danh mục bị trùng")
         }
         return true
     }
@@ -50,7 +50,7 @@ class CategoryService(
         val sameCodeEntities = repository.findAllByGroupIdAndCodeAndIsDeleted(entity.groupId!!, entity.code!!)
         //Nếu tìm được 1 thằng có code giống mà khác id thì báo lỗi
         if (sameCodeEntities.any { it.id != id }) {
-            throw CategoryDuplicateCodeException("duplicateCode", "Duplicate code")
+            throw CategoryDuplicateCodeException("duplicateCode", "Mã danh mục bị trùng")
         }
         return true
     }

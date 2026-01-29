@@ -30,7 +30,7 @@ class VoucherService(
             if (it != null) {
                 throw VoucherDuplicatedException(
                     "existed",
-                    "Voucher with code ${request.code} is already registered",
+                    "Voucher với mã ${request.code} đã được đăng ký",
                 )
             }
         }
@@ -51,7 +51,7 @@ class VoucherService(
     fun update(id: UUID, request: VoucherRequest): Voucher? {
         val voucher = getById(id)
         if (voucher.status != VoucherStatus.NEW) {
-            throw VoucherNotValidException("notValid", "voucher cannot update")
+            throw VoucherNotValidException("notValid", "Voucher không thể cập nhật")
         }
         voucher.apply {
             type = request.type
@@ -81,7 +81,7 @@ class VoucherService(
     fun deleteByCode(code: String): Boolean {
         getAllByCode(code).map {
             if (it.status != VoucherStatus.NEW) {
-                throw VoucherNotNewException("voucherNotNew", "Voucher is not new")
+                throw VoucherNotNewException("voucherNotNew", "Voucher không ở trạng thái mới")
             }
             it.isDeleted = true
             repository.save(it)
@@ -93,7 +93,7 @@ class VoucherService(
     fun issueVoucher(request: VoucherPublishRequest): Voucher? {
         val voucher = getById(request.voucherId)
         if (voucher.status == VoucherStatus.CANCELED || voucher.status == VoucherStatus.EXPIRED) {
-            throw VoucherCannotIssueException("cannotIssue", "Voucher ${voucher.name} cannot issued")
+            throw VoucherCannotIssueException("cannotIssue", "Voucher ${voucher.name} không thể phát hành")
         }
         voucher.status = VoucherStatus.USED
         repository.save(voucher)

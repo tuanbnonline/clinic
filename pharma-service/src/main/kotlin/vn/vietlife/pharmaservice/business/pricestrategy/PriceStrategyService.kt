@@ -16,7 +16,7 @@ class PriceStrategyService(
     fun getPrice(type: PharmaPriceType? = null, request: PharmaPriceRequest): BigDecimal {
         val finalType = type ?: priceType
         val strategy = strategies.find { it.supports(finalType) }
-            ?: throw IllegalArgumentException("Unsupported price type: $finalType")
+            ?: throw IllegalArgumentException("Loại giá không hỗ trợ: $finalType")
         return strategy.execute(request.toInput(finalType))
     }
 }

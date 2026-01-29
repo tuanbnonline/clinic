@@ -316,7 +316,7 @@ class InvoiceHeaderService(
     fun saveFromFeePharma(@Validated request: FeePharmaInvoicerHeaderRequest): InvoiceFeignRequest {
         val invoiceSeries = getInvoiceSeries(request.invoiceHeader.seriesId!!)
             .takeIf { it.status == HttpStatus.OK.value() }
-            ?.data ?: throw Exception("Invoice series not found")
+            ?.data ?: throw Exception("Không tìm thấy ký hiệu hóa đơn")
         //Lưu header
         val header = InvoiceHeader(request.invoiceHeader).apply {
             val total = (subTotalAmount ?: BigDecimal.ZERO)

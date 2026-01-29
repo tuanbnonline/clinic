@@ -134,7 +134,7 @@ class StorageStockQuantityService(
                 }
 
                 stockQuantity < usedQuantity -> {
-                    throw StorageStockQuantityNotEnoughException("notEnough", "Not enough quantity pharma")
+                    throw StorageStockQuantityNotEnoughException("notEnough", "Không đủ số lượng thuốc")
                 }
             }
         }
@@ -172,11 +172,11 @@ class StorageStockQuantityService(
             docRef = docRef
         )?.run {
             if (quantity!! < subtrahend) {
-                throw StorageStockQuantityNotEnoughException("notEnough", "Not enough quantity pharma")
+                throw StorageStockQuantityNotEnoughException("notEnough", "Không đủ số lượng thuốc")
             }
             quantity = quantity!! - subtrahend
             storageStockQuantityRepository.save(this)
-        } ?: throw StorageStockQuantityNotFoundException("notFound", "Storage stock quantity not found")
+        } ?: throw StorageStockQuantityNotFoundException("notFound", "Không tìm thấy số lượng tồn kho")
     }
 
     //Cộng thẳng vào tồn kho, nếu không có sẽ tạo mới

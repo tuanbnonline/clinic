@@ -24,7 +24,7 @@ class ActionService(
 
     override fun validateCreate(entity: Action): Boolean {
         if (repository.findAllByCodeAndIsDeleted(entity.code!!).isNotEmpty()) {
-            throw CategoryDuplicateCodeException("duplicateCode", "Duplicate category code")
+            throw CategoryDuplicateCodeException("duplicateCode", "Mã danh mục bị trùng")
         }
         return true
     }
@@ -86,7 +86,7 @@ class ActionService(
     }
 
     fun getById(actionId: UUID): Action = repository.findById(actionId)
-        .orElseThrow { ActionNotFoundException("actionNotFound", "Action $actionId not found") }
+        .orElseThrow { ActionNotFoundException("actionNotFound", "Hành động $actionId không tìm thấy") }
 
     /**
      * Sync actions từ enum Action (BE) vào DB

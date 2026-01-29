@@ -227,7 +227,7 @@ class StockSupplierService(
                     null
                 }
             } else {
-                throw FeignException("feignException", "FeignException")
+                throw FeignException("feignException", "Không lấy được ")
             }
         }
         return priceRate

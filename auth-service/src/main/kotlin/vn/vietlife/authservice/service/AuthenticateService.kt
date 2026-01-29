@@ -143,14 +143,14 @@ class AuthenticateService(
     @Transactional
     fun refreshToken(refreshToken: String, request: HttpServletRequest, response: HttpServletResponse): LoginResponse {
         val userSession = userSessionService.findByRefreshToken(refreshToken)
-            ?: throw UserSessionValidateException("sessionInvalid", "Refresh token: $refreshToken is invalid or revoked.")
+            ?: throw UserSessionValidateException("sessionInvalid", "Refresh token không hợp lệ hoặc đã bị thu hồi.")
         validateUserSession(userSession, request)
 
         if (userSession.revoked) {
             val replacedSessionId = userSession.sessionReplaced
                 ?: throw UserSessionValidateException(
                     "invalidState",
-                    "Replaced session not found"
+                    "Không tìm thấy phiên thay thế."
                 )
 
             val replacedSession = userSessionService.getById(replacedSessionId)
@@ -195,11 +195,11 @@ class AuthenticateService(
     private fun validateUserSession(userSession: UserSession, request: HttpServletRequest) {
         val now = LocalDateTime.now()
         if (userSession.expiresAt.isBefore(now)) {
-            throw UserSessionValidateException("userSessionExpired", "Session expired")
+            throw UserSessionValidateException("userSessionExpired", "Phiên đăng nhập đã hết hạn.")
         }
 
         if (userSession.ipAddress != requestUtils.ipAddress || userSession.userAgent != requestUtils.userAgent) {
-            throw UserSessionValidateException("userSessionIpAgentMismatch", "Refresh denied due to device or IP mismatch")
+            throw UserSessionValidateException("userSessionIpAgentMismatch", "Từ chối làm mới token do thiết bị hoặc IP không khớp.")
         }
 
         if (userSession.revoked) {
@@ -210,7 +210,7 @@ class AuthenticateService(
 
             throw UserSessionValidateException(
                 "refreshReuseDetected",
-                "Refresh token reuse detected. All sessions revoked."
+                "Phát hiện tái sử dụng refresh token. Tất cả phiên đã bị thu hồi."
             )
         }
     }

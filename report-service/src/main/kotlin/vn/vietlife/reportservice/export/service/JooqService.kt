@@ -3,17 +3,8 @@ package vn.vietlife.reportservice.export.service
 import org.jooq.*
 import org.jooq.impl.DSL
 import org.springframework.stereotype.Service
-import vn.vietlife.reportservice.export.ConditionQuery
-import vn.vietlife.reportservice.export.Dim
-import vn.vietlife.reportservice.export.DynamicQuery
-import vn.vietlife.reportservice.export.Fact
-import vn.vietlife.reportservice.export.FieldRefQuery
-import vn.vietlife.reportservice.export.JoinTableQuery
+import vn.vietlife.reportservice.export.*
 import vn.vietlife.reportservice.export.JoinType
-import vn.vietlife.reportservice.export.SelectFieldSpec
-import vn.vietlife.reportservice.export.TableQuery
-import vn.vietlife.reportservice.export.GroupBy
-import vn.vietlife.reportservice.export.DistinctOn
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -120,13 +111,13 @@ class JooqService {
                 val leftField = when (val l = cond.left) {
                     is FieldRefQuery -> DSL.field(DSL.name(l.tableAlias, l.column))
                     is Any -> DSL.`val`(l)
-                    else -> throw IllegalArgumentException("Unsupported left type")
+                    else -> throw IllegalArgumentException("Loại bên trái không hỗ trợ")
                 }
 
                 val rightValue: Any = when (val r = cond.right) {
                     is FieldRefQuery -> DSL.field(DSL.name(r.tableAlias, r.column))
                     is Any -> DSL.`val`(r)
-                    else -> throw IllegalArgumentException("Unsupported right type")
+                    else -> throw IllegalArgumentException("Loại bên phải không hỗ trợ")
                 }
 
                 when (cond.operator!!.uppercase()) {
@@ -137,7 +128,7 @@ class JooqService {
                     "<=" -> leftField.le(rightValue)
                     "<>", "!=" -> leftField.ne(rightValue)
                     "LIKE" -> leftField.like(rightValue.toString())
-                    else -> throw IllegalArgumentException("Unsupported operator ${cond.operator}")
+                    else -> throw IllegalArgumentException("Toán tử không hỗ trợ ${cond.operator}")
                 }
             }
 
@@ -146,7 +137,7 @@ class JooqService {
                 when (cond.operator!!.uppercase()) {
                     "AND" -> DSL.and(subConditions)
                     "OR" -> DSL.or(subConditions)
-                    else -> throw IllegalArgumentException("Unsupported logical operator ${cond.operator}")
+                    else -> throw IllegalArgumentException("Toán tử logic không hỗ trợ ${cond.operator}")
                 }
             }
         }
@@ -415,7 +406,7 @@ class JooqService {
                     "<=" -> field.le(typedValue)
                     "LIKE" -> field.like("%${typedValue}%")
                     "IN" -> field.`in`((cond.value as String).split(","))
-                    else -> throw IllegalArgumentException("Unsupported operator: ${cond.operator}")
+                    else -> throw IllegalArgumentException("Toán tử không hỗ trợ: ${cond.operator}")
                 }
             }
             .reduce { acc, c -> acc.and(c) }
@@ -443,7 +434,7 @@ class JooqService {
                     "<=" -> field.le(typedValue)
                     "LIKE" -> field.like("%${typedValue}%")
                     "IN" -> field.`in`((cond.value as String).split(","))
-                    else -> throw IllegalArgumentException("Unsupported operator: ${cond.operator}")
+                    else -> throw IllegalArgumentException("Toán tử không hỗ trợ: ${cond.operator}")
                 }
             }
             .reduce { acc, c -> acc.and(c) }

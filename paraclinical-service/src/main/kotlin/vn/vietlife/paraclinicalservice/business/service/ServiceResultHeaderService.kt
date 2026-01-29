@@ -8,16 +8,14 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.ServiceType
 import vn.vietlife.core.constant.file.ObjectType
-import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
-import vn.vietlife.paraclinicalservice.business.dto.response.ServiceResultHeaderStatusResponse
 import vn.vietlife.paraclinicalservice.business.entity.ServiceResultHeader
 import vn.vietlife.paraclinicalservice.business.exception.ServiceResultHeaderNotFoundException
 import vn.vietlife.paraclinicalservice.business.repository.LabServiceResultHeaderJdbcTemplate
 import vn.vietlife.paraclinicalservice.business.repository.ServiceResultHeaderRepository
 import vn.vietlife.paraclinicalservice.business.shared.AttachmentService
 import vn.vietlife.paraclinicalservice.lab.event.LabDeletedPrescribedService
-import vn.vietlife.paraclinicalservice.lab.event.LabPrescribedServiceDeletedEvent
 import vn.vietlife.paraclinicalservice.lab.event.LabPrescribedService
+import vn.vietlife.paraclinicalservice.lab.event.LabPrescribedServiceDeletedEvent
 import vn.vietlife.paraclinicalservice.lab.event.LabPrescribedServiceEvent
 import vn.vietlife.paraclinicalservice.lab.routine.ResultHeaderPatientProjection
 import vn.vietlife.utils.exception.NotFoundException
@@ -39,12 +37,12 @@ class ServiceResultHeaderService(
 
     fun getById(id: UUID): ServiceResultHeader {
         return serviceResultHeaderRepository.findByIdAndIsDeletedAndIsActive(id)
-            ?: throw ServiceResultHeaderNotFoundException("notFound", "Không tìm thấy kết quả")
+            ?: throw ServiceResultHeaderNotFoundException("notFound", "Không tìm thấy kết quả dịch vụ")
     }
 
     fun getByRegisterServiceId(registerServiceId: UUID): ServiceResultHeader {
         return serviceResultHeaderRepository.findByRegisterServiceIdAndIsDeletedAndIsActive(registerServiceId)
-            ?: throw ServiceResultHeaderNotFoundException("notFound", "Không tìm thấy kết quả")
+            ?: throw ServiceResultHeaderNotFoundException("notFound", "Không tìm thấy kết quả dịch vụ")
     }
 
     fun save(entity: ServiceResultHeader): ServiceResultHeader {
@@ -99,7 +97,7 @@ class LabServiceResultHeaderService(
 ) {
     fun findFirstByRegisterOrderNumber(registerOrderNumber: String): ServiceResultHeader {
         return serviceResultHeaderRepository.findFirstByRegisterOrderNumber(registerOrderNumber).orElseThrow {
-            NotFoundException("ClsServiceResultHeader.notFound", "ClsServiceResultHeader.notFound")
+            NotFoundException("ClsServiceResultHeader.notFound", "Không tìm thấy kết quả dịch vụ")
         }
     }
 
@@ -109,7 +107,7 @@ class LabServiceResultHeaderService(
 
     fun findFirstByRegisterOrderId(registerOrderId: UUID): ServiceResultHeader {
         return serviceResultHeaderRepository.findFirstByRegisterOrderId(registerOrderId).orElseThrow {
-            NotFoundException("ClsServiceResultHeader.notFound", "ClsServiceResultHeader.notFound")
+            NotFoundException("ClsServiceResultHeader.notFound", "Không tìm thấy kết quả dịch vụ")
         }
     }
 
@@ -118,7 +116,7 @@ class LabServiceResultHeaderService(
             registerOrderId,
             registerServiceId
         ).orElseThrow {
-            NotFoundException("ClsServiceResultHeader.notFound", "ClsServiceResultHeader.notFound")
+            NotFoundException("ClsServiceResultHeader.notFound", "Không tìm thấy kết quả dịch vụ")
         }
     }
 
@@ -140,7 +138,7 @@ class LabServiceResultHeaderService(
 
     fun findPatientDTOByRegisterOrderId(registerOrderId: UUID): ResultHeaderPatientProjection {
         return serviceResultHeaderRepository.findPatientDTOByRegisterOrderId(registerOrderId).orElseThrow {
-            throw NotFoundException("registerOrder.notFound", "registerOrder.notFound")
+            throw NotFoundException("registerOrder.notFound", "Không tìm thấy phiếu chỉ định")
         }
     }
 

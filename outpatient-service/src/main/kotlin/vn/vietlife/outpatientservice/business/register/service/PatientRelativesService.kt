@@ -26,7 +26,7 @@ class PatientRelativesService(
     fun getById(relativeId: UUID): PatientRelativesEntity {
         return patientRelativesRepository.findByIdAndIsActiveAndIsDeleted(relativeId)
             ?: throw PatientRelativesNotFoundException(
-                "notFound", "patient relatives not found",
+                "notFound", "Không tìm thấy người thân bệnh nhân",
             )
     }
 
@@ -114,7 +114,7 @@ class PatientRelativesService(
             relationId
         ).run {
             if (this.size > 1) {
-                throw PatientRelativesConflictException("twoRelation", "Patient has two more relation ")
+                throw PatientRelativesConflictException("twoRelation", "Bệnh nhân đã có hơn hai quan hệ")
             }
             this.firstOrNull()
         }

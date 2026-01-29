@@ -36,7 +36,7 @@ class ServiceTemplateService(
     fun getById(id: UUID) = serviceTemplateRepository.findById(id)
 
     override fun deleteById(id: UUID): UUID {
-        if (!validateDelete(id)) throw CategoryValidateException("notValidate", "Not validate")
+        if (!validateDelete(id)) throw CategoryValidateException("notValidate", "Dữ liệu không hợp lệ")
         findById(id).run {
             isDeleted = true
             serviceTemplateRepository.save(this)

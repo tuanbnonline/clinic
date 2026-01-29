@@ -43,7 +43,7 @@ class UserService(
     fun create(userAccountRequest: UserAccountRequest): User {
         var user = userAccountRequest.toUser()
         if (user.employeeId != null && userRepository.existsByEmployeeIdAndStatusNot(user.employeeId!!)) {
-            throw UserValidateException("employeeAssigned", "Employee already assigned")
+            throw UserValidateException("employeeAssigned", "Nhân viên đã được gán")
         }
         user = userRepository.save(user)
 
@@ -60,7 +60,7 @@ class UserService(
                 user.employeeId!!
             )
         ) {
-            throw UserValidateException("employeeAssigned", "Employee already assigned")
+            throw UserValidateException("employeeAssigned", "Nhân viên đã được gán")
         }
         user.id = userId
         user = userRepository.save(user)
@@ -73,7 +73,7 @@ class UserService(
     private fun saveUserCredential(userId: UUID, userAccountRequest: UserAccountRequest) {
         if (userAccountRequest.username != null) {
             if (userAccountRequest.password == null) {
-                throw UserValidateException("passwordEmpty", "Password required")
+                throw UserValidateException("passwordEmpty", "Yêu cầu nhập mật khẩu")
             } else {
                 authClient.saveUserCredentials(userId, userAccountRequest.toUserCredential(userId))
             }
@@ -85,7 +85,7 @@ class UserService(
 
     fun getById(userId: UUID): User {
         return userRepository.findById(userId).orElseThrow {
-            UserNotFoundException("userNotFound", "User not found")
+            UserNotFoundException("userNotFound", "Không tìm thấy người dùng")
         }
     }
 

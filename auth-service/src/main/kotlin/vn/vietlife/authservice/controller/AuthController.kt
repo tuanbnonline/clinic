@@ -35,7 +35,7 @@ class AuthController(
     ) =
         BaseResponse(
             authenticateService.logout(
-                refreshToken ?: throw IllegalArgumentException("Refresh token not found"),
+                refreshToken ?: throw IllegalArgumentException("Không tìm thấy refresh token"),
                 response
             )
         )
@@ -48,7 +48,7 @@ class AuthController(
     ) =
         BaseResponse(
             authenticateService.refreshToken(
-                refreshToken ?: throw IllegalArgumentException("Refresh token not found"), request, response
+                refreshToken ?: throw IllegalArgumentException("Không tìm thấy refresh token"), request, response
             )
         )
 
