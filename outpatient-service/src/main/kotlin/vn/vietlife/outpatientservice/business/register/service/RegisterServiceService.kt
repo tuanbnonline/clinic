@@ -420,7 +420,7 @@ class RegisterServiceService(
 
         pacRegisterServices.addAll(registerServiceRepository.saveAll(registerServices))
 
-        prescribePacs(pacRegisterServices, deleteRegisterIds, updateRegisterIds)
+        prescribePacs(register, pacRegisterServices, deleteRegisterIds, updateRegisterIds)
 
         //Anh Cử xử lý tiếp sinh SID theo newRegisterServices, deletedServices
         creatSID(newRegisterServices, deletedServices)
@@ -455,27 +455,30 @@ class RegisterServiceService(
     }
 
     fun prescribePacs(
+        register: RegisterEntity,
         pacRegisterServices: List<RegisterServiceEntity>,
         deletedRegisterIds: Set<UUID>,
         updatedRegisterIds: Set<UUID>
     ) {
-        val registerServiceIdSet = pacRegisterServices.mapNotNull { it.id }.toSet()
+        if (register.noFees == true) {
+            val registerServiceIdSet = pacRegisterServices.mapNotNull { it.id }.toSet()
 
-        val deletedPacCodes = pacRegisterServices.filter { it.id in deletedRegisterIds }.mapNotNull { it.pacsCode }
-        val updatedRegisterServices = pacRegisterServices.filter { it.id in updatedRegisterIds }
-        val newRegisterServiceIds = registerServiceIdSet - deletedRegisterIds - updatedRegisterIds
-        val newRegisterServices = pacRegisterServices.filter { it.id in newRegisterServiceIds }
+            val deletedPacCodes = pacRegisterServices.filter { it.id in deletedRegisterIds }.mapNotNull { it.pacsCode }
+            val updatedRegisterServices = pacRegisterServices.filter { it.id in updatedRegisterIds && it.pacsCode != null }
+            val newRegisterServiceIds = registerServiceIdSet - deletedRegisterIds - updatedRegisterIds
+            val newRegisterServices = pacRegisterServices.filter { it.id in newRegisterServiceIds && it.pacsCode != null }
 
-        deletedPacCodes.forEach {
-            deletedRSInPacs(it)
-        }
+            deletedPacCodes.forEach {
+                deletedRSInPacs(it)
+            }
 
-        updatedRegisterServices.forEach {
-            updateOrderToPacs(it)
-        }
+            updatedRegisterServices.forEach {
+                updateOrderToPacs(it)
+            }
 
-        newRegisterServices.forEach {
-            createOrderToPacs(it)
+            newRegisterServices.forEach {
+                createOrderToPacs(it)
+            }
         }
     }
 
