@@ -276,4 +276,8 @@ class RegisterOrderService(
         registerServiceRepository.saveAll(registerServices)
         return modelMapper.map(newRO, RegisterOrderResponse::class.java)
     }
+
+    fun findAllById(ids: Collection<UUID>): List<RegisterOrderEntity> {
+        return registerOrderRepository.findAllById(ids)
+    }
 }

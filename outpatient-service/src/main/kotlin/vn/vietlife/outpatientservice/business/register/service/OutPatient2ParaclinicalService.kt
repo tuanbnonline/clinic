@@ -5,10 +5,11 @@ import org.springframework.scheduling.annotation.Async
 import org.springframework.stereotype.Service
 import org.springframework.transaction.event.TransactionPhase
 import org.springframework.transaction.event.TransactionalEventListener
+import vn.vietlife.core.constant.ServiceType
 import vn.vietlife.outpatientservice.business.event.RegistrationServiceDeletedEvent
 import vn.vietlife.outpatientservice.business.event.RegistrationServicePendingEvent
 import vn.vietlife.utils.feign.common.ParaclinicalClient
-import vn.vietlife.utils.feign.dto.request.paraclinical.PrescribedParaclinicalService
+import vn.vietlife.utils.feign.dto.request.paraclinical.PrescribedServiceFeignRequest
 import vn.vietlife.utils.feign.dto.response.ServiceFeignResponse
 
 @Service
@@ -29,8 +30,8 @@ class OutPatient2ParaclinicalService(
         val serviceGroups = registerServiceService.validateByServiceGroupIdIn(serviceGroupIds)
         val serviceGroupCodeMap = serviceGroups.associate { it.id to it.code }
         val serviceGroupTypeMap = serviceGroups.associate { it.id to it.typeCode }
-        val prescribedServices = registerServices.map {
-            modelMapper.map(it, PrescribedParaclinicalService::class.java).apply {
+        registerServices.map {
+            modelMapper.map(it, PrescribedServiceFeignRequest::class.java).apply {
                 registerServiceId = it.id
                 serviceTypeCode = serviceGroupTypeMap[it.serviceGroupId]
                 serviceGroupCode = serviceGroupCodeMap[it.serviceGroupId]
@@ -40,9 +41,12 @@ class OutPatient2ParaclinicalService(
                 serviceCode = serviceMap[it.serviceId]?.code
                 isSentOut = serviceMap[it.serviceId]?.isOutService
             }
-        }
+        }.filter { it.serviceTypeCode == ServiceType.XN.name }
+            .takeIf { it.isNotEmpty() }
+            ?.let {
+                paraclinicalClient.pushPrescribedService(it)
+            }
 
-        paraclinicalClient.pushPrescribedService(prescribedServices)
     }
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)

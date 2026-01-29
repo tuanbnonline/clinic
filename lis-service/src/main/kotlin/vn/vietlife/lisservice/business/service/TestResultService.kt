@@ -23,7 +23,6 @@ import vn.vietlife.lisservice.business.repository.SpecimenRepository
 import vn.vietlife.lisservice.business.repository.SpecimenTestRepository
 import vn.vietlife.lisservice.business.dto.PatientTestResultRequest
 import vn.vietlife.lisservice.business.repository.ServiceAnalyzerRefRangeRepository
-import vn.vietlife.lisservice.business.service.ServiceAnalyzerRefRangeService
 import vn.vietlife.lisservice.business.dto.ServiceParameterTestResultRequest
 import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.exception.OperationException
@@ -83,9 +82,9 @@ class TestResultService(
     fun processTestResult(patientTestResult: LabTestResult) {
         val now = LocalDate.now()
         val prefix = now.format(DateTimeFormatter.ofPattern("yyMMdd"))
-        val sequence = patientTestResult.specimenId.split("-")[0]
+        val sequence = patientTestResult.sequenceBarcode.split("-")[0]
         val sid = "${prefix}-${sequence}"
-        val barcode = "${prefix}-${patientTestResult.specimenId}"
+        val barcode = "${prefix}-${patientTestResult.sequenceBarcode}"
 
         val optional = hisJDBCTemplate.findPatientDTOBySid(sid)
 
@@ -100,9 +99,14 @@ class TestResultService(
 
         val testResultMap = patientTestResult.testResultList.associateBy { it.code!! }
 
-        val serviceLabAnalyzers = serviceAnalyzerRefRangeRepository.findAllByLabAnalyzerIdAndHostCodeIn(
-            labAnalyzerId, testResultMap.keys
-        )
+        val projections = specimenTestRepository.findAllServiceIdAndParameterIdByBarcode(barcode)
+        val serviceIds = projections.map { it.serviceId!! }
+        val parameterIds = projections.map { it.parameterId!! }
+        val hostCodes = testResultMap.keys
+        val serviceLabAnalyzers =
+            serviceAnalyzerRefRangeRepository.findAllHostCodeByLabAnalyzerIdAndUnnestParameterIdAndServiceIdAndHostCodeIn(
+                labAnalyzerId, parameterIds, serviceIds, hostCodes
+            )
 
         val serviceRefRangeParam = PatientTestResultRequest().apply {
             this.age = age
@@ -155,7 +159,7 @@ class TestResultService(
         val serviceIds = projections.map { it.serviceId!! }
         val parameterIds = projections.map { it.parameterId!! }
         val hostCodes =
-            serviceAnalyzerRefRangeRepository.findAllHostCodeByLabAnalyzerIdAndUnnestParameterIdAndServiceIdIn(
+            serviceAnalyzerRefRangeRepository.findAllHostCodeByLabAnalyzerIdAndUnnestParameterIdAndServiceId(
                 labAnalyzerId,
                 parameterIds,
                 serviceIds

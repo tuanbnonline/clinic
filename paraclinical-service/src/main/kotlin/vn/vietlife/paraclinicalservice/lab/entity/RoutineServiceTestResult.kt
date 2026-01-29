@@ -1,8 +1,14 @@
 package vn.vietlife.paraclinicalservice.lab.entity
 
+import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.Table
 import org.hibernate.annotations.SQLRestriction
+import org.hibernate.annotations.Type
+import vn.vietlife.core.config.enum.LisAbnormalFlagEnumType
+import vn.vietlife.core.config.enum.LisTypeDataEnumType
+import vn.vietlife.core.constant.lis.LisAbnormalFlag
+import vn.vietlife.core.constant.lis.LisTypeData
 import java.util.*
 
 @Entity
@@ -10,10 +16,10 @@ import java.util.*
 @Table(schema = "hms", name = "routine_service_test_result")
 @SQLRestriction("is_deleted = FALSE AND is_active = TRUE")
 class RoutineServiceTestResult(
-
     var parameterId: UUID? = null,
-
-    var typeData: String? = null,
+    @Type(LisTypeDataEnumType::class)
+    @Column(columnDefinition = "lis.type_data")
+    var typeData: LisTypeData? = null,
 
     var resultValue: String? = null,
 
@@ -21,7 +27,9 @@ class RoutineServiceTestResult(
 
     var referenceRange: String? = null,
 
-    var abnormalFlag: String? = null,
+    @Type(LisAbnormalFlagEnumType::class)
+    @Column(columnDefinition = "lis.abnormal_flag")
+    var abnormalFlag: LisAbnormalFlag? = null,
 
     var labAnalyzerCode: String? = null,
 

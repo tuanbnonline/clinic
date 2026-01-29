@@ -43,7 +43,7 @@ import vn.vietlife.utils.exception.ValidationException
 import vn.vietlife.utils.feign.common.AdminClient
 import vn.vietlife.utils.feign.dto.request.pacs.*
 import vn.vietlife.utils.feign.dto.request.pacs.PatientResource
-import vn.vietlife.utils.feign.dto.request.paraclinical.DeletedParaclinicalService
+import vn.vietlife.utils.feign.dto.request.paraclinical.DeletedServiceFeignRequest
 import vn.vietlife.utils.feign.dto.response.CategoryFeignResponseDTO
 import vn.vietlife.utils.feign.dto.response.ServiceFeignResponse
 import vn.vietlife.utils.feign.dto.response.ServiceGroupFeignResponse
@@ -428,7 +428,7 @@ class RegisterServiceService(
         }.associateBy { it.id }
 
         deletedServices.map {
-            DeletedParaclinicalService().apply {
+            DeletedServiceFeignRequest().apply {
                 registerOrderId = it.registerOrderId
                 registerServiceId = it.registerServiceId
                 serviceTypeCode = serviceGroupMap[it.serviceGroupId]!!.typeCode
