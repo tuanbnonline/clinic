@@ -31,13 +31,34 @@ class ServiceAnalyzerRefRangerController(
     ) =
         BaseResponse(serviceAnalyzerRefRangeService.getAllByServiceId(serviceId, labAnalyzerIds!!, pageable))
 
+    @GetMapping("/{labAnalyzerId}/ref-range")
+    fun getAllRefRangePatientByLabAnalyzerIdAndServiceIdIn(
+        @PathVariable labAnalyzerId: UUID,
+        @RequestParam sex: String,
+        @RequestParam age: Int,
+        @RequestParam serviceIds: List<UUID>
+    ) = BaseResponse(
+        serviceAnalyzerRefRangeService.getAllRefRangePatientByLabAnalyzerIdAndServiceIdIn(
+            sex,
+            age,
+            labAnalyzerId,
+            serviceIds
+        )
+    )
+
     @GetMapping("/{serviceId}/analyzer/{labAnalyzerId}/host-code")
     fun findAllHostCodeByServiceIdAndLabAnalyzerId(
         @PathVariable serviceId: UUID,
         @PathVariable labAnalyzerId: UUID,
         pageable: Pageable
     ) =
-        BaseResponse(serviceAnalyzerRefRangeService.getAllHostCodeByServiceIdAndLabAnalyzerId(serviceId, labAnalyzerId, pageable))
+        BaseResponse(
+            serviceAnalyzerRefRangeService.getAllHostCodeByServiceIdAndLabAnalyzerId(
+                serviceId,
+                labAnalyzerId,
+                pageable
+            )
+        )
 
 
     @GetMapping("/{serviceId}/analyzer")

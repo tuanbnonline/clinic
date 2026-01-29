@@ -1,4 +1,4 @@
-package vn.vietlife.paraclinicalservice.lab.specimen_receiption
+package vn.vietlife.paraclinicalservice.lab.specimen
 
 import jakarta.validation.constraints.NotNull
 import java.time.LocalDateTime
@@ -10,6 +10,8 @@ interface PrescribedServiceReceptionResponse {
     val serviceId: UUID?
     val serviceCode: String?
     val serviceName: String?
+    val lis: Boolean?
+    val serviceGroupId: UUID?
     val serviceGroupCode: String?
     val registerOrderNumber: String?
     val registerOrderId: String?
@@ -51,4 +53,24 @@ class SpecimenReceptionResponse {
     var collectedName: String? = null
     var collectedAt: LocalDateTime? = null
     var estimateAt: LocalDateTime? = null// Thời gian dự kiến nhận kết quả của dịch vụ: Tính bằng phút
+}
+
+class ExecutionServiceRequest {
+    var labAnalyzerId: UUID? = null
+    var registerServiceIds: List<UUID>? = null
+}
+
+interface ExecutionRegisterServiceProjection {
+    val sid: String
+    val serviceGroupId: UUID?
+    val serviceGroupCode: String?
+    val registerOrderId: String?
+    val registerServiceId: String?
+    val registerOrderNumber: String?
+    val serviceId: UUID?
+    val outService: Boolean?
+    val lis: Boolean?
+    val testParameter: Boolean?
+    val separatePrint: Boolean?
+    val deptService: UUID?
 }
