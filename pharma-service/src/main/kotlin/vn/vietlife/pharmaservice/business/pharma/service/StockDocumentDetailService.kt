@@ -122,4 +122,12 @@ class StockDocumentDetailService(
     fun getPharmaLatestSupply(pharmaId: UUID, purposeId: UUID): PharmaLastestSupplyProjection {
         return stockDocumentDetailRepository.getPharmaLatestSupply(pharmaId, purposeId)
     }
+
+    fun save(detail: StockDocumentDetail): StockDocumentDetail {
+        return stockDocumentDetailRepository.save(detail)
+    }
+
+    fun saveAll(details: List<StockDocumentDetail>): List<StockDocumentDetail> {
+        return stockDocumentDetailRepository.saveAll(details)
+    }
 }
