@@ -50,7 +50,7 @@ class StorageStockQuantityService(
         storageId: UUID,
         batchNumber: String,
     ): Double {
-        return storageStockQuantityRepository.getStockRemainByPharmaIdAndStorageIdAndBatchNumber(
+        return storageStockQuantityRepository.getStorageQuantityMinusBookingByPharmaIdAndStorageIdAndBatchNumber(
             pharmaId,
             storageId,
             batchNumber,
@@ -333,4 +333,6 @@ class StorageStockQuantityService(
     fun getAllByStorageIdAndPharmaIds(request: GetAllByStorageAndPharmaIdsRequest): List<StorageStockQuantity> {
         return storageStockQuantityRepository.getAllByStorageIdAndPharmaIds(request)
     }
+
+
 }
