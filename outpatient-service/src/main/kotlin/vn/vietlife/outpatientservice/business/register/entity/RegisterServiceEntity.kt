@@ -111,7 +111,7 @@ class RegisterServiceEntity(
         cost = ((prescribedService.price ?: BigDecimal.ZERO).plus(
             prescribedService.additionalFee ?: BigDecimal.ZERO
         )).multiply(BigDecimal(prescribedService.quantity ?: 0)),
-        isPayBefore = register.noFees,
+        isPayBefore = register.noFees != true,
         isCombo = prescribedService.isCombo,
         comboId = prescribedService.comboId,
         comboPrice = prescribedService.price,

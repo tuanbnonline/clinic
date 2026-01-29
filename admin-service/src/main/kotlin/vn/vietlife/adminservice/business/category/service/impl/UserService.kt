@@ -7,7 +7,7 @@ import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.adminservice.business.auth.service.UserRoleMenuActionService
 import vn.vietlife.adminservice.business.category.dto.SiteDepartmentsRoles
 import vn.vietlife.adminservice.business.category.dto.request.UserAccountRequest
-import vn.vietlife.adminservice.business.category.dto.response.UserDTO
+import vn.vietlife.adminservice.business.category.dto.response.UserProjection
 import vn.vietlife.adminservice.business.category.entity.User
 import vn.vietlife.adminservice.business.category.entity.UserDept
 import vn.vietlife.adminservice.business.category.entity.UserRole
@@ -31,11 +31,12 @@ class UserService(
     private val authClient: AuthClient,
     private val requestUtils: RequestUtils,
 ) {
-    fun search(userTitle: String?, employeeName: String?, status: UserStatus?, pageable: Pageable): Page<UserDTO> {
+    fun search(userTitle: String?, username: String?, employeeName: String?, status: UserStatus?, pageable: Pageable): Page<UserProjection> {
         val userTitleQuery = StringFormat.addWildcards(userTitle)
+        val usernameQuery = StringFormat.addWildcards(username)
         val employeeNameQuery = StringFormat.addWildcards(employeeName)
 
-        return userRepository.search(userTitleQuery, employeeNameQuery, status?.name, pageable)
+        return userRepository.search(userTitleQuery, usernameQuery, employeeNameQuery, status?.name, UserStatus.DELETED.name, pageable)
     }
 
     @Transactional
