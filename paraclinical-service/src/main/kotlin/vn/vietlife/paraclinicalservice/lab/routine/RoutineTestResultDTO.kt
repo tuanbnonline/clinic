@@ -1,5 +1,7 @@
 package vn.vietlife.paraclinicalservice.lab.routine
 
+import vn.vietlife.core.constant.lis.LisAbnormalFlag
+import vn.vietlife.core.constant.lis.LisTypeData
 import vn.vietlife.core.constant.outpatient.ServiceResultTestStatus
 import vn.vietlife.paraclinicalservice.lab.shared.dto.ResultHeaderRequest
 import vn.vietlife.paraclinicalservice.lab.shared.dto.ResultHeaderResponse
@@ -43,8 +45,8 @@ class RoutineServiceParameterTestResultProjection(
     var referenceRange: String? = null, //Khoang tham chieu
     var unit: String? = null,//Don vi
     var status: ServiceResultTestStatus? = null,
-    var typeData: String? = null, //    NUMERIC("Số"), //Định lượng    ,    TEXT("Ký tự"),//Định tính
-    var abnormalFlag: String? = null, // Cờ bất thường: L,H,N; L-> LOW-> canh trái, H->HIGH -> canh phải, N->NORMAL -> Canh Giữa
+    var typeData: LisTypeData? = null, //    NUMERIC("Số"), //Định lượng    ,    TEXT("Ký tự"),//Định tính
+    var abnormalFlag: LisAbnormalFlag? = null, // Cờ bất thường: L,H,N; L-> LOW-> canh trái, H->HIGH -> canh phải, N->NORMAL -> Canh Giữa
     var orderNum: Int? = null,
 ) : RoutineTestResultResponse() {
     override fun equals(other: Any?): Boolean {
