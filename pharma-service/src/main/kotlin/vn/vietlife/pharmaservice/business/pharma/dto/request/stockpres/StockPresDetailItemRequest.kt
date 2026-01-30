@@ -48,8 +48,6 @@ data class StockPresDetailItemRequest(
             quantity = this.quantity,
             discountRate = this.discountRate,
             discountValue = this.discountValue,
-            vatRate = this.vatRate,
-            vatValue = this.vatValue,
             psdId = this.psdId,
         )
     }
@@ -71,8 +69,8 @@ data class StockPresDetailItemRequest(
             eveningDosageFrequencyId = this.eveningDosageFrequencyId,
             eveningQtyPerDosage = this.eveningQtyPerDosage,
 
-            vatRate = this.vatRate,
-            vatValue = this.vatValue,
+//            vatRate = this.vatRate,
+//            vatValue = this.vatValue,
             note = this.note,
             guideUserText = this.guideUserText,
             psdDetailId = psdDetailId,

@@ -291,17 +291,17 @@ class StockPresService(
             )
 
             val pVatRate = receiptDetail.vatRate ?: 0.0
-            val pVatValue = receiptDetail.vatValue ?: BigDecimal.ZERO
+            val priceSell = it.priceSell ?: BigDecimal.ZERO
+            val quantity = BigDecimal.valueOf(it.quantity ?: 0.0)
+            val pVatValue = priceSell.mulPercentMC(BigDecimal.valueOf(pVatRate)).mulMC(quantity)
 
             val detail = it.toStockDocumentDetail(item.psdId).apply {
-                val priceSell = it.priceSell ?: BigDecimal.ZERO
-                val quantity = BigDecimal.valueOf(it.quantity ?: 0.0)
                 requestQuantity = item.requestQuantity ?: 0.0
 
                 vatRate = pVatRate
                 discountRate = item.discountRate
                 unitId = item.unitId
-                vatValue = pVatValue.mulMC(quantity)
+                vatValue = pVatValue
 
                 discountValue = item.discountValue
                     ?: priceSell.mulPercentMC(item.discountRate ?: 0.0).mulMC(quantity)
@@ -951,11 +951,11 @@ class StockPresService(
 
     fun changeVatDetail(request: ChangeVatDetail): StockDocumentDetail {
         return stockDocumentDetailService.getById(request.psdDetailId).apply {
-            if (request.vatValue == vatValue && request.vatRate == vatRate) return this
+            if (request.vatRate == vatRate) return this
 
-            if (request.vatValue != vatValue && request.vatRate != vatRate) {
-                throw StockDocumentPresException("invalid", "Không thể sửa cả tỉ lệ thuế, và giá trị thuế cùng lúc.")
-            }
+//            if (request.vatRate != vatRate) {
+//                throw StockDocumentPresException("invalid", "Không thể sửa cả tỉ lệ thuế, và giá trị thuế cùng lúc.")
+//            }
             val pQuantity = BigDecimal.valueOf(quantity ?: 0.0)
 
             if (request.vatRate != null) {
@@ -968,18 +968,23 @@ class StockPresService(
                         ?.plusMC(pVatValue)
                         ?.minusMC(discountValue ?: BigDecimal.ZERO)
                         ?.coerceAtLeast(BigDecimal.ZERO) ?: BigDecimal.ZERO
-            }
+            } else
+                if (request.vatValue != null) {
+                    vatRate = 0.0
+                    vatValue = request.vatValue
+                    totalPayment =
+                        priceSell?.mulMC(pQuantity)
+                            ?.plusMC(request.vatValue!!)
+                            ?.minusMC(discountValue ?: BigDecimal.ZERO)
+                            ?.coerceAtLeast(BigDecimal.ZERO) ?: BigDecimal.ZERO
+                }
 
-            if (request.vatValue != null) {
-                vatRate = 0.0
-                vatValue = request.vatValue
-                totalPayment =
-                    priceSell?.mulMC(pQuantity)
-                        ?.plusMC(request.vatValue!!)
-                        ?.minusMC(discountValue ?: BigDecimal.ZERO)
-                        ?.coerceAtLeast(BigDecimal.ZERO) ?: BigDecimal.ZERO
-            }
+            val patientDetail = stockDocumentPatientService.getByPsdDetailId(request.psdDetailId)
 
+            patientDetail.vatRate = this.vatRate
+            patientDetail.vatValue = this.vatValue
+            patientDetail.totalPayment = this.totalPayment
+            stockDocumentPatientService.save(patientDetail)
             stockDocumentDetailService.save(this)
             updateTotalPaymentStockDocument(this.psdId!!)
         }

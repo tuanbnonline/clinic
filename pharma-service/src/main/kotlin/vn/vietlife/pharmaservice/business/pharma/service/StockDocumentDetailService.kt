@@ -129,7 +129,7 @@ class StockDocumentDetailService(
         docReceiptId: UUID,
         batchNumber: String
     ): StockDocumentDetail {
-        return stockDocumentDetailRepository.findByPharmaIdAndIdAndBatchNumberAndIsDeletedFalseAndIsActiveTrue(
+        return stockDocumentDetailRepository.findByPharmaIdAndPsdIdAndBatchNumberAndIsDeletedFalseAndIsActiveTrue(
             pharmaId,
             docReceiptId,
             batchNumber

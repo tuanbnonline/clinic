@@ -344,9 +344,9 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, UUI
         pharmaId: UUID,
     ): StockDocumentDetail
 
-    fun findByPharmaIdAndIdAndBatchNumberAndIsDeletedFalseAndIsActiveTrue(
+    fun findByPharmaIdAndPsdIdAndBatchNumberAndIsDeletedFalseAndIsActiveTrue(
         pharmaId: UUID,
-        id: UUID,
+        psdId: UUID,
         batchNumber: String
     ): StockDocumentDetail?
 }
