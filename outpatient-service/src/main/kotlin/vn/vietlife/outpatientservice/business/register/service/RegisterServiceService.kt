@@ -52,6 +52,9 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.*
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 import java.util.stream.Collectors
 
 @Service
@@ -75,6 +78,9 @@ class RegisterServiceService(
 ) {
     val logger = LoggerFactory.getLogger(this::class.java)
 
+    // Executor riêng cho logging async để không block luồng chính
+    private val logExecutor: ExecutorService = Executors.newFixedThreadPool(5)
+
     @EventListener
     fun onRegisterServiceExecutedEvent(event: RegisterServiceExecutedEvent) {
         val registerServices = findById(event.registerServiceId)
@@ -88,14 +94,26 @@ class RegisterServiceService(
     fun saveAll(registerServices: List<RegisterServiceEntity>): List<RegisterServiceEntity> {
         registerServiceRepository.saveAll(registerServices)
 
-        val serviceIds = registerServices.mapNotNull { it.serviceId }
-        val lstRegisterServiceIsPacs = registerServiceRepository.getLstRegisterServiceIsPacs(serviceIds)
-        if (lstRegisterServiceIsPacs.isNotEmpty()) {
-            lstRegisterServiceIsPacs.forEach { item ->
-                // xử lý từng item
-                createOrderToPacs(item)
+        // Gửi log bất đồng bộ trong executor riêng để không block luồng chính
+        logExecutor.execute {
+            try {
+                val serviceIds = registerServices.mapNotNull { it.serviceId }
+                val lstRegisterServiceIsPacs = registerServiceRepository.getLstRegisterServiceIsPacs(serviceIds)
+                if (lstRegisterServiceIsPacs.isNotEmpty()) {
+                    lstRegisterServiceIsPacs.forEach { item ->
+                        // xử lý từng item
+                        createOrderToPacs(item)
+                    }
+                }
+            } catch (ex: Exception) {
+                // Catch tất cả exception để không ảnh hưởng đến luồng chính
+                logger.error(
+                    "Create order to Pacs error after payment",
+                    ex
+                )
             }
         }
+
         return registerServices
     }
 
@@ -420,7 +438,19 @@ class RegisterServiceService(
 
         pacRegisterServices.addAll(registerServiceRepository.saveAll(registerServices))
 
-        prescribePacs(pacRegisterServices, deleteRegisterIds, updateRegisterIds)
+        // Gửi log bất đồng bộ trong executor riêng để không block luồng chính
+        logExecutor.execute {
+            try {
+                prescribePacs(pacRegisterServices, deleteRegisterIds, updateRegisterIds)
+
+            } catch (ex: Exception) {
+                // Catch tất cả exception để không ảnh hưởng đến luồng chính
+                logger.error(
+                    "Create order to Pacs error",
+                    ex
+                )
+            }
+        }
 
         //Anh Cử xử lý tiếp sinh SID theo newRegisterServices, deletedServices
         creatSID(newRegisterServices, deletedServices)
@@ -467,7 +497,7 @@ class RegisterServiceService(
         val newRegisterServices = pacRegisterServices.filter { it.id in newRegisterServiceIds }
 
         deletedPacCodes.forEach {
-            deletedRSInPacs(it)
+            deletedOrderInPacs(it)
         }
 
         updatedRegisterServices.forEach {
@@ -658,9 +688,20 @@ class RegisterServiceService(
 
 
             // sau khi thanh toán check dịch vụ nào làm pacs thì đẩy sang pacs
-            updatedEntities.forEach { rs ->
-                if (!rs.pacsCode.isNullOrBlank()) {
-                    createOrderToPacs(rs)
+            // Gửi log bất đồng bộ trong executor riêng để không block luồng chính
+            logExecutor.execute {
+                try {
+                    updatedEntities.forEach { rs ->
+                        if (!rs.pacsCode.isNullOrBlank()) {
+                            createOrderToPacs(rs)
+                        }
+                    }
+                } catch (ex: Exception) {
+                    // Catch tất cả exception để không ảnh hưởng đến luồng chính
+                    logger.error(
+                        "Create order to Pacs error after payment",
+                        ex
+                    )
                 }
             }
 
@@ -1188,9 +1229,23 @@ class RegisterServiceService(
 //    }
 
     fun createOrderToPacs(item: RegisterServiceEntity) {
-        val orderRequest = buildOrderRequest(item)
-        val sitePacsCode = getSitePacsCode()
-        pacsFeignClient.createOrder(sitePacsCode, orderRequest)
+        try {
+            val orderRequest = buildOrderRequest(item)
+            val sitePacsCode = getSitePacsCode()
+
+            try {
+                pacsFeignClient.createOrder(sitePacsCode, orderRequest)
+            } catch (ex: Exception) {
+                logger.warn("Push PACS failed, retrying... registerServiceId=${item.id}", ex)
+                try {
+                    pacsFeignClient.createOrder(sitePacsCode, orderRequest)
+                } catch (retryEx: Exception) {
+                    logger.error("Push PACS failed after retry registerServiceId=${item.id}", retryEx)
+                }
+            }
+        } catch (ex: Exception) {
+            logger.error("Failed to build order to PACS registerServiceId=${item.id}", ex)
+        }
     }
 
     fun updateOrderToPacs(item: RegisterServiceEntity) {
@@ -1404,7 +1459,19 @@ class RegisterServiceService(
 
         //tạo sang pacs
         if (!registerServiceEntity.isPayBefore!! && flagCheckToPacs == true) {
-            createOrderToPacs(registerServiceEntity)
+
+            // Gửi log bất đồng bộ trong executor riêng để không block luồng chính
+            logExecutor.execute {
+                try {
+                    createOrderToPacs(registerServiceEntity)
+                } catch (ex: Exception) {
+                    // Catch tất cả exception để không ảnh hưởng đến luồng chính
+                    logger.error(
+                        "Create order to Pacs error ",
+                        ex
+                    )
+                }
+            }
         }
 
         return registerServiceEntity
@@ -1460,14 +1527,14 @@ class RegisterServiceService(
         val lstRSDeletedInPacs = lstRegisterService.filter { !it.pacsCode.isNullOrBlank() }
         lstRSDeletedInPacs.forEach {
             if (it.isPayBefore == false || it.feeStatus == FeeStatus.PAID) {
-                deletedRSInPacs(it.pacsCode!!)
+                deletedOrderInPacs(it.pacsCode!!)
             }
         }
         return lstRegisterService
     }
 
     // xóa dvu đẩy sang pacs
-    fun deletedRSInPacs(pacsCode: String) {
+    fun deletedOrderInPacs(pacsCode: String) {
         val sitePacsCode = getSitePacsCode()
         pacsFeignClient.deleteOrder(sitePacsCode, pacsCode)
     }
