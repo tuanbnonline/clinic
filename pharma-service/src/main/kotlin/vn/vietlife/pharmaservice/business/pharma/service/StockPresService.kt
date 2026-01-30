@@ -279,25 +279,36 @@ class StockPresService(
             )
         }
 
+
         //Luu vao detail
         val rs = batches.map {
+
+
+            val receiptDetail = stockDocumentDetailService.findDetailByPharmaIdDocReceiptIdAndBatchNumber(
+                pharmaId = it.pharmaId,
+                docReceiptId = it.docRef!!,
+                batchNumber = it.batchNumber,
+            )
+
+            val pVatRate = receiptDetail.vatRate ?: 0.0
+            val pVatValue = receiptDetail.vatValue ?: BigDecimal.ZERO
+
             val detail = it.toStockDocumentDetail(item.psdId).apply {
                 val priceSell = it.priceSell ?: BigDecimal.ZERO
                 val quantity = BigDecimal.valueOf(it.quantity ?: 0.0)
                 requestQuantity = item.requestQuantity ?: 0.0
 
-                vatRate = item.vatRate
+                vatRate = pVatRate
                 discountRate = item.discountRate
                 unitId = item.unitId
-                vatValue = item.vatValue
-                    ?: priceSell.mulPercentMC(item.vatRate ?: 0.0).mulMC(quantity)
+                vatValue = pVatValue.mulMC(quantity)
 
                 discountValue = item.discountValue
                     ?: priceSell.mulPercentMC(item.discountRate ?: 0.0).mulMC(quantity)
 
                 totalPayment =
                     priceSell.mulMC(quantity)
-                        .plusMC(vatValue ?: BigDecimal.ZERO)
+                        .plusMC(pVatValue)
                         .minusMC(discountValue ?: BigDecimal.ZERO)
                         .coerceAtLeast(BigDecimal.ZERO)
                 totalPurchaseValue = priceSell.mulMC(quantity)
@@ -307,8 +318,12 @@ class StockPresService(
                 detail.toStockDocumentPatient(
                     psdDetailId = detail.id,
                     reasonDiscount = item.reasonDiscount,
-                    qtyPerDosage = item.qtyPerDosage,
-                    dosageFrequencyId = item.dosageFrequencyId,
+                    morningDosageFrequencyId = item.morningDosageFrequencyId,
+                    morningQtyPerDosage = item.morningQtyPerDosage,
+                    noonDosageFrequencyId = item.noonDosageFrequencyId,
+                    noonQtyPerDosage = item.noonQtyPerDosage,
+                    eveningDosageFrequencyId = item.eveningDosageFrequencyId,
+                    eveningQtyPerDosage = item.eveningQtyPerDosage,
                     guideUserText = item.guideUserText,
                     patientId = item.patientId,
                     note = item.note,
@@ -725,9 +740,13 @@ class StockPresService(
                         unitUse = it.unitUse
                         guideUserText = it.guideUseText
                         note = it.note
-                        qtyPerDosage = it.qtyPerDosage
+                        morningDosageFrequencyId = it.morningDosageFrequencyId
+                        morningQtyPerDosage = it.morningQtyPerDosage
+                        noonDosageFrequencyId = it.noonDosageFrequencyId
+                        noonQtyPerDosage = it.noonQtyPerDosage
+                        eveningDosageFrequencyId = it.eveningDosageFrequencyId
+                        eveningQtyPerDosage = it.eveningQtyPerDosage
                         routeId = it.routeId
-                        dosageFrequencyId = it.dosageFrequencyId
                         totalPayment = it.priceSell?.mulMC(BigDecimal.valueOf(quantity ?: 0.0))
                     })
             }
@@ -928,5 +947,41 @@ class StockPresService(
         }
         //Luu stock document
         return stockDocumentService.save(stockDocument)
+    }
+
+    fun changeVatDetail(request: ChangeVatDetail): StockDocumentDetail {
+        return stockDocumentDetailService.getById(request.psdDetailId).apply {
+            if (request.vatValue == vatValue && request.vatRate == vatRate) return this
+
+            if (request.vatValue != vatValue && request.vatRate != vatRate) {
+                throw StockDocumentPresException("invalid", "Không thể sửa cả tỉ lệ thuế, và giá trị thuế cùng lúc.")
+            }
+            val pQuantity = BigDecimal.valueOf(quantity ?: 0.0)
+
+            if (request.vatRate != null) {
+                val pVatRate = request.vatRate ?: 0.0
+                val pVatValue = priceSell?.mulPercentMC(request.vatRate!!) ?: BigDecimal.ZERO
+                vatRate = pVatRate
+                vatValue = pVatValue?.mulMC(pQuantity) ?: BigDecimal.ZERO
+                totalPayment =
+                    priceSell?.mulMC(pQuantity)
+                        ?.plusMC(pVatValue)
+                        ?.minusMC(discountValue ?: BigDecimal.ZERO)
+                        ?.coerceAtLeast(BigDecimal.ZERO) ?: BigDecimal.ZERO
+            }
+
+            if (request.vatValue != null) {
+                vatRate = 0.0
+                vatValue = request.vatValue
+                totalPayment =
+                    priceSell?.mulMC(pQuantity)
+                        ?.plusMC(request.vatValue!!)
+                        ?.minusMC(discountValue ?: BigDecimal.ZERO)
+                        ?.coerceAtLeast(BigDecimal.ZERO) ?: BigDecimal.ZERO
+            }
+
+            stockDocumentDetailService.save(this)
+            updateTotalPaymentStockDocument(this.psdId!!)
+        }
     }
 }

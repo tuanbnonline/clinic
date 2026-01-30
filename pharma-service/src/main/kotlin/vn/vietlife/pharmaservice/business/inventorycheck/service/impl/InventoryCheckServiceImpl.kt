@@ -267,7 +267,7 @@ class InventoryCheckServiceImpl(
         }
 
         details.forEach {
-            val detail = stockDocumentDetailService.create(
+            val detail = stockDocumentDetailService.save(
                 StockDocumentDetail(
                     psdId = stockDocument.id!!,
                     pharmaId = it.pharmaId,

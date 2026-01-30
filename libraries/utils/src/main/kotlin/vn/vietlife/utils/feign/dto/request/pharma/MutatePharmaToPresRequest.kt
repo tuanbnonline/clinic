@@ -48,10 +48,17 @@ data class AddNewPharmaToPres(
     var unitUse: UUID? = null,
     var guideUseText: String? = null,
     var note: String? = null,
-    var qtyPerDosage: Double? = null,
+
+    var morningDosageFrequencyId: UUID? = null,
+    var morningQtyPerDosage: Double? = null,
+    var noonDosageFrequencyId: UUID? = null,
+    var noonQtyPerDosage: Double? = null,
+    var eveningDosageFrequencyId: UUID? = null,
+    var eveningQtyPerDosage: Double? = null,
+
     var routeId: UUID? = null,
-    var dosageFrequencyId: UUID? = null,
-)
+
+    )
 
 data class DeletePharmaFromPres(
     var pharmaId: UUID,
