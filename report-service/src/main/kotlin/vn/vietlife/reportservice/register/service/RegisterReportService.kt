@@ -38,7 +38,7 @@ class RegisterReportService(
         ReportUtils.checkReportDataNotEmpty(ReportType.REGISTER, rs.details)
         val jrxml = javaClass.getResourceAsStream("/jasper-templates/register/register.jrxml")
         val jasperReport = JasperCompileManager.compileReport(jrxml)
-        val site = categoryReportService.site()
+        val site = categoryReportService.headerParams()
         val params: MutableMap<String, Any?> = ((rs.general?.toMapParams() ?: mapOf()) + site).toMutableMap()
         CodeGenerator.generateQrAndBarcode(params, barcodeReportUrl)
         val dataSource = JRBeanCollectionDataSource(rs.details)

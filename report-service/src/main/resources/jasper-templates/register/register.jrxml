@@ -1,319 +1,285 @@
 <!-- Created with Jaspersoft Studio version 7.0.3.final using JasperReports Library version 7.0.3-41034ca841d452f3305ba55b9042260aaa1ab5dd  -->
-<jasperReport name="HoaDonThuTienThuoc" language="java" columnCount="1" pageWidth="420" pageHeight="595"
-              whenNoDataType="AllSectionsNoDetail" columnWidth="380" leftMargin="20" rightMargin="20" topMargin="20"
-              bottomMargin="20" uuid="93550541-e25a-4ea9-931e-e1a733e7f97d">
-    <property name="com.jaspersoft.studio.unit." value="pixel"/>
-    <property name="com.jaspersoft.studio.unit.pageHeight" value="pixel"/>
-    <property name="com.jaspersoft.studio.unit.pageWidth" value="pixel"/>
-    <property name="com.jaspersoft.studio.unit.topMargin" value="pixel"/>
-    <property name="com.jaspersoft.studio.unit.bottomMargin" value="pixel"/>
-    <property name="com.jaspersoft.studio.unit.leftMargin" value="pixel"/>
-    <property name="com.jaspersoft.studio.unit.rightMargin" value="pixel"/>
-    <property name="com.jaspersoft.studio.unit.columnWidth" value="pixel"/>
-    <property name="com.jaspersoft.studio.unit.columnSpacing" value="pixel"/>
-    <template><![CDATA["jasper-templates/default.jrtx"]]></template>
-    <parameter name="LOGO" class="java.io.InputStream"/>
-    <parameter name="SITE_NAME" class="java.lang.String"/>
-    <parameter name="SITE_ADDRESS" class="java.lang.String"/>
-    <parameter name="SITE_PHONE" class="java.lang.String"/>
-    <parameter name="SITE_WEBSITE" class="java.lang.String"/>
-    <parameter name="SITE_EMAIL" class="java.lang.String"/>
-    <parameter name="PATIENT_CODE" class="java.lang.String"/>
-    <parameter name="REGISTER_EMP_NAME" class="java.lang.String"/>
-    <parameter name="REGISTER_CODE" class="java.lang.String"/>
-    <parameter name="PATIENT_NAME" class="java.lang.String"/>
-    <parameter name="PATIENT_GENDER" class="java.lang.String"/>
-    <parameter name="PATIENT_ADDRESS" class="java.lang.String"/>
-    <parameter name="REGISTER_DATE" class="java.lang.String"/>
-    <parameter name="PATIENT_PHONENUMBER" class="java.lang.String"/>
-    <parameter name="REGISTER_TYPE" class="java.lang.String"/>
-    <parameter name="REGISTER_SOURCE" class="java.lang.String"/>
-    <parameter name="REGISTER_REASON" class="java.lang.String"/>
-    <parameter name="REGISTER_NOTE" class="java.lang.String"/>
-    <field name="serviceName" class="java.lang.String"/>
-    <field name="payment" class="java.math.BigDecimal"/>
-    <field name="price" class="java.math.BigDecimal"/>
-    <field name="quantity" class="java.lang.Double"/>
-    <field name="deptServiceName" class="java.lang.String"/>
-    <field name="userServiceName" class="java.lang.String"/>
-    <title height="261">
-        <element kind="textField" uuid="31d3583a-4951-427c-89df-4ea5e2aa1f59" x="0" y="75" width="380" height="25"
-                 fontSize="14.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
-            <expression><![CDATA["PHIẾU THÔNG TIN TIẾP NHẬN"]]></expression>
-        </element>
-        <element kind="line" uuid="c516d918-c959-4f37-9e87-e0feb8810cd3" positionType="Float" x="0" y="70" width="381"
-                 height="1">
-            <pen lineWidth="0.25"/>
-        </element>
-        <element kind="frame" uuid="57057a2c-b4ec-4a4e-9f31-50a65bac705c" x="0" y="110" width="380" height="140">
-            <property name="com.jaspersoft.studio.layout"
-                      value="com.jaspersoft.studio.editor.layout.grid.JSSGridBagLayout"/>
-            <element kind="textField" uuid="9499239f-d405-4850-bd70-91fbb727acc8" positionType="Float" x="0" y="0"
-                     width="190" height="18" fontSize="13.0" textAdjust="StretchHeight" blankWhenNull="true"
-                     bold="false" hTextAlign="Left" vTextAlign="Middle">
-                <expression><![CDATA["Mã KH: " + $P{REGISTER_EMP_NAME}]]></expression>
-                <property name="com.jaspersoft.layout.grid.x" value="-1"/>
-                <property name="com.jaspersoft.layout.grid.y" value="0"/>
-                <property name="com.jaspersoft.layout.grid.weight.x" value="1.0"/>
-                <property name="com.jaspersoft.layout.grid.weight.y" value="1.0"/>
-                <property name="com.jaspersoft.layout.grid.rowspan" value="1"/>
-                <property name="com.jaspersoft.layout.grid.colspan" value="1"/>
-                <property name="com.jaspersoft.layout.grid.weight.fixed" value="false"/>
-            </element>
-            <element kind="textField" uuid="3a8f2f67-bede-4db1-8203-d303076cf1b0" positionType="Float" x="0" y="18"
-                     width="190" height="18" fontSize="13.0" textAdjust="StretchHeight" blankWhenNull="true"
-                     bold="false" hTextAlign="Left" vTextAlign="Middle">
-                <expression><![CDATA["Họ và tên: " + $P{PATIENT_NAME}]]></expression>
-                <property name="com.jaspersoft.layout.grid.x" value="-1"/>
-                <property name="com.jaspersoft.layout.grid.y" value="1"/>
-                <property name="com.jaspersoft.layout.grid.weight.x" value="1.0"/>
-                <property name="com.jaspersoft.layout.grid.weight.y" value="1.0"/>
-                <property name="com.jaspersoft.layout.grid.rowspan" value="1"/>
-                <property name="com.jaspersoft.layout.grid.colspan" value="1"/>
-                <property name="com.jaspersoft.layout.grid.weight.fixed" value="false"/>
-            </element>
-            <element kind="textField" uuid="cecbf0ca-86f0-460b-9baf-8ac9bf4d7e11" positionType="Float" x="0" y="36"
-                     width="380" height="18" fontSize="13.0" textAdjust="StretchHeight" blankWhenNull="true"
-                     bold="false" hTextAlign="Left" vTextAlign="Middle">
-                <expression><![CDATA["Địa chỉ: " + $P{PATIENT_ADDRESS}]]></expression>
-                <property name="com.jaspersoft.layout.grid.x" value="-1"/>
-                <property name="com.jaspersoft.layout.grid.y" value="2"/>
-                <property name="com.jaspersoft.layout.grid.weight.x" value="1.0"/>
-                <property name="com.jaspersoft.layout.grid.weight.y" value="1.0"/>
-                <property name="com.jaspersoft.layout.grid.rowspan" value="1"/>
-                <property name="com.jaspersoft.layout.grid.colspan" value="2"/>
-                <property name="com.jaspersoft.layout.grid.weight.fixed" value="false"/>
-            </element>
-            <element kind="textField" uuid="0288a6e6-2570-4a34-9085-5e130e22464a" positionType="Float" x="0" y="72"
-                     width="190" height="17" fontSize="13.0" textAdjust="StretchHeight" blankWhenNull="true"
-                     bold="false" hTextAlign="Left" vTextAlign="Middle">
-                <expression><![CDATA["Thời gian tiếp nhận: " + $P{REGISTER_DATE}]]></expression>
-                <property name="com.jaspersoft.layout.grid.x" value="-1"/>
-                <property name="com.jaspersoft.layout.grid.y" value="4"/>
-                <property name="com.jaspersoft.layout.grid.weight.x" value="1.0"/>
-                <property name="com.jaspersoft.layout.grid.weight.y" value="1.0"/>
-                <property name="com.jaspersoft.layout.grid.rowspan" value="1"/>
-                <property name="com.jaspersoft.layout.grid.colspan" value="1"/>
-                <property name="com.jaspersoft.layout.grid.weight.fixed" value="false"/>
-            </element>
-            <element kind="textField" uuid="007e931b-2e60-4a88-8eb6-e91762b44c5a" positionType="Float" x="0" y="54"
-                     width="380" height="18" fontSize="13.0" textAdjust="StretchHeight" blankWhenNull="true"
-                     bold="false" hTextAlign="Left" vTextAlign="Middle">
-                <expression><![CDATA["SĐT: " + $P{PATIENT_PHONENUMBER}]]></expression>
-                <property name="com.jaspersoft.layout.grid.x" value="-1"/>
-                <property name="com.jaspersoft.layout.grid.y" value="3"/>
-                <property name="com.jaspersoft.layout.grid.weight.x" value="1.0"/>
-                <property name="com.jaspersoft.layout.grid.weight.y" value="1.0"/>
-                <property name="com.jaspersoft.layout.grid.rowspan" value="1"/>
-                <property name="com.jaspersoft.layout.grid.colspan" value="2"/>
-                <property name="com.jaspersoft.layout.grid.weight.fixed" value="false"/>
-            </element>
-            <element kind="textField" uuid="d3dbdaaa-27ce-47fd-8378-0e8c09e873cb" positionType="Float" x="190" y="0"
-                     width="190" height="18" fontSize="13.0" blankWhenNull="true" bold="false" hTextAlign="Left"
-                     vTextAlign="Middle">
-                <expression><![CDATA["Mã hồ sơ:" + $P{REGISTER_CODE}]]></expression>
-                <property name="com.jaspersoft.layout.grid.x" value="1"/>
-                <property name="com.jaspersoft.layout.grid.y" value="0"/>
-                <property name="com.jaspersoft.layout.grid.weight.x" value="1.0"/>
-                <property name="com.jaspersoft.layout.grid.weight.y" value="1.0"/>
-                <property name="com.jaspersoft.layout.grid.rowspan" value="1"/>
-                <property name="com.jaspersoft.layout.grid.colspan" value="1"/>
-                <property name="com.jaspersoft.layout.grid.weight.fixed" value="false"/>
-            </element>
-            <element kind="textField" uuid="a84215fa-466d-4bc3-9125-607cdf8b907a" positionType="Float" x="190" y="18"
-                     width="190" height="18" fontSize="13.0" blankWhenNull="true" bold="false" hTextAlign="Left"
-                     vTextAlign="Middle">
-                <expression><![CDATA["Giới tính: " +$P{PATIENT_GENDER}]]></expression>
-                <property name="com.jaspersoft.layout.grid.x" value="1"/>
-                <property name="com.jaspersoft.layout.grid.y" value="-1"/>
-                <property name="com.jaspersoft.layout.grid.weight.x" value="1.0"/>
-                <property name="com.jaspersoft.layout.grid.weight.y" value="1.0"/>
-                <property name="com.jaspersoft.layout.grid.rowspan" value="1"/>
-                <property name="com.jaspersoft.layout.grid.colspan" value="1"/>
-                <property name="com.jaspersoft.layout.grid.weight.fixed" value="false"/>
-            </element>
-            <element kind="textField" uuid="45049166-dc3d-40c7-94cf-078361ef4afc" positionType="Float" x="190" y="72"
-                     width="190" height="17" fontSize="13.0" bold="false">
-                <expression><![CDATA["Đối tượng: " + $P{REGISTER_TYPE}]]></expression>
-                <property name="com.jaspersoft.layout.grid.x" value="1"/>
-                <property name="com.jaspersoft.layout.grid.y" value="4"/>
-                <property name="com.jaspersoft.layout.grid.weight.x" value="1.0"/>
-                <property name="com.jaspersoft.layout.grid.weight.y" value="1.0"/>
-                <property name="com.jaspersoft.layout.grid.rowspan" value="1"/>
-                <property name="com.jaspersoft.layout.grid.colspan" value="1"/>
-                <property name="com.jaspersoft.layout.grid.weight.fixed" value="false"/>
-            </element>
-            <element kind="textField" uuid="3dc89682-69e6-4d6a-afc6-8fdb6630939b" positionType="Float" x="0" y="89"
-                     width="190" height="17" fontSize="13.0" bold="false">
-                <expression><![CDATA["Nguồn khách: " + $P{REGISTER_SOURCE}]]></expression>
-                <property name="com.jaspersoft.layout.grid.x" value="0"/>
-                <property name="com.jaspersoft.layout.grid.y" value="5"/>
-                <property name="com.jaspersoft.layout.grid.weight.x" value="1.0"/>
-                <property name="com.jaspersoft.layout.grid.weight.y" value="1.0"/>
-                <property name="com.jaspersoft.layout.grid.rowspan" value="1"/>
-                <property name="com.jaspersoft.layout.grid.colspan" value="1"/>
-                <property name="com.jaspersoft.layout.grid.weight.fixed" value="false"/>
-            </element>
-            <element kind="textField" uuid="3106f5f4-2737-4645-8db9-e83882f6520a" positionType="Float" x="0" y="106"
-                     width="190" height="17" fontSize="13.0" bold="false">
-                <expression><![CDATA["Lý do: " + $P{REGISTER_REASON}]]></expression>
-                <property name="com.jaspersoft.layout.grid.x" value="0"/>
-                <property name="com.jaspersoft.layout.grid.y" value="6"/>
-                <property name="com.jaspersoft.layout.grid.weight.x" value="1.0"/>
-                <property name="com.jaspersoft.layout.grid.weight.y" value="1.0"/>
-                <property name="com.jaspersoft.layout.grid.rowspan" value="1"/>
-                <property name="com.jaspersoft.layout.grid.colspan" value="1"/>
-                <property name="com.jaspersoft.layout.grid.weight.fixed" value="false"/>
-            </element>
-            <element kind="textField" uuid="c9ac5fed-e045-44fc-9920-ce500d1ee025" positionType="Float" x="0" y="123"
-                     width="190" height="17" fontSize="13.0" bold="false">
-                <expression><![CDATA["Ghi chú tiếp đón: " + $P{REGISTER_NOTE}]]></expression>
-                <property name="com.jaspersoft.layout.grid.x" value="0"/>
-                <property name="com.jaspersoft.layout.grid.y" value="7"/>
-                <property name="com.jaspersoft.layout.grid.weight.x" value="1.0"/>
-                <property name="com.jaspersoft.layout.grid.weight.y" value="1.0"/>
-                <property name="com.jaspersoft.layout.grid.rowspan" value="1"/>
-                <property name="com.jaspersoft.layout.grid.colspan" value="1"/>
-                <property name="com.jaspersoft.layout.grid.weight.fixed" value="false"/>
-            </element>
-        </element>
-        <element kind="frame" uuid="62b5a88c-ef96-4079-ad58-dd89022a7fd3" x="0" y="0" width="380" height="60">
-            <element kind="image" uuid="fbeff700-f312-491d-ae63-4ba6623841a6" x="0" y="0" width="95" height="40">
-                <expression><![CDATA["assets/logo-vietlife-clinic.png"]]></expression>
-            </element>
-            <element kind="textField" uuid="7024e5d7-eba0-46a8-b286-7dd5c6c8ce1e" stretchType="ElementGroupHeight"
-                     x="100" y="0" width="280" height="15" fontSize="11.0" textAdjust="StretchHeight"
-                     blankWhenNull="true" bold="true" hTextAlign="Right" vTextAlign="Middle">
-                <expression><![CDATA[$P{SITE_NAME}]]></expression>
-            </element>
-            <element kind="textField" uuid="c1845f08-0a56-4aca-b491-03cb8612f824" stretchType="ContainerHeight" x="100"
-                     y="15" width="280" height="15" fontSize="11.0" textAdjust="StretchHeight" blankWhenNull="true"
-                     bold="false" hTextAlign="Right" vTextAlign="Middle">
-                <expression><![CDATA["Địa chỉ: " + $P{SITE_ADDRESS}]]></expression>
-            </element>
-            <element kind="textField" uuid="9e89cd51-d063-431d-aa19-1fe50dd5f407" positionType="Float" x="100" y="30"
-                     width="280" height="15" fontSize="11.0" textAdjust="StretchHeight" blankWhenNull="true"
-                     bold="false" hTextAlign="Right" vTextAlign="Middle">
-                <expression><![CDATA["SĐT: " +$P{SITE_PHONE} + " - Web: " + $P{SITE_WEBSITE}]]></expression>
-            </element>
-            <element kind="textField" uuid="5588bee7-2c95-46e8-a10d-d9e7145e9af7" positionType="Float" x="100" y="45"
-                     width="280" height="15" fontSize="11.0" textAdjust="StretchHeight" blankWhenNull="true"
-                     bold="false" hTextAlign="Right" vTextAlign="Middle">
-                <expression><![CDATA["Email: " + $P{SITE_EMAIL}]]></expression>
-            </element>
-        </element>
-        <property name="com.jaspersoft.studio.unit.height" value="px"/>
-    </title>
-    <columnHeader height="30" splitType="Stretch">
-        <element kind="staticText" uuid="761338bf-2519-48a2-932e-b538fa1969d4" x="0" y="0" width="85" height="30"
-                 fontSize="10.0" bold="true" hTextAlign="Center" vTextAlign="Middle" style="cell">
-            <text><![CDATA[Tên dịch vụ]]></text>
-            <box style="cell">
-                <pen lineWidth="0.5" lineColor="#000000"/>
-            </box>
-        </element>
-        <element kind="staticText" uuid="e15ce439-8209-4d49-a1db-b33a75957ed4" x="140" y="0" width="30" height="30"
-                 fontSize="10.0" bold="true" hTextAlign="Center" vTextAlign="Middle" style="cell">
-            <text><![CDATA[SL]]></text>
-            <box style="cell">
-                <pen lineWidth="0.5" lineColor="#000000"/>
-            </box>
-        </element>
-        <element kind="staticText" uuid="ec0a5f22-f67d-4f85-84f1-bed16cffdd42" x="170" y="0" width="70" height="30"
-                 fontSize="10.0" bold="true" hTextAlign="Center" vTextAlign="Middle" style="cell">
-            <text><![CDATA[Thành tiền]]></text>
-            <box style="cell">
-                <pen lineWidth="0.5" lineColor="#000000"/>
-            </box>
-        </element>
-        <element kind="staticText" uuid="b67a90e0-26cd-4c01-a72d-5e9c0bdf70eb" x="85" y="0" width="55" height="30"
-                 fontSize="10.0" bold="true" hTextAlign="Center" vTextAlign="Middle" style="cell">
-            <text><![CDATA[Đơn giá]]></text>
-            <box style="cell">
-                <pen lineWidth="0.5" lineColor="#000000"/>
-            </box>
-        </element>
-        <element kind="staticText" uuid="c9b7caf8-cdb8-4c12-af36-6428c5e1df1e" x="300" y="0" width="80" height="30"
-                 fontSize="10.0" bold="true" hTextAlign="Center" vTextAlign="Middle" style="cell">
-            <text><![CDATA[Nơi thực hiện]]></text>
-            <box style="cell">
-                <pen lineWidth="0.5" lineColor="#000000"/>
-            </box>
-        </element>
-        <element kind="staticText" uuid="8ea67e4d-3f9f-4f22-86ec-e0b411566cf4" stretchType="ElementGroupHeight" x="240"
-                 y="0" width="60" height="30" fontSize="10.0" bold="true" hTextAlign="Center" vTextAlign="Middle"
-                 style="cell">
-            <text><![CDATA[Bác sĩ thực hiện]]></text>
-            <box style="cell">
-                <pen lineWidth="0.5" lineColor="#000000"/>
-            </box>
-        </element>
-        <property name="com.jaspersoft.studio.layout"
-                  value="com.jaspersoft.studio.editor.layout.spreadsheet.SpreadsheetLayout"/>
-    </columnHeader>
-    <detail>
-        <band height="23" splitType="Stretch">
-            <element kind="textField" uuid="09838f14-4319-41c0-a096-76797089b5e9" stretchType="ContainerHeight" x="0"
-                     y="0" width="85" height="23" fontSize="10.0" textAdjust="StretchHeight" blankWhenNull="true"
-                     vTextAlign="Middle" style="cell">
-                <expression><![CDATA[$F{serviceName}]]></expression>
-                <property name="com.jaspersoft.studio.unit.height" value="px"/>
-                <box padding="4" style="cell">
-                    <pen lineWidth="0.5" lineColor="#000000"/>
-                </box>
-            </element>
-            <element kind="textField" uuid="d028408c-1b51-4092-a4ef-57e94b5dc69e" stretchType="ContainerHeight" x="85"
-                     y="0" width="55" height="23" fontSize="10.0" textAdjust="StretchHeight" blankWhenNull="true"
-                     hTextAlign="Right" vTextAlign="Middle" style="cell">
-                <expression><![CDATA[$F{price}]]></expression>
-                <box padding="4" style="cell">
-                    <pen lineWidth="0.5" lineColor="#000000"/>
-                </box>
-            </element>
-            <element kind="textField" uuid="b434aa36-84fa-4552-a0c1-055250593e95" stretchType="ContainerHeight" x="140"
-                     y="0" width="30" height="23" fontSize="10.0" textAdjust="StretchHeight" blankWhenNull="true"
-                     hTextAlign="Right" vTextAlign="Middle" style="cell">
-                <expression><![CDATA[$F{quantity}]]></expression>
-                <box padding="4" style="cell">
-                    <pen lineWidth="0.5" lineColor="#000000"/>
-                </box>
-            </element>
-            <element kind="textField" uuid="1ec67921-34d7-455c-b757-a559a6778bbf" stretchType="ContainerHeight" x="170"
-                     y="0" width="70" height="23" fontSize="10.0" textAdjust="StretchHeight" blankWhenNull="true"
-                     hTextAlign="Right" vTextAlign="Middle" style="cell">
-                <expression><![CDATA[$F{payment}]]></expression>
-                <box padding="4" style="cell">
-                    <pen lineWidth="0.5" lineColor="#000000"/>
-                </box>
-            </element>
-            <element kind="textField" uuid="1421c308-e68c-42fa-a9c2-2970bdcb4a59" stretchType="ContainerHeight" x="240"
-                     y="0" width="60" height="23" fontSize="10.0" textAdjust="StretchHeight" blankWhenNull="true"
-                     vTextAlign="Middle" style="cell">
-                <expression><![CDATA[$F{userServiceName}]]></expression>
-                <box padding="4" style="cell">
-                    <pen lineWidth="0.5" lineColor="#000000"/>
-                </box>
-            </element>
-            <element kind="textField" uuid="389bc34d-63ef-4b26-8861-df5b0d5241ed" stretchType="ContainerHeight" x="300"
-                     y="0" width="80" height="23" fontSize="10.0" textAdjust="StretchHeight" blankWhenNull="true"
-                     vTextAlign="Middle" style="cell">
-                <expression><![CDATA[$F{deptServiceName}]]></expression>
-                <box padding="4" style="cell">
-                    <pen lineWidth="0.5" lineColor="#000000"/>
-                </box>
-            </element>
-            <property name="com.jaspersoft.studio.layout"
-                      value="com.jaspersoft.studio.editor.layout.spreadsheet.SpreadsheetLayout"/>
-        </band>
-    </detail>
-    <summary height="250" splitType="Stretch">
-        <element kind="staticText" uuid="bc2ea229-9fd6-4b7c-a886-6fb058f7e277" positionType="Float" x="240" y="40"
-                 width="140" height="20" fontSize="13.0" bold="false" hTextAlign="Center">
-            <text><![CDATA[NHÂN VIÊN]]></text>
-        </element>
-        <element kind="textField" uuid="85b8b695-fed8-4322-9688-e1f9b800e458" x="240" y="60" width="140" height="21"
-                 hTextAlign="Center">
-            <expression><![CDATA[$P{REGISTER_EMP_NAME}]]></expression>
-        </element>
-    </summary>
+<jasperReport name="HoaDonThuTienThuoc" language="java" columnCount="1" pageWidth="420" pageHeight="595" whenNoDataType="AllSectionsNoDetail" columnWidth="380" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="93550541-e25a-4ea9-931e-e1a733e7f97d">
+	<property name="com.jaspersoft.studio.unit." value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageHeight" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.topMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.bottomMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.leftMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.rightMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnSpacing" value="pixel"/>
+	<template><![CDATA["jasper-templates/default.jrtx"]]></template>
+	<parameter name="EMPLOYEE_NAME" class="java.lang.String"/>
+	<parameter name="A5_PORTRAIT_HEADER" class="java.awt.Image"/>
+	<parameter name="SITE_NAME" class="java.lang.String"/>
+	<parameter name="SITE_ADDRESS" class="java.lang.String"/>
+	<parameter name="SITE_PHONE" class="java.lang.String"/>
+	<parameter name="SITE_WEBSITE" class="java.lang.String"/>
+	<parameter name="SITE_EMAIL" class="java.lang.String"/>
+	<parameter name="PATIENT_CODE" class="java.lang.String"/>
+	<parameter name="REGISTER_EMP_NAME" class="java.lang.String"/>
+	<parameter name="REGISTER_CODE" class="java.lang.String"/>
+	<parameter name="PATIENT_NAME" class="java.lang.String"/>
+	<parameter name="PATIENT_GENDER" class="java.lang.String"/>
+	<parameter name="PATIENT_ADDRESS" class="java.lang.String"/>
+	<parameter name="REGISTER_DATE" class="java.lang.String"/>
+	<parameter name="PATIENT_PHONENUMBER" class="java.lang.String"/>
+	<parameter name="REGISTER_TYPE" class="java.lang.String"/>
+	<parameter name="REGISTER_SOURCE" class="java.lang.String"/>
+	<parameter name="REGISTER_REASON" class="java.lang.String"/>
+	<parameter name="REGISTER_NOTE" class="java.lang.String"/>
+	<parameter name="BARCODE_BASE64" class="java.lang.String"/>
+	<parameter name="QR_CODE_BASE64" class="java.lang.String"/>
+	<field name="serviceName" class="java.lang.String"/>
+	<field name="payment" class="java.math.BigDecimal"/>
+	<field name="price" class="java.math.BigDecimal"/>
+	<field name="quantity" class="java.lang.Double"/>
+	<field name="deptServiceName" class="java.lang.String"/>
+	<field name="userServiceName" class="java.lang.String"/>
+	<title height="320">
+		<element kind="image" uuid="410d1125-ee9a-4c5c-83ac-a11c2f1bfce8" x="0" y="0" width="380" height="60" scaleImage="FillFrame" onErrorType="Blank">
+			<expression><![CDATA[$P{A5_PORTRAIT_HEADER}]]></expression>
+		</element>
+		<element kind="image" uuid="71a4e62c-0ffb-4db8-af02-eddf327e2f26" x="0" y="64" width="45" height="40" scaleImage="RetainShape" onErrorType="Blank">
+			<printWhenExpression><![CDATA[
+                $P{QR_CODE_BASE64} != null && !$P{QR_CODE_BASE64}.isEmpty()]]></printWhenExpression>
+			<expression><![CDATA[
+                new java.io.ByteArrayInputStream(
+                    java.util.Base64.getDecoder().decode($P{QR_CODE_BASE64})
+                )
+            ]]></expression>
+		</element>
+		<element kind="textField" uuid="31d3583a-4951-427c-89df-4ea5e2aa1f59" x="0" y="100" width="380" height="25" fontSize="12.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<expression><![CDATA["PHIẾU THÔNG TIN TIẾP NHẬN"]]></expression>
+		</element>
+		<element kind="image" uuid="8dcbf23b-fbac-44b3-82d2-02e941c21dd5" x="130" y="130" width="110" height="29" scaleImage="RetainShape" onErrorType="Blank">
+			<printWhenExpression><![CDATA[
+                $P{BARCODE_BASE64} != null && !$P{BARCODE_BASE64}.isEmpty()]]></printWhenExpression>
+			<expression><![CDATA[
+                new java.io.ByteArrayInputStream(
+                    java.util.Base64.getDecoder().decode($P{BARCODE_BASE64})
+                )
+            ]]></expression>
+		</element>
+		<element kind="frame" uuid="57057a2c-b4ec-4a4e-9f31-50a65bac705c" x="0" y="170" width="380" height="140">
+			<property name="com.jaspersoft.studio.layout" value="com.jaspersoft.studio.editor.layout.grid.JSSGridBagLayout"/>
+			<element kind="textField" uuid="9499239f-d405-4850-bd70-91fbb727acc8" positionType="Float" x="0" y="0" width="190" height="18" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Left" vTextAlign="Middle">
+				<expression><![CDATA["Mã KH: " + $P{REGISTER_EMP_NAME}]]></expression>
+				<property name="com.jaspersoft.layout.grid.x" value="-1"/>
+				<property name="com.jaspersoft.layout.grid.y" value="0"/>
+				<property name="com.jaspersoft.layout.grid.weight.x" value="1.0"/>
+				<property name="com.jaspersoft.layout.grid.weight.y" value="1.0"/>
+				<property name="com.jaspersoft.layout.grid.rowspan" value="1"/>
+				<property name="com.jaspersoft.layout.grid.colspan" value="1"/>
+				<property name="com.jaspersoft.layout.grid.weight.fixed" value="false"/>
+			</element>
+			<element kind="textField" uuid="3a8f2f67-bede-4db1-8203-d303076cf1b0" positionType="Float" x="0" y="18" width="190" height="18" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Left" vTextAlign="Middle">
+				<expression><![CDATA["Họ và tên: " + $P{PATIENT_NAME}]]></expression>
+				<property name="com.jaspersoft.layout.grid.x" value="-1"/>
+				<property name="com.jaspersoft.layout.grid.y" value="1"/>
+				<property name="com.jaspersoft.layout.grid.weight.x" value="1.0"/>
+				<property name="com.jaspersoft.layout.grid.weight.y" value="1.0"/>
+				<property name="com.jaspersoft.layout.grid.rowspan" value="1"/>
+				<property name="com.jaspersoft.layout.grid.colspan" value="1"/>
+				<property name="com.jaspersoft.layout.grid.weight.fixed" value="false"/>
+			</element>
+			<element kind="textField" uuid="cecbf0ca-86f0-460b-9baf-8ac9bf4d7e11" positionType="Float" x="0" y="36" width="380" height="18" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Left" vTextAlign="Middle">
+				<expression><![CDATA["Địa chỉ: " + $P{PATIENT_ADDRESS}]]></expression>
+				<property name="com.jaspersoft.layout.grid.x" value="-1"/>
+				<property name="com.jaspersoft.layout.grid.y" value="2"/>
+				<property name="com.jaspersoft.layout.grid.weight.x" value="1.0"/>
+				<property name="com.jaspersoft.layout.grid.weight.y" value="1.0"/>
+				<property name="com.jaspersoft.layout.grid.rowspan" value="1"/>
+				<property name="com.jaspersoft.layout.grid.colspan" value="2"/>
+				<property name="com.jaspersoft.layout.grid.weight.fixed" value="false"/>
+			</element>
+			<element kind="textField" uuid="0288a6e6-2570-4a34-9085-5e130e22464a" positionType="Float" x="0" y="72" width="190" height="17" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Left" vTextAlign="Middle">
+				<expression><![CDATA["Thời gian tiếp nhận: " + $P{REGISTER_DATE}]]></expression>
+				<property name="com.jaspersoft.layout.grid.x" value="-1"/>
+				<property name="com.jaspersoft.layout.grid.y" value="4"/>
+				<property name="com.jaspersoft.layout.grid.weight.x" value="1.0"/>
+				<property name="com.jaspersoft.layout.grid.weight.y" value="1.0"/>
+				<property name="com.jaspersoft.layout.grid.rowspan" value="1"/>
+				<property name="com.jaspersoft.layout.grid.colspan" value="1"/>
+				<property name="com.jaspersoft.layout.grid.weight.fixed" value="false"/>
+			</element>
+			<element kind="textField" uuid="007e931b-2e60-4a88-8eb6-e91762b44c5a" positionType="Float" x="0" y="54" width="380" height="18" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Left" vTextAlign="Middle">
+				<expression><![CDATA["SĐT: " + $P{PATIENT_PHONENUMBER}]]></expression>
+				<property name="com.jaspersoft.layout.grid.x" value="-1"/>
+				<property name="com.jaspersoft.layout.grid.y" value="3"/>
+				<property name="com.jaspersoft.layout.grid.weight.x" value="1.0"/>
+				<property name="com.jaspersoft.layout.grid.weight.y" value="1.0"/>
+				<property name="com.jaspersoft.layout.grid.rowspan" value="1"/>
+				<property name="com.jaspersoft.layout.grid.colspan" value="2"/>
+				<property name="com.jaspersoft.layout.grid.weight.fixed" value="false"/>
+			</element>
+			<element kind="textField" uuid="d3dbdaaa-27ce-47fd-8378-0e8c09e873cb" positionType="Float" x="190" y="0" width="190" height="18" blankWhenNull="true" bold="false" hTextAlign="Left" vTextAlign="Middle">
+				<expression><![CDATA["Mã hồ sơ:" + $P{REGISTER_CODE}]]></expression>
+				<property name="com.jaspersoft.layout.grid.x" value="1"/>
+				<property name="com.jaspersoft.layout.grid.y" value="0"/>
+				<property name="com.jaspersoft.layout.grid.weight.x" value="1.0"/>
+				<property name="com.jaspersoft.layout.grid.weight.y" value="1.0"/>
+				<property name="com.jaspersoft.layout.grid.rowspan" value="1"/>
+				<property name="com.jaspersoft.layout.grid.colspan" value="1"/>
+				<property name="com.jaspersoft.layout.grid.weight.fixed" value="false"/>
+			</element>
+			<element kind="textField" uuid="a84215fa-466d-4bc3-9125-607cdf8b907a" positionType="Float" x="190" y="18" width="190" height="18" blankWhenNull="true" bold="false" hTextAlign="Left" vTextAlign="Middle">
+				<expression><![CDATA["Giới tính: " +$P{PATIENT_GENDER}]]></expression>
+				<property name="com.jaspersoft.layout.grid.x" value="1"/>
+				<property name="com.jaspersoft.layout.grid.y" value="-1"/>
+				<property name="com.jaspersoft.layout.grid.weight.x" value="1.0"/>
+				<property name="com.jaspersoft.layout.grid.weight.y" value="1.0"/>
+				<property name="com.jaspersoft.layout.grid.rowspan" value="1"/>
+				<property name="com.jaspersoft.layout.grid.colspan" value="1"/>
+				<property name="com.jaspersoft.layout.grid.weight.fixed" value="false"/>
+			</element>
+			<element kind="textField" uuid="45049166-dc3d-40c7-94cf-078361ef4afc" positionType="Float" x="190" y="72" width="190" height="17" bold="false">
+				<expression><![CDATA["Đối tượng: " + $P{REGISTER_TYPE}]]></expression>
+				<property name="com.jaspersoft.layout.grid.x" value="1"/>
+				<property name="com.jaspersoft.layout.grid.y" value="4"/>
+				<property name="com.jaspersoft.layout.grid.weight.x" value="1.0"/>
+				<property name="com.jaspersoft.layout.grid.weight.y" value="1.0"/>
+				<property name="com.jaspersoft.layout.grid.rowspan" value="1"/>
+				<property name="com.jaspersoft.layout.grid.colspan" value="1"/>
+				<property name="com.jaspersoft.layout.grid.weight.fixed" value="false"/>
+			</element>
+			<element kind="textField" uuid="3dc89682-69e6-4d6a-afc6-8fdb6630939b" positionType="Float" x="0" y="89" width="190" height="17" bold="false">
+				<expression><![CDATA["Nguồn khách: " + $P{REGISTER_SOURCE}]]></expression>
+				<property name="com.jaspersoft.layout.grid.x" value="0"/>
+				<property name="com.jaspersoft.layout.grid.y" value="5"/>
+				<property name="com.jaspersoft.layout.grid.weight.x" value="1.0"/>
+				<property name="com.jaspersoft.layout.grid.weight.y" value="1.0"/>
+				<property name="com.jaspersoft.layout.grid.rowspan" value="1"/>
+				<property name="com.jaspersoft.layout.grid.colspan" value="1"/>
+				<property name="com.jaspersoft.layout.grid.weight.fixed" value="false"/>
+			</element>
+			<element kind="textField" uuid="3106f5f4-2737-4645-8db9-e83882f6520a" positionType="Float" x="0" y="106" width="190" height="17" bold="false">
+				<expression><![CDATA["Lý do: " + $P{REGISTER_REASON}]]></expression>
+				<property name="com.jaspersoft.layout.grid.x" value="0"/>
+				<property name="com.jaspersoft.layout.grid.y" value="6"/>
+				<property name="com.jaspersoft.layout.grid.weight.x" value="1.0"/>
+				<property name="com.jaspersoft.layout.grid.weight.y" value="1.0"/>
+				<property name="com.jaspersoft.layout.grid.rowspan" value="1"/>
+				<property name="com.jaspersoft.layout.grid.colspan" value="1"/>
+				<property name="com.jaspersoft.layout.grid.weight.fixed" value="false"/>
+			</element>
+			<element kind="textField" uuid="c9ac5fed-e045-44fc-9920-ce500d1ee025" positionType="Float" x="0" y="123" width="190" height="17" bold="false">
+				<expression><![CDATA["Ghi chú tiếp đón: " + $P{REGISTER_NOTE}]]></expression>
+				<property name="com.jaspersoft.layout.grid.x" value="0"/>
+				<property name="com.jaspersoft.layout.grid.y" value="7"/>
+				<property name="com.jaspersoft.layout.grid.weight.x" value="1.0"/>
+				<property name="com.jaspersoft.layout.grid.weight.y" value="1.0"/>
+				<property name="com.jaspersoft.layout.grid.rowspan" value="1"/>
+				<property name="com.jaspersoft.layout.grid.colspan" value="1"/>
+				<property name="com.jaspersoft.layout.grid.weight.fixed" value="false"/>
+			</element>
+		</element>
+		<element kind="frame" uuid="62b5a88c-ef96-4079-ad58-dd89022a7fd3" x="0" y="0" width="380" height="60">
+			<element kind="line" uuid="c516d918-c959-4f37-9e87-e0feb8810cd3" positionType="Float" x="0" y="60" width="380" height="1">
+				<pen lineWidth="0.25"/>
+			</element>
+		</element>
+		<property name="com.jaspersoft.studio.unit.height" value="px"/>
+	</title>
+	<columnHeader height="30" splitType="Stretch">
+		<element kind="staticText" uuid="761338bf-2519-48a2-932e-b538fa1969d4" x="0" y="0" width="85" height="30" fontSize="10.0" bold="true" hTextAlign="Center" vTextAlign="Middle" style="cell">
+			<text><![CDATA[Tên dịch vụ]]></text>
+			<box style="cell">
+				<pen lineWidth="0.5" lineColor="#000000"/>
+			</box>
+		</element>
+		<element kind="staticText" uuid="e15ce439-8209-4d49-a1db-b33a75957ed4" x="140" y="0" width="30" height="30" fontSize="10.0" bold="true" hTextAlign="Center" vTextAlign="Middle" style="cell">
+			<text><![CDATA[SL]]></text>
+			<box style="cell">
+				<pen lineWidth="0.5" lineColor="#000000"/>
+			</box>
+		</element>
+		<element kind="staticText" uuid="ec0a5f22-f67d-4f85-84f1-bed16cffdd42" x="170" y="0" width="70" height="30" fontSize="10.0" bold="true" hTextAlign="Center" vTextAlign="Middle" style="cell">
+			<text><![CDATA[Thành tiền]]></text>
+			<box style="cell">
+				<pen lineWidth="0.5" lineColor="#000000"/>
+			</box>
+		</element>
+		<element kind="staticText" uuid="b67a90e0-26cd-4c01-a72d-5e9c0bdf70eb" x="85" y="0" width="55" height="30" fontSize="10.0" bold="true" hTextAlign="Center" vTextAlign="Middle" style="cell">
+			<text><![CDATA[Đơn giá]]></text>
+			<box style="cell">
+				<pen lineWidth="0.5" lineColor="#000000"/>
+			</box>
+		</element>
+		<element kind="staticText" uuid="c9b7caf8-cdb8-4c12-af36-6428c5e1df1e" x="300" y="0" width="80" height="30" fontSize="10.0" bold="true" hTextAlign="Center" vTextAlign="Middle" style="cell">
+			<text><![CDATA[Nơi thực hiện]]></text>
+			<box style="cell">
+				<pen lineWidth="0.5" lineColor="#000000"/>
+			</box>
+		</element>
+		<element kind="staticText" uuid="8ea67e4d-3f9f-4f22-86ec-e0b411566cf4" stretchType="ElementGroupHeight" x="240" y="0" width="60" height="30" fontSize="10.0" bold="true" hTextAlign="Center" vTextAlign="Middle" style="cell">
+			<text><![CDATA[Bác sĩ thực hiện]]></text>
+			<box style="cell">
+				<pen lineWidth="0.5" lineColor="#000000"/>
+			</box>
+		</element>
+		<property name="com.jaspersoft.studio.layout" value="com.jaspersoft.studio.editor.layout.spreadsheet.SpreadsheetLayout"/>
+	</columnHeader>
+	<detail>
+		<band height="23" splitType="Stretch">
+			<element kind="textField" uuid="09838f14-4319-41c0-a096-76797089b5e9" stretchType="ContainerHeight" x="0" y="0" width="85" height="23" fontSize="10.0" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="cell">
+				<expression><![CDATA[$F{serviceName}]]></expression>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<box padding="4" style="cell">
+					<pen lineWidth="0.5" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="d028408c-1b51-4092-a4ef-57e94b5dc69e" stretchType="ContainerHeight" x="85" y="0" width="55" height="23" fontSize="10.0" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Right" vTextAlign="Middle" style="cell">
+				<expression><![CDATA[$F{price}]]></expression>
+				<box padding="4" style="cell">
+					<pen lineWidth="0.5" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="b434aa36-84fa-4552-a0c1-055250593e95" stretchType="ContainerHeight" x="140" y="0" width="30" height="23" fontSize="10.0" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Right" vTextAlign="Middle" style="cell">
+				<expression><![CDATA[$F{quantity}]]></expression>
+				<box padding="4" style="cell">
+					<pen lineWidth="0.5" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="1ec67921-34d7-455c-b757-a559a6778bbf" stretchType="ContainerHeight" x="170" y="0" width="70" height="23" fontSize="10.0" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Right" vTextAlign="Middle" style="cell">
+				<expression><![CDATA[$F{payment}]]></expression>
+				<box padding="4" style="cell">
+					<pen lineWidth="0.5" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="1421c308-e68c-42fa-a9c2-2970bdcb4a59" stretchType="ContainerHeight" x="240" y="0" width="60" height="23" fontSize="10.0" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="cell">
+				<expression><![CDATA[$F{userServiceName}]]></expression>
+				<box padding="4" style="cell">
+					<pen lineWidth="0.5" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="389bc34d-63ef-4b26-8861-df5b0d5241ed" stretchType="ContainerHeight" x="300" y="0" width="80" height="23" fontSize="10.0" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="cell">
+				<expression><![CDATA[$F{deptServiceName}]]></expression>
+				<box padding="4" style="cell">
+					<pen lineWidth="0.5" lineColor="#000000"/>
+				</box>
+			</element>
+			<property name="com.jaspersoft.studio.layout" value="com.jaspersoft.studio.editor.layout.spreadsheet.SpreadsheetLayout"/>
+		</band>
+	</detail>
+	<pageFooter height="30">
+		<element kind="textField" uuid="97d912e0-f5e2-4008-a8bd-94a7633d9ec8" x="0" y="10" width="190" height="15" fontSize="8.0" hTextAlign="Left" vTextAlign="Middle">
+			<expression><![CDATA[
+				vn.vietlife.reportservice.utils.ReportUtils.safeText($P{EMPLOYEE_NAME}) + " " + new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm:ss").format(new java.util.Date())
+			]]></expression>
+		</element>
+		<element kind="textField" uuid="b0fe861d-5c11-4490-ac72-d3edbdfe995c" x="190" y="10" width="190" height="15" fontSize="8.0" evaluationTime="Master" hTextAlign="Right" vTextAlign="Middle">
+			<expression><![CDATA["Trang " + $V{MASTER_CURRENT_PAGE} + " / " + $V{MASTER_TOTAL_PAGES}]]></expression>
+		</element>
+		<property name="com.jaspersoft.studio.unit.height" value="px"/>
+	</pageFooter>
+	<summary height="250" splitType="Stretch">
+		<element kind="staticText" uuid="bc2ea229-9fd6-4b7c-a886-6fb058f7e277" positionType="Float" x="240" y="40" width="140" height="20" bold="false" hTextAlign="Center">
+			<text><![CDATA[NHÂN VIÊN]]></text>
+		</element>
+		<element kind="textField" uuid="85b8b695-fed8-4322-9688-e1f9b800e458" x="240" y="60" width="140" height="21" hTextAlign="Center">
+			<expression><![CDATA[$P{REGISTER_EMP_NAME}]]></expression>
+		</element>
+	</summary>
 </jasperReport>
