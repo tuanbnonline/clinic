@@ -1025,7 +1025,9 @@ class RegisterServiceService(
     fun updateRegisterServiceWhenExecuteParaclinical(
         registerServiceId: UUID,
         registerServiceStatus: RegisterServiceStatus?,
-        userService: UUID?, isFilm: Boolean,
+        userService: UUID?,
+        deptService: UUID?,
+        isFilm: Boolean,
     ): RegisterServiceEntity? {
         return try {
             val entity = registerServiceRepository.findById(registerServiceId).orElse(null)
@@ -1039,6 +1041,7 @@ class RegisterServiceService(
             entity?.let {
                 it.status = registerServiceStatus
                 it.userService = userService
+                it.deptService = deptService ?: requestUtils.getDepartmentId()
                 it.isFilm = isFilm
                 it.startTime = if (registerServiceStatus == RegisterServiceStatus.EXECUTING)
                     LocalDateTime.now()

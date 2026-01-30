@@ -103,11 +103,11 @@ class RegisterServiceController(
     @PutMapping("update-execute-parachlinical")
     fun updateRegisterServiceWhenExecuteParaclinical(
         registerServiceId: UUID, registerServiceStatus: RegisterServiceStatus,
-        userService: UUID?, isFilm: Boolean,
+        userService: UUID?, deptService: UUID?, isFilm: Boolean,
     ) = BaseResponse(
         registerServiceService.updateRegisterServiceWhenExecuteParaclinical(
             registerServiceId, registerServiceStatus,
-            userService, isFilm
+            userService, deptService, isFilm
         )
     )
 
