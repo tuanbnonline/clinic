@@ -9,6 +9,6 @@ import vn.vietlife.lisservice.business.entity.SpecimenTest
 class HisModel {
     var order: Order? = null
     var orderDetails: List<OrderDetail>? = null
-    var specimen: Specimen? = null
+    var specimens: List<Specimen>? = null
     var specimenTests: List<SpecimenTest>? = null
 }

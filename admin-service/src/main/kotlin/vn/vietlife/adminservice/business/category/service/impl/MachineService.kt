@@ -33,13 +33,18 @@ class MachineService(
         return repository.search(searchModel, pageable)
     }
 
+    fun getAllById(ids: Collection<UUID>): List<Machine> {
+        return repository.findAllById(ids)
+    }
+
     fun getAllByServiceId(serviceId: UUID, serviceGroupId: UUID): List<MachineRes> {
         val siteId = requestUtils.getSiteId()
         return repository.findAllByServiceIdAndServiceGroupId(serviceId, serviceGroupId, siteId)
     }
 
     fun getAllByServiceGroupId(serviceGroupId: UUID): List<MachineRes> {
-        return repository.findAllByServiceGroupId(serviceGroupId)
+        val siteId = requestUtils.getSiteId()!!
+        return repository.findAllByServiceGroupIdAndSiteId(serviceGroupId, siteId)
     }
 
     fun getListMachineToPacs(): List<ModalityInfor> {

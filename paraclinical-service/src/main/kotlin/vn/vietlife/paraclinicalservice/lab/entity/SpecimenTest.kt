@@ -5,11 +5,14 @@ import jakarta.persistence.*
 import org.hibernate.annotations.Comment
 import org.hibernate.annotations.SQLRestriction
 import org.hibernate.annotations.Type
+import vn.vietlife.core.config.enum.LisAbnormalFlagEnumType
 import vn.vietlife.core.config.enum.LisTypeDataEnumType
 import vn.vietlife.core.config.enum.SpecimenTestStatusEnumType
 import vn.vietlife.core.constant.lis.LisAbnormalFlag
+import vn.vietlife.core.constant.lis.LisTypeData
 import vn.vietlife.core.constant.outpatient.SpecimenTestStatus
 import vn.vietlife.utils.audit.BaseEntity
+import vn.vietlife.utils.audit.SoftDeletableEntity
 import java.time.LocalDateTime
 import java.util.*
 
@@ -43,15 +46,17 @@ class SpecimenTest(
     @Type(SpecimenTestStatusEnumType::class)
     @Column(columnDefinition = "hms.specimen_test_status")
     var status: SpecimenTestStatus? = null,
-    var typeData: String? = null,
+
+    @Type(LisTypeDataEnumType::class)
+    @Column(columnDefinition = "lis.type_data")
+    var typeData: LisTypeData? = null,
+
     var unit: String? = null,
     var resultValue: String? = null,
     var resultAt: LocalDateTime? = null,
     var referenceRange: String? = null,
 
-    @Type(LisTypeDataEnumType::class)
-    @Column(columnDefinition = "hms.abnormal_flag")
+    @Type(LisAbnormalFlagEnumType::class)
+    @Column(columnDefinition = "lis.abnormal_flag")
     var abnormalFlag: LisAbnormalFlag? = null,
-    var isActive: Boolean? = true,
-    var isDeleted: Boolean? = false,
-) : BaseEntity()
+) : SoftDeletableEntity()

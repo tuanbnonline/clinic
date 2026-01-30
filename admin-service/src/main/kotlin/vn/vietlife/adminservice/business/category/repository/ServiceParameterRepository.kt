@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
+import vn.vietlife.adminservice.business.category.dto.response.ServiceParameterTypeDataProjection
 import vn.vietlife.adminservice.business.category.entity.ClsServiceParameter
 import java.util.*
 
@@ -34,4 +35,19 @@ interface ServiceParameterRepository : JpaRepository<ClsServiceParameter, UUID> 
     fun softDeleteAllByIds(ids: List<UUID>)
 
     fun findByServiceIdAndParameterCode(serviceId: UUID, parameterCode: String): Optional<ClsServiceParameter>
+
+    @Query(
+        """
+        SELECT sp.id AS parameterId,
+        sp.type_data FROM system.service_parameter sp
+            WHERE (sp.id, sp.service_id) IN (
+              SELECT *
+              FROM unnest(:parameterIds, :serviceIds)
+            ) AND sp.is_active = TRUE AND sp.is_deleted = FALSE
+    """, nativeQuery = true
+    )
+    fun findAllTypeDataByUnnestParameterIdAndServiceIdIn(
+        parameterIds: List<UUID>,
+        serviceIds: List<UUID>
+    ): List<ServiceParameterTypeDataProjection>
 }
