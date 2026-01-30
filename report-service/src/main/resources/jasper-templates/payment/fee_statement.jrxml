@@ -45,6 +45,7 @@
 	<parameter name="BARCODE_BASE64" class="java.lang.String"/>
 	<parameter name="QR_CODE_BASE64" class="java.lang.String"/>
 	<parameter name="EMPLOYEE_NAME" class="java.lang.String"/>
+	<parameter name="A5_PORTRAIT_HEADER" class="java.awt.Image"/>
 	<field name="serviceName" class="java.lang.String"/>
 	<field name="unit" class="java.lang.String"/>
 	<field name="priceBase" class="java.math.BigDecimal"/>
@@ -68,24 +69,12 @@
 		</groupHeader>
 	</group>
 	<title height="300">
-		<element kind="image" uuid="fbeff700-f312-491d-ae63-4ba6623841a6" x="0" y="0" width="100" height="40">
-			<expression><![CDATA["assets/logo-vietlife-clinic.png"]]></expression>
+		<element kind="image" uuid="410d1125-ee9a-4c5c-83ac-a11c2f1bfce8" x="0" y="0" width="380" height="60" scaleImage="FillFrame" onErrorType="Blank">
+			<expression><![CDATA[$P{A5_PORTRAIT_HEADER}]]></expression>
 		</element>
 		<element kind="image" uuid="71a4e62c-0ffb-4db8-af02-eddf327e2f26" x="0" y="45" width="45" height="40" scaleImage="RetainShape">
 			<printWhenExpression><![CDATA[$P{QR_CODE_BASE64} != null && !$P{QR_CODE_BASE64}.isEmpty()]]></printWhenExpression>
 			<expression><![CDATA[new java.io.ByteArrayInputStream(java.util.Base64.getDecoder().decode($P{QR_CODE_BASE64}))]]></expression>
-		</element>
-		<element kind="textField" uuid="7024e5d7-eba0-46a8-b286-7dd5c6c8ce1e" x="100" y="0" width="280" height="15" fontSize="10.0" textAdjust="StretchHeight" blankWhenNull="true" bold="true" hTextAlign="Right" vTextAlign="Middle">
-			<expression><![CDATA[$P{siteName}]]></expression>
-		</element>
-		<element kind="textField" uuid="c1845f08-0a56-4aca-b491-03cb8612f824" x="100" y="15" width="280" height="15" fontSize="10.0" textAdjust="StretchHeight" hTextAlign="Right" vTextAlign="Middle">
-			<expression><![CDATA["Địa chỉ: " + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{siteAddress})]]></expression>
-		</element>
-		<element kind="textField" uuid="9e89cd51-d063-431d-aa19-1fe50dd5f407" x="100" y="30" width="280" height="15" fontSize="10.0" textAdjust="StretchHeight" hTextAlign="Right" vTextAlign="Middle">
-			<expression><![CDATA["SĐT: " + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{sitePhone})]]></expression>
-		</element>
-		<element kind="textField" uuid="5588bee7-2c95-46e8-a10d-d9e7145e9af7" x="100" y="45" width="280" height="15" fontSize="10.0" textAdjust="StretchHeight" hTextAlign="Right" vTextAlign="Middle">
-			<expression><![CDATA["Email: " + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{siteEmail})]]></expression>
 		</element>
 		<element kind="textField" uuid="31d3583a-4951-427c-89df-4ea5e2aa1f59" x="0" y="75" width="380" height="15" fontSize="12.0" textAdjust="StretchHeight" blankWhenNull="true" bold="true" hTextAlign="Center" vTextAlign="Middle">
 			<expression><![CDATA["BẢNG KÊ CHI PHÍ KHÁM BỆNH"]]></expression>

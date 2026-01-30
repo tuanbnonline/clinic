@@ -195,7 +195,7 @@ class StockReportService(
                 NumberToVietnamese.readNumber(rs.general?.payment?.toLong() ?: 0)
 
             putAll(rs.general?.toMapParams() ?: emptyMap())
-            putAll(categoryReportService.site())
+            putAll(categoryReportService.headerParams())
             this["PATIENT_AGE"] = rs.general?.patientAge?.toString() ?: ""
         }
 
@@ -219,7 +219,7 @@ class StockReportService(
                 NumberToVietnamese.readNumber(rs.general?.totalFinalPayment?.toLong() ?: 0)
 
             putAll(rs.general?.toMapParams() ?: emptyMap())
-            putAll(categoryReportService.site())
+            putAll(categoryReportService.headerParams())
         }
 
         CodeGenerator.generateQrAndBarcode(params, barcodeReportUrl)
@@ -231,14 +231,22 @@ class StockReportService(
 
     fun exportStockPresMerge(stockDocumentIds: List<UUID>): ByteArray {
         val rs = getStockPres(stockDocumentIds.first())
+
+        ReportUtils.checkReportDataNotEmpty(ReportType.STOCK_PRES, rs.details)
+
         val jrxmlPath = "/jasper-templates/stock-document/stock-pres.jrxml"
         val jasperReport = JasperCompileManager.compileReport(jrxmlPath)
 
-        val params = mutableMapOf<String, Any?>().run {
+        val params = mutableMapOf<String, Any?>().apply {
             this["TOTAL_FINAL_PAYMENT_STRING"] =
                 NumberToVietnamese.readNumber(rs.general?.totalFinalPayment?.toLong() ?: 0)
-            this + (rs.general?.toMapParams() ?: mutableMapOf()) + categoryReportService.site()
+
+            putAll(rs.general?.toMapParams() ?: emptyMap())
+            putAll(categoryReportService.headerParams())
         }
+
+        CodeGenerator.generateQrAndBarcode(params, barcodeReportUrl)
+
         val dataSource = JRBeanCollectionDataSource(rs.details)
         val jasperPrint = JasperFillManager.fillReport(jasperReport, params, dataSource)
         return JasperExportManager.exportReportToPdf(jasperPrint)

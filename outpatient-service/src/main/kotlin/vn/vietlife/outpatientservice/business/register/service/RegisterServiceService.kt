@@ -441,7 +441,7 @@ class RegisterServiceService(
         // Gửi log bất đồng bộ trong executor riêng để không block luồng chính
         logExecutor.execute {
             try {
-                prescribePacs(pacRegisterServices, deleteRegisterIds, updateRegisterIds)
+                prescribePacs(register, pacRegisterServices, deleteRegisterIds, updateRegisterIds)
 
             } catch (ex: Exception) {
                 // Catch tất cả exception để không ảnh hưởng đến luồng chính
@@ -485,27 +485,30 @@ class RegisterServiceService(
     }
 
     fun prescribePacs(
+        register: RegisterEntity,
         pacRegisterServices: List<RegisterServiceEntity>,
         deletedRegisterIds: Set<UUID>,
         updatedRegisterIds: Set<UUID>
     ) {
-        val registerServiceIdSet = pacRegisterServices.mapNotNull { it.id }.toSet()
+        if (register.noFees == true) {
+            val registerServiceIdSet = pacRegisterServices.mapNotNull { it.id }.toSet()
 
-        val deletedPacCodes = pacRegisterServices.filter { it.id in deletedRegisterIds }.mapNotNull { it.pacsCode }
-        val updatedRegisterServices = pacRegisterServices.filter { it.id in updatedRegisterIds }
-        val newRegisterServiceIds = registerServiceIdSet - deletedRegisterIds - updatedRegisterIds
-        val newRegisterServices = pacRegisterServices.filter { it.id in newRegisterServiceIds }
+            val deletedPacCodes = pacRegisterServices.filter { it.id in deletedRegisterIds }.mapNotNull { it.pacsCode }
+            val updatedRegisterServices = pacRegisterServices.filter { it.id in updatedRegisterIds && it.pacsCode != null }
+            val newRegisterServiceIds = registerServiceIdSet - deletedRegisterIds - updatedRegisterIds
+            val newRegisterServices = pacRegisterServices.filter { it.id in newRegisterServiceIds && it.pacsCode != null }
 
-        deletedPacCodes.forEach {
-            deletedOrderInPacs(it)
-        }
+            deletedPacCodes.forEach {
+                deletedOrderInPacs(it)
+            }
 
-        updatedRegisterServices.forEach {
-            updateOrderToPacs(it)
-        }
+            updatedRegisterServices.forEach {
+                updateOrderToPacs(it)
+            }
 
-        newRegisterServices.forEach {
-            createOrderToPacs(it)
+            newRegisterServices.forEach {
+                createOrderToPacs(it)
+            }
         }
     }
 
