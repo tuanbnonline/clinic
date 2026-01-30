@@ -47,11 +47,15 @@ interface FeeAdvanceRepository : JpaRepository<HmsFeeAdvance, UUID> {
 
     @Query(
         """
-        SELECT (((rs.price + COALESCE(rs.additional_fee, 0)) * rs.quantity))
-FROM hms.register_service rs
-WHERE rs.is_active = TRUE AND rs.is_deleted = FALSE
-  AND rs.patient_id = :patientId
-  AND rs.register_id = :registerId
+        SELECT COALESCE(
+           SUM((rs.price + COALESCE(rs.additional_fee, 0)) * rs.quantity),
+           0
+       ) AS total_amount
+        FROM hms.register_service rs
+        WHERE rs.is_active = TRUE
+        AND rs.is_deleted = FALSE
+        AND rs.patient_id = :patientId
+        AND rs.register_id = :registerId
     """, nativeQuery = true
     )
     fun getTotalPayment(patientId: UUID, registerId: UUID): BigDecimal?

@@ -35,4 +35,5 @@ class HmsFeeDetail(
     var isCancel: Boolean = false,
     var feeRefDoc: UUID? = null,
     var usageStatus: Int? = null,
+    var docRef: UUID? = null,
 ) : HmsFee()
