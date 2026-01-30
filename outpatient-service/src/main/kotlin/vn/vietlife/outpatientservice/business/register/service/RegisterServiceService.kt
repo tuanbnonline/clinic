@@ -1447,6 +1447,24 @@ class RegisterServiceService(
 //            }
 //    }
 
+    fun deleteAllByIds(ids: List<UUID>): List<RegisterServiceEntity> {
+        if (ids.isEmpty()) {
+            return emptyList()
+        }
+
+        val registerServices = registerServiceRepository.getAllByIdInAndIsDeletedFalse(ids).map {
+            it.isDeleted = false
+            it
+        }
+        val lstRSDeletedInPacs = registerServices.filter { !it.pacsCode.isNullOrBlank() }
+        lstRSDeletedInPacs.forEach {
+            if (it.isPayBefore == false || it.feeStatus == FeeStatus.PAID) {
+                deletedRSInPacs(it.pacsCode!!)
+            }
+        }
+        return saveAll(registerServices)
+    }
+
     fun deleteAllRegisterServiceByRegisterId(registerId: UUID): List<RegisterServiceEntity> {
         val lstRegisterService =
             registerServiceRepository.findAllByRegisterIdAndIsDeletedFalseAndIsActiveTrue(registerId = registerId)

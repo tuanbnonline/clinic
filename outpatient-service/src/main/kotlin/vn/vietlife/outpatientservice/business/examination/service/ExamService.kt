@@ -259,7 +259,8 @@ class ExamService(
     fun getExamHistories(patientId: UUID) = examRepository.getExamHistory(patientId, ExamIcdType.DEFINITIVE)
 
     fun switchExamDepartment(examId: UUID, departmentId: UUID): ExamEntity {
-        val exam = examRepository.findById(examId).getOrElse { throw ExamException("examNotFound", "Không tìm thấy phiếu khám") }
+        val exam = examRepository.findById(examId)
+            .getOrElse { throw ExamException("examNotFound", "Không tìm thấy phiếu khám") }
         exam.deptId = departmentId
         return examRepository.save(exam)
     }
@@ -497,5 +498,36 @@ class ExamService(
         }
 
         return examRepository.save(exam)
+    }
+
+    fun deleteAllByIds(ids: List<UUID>): List<ExamEntity> {
+        return examRepository.findAllByIdInAndIsDeletedFalse(ids).map {
+            it.isDeleted = true
+            it
+        }.run {
+            examRepository.saveAll(this)
+        }
+    }
+
+    fun updatePrimary(
+        modifiedExamIds: List<UUID>,
+        registerId: UUID
+    ) {
+        val exams = examRepository
+            .findAllByRegisterIdAndIsDeletedFalse(registerId)
+
+        val updatedExams = exams.mapNotNull { exam ->
+            when {
+                exam.id in modifiedExamIds ->
+                    exam.apply { examDocType = ExaminationDocType.PRIMARY }
+
+                exam.examDocType == ExaminationDocType.PRIMARY ->
+                    exam.apply { examDocType = ExaminationDocType.SECONDARY }
+
+                else -> null
+            }
+        }
+
+        examRepository.saveAll(updatedExams)
     }
 }

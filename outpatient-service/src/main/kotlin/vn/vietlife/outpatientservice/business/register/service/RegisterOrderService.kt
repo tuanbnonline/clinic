@@ -276,4 +276,22 @@ class RegisterOrderService(
         registerServiceRepository.saveAll(registerServices)
         return modelMapper.map(newRO, RegisterOrderResponse::class.java)
     }
+
+    //Tìm những order nào mà không có dịch vụ nào ở trong để xóa
+    fun deleteByCandidateOrderIds(candidateDeleteOrderIds: List<UUID>): List<RegisterOrderEntity> {
+        if (candidateDeleteOrderIds.isEmpty()) return listOf()
+
+        val orderIdsWithoutService =
+            registerOrderRepository.findOrderIdsWithoutService(candidateDeleteOrderIds)
+
+        if (orderIdsWithoutService.isEmpty()) return listOf()
+
+        return orderIdsWithoutService.map {
+            it.isOutService = true
+            it
+        }.run {
+            registerOrderRepository.saveAll(this)
+        }
+
+    }
 }

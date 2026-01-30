@@ -148,4 +148,22 @@ interface RegisterOrderRepository : JpaRepository<RegisterOrderEntity, UUID> {
     fun getAllByRegisterIdAndIsDeleted(registerId: UUID, isDeleted: Boolean = false): MutableList<RegisterOrderEntity>
 
     fun findByExamIdAndIsDeletedFalseAndIsActiveTrueAndStatusIn(examId: UUID, statuses: List<RegisterOrderStatus>): List<RegisterOrderEntity>
+
+    @Query(
+        """
+    select o
+    from RegisterOrderEntity o
+    where o.isDeleted = false
+      and o.isActive = true
+      and o.id in :orderIds
+      and not exists (
+          select 1
+          from RegisterServiceEntity rs
+          where rs.isDeleted = false
+            and rs.isActive = true
+            and rs.registerOrderId = o.id
+      )
+    """
+    )
+    fun findOrderIdsWithoutService(candidateDeleteOrderIds: List<UUID>): List<RegisterOrderEntity>
 }
