@@ -8,7 +8,7 @@ import java.util.UUID
 
 @ResourceDef(code = "ADVICE_TEMPLATE", name = "Danh mục lời khuyên")
 @Entity
-@Table(schema = "system", name = "advice_template")
+@Table(schema = "system", name = "sys_advice_template")
 class AdviceTemplate(
     var specialityId: UUID? = null,
 

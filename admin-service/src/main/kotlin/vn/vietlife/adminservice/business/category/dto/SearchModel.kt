@@ -37,4 +37,6 @@ data class SearchModel(
     var storageType: WarehouseType? = null,
     var userId: UUID? = null,
     var fromOtherSite: Boolean? = null,
+
+    var specialityId: UUID? = null,
 )
