@@ -155,7 +155,7 @@ interface RegisterOrderRepository : JpaRepository<RegisterOrderEntity, UUID> {
     from RegisterOrderEntity o
     where o.isDeleted = false
       and o.isActive = true
-      and o.id in :orderIds
+      and o.id in :candidateDeleteOrderIds
       and not exists (
           select 1
           from RegisterServiceEntity rs
