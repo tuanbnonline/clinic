@@ -20,6 +20,15 @@ class CategoryReportService(
         return siteParams
     }
 
+    fun headerParams(): MutableMap<String, Any?> {
+        return mutableMapOf(
+            "A4_PORTRAIT_HEADER" to getA4PortraitHeader(),
+            "A4_LANDSCAPE_HEADER" to getA4LandscapeHeader(),
+            "A5_PORTRAIT_HEADER" to getA5PortraitHeader(),
+            "A5_LANDSCAPE_HEADER" to getA5LandscapeHeader()
+        )
+    }
+
     fun findEmployeeById(): MutableMap<String, Any?> {
         val employee: EmployeeProjection? =
             categoryRepository.getEmployeeById(requestUtils.getEmployeeId()!!).firstOrNull()
@@ -36,6 +45,26 @@ class CategoryReportService(
 
     fun getLogo(): Image? {
         val fileUrl = javaClass.getResource("/assets/logo-vietlife-clinic.png")
+        return fileUrl?.let { ImageIO.read(it) }
+    }
+
+    fun getA4PortraitHeader(): Image? {
+        val fileUrl = javaClass.getResource("/assets/header/A4_PORTRAIT_HEADER.jpeg")
+        return fileUrl?.let { ImageIO.read(it) }
+    }
+
+    fun getA4LandscapeHeader(): Image? {
+        val fileUrl = javaClass.getResource("/assets/header/A4_LANDSCAPE_HEADER.jpeg")
+        return fileUrl?.let { ImageIO.read(it) }
+    }
+
+    fun getA5PortraitHeader(): Image? {
+        val fileUrl = javaClass.getResource("/assets/header/A5_PORTRAIT_HEADER.jpeg")
+        return fileUrl?.let { ImageIO.read(it) }
+    }
+
+    fun getA5LandscapeHeader(): Image? {
+        val fileUrl = javaClass.getResource("/assets/header/A5_LANDSCAPE_HEADER.jpeg")
         return fileUrl?.let { ImageIO.read(it) }
     }
 

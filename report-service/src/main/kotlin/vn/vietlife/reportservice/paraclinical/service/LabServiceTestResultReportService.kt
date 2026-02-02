@@ -54,6 +54,7 @@ class LabTestResultReportService(
         resultHeaderParams["LOGO"] = categoryReportService.getLogo()
         CodeGenerator.generateQrAndBarcode(resultHeaderParams, barcodeReportUrl)
         resultHeaderParams.putAll(getEmployee())
+        resultHeaderParams.putAll(categoryReportService.headerParams())
 
 //        val format = DateTimeFormatter.ofPattern("HH'h'mm 'ngày' dd 'tháng' MM 'năm' yyyy")
         val format = DateTimeFormatter.ofPattern("'ngày' dd 'tháng' MM 'năm' yyyy")

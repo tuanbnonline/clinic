@@ -11,7 +11,7 @@
 	<property name="com.jaspersoft.studio.unit.columnSpacing" value="pixel"/>
 	<property name="net.sf.jasperreports.text.field.blank.when.null" value="true"/>
 	<template><![CDATA["jasper-templates/default.jrtx"]]></template>
-	<parameter name="LOGO" class="java.awt.Image"/>
+	<parameter name="A5_PORTRAIT_HEADER" class="java.awt.Image"/>
 	<parameter name="SITE_NAME" class="java.lang.String"/>
 	<parameter name="SITE_ADDRESS" class="java.lang.String"/>
 	<parameter name="SITE_PHONE" class="java.lang.String"/>
@@ -40,14 +40,17 @@
 	<parameter name="EMPLOYEE_NAME" class="java.lang.String"/>
 	<field name="storagePath" class="java.lang.String"/>
 	<title height="290">
-		<element kind="line" uuid="7a1d5d71-52d0-4136-bede-29108f4d9ff7" positionType="Float" x="0" y="74" width="380" height="1">
+		<element kind="line" uuid="7a1d5d71-52d0-4136-bede-29108f4d9ff7" positionType="Float" x="-2" y="70" width="380" height="1">
 			<property name="com.jaspersoft.studio.unit.y" value="px"/>
 		</element>
-		<element kind="textField" uuid="31d3583a-4951-427c-89df-4ea5e2aa1f59" positionType="Float" stretchType="NoStretch" x="0" y="81" width="380" height="20" fontSize="12.0" bold="true" hTextAlign="Center" vTextAlign="Middle" style="base">
+		<element kind="image" uuid="410d1125-ee9a-4c5c-83ac-a11c2f1bfce8" x="0" y="0" width="380" height="60" scaleImage="FillFrame" onErrorType="Blank">
+			<expression><![CDATA[$P{A5_PORTRAIT_HEADER}]]></expression>
+		</element>
+		<element kind="textField" uuid="31d3583a-4951-427c-89df-4ea5e2aa1f59" positionType="Float" stretchType="NoStretch" x="-4" y="80" width="380" height="20" fontSize="12.0" bold="true" hTextAlign="Center" vTextAlign="Middle" style="base">
 			<expression><![CDATA["KẾT QUẢ THĂM DÒ CHỨC NĂNG"]]></expression>
 			<property name="com.jaspersoft.studio.unit.y" value="px"/>
 		</element>
-		<element kind="image" uuid="8dcbf23b-fbac-44b3-82d2-02e941c21dd5" positionType="Float" x="125" y="106" width="110" height="29" scaleImage="RetainShape" onErrorType="Blank">
+		<element kind="image" uuid="8dcbf23b-fbac-44b3-82d2-02e941c21dd5" positionType="Float" x="121" y="105" width="110" height="29" scaleImage="RetainShape" onErrorType="Blank">
 			<printWhenExpression><![CDATA[
                 $P{BARCODE_BASE64} != null && !$P{BARCODE_BASE64}.isEmpty()]]></printWhenExpression>
 			<expression><![CDATA[
@@ -56,7 +59,7 @@
                 )
             ]]></expression>
 		</element>
-		<element kind="frame" uuid="6a45dc3e-7078-4bb4-8182-9728e6121a87" positionType="Float" x="0" y="128" width="380" height="150">
+		<element kind="frame" uuid="6a45dc3e-7078-4bb4-8182-9728e6121a87" positionType="Float" x="-4" y="127" width="380" height="150">
 			<property name="com.jaspersoft.studio.layout"/>
 			<element kind="textField" uuid="9499239f-d405-4850-bd70-91fbb727acc8" x="0" y="15" width="135" height="15" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
 				<expression><![CDATA["Mã KH: " + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{PID})]]></expression>
@@ -93,10 +96,7 @@
 			</element>
 		</element>
 		<element kind="frame" uuid="79858737-3d80-475e-bd11-4ca0de27573b" x="0" y="0" width="380" height="60">
-			<element kind="image" uuid="83256a7e-0b62-4935-bfd2-cc3052cda7f6" x="0" y="0" width="95" height="40" onErrorType="Blank" linkType="None" linkTarget="Self">
-				<expression><![CDATA[$P{LOGO}]]></expression>
-			</element>
-			<element kind="image" uuid="71a4e62c-0ffb-4db8-af02-eddf327e2f26" x="0" y="45" width="45" height="40" scaleImage="RetainShape" onErrorType="Blank">
+			<element kind="image" uuid="71a4e62c-0ffb-4db8-af02-eddf327e2f26" x="-4" y="57" width="45" height="40" scaleImage="RetainShape" onErrorType="Blank">
 				<printWhenExpression><![CDATA[
                 	$P{QR_CODE_BASE64} != null && !$P{QR_CODE_BASE64}.isEmpty()
 				]]></printWhenExpression>
@@ -105,24 +105,6 @@
 						java.util.Base64.getDecoder().decode($P{QR_CODE_BASE64})
 					)
 				]]></expression>
-			</element>
-			<element kind="frame" uuid="ed2cc584-3c23-4dd5-8241-0a02769513a7" positionType="Float" x="120" y="0" width="260" height="60">
-				<element kind="textField" uuid="7024e5d7-eba0-46a8-b286-7dd5c6c8ce1e" stretchType="ElementGroupHeight" x="0" y="0" width="260" height="15" textAdjust="StretchHeight" blankWhenNull="true" bold="true" hTextAlign="Right" vTextAlign="Middle" style="base">
-					<expression><![CDATA[$P{SITE_NAME}]]></expression>
-				</element>
-				<element kind="textField" uuid="c1845f08-0a56-4aca-b491-03cb8612f824" stretchType="ContainerHeight" x="0" y="15" width="260" height="15" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Right" vTextAlign="Middle" style="base">
-					<expression><![CDATA[$P{SITE_ADDRESS}]]></expression>
-				</element>
-				<element kind="textField" uuid="9e89cd51-d063-431d-aa19-1fe50dd5f407" positionType="Float" x="0" y="30" width="140" height="15" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Right" vTextAlign="Middle" style="base">
-					<expression><![CDATA["SĐT: " + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{SITE_PHONE})]]></expression>
-					<property name="com.jaspersoft.studio.unit.y" value="pixel"/>
-				</element>
-				<element kind="textField" uuid="6a47b053-a18c-4786-b95f-c5e8729632b5" positionType="Float" x="120" y="30" width="140" height="15" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Right" vTextAlign="Middle" style="base">
-					<expression><![CDATA["Web: " + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{SITE_WEBSITE})]]></expression>
-				</element>
-				<element kind="textField" uuid="5588bee7-2c95-46e8-a10d-d9e7145e9af7" positionType="Float" x="0" y="45" width="260" height="15" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Right" vTextAlign="Middle" style="base">
-					<expression><![CDATA["Email: " + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{SITE_EMAIL})]]></expression>
-				</element>
 			</element>
 		</element>
 		<property name="com.jaspersoft.studio.unit.height" value="px"/>

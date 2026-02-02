@@ -2,7 +2,7 @@
 <jasperReport name="KetQuaChanDoanHinhAnh" language="java" columnCount="4" printOrder="Horizontal" pageWidth="420" pageHeight="595" orientation="Landscape" whenNoDataType="AllSectionsNoDetail" columnWidth="89" columnSpacing="8" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" whenResourceMissingType="Empty" uuid="93550541-e25a-4ea9-931e-e1a733e7f97d">
 	<property name="net.sf.jasperreports.text.field.blank.when.null" value="true"/>
 	<template><![CDATA["jasper-templates/default.jrtx"]]></template>
-	<parameter name="LOGO" class="java.awt.Image"/>
+	<parameter name="A5_PORTRAIT_HEADER" class="java.awt.Image"/>
 	<parameter name="SITE_NAME" class="java.lang.String"/>
 	<parameter name="SITE_ADDRESS" class="java.lang.String"/>
 	<parameter name="SITE_PHONE" class="java.lang.String"/>
@@ -31,8 +31,8 @@
 	<parameter name="EMPLOYEE_NAME" class="java.lang.String"/>
 	<field name="storagePath" class="java.lang.String"/>
 	<title height="320">
-		<element kind="image" uuid="83256a7e-0b62-4935-bfd2-cc3052cda7f6" x="0" y="0" width="95" height="40" onErrorType="Blank">
-			<expression><![CDATA[$P{LOGO}]]></expression>
+		<element kind="image" uuid="410d1125-ee9a-4c5c-83ac-a11c2f1bfce8" x="0" y="0" width="380" height="60" scaleImage="FillFrame" onErrorType="Blank">
+			<expression><![CDATA[$P{A5_PORTRAIT_HEADER}]]></expression>
 		</element>
 		<element kind="image" uuid="71a4e62c-0ffb-4db8-af02-eddf327e2f26" x="0" y="45" width="45" height="40" scaleImage="RetainShape" onErrorType="Blank">
 			<printWhenExpression><![CDATA[
@@ -93,23 +93,6 @@
 			</element>
 			<element kind="staticText" uuid="14fff027-03fa-4eb6-bb78-fa0e7ccf49c7" positionType="Float" stretchType="NoStretch" x="0" y="120" width="380" height="20" bold="true" hTextAlign="Center" vTextAlign="Middle" style="base">
 				<text><![CDATA[KẾT QUẢ]]></text>
-			</element>
-		</element>
-		<element kind="frame" uuid="dd84cfa7-3d07-42d8-88b8-df28ca02191b" positionType="Float" x="120" y="0" width="260" height="60">
-			<element kind="textField" uuid="7024e5d7-eba0-46a8-b286-7dd5c6c8ce1e" positionType="Float" stretchType="ElementGroupHeight" x="0" y="0" width="260" height="15" textAdjust="StretchHeight" blankWhenNull="true" bold="true" hTextAlign="Right" vTextAlign="Middle" style="base">
-				<expression><![CDATA[$P{SITE_NAME}]]></expression>
-			</element>
-			<element kind="textField" uuid="c1845f08-0a56-4aca-b491-03cb8612f824" positionType="Float" stretchType="ContainerHeight" x="0" y="15" width="260" height="15" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Right" vTextAlign="Middle" style="base">
-				<expression><![CDATA[$P{SITE_ADDRESS}]]></expression>
-			</element>
-			<element kind="textField" uuid="9e89cd51-d063-431d-aa19-1fe50dd5f407" positionType="Float" x="0" y="30" width="140" height="15" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Right" vTextAlign="Middle" style="base">
-				<expression><![CDATA["SĐT: " + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{SITE_PHONE})]]></expression>
-			</element>
-			<element kind="textField" uuid="6a47b053-a18c-4786-b95f-c5e8729632b5" positionType="Float" x="120" y="30" width="140" height="15" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Right" vTextAlign="Middle" style="base">
-				<expression><![CDATA["Web: " + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{SITE_WEBSITE})]]></expression>
-			</element>
-			<element kind="textField" uuid="5588bee7-2c95-46e8-a10d-d9e7145e9af7" positionType="Float" x="0" y="45" width="260" height="15" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Right" vTextAlign="Middle" style="base">
-				<expression><![CDATA["Email: " + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{SITE_EMAIL})]]></expression>
 			</element>
 		</element>
 		<property name="com.jaspersoft.studio.unit.height" value="px"/>
