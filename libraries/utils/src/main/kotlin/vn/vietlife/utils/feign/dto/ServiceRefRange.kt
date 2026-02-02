@@ -1,5 +1,7 @@
 package vn.vietlife.utils.feign.dto
 
+import vn.vietlife.core.constant.lis.LisAbnormalFlag
+import vn.vietlife.core.constant.lis.LisTypeData
 import java.util.UUID
 
 
@@ -20,7 +22,15 @@ class RefRangeServiceParameterFeignResponse {
     var parameterId: UUID? = null
     var value: String? = null
     var unit: String? = null
-    var typeData: String? = null
+    var typeData: LisTypeData? = null
     var referenceRange: String? = null
-    var abnormalFlag: String? = null
+    var abnormalFlag: LisAbnormalFlag? = null
+}
+class ServiceAnalyzerRefPatientResponse {
+    var parameterId: UUID? = null
+    var parameterCode: String? = null
+    var serviceId: UUID? = null
+    var unit: String? = null
+    var typeData: LisTypeData? = null
+    var referenceRange: String? = null
 }

@@ -243,7 +243,7 @@ class InventoryCheckServiceImpl(
             stockDocPurposeKKTCode -> StockDocumentType.N
             else -> null
         }
-        if (type == null) throw InventoryCheckException("notFound", "Purpose not found")
+        if (type == null) throw InventoryCheckException("notFound", "Không tìm thấy loại chứng từ xuất")
         val stockDocument = StockDocument(
             purposeId = purposeId,
             stockDocumentRef = inventoryCheck.id,
@@ -267,7 +267,7 @@ class InventoryCheckServiceImpl(
         }
 
         details.forEach {
-            val detail = stockDocumentDetailService.create(
+            val detail = stockDocumentDetailService.save(
                 StockDocumentDetail(
                     psdId = stockDocument.id!!,
                     pharmaId = it.pharmaId,

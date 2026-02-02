@@ -26,7 +26,7 @@ class PricePolicyService(
 
     fun getById(id: UUID): PricePolicy {
         return pricePolicyRepository.findByIdAndIsDeleted(id)
-            ?: throw PricePolicyNotFoundException("notFound", "Price policy not found")
+            ?: throw PricePolicyNotFoundException("notFound", "Không tìm thấy chính sách giá")
     }
 
     fun createPricePolicy(request: PricePolicyGeneralRequest): PricePolicy {

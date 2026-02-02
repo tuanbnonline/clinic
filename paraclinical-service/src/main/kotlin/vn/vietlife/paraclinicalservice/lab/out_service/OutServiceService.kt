@@ -121,7 +121,7 @@ class OutServiceService(
 
 
     override fun confirmServiceTestResult(resultHeaderId: UUID, serviceId: UUID) {
-        throw OperationException("confirmServiceTestResult.notSupport", "confirmServiceTestResult.notSupport")
+        throw OperationException("confirmServiceTestResult.notSupport", "Không hỗ trợ xác nhận kết quả xét nghiệm")
     }
 
     override fun isAllConfirmed(resultHeaderId: UUID): Boolean {

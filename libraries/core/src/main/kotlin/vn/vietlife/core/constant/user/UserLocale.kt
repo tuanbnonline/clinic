@@ -7,6 +7,6 @@ enum class UserLocale(val value: String) {
     companion object {
         fun fromValue(value: String): UserLocale =
             entries.find { it.value == value }
-                ?: throw IllegalArgumentException("Unknown locale: $value")
+                ?: throw IllegalArgumentException("Không xác định được locale: $value")
     }
 }

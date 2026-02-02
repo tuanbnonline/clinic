@@ -712,12 +712,13 @@ where rs.is_active = true
 		LEFT JOIN hms.register_service rs ON srh.register_service_id =  rs.id AND rs.is_deleted = FALSE AND rs.is_active = TRUE
         LEFT JOIN system.sys_service s ON rs.service_id= s.id AND s.is_deleted = FALSE AND s.is_active = TRUE
         WHERE srh.register_order_id = :registerOrderId AND srh.is_deleted = FALSE AND srh.is_active = TRUE
-        AND srh.status = ANY(CAST(:resultHeaderStatuses AS hms.cls_service_result_header_status[]))
+        
     """, nativeQuery = true
     )
+//    AND srh.status = ANY(CAST(:resultHeaderStatuses AS hms.cls_service_result_header_status[]))
     fun findByRegisterOrder(
         registerOrderId: UUID,
-        resultHeaderStatuses: Array<String>
+//        resultHeaderStatuses: Array<String>
     ): List<RegisterServiceInfo>
 
     @Query(
@@ -777,7 +778,7 @@ where rs.is_active = true
          JOIN LATERAL generate_series(1, rs.quantity) AS gs ON TRUE
         WHERE
             (coalesce(:#{#search.serviceId}, null) is null or rs.service_id = :#{#search.serviceId})
-            and (coalesce(:#{#search.date}, null) is null or rs.start_time = :#{#search.date})        
+            and (coalesce(:#{#search.date}, null) is null or date(rs.start_time) = :#{#search.date})        
             and rs.status IN (
                 CAST(:#{#statusExecuted.name} AS hms.register_service_status),
                 CAST(:#{#statusPendingConfirmation.name} AS hms.register_service_status),
@@ -929,4 +930,6 @@ where rs.id = :registerServiceId
         nativeQuery = true
     )
     fun getLstRegisterServiceIsPacs(lstServiceId: List<UUID>): List<RegisterServiceEntity>
+
+    fun getAllByIdInAndIsDeletedFalse(ids: List<UUID>): MutableList<RegisterServiceEntity>
 }

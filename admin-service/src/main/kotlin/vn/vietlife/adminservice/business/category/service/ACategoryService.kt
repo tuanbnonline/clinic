@@ -72,13 +72,13 @@ abstract class ACategoryService<T : ICategory>(
     }
 
     fun findById(id: UUID): T {
-        if (!validateFindById(id)) throw CategoryValidateException("notValidate", "Not validate")
+        if (!validateFindById(id)) throw CategoryValidateException("notValidate", "Dữ liệu không hợp lệ")
         return repository.findById(id)
-            .orElseThrow { CategoryNotFoundException("notFound", "$categoryType not found with $id") }
+            .orElseThrow { CategoryNotFoundException("notFound", "$categoryType không tìm thấy với id $id") }
     }
 
     fun findByCode(code: String): BaseCategory? {
-        if (!validateFindByCode(code)) throw CategoryValidateException("notValidate", "Not validate")
+        if (!validateFindByCode(code)) throw CategoryValidateException("notValidate", "Dữ liệu không hợp lệ")
         return repository.findByCode(categoryType.categoryClass, code, { entity ->
             if (Employee::class.java.isAssignableFrom(categoryType.categoryClass.java)) {
                 BaseCategory(entity as Employee)
@@ -90,7 +90,7 @@ abstract class ACategoryService<T : ICategory>(
 
     fun create(entity: T): T {
         beforeAudit(entity)
-        if (!validateCreate(entity)) throw CategoryValidateException("notValidate", "Not validate")
+        if (!validateCreate(entity)) throw CategoryValidateException("notValidate", "Dữ liệu không hợp lệ")
         val saved = repository.save(entity)
         afterAudit(saved)
         return saved
@@ -107,7 +107,7 @@ abstract class ACategoryService<T : ICategory>(
     fun update(id: UUID, entity: T): T {
         beforeAudit(entity)
         findById(id)
-        if (!validateUpdate(id, entity)) throw CategoryValidateException("notValidate", "Not validate")
+        if (!validateUpdate(id, entity)) throw CategoryValidateException("notValidate", "Dữ liệu không hợp lệ")
         val saved = repository.save(entity.apply { this.id = id })
         afterAudit(saved)
         return saved
@@ -123,7 +123,7 @@ abstract class ACategoryService<T : ICategory>(
     }
 
     fun deleteById(id: UUID): UUID {
-        if (!validateDelete(id)) throw CategoryValidateException("notValidate", "Not validate")
+        if (!validateDelete(id)) throw CategoryValidateException("notValidate", "Dữ liệu không hợp lệ")
         findById(id).run {
             if (this is ICategoryCanDelete) {
                 isDeleted = true

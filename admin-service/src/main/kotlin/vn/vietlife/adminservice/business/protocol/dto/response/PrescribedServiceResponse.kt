@@ -21,7 +21,8 @@ data class PrescribedServiceDTO(
     var departments: List<PatientWaitingServiceFeignResponse?> = ArrayList(),
     var additionalFees: List<PrescribedServiceAdditionalFeeResponse> = ArrayList(),
     var additionalFee: BigDecimal? = BigDecimal.ZERO,
-    var additionalFeeStep: Int?
+    var additionalFeeStep: Int?,
+    var maxQuantity: Int? = null,
 ) {
     constructor(
         service: Service?,
@@ -37,7 +38,8 @@ data class PrescribedServiceDTO(
         quantity = serviceComboDetail?.quantity,
         departmentId = serviceDept?.deptId,
         additionalFeeStep = additionalFee?.step,
-        additionalFee = additionalFee?.additionalFee
+        additionalFee = additionalFee?.additionalFee,
+        maxQuantity = service?.maxQuantity ?: 1,
     )
 
     constructor(
@@ -58,7 +60,8 @@ data class PrescribedServiceDTO(
         isDefault = customerPriceService?.isDefault,
         departmentId = serviceDept?.deptId,
         additionalFeeStep = additionalFee?.step,
-        additionalFee = additionalFee?.additionalFee
+        additionalFee = additionalFee?.additionalFee,
+        maxQuantity = service?.maxQuantity ?: 1 ,
     )
 }
 

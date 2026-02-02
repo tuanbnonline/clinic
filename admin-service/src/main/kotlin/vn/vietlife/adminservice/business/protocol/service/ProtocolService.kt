@@ -37,7 +37,7 @@ class ProtocolService(
     fun getByType(typeId: UUID) = protocolRepository.findByTypeIdAndIsActiveTrueAndIsDeletedFalse(typeId)
 
     override fun deleteById(id: UUID): UUID {
-        if (!validateDelete(id)) throw CategoryValidateException("notValidate", "Not validate")
+        if (!validateDelete(id)) throw CategoryValidateException("notValidate", "Dữ liệu không hợp lệ")
         findById(id).run {
             isDeleted = true
             protocolRepository.save(this)

@@ -27,11 +27,12 @@ interface PacsFeignClient {
         @PathVariable("id") id: String,
     ): Void
 
-    @PutMapping(value = ["/ris/{siteID}/his/hl7fhir/ermv1/Bundle"])
+    @PutMapping(value = ["/ris/{siteID}/his/hl7fhir/ermv1/Bundle/{id}"])
     fun updateOrder(
         @PathVariable("siteID") siteID: String,
+        @PathVariable("id") id: String,
         @RequestBody request: OrderRequest
-    ): PacsBaseResponse<OrderResponse>
+    ): OrderRequest
 
     @PutMapping(value = ["/ris/{siteID}/his/hl7fhir/ermv1/Patient/{pid}"])
     fun updatePatient(

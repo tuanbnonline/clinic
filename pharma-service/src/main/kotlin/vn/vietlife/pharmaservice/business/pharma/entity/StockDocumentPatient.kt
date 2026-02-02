@@ -41,8 +41,14 @@ class StockDocumentPatient(
     var discountValue: BigDecimal? = null,
     var reasonDiscount: UUID? = null,
     var totalPayment: BigDecimal? = null,
-    var dosageFrequencyId: UUID? = null,
-    var qtyPerDosage: Double? = null,
+
+    var morningDosageFrequencyId: UUID? = null,
+    var morningQtyPerDosage: Double? = null,
+    var noonDosageFrequencyId: UUID? = null,
+    var noonQtyPerDosage: Double? = null,
+    var eveningDosageFrequencyId: UUID? = null,
+    var eveningQtyPerDosage: Double? = null,
+
     var unitUse: UUID? = null,
     var duringDay: Long? = null,
     var totalQty: Double? = null,

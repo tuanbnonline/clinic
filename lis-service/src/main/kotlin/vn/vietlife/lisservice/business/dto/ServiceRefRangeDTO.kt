@@ -87,13 +87,13 @@ interface ServiceParameterTypeDataProjection {
     var typeData: LisTypeData?
 }
 
-interface ServiceParameterProjection {
-    val parameterId: UUID?
-    val parameterCode: String?
-    val parameterName: String?
-    val serviceId: UUID?
-    var typeData: LisTypeData?
-    var orderNum: Int?
+class ServiceAnalyzerRefPatientResponse {
+    var parameterId: UUID? = null
+    var parameterCode: String? = null
+    var serviceId: UUID? = null
+    var unit: String? = null
+    var typeData: LisTypeData? = null
+    var referenceRange: String? = null
 }
 
 class ParameterHostCodeRequest {

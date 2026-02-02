@@ -37,7 +37,7 @@
 			<expression><![CDATA[$F{serviceName}]]></expression>
 		</group>
 	</dataset>
-	<parameter name="LOGO" class="java.awt.Image"/>
+	<parameter name="A5_PORTRAIT_HEADER" class="java.awt.Image"/>
 	<parameter name="SITE_NAME" class="java.lang.String"/>
 	<parameter name="SITE_ADDRESS" class="java.lang.String"/>
 	<parameter name="SITE_PHONE" class="java.lang.String"/>
@@ -69,8 +69,8 @@
 	<parameter name="ROUTINE_DETAIL" class="net.sf.jasperreports.engine.data.JRBeanCollectionDataSource"/>
 	<variable name="df" class="java.lang.String"/>
 	<title height="215">
-		<element kind="image" uuid="08fb78ac-7014-47d2-86ca-5bf2c7e7f992" x="0" y="0" width="95" height="40">
-			<expression><![CDATA[$P{LOGO}]]></expression>
+		<element kind="image" uuid="410d1125-ee9a-4c5c-83ac-a11c2f1bfce8" x="0" y="0" width="380" height="60" scaleImage="FillFrame" onErrorType="Blank">
+			<expression><![CDATA[$P{A5_PORTRAIT_HEADER}]]></expression>
 		</element>
 		<element kind="image" uuid="71a4e62c-0ffb-4db8-af02-eddf327e2f26" x="0" y="45" width="45" height="40" scaleImage="RetainShape" onErrorType="Blank">
 			<printWhenExpression><![CDATA[$P{QR_CODE_BASE64} != null && !$P{QR_CODE_BASE64}.isEmpty()]]></printWhenExpression>
@@ -79,25 +79,6 @@
                     java.util.Base64.getDecoder().decode($P{QR_CODE_BASE64})
                 )
             ]]></expression>
-		</element>
-		<element kind="textField" uuid="f98e1e56-bd39-49c5-be81-60919f129c57" stretchType="ElementGroupHeight" x="120" y="0" width="260" height="15" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" bold="true" hTextAlign="Right" vTextAlign="Middle" style="base">
-			<expression><![CDATA[$P{SITE_NAME}]]></expression>
-		</element>
-		<element kind="textField" uuid="e1513a52-8db2-46b6-9c96-eea521a8a8ee" stretchType="ContainerHeight" x="120" y="9" width="260" height="15" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Right" vTextAlign="Middle" style="base">
-			<expression><![CDATA[$P{SITE_ADDRESS}]]></expression>
-		</element>
-		<element kind="textField" uuid="69201092-c2d1-4411-ae24-7f0c34f795e4" positionType="Float" x="120" y="18" width="260" height="15" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Right" vTextAlign="Middle" style="base">
-			<printWhenExpression><![CDATA[
-                $P{SITE_WEBSITE} == null || $P{SITE_WEBSITE}.isEmpty()]]></printWhenExpression>
-			<expression><![CDATA["SĐT: " + $P{SITE_PHONE}]]></expression>
-		</element>
-		<element kind="textField" uuid="cd71f371-8add-41b9-a19c-38e56847efc4" positionType="Float" x="120" y="32" width="260" height="15" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Right" vTextAlign="Middle" style="base">
-			<printWhenExpression><![CDATA[
-                $P{SITE_WEBSITE} != null && !$P{SITE_WEBSITE}.isEmpty()]]></printWhenExpression>
-			<expression><![CDATA["Web: " + $P{SITE_WEBSITE}]]></expression>
-		</element>
-		<element kind="textField" uuid="702ea492-40b1-4a68-891a-72a2845d32d6" positionType="Float" x="120" y="45" width="260" height="15" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Right" vTextAlign="Middle" style="base">
-			<expression><![CDATA["Email: " + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{SITE_EMAIL})]]></expression>
 		</element>
 		<element kind="textField" uuid="7aa80d82-06f0-48fc-b453-5f44d177bff3" x="105" y="70" width="150" height="15" fontName="Times New Roman" fontSize="12.0" bold="true" hTextAlign="Center" vTextAlign="Middle" style="base">
 			<expression><![CDATA["KẾT QUẢ XÉT NGHIỆM"]]></expression>

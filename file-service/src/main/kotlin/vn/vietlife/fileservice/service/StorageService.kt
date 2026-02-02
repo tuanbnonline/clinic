@@ -42,12 +42,12 @@ class StorageService(
     private val mustConvertList = listOf("doc", "docx", "xlsx", "xls")
 
     fun getAttachmentById(id: UUID): Attachment {
-        return attachmentRepository.findByIdAndIsDeleted(id) ?: throw RuntimeException("Attachment not found")
+        return attachmentRepository.findByIdAndIsDeleted(id) ?: throw RuntimeException("Không tìm thấy file đính kèm")
     }
 
     fun getAttachmentByPath(path: String): Attachment {
         return attachmentRepository.findFirstByStoragePathAndIsDeleted(path)
-            ?: throw RuntimeException("Attachment not found")
+            ?: throw RuntimeException("Không tìm thấy file đính kèm")
     }
 
     fun getFile(path: String): ByteArray? {
@@ -57,7 +57,7 @@ class StorageService(
     fun uploadFile(channel: String, file: MultipartFile): ObjectFileDTO {
         return fileService.uploadFiles(channel, listOf(file)).run {
             if (this.isEmpty()) {
-                throw RuntimeException("Can't upload files")
+                throw RuntimeException("Không thể tải file lên")
             }
             this.first()
         }
@@ -168,7 +168,7 @@ class StorageService(
         return getAttachmentById(id).run {
             storagePath?.let {
                 fileService.getFile(this.storagePath!!)
-            } ?: throw RuntimeException("Storage path is null")
+            } ?: throw RuntimeException("Đường dẫn lưu trữ không được null")
         }
     }
 
@@ -237,7 +237,7 @@ class StorageService(
             val filePath = rootPath + File.separator + it.fileName
             val isSuccess = fileService.copyFile(Utils.decrypt(it.storagePath!!), filePath)
             if (!isSuccess)
-                throw OperationException("multiCopyFile.Failed", "Multi copy file failed")
+                throw OperationException("multiCopyFile.Failed", "Sao chép nhiều file thất bại")
             val newAttachment = Attachment()
             modelMapper.map(it, newAttachment)
             newAttachment.apply {
@@ -269,7 +269,7 @@ class StorageService(
             val filePath = rootPath + File.separator + it.fileName
             val isSuccess = fileService.copyFile(Utils.decrypt(it.storagePath!!), filePath)
             if (!isSuccess)
-                throw OperationException("multiCopyAttachment.Failed", "Multi copy file failed")
+                throw OperationException("multiCopyAttachment.Failed", "Sao chép nhiều file đính kèm thất bại")
             val newAttachment = Attachment()
             modelMapper.map(it, newAttachment)
             newAttachment.apply {

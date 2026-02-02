@@ -55,7 +55,8 @@ class InvoiceHeaderService(
     private val pharmaClient: PharmaClient,
     private val invoiceClient: InvoiceClient,
     private val modelMapper: ModelMapper,
-) {
+
+    ) {
 
     val logger = LoggerFactory.getLogger(this::class.java)
 
@@ -315,7 +316,7 @@ class InvoiceHeaderService(
     fun saveFromFeePharma(@Validated request: FeePharmaInvoicerHeaderRequest): InvoiceFeignRequest {
         val invoiceSeries = getInvoiceSeries(request.invoiceHeader.seriesId!!)
             .takeIf { it.status == HttpStatus.OK.value() }
-            ?.data ?: throw Exception("Invoice series not found")
+            ?.data ?: throw Exception("Không tìm thấy ký hiệu hóa đơn")
         //Lưu header
         val header = InvoiceHeader(request.invoiceHeader).apply {
             val total = (subTotalAmount ?: BigDecimal.ZERO)
@@ -391,5 +392,10 @@ class InvoiceHeaderService(
 
     fun getInfoBuyerByPatientId(patientId: UUID): BuyerResponse? {
         return invoiceHeaderRepository.getInfoBuyerByPatientId(patientId)
+    }
+
+    fun printInvoice(invoiceHeaderId: UUID): ByteArray? {
+        val result = feeInvoiceClient.viewInvoiceHeader(invoiceHeaderId)
+        return result
     }
 }

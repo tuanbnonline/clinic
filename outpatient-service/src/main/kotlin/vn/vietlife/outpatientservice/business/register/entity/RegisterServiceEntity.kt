@@ -89,6 +89,7 @@ class RegisterServiceEntity(
         examId: UUID?,
         siteId: UUID?,
         serviceTypeId: UUID?,
+        pacsCode: String? = null
     ) : this(
         id = prescribedService.registerServiceId,
         siteId = siteId,
@@ -110,7 +111,7 @@ class RegisterServiceEntity(
         cost = ((prescribedService.price ?: BigDecimal.ZERO).plus(
             prescribedService.additionalFee ?: BigDecimal.ZERO
         )).multiply(BigDecimal(prescribedService.quantity ?: 0)),
-        isPayBefore = register.noFees,
+        isPayBefore = register.noFees != true,
         isCombo = prescribedService.isCombo,
         comboId = prescribedService.comboId,
         comboPrice = prescribedService.price,
@@ -124,7 +125,7 @@ class RegisterServiceEntity(
         source = prescribedService.source,
         isActive = true,
         isDeleted = false,
-        pacsCode = null,
+        pacsCode = pacsCode,
     )
 
     fun patchValue(value: Map<String, Any?>) {

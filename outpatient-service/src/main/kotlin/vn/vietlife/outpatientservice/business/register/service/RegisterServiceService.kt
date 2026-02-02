@@ -1,6 +1,5 @@
 package vn.vietlife.outpatientservice.business.register.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
 import org.apache.commons.lang3.StringUtils
 import org.modelmapper.ModelMapper
 import org.slf4j.LoggerFactory
@@ -15,7 +14,6 @@ import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.Scope
 import vn.vietlife.core.constant.outpatient.*
-import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.exporter.ExcelExporter
 import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
@@ -43,18 +41,20 @@ import vn.vietlife.utils.exception.ValidationException
 import vn.vietlife.utils.feign.common.AdminClient
 import vn.vietlife.utils.feign.dto.request.pacs.*
 import vn.vietlife.utils.feign.dto.request.pacs.PatientResource
-import vn.vietlife.utils.feign.dto.request.paraclinical.DeletedParaclinicalService
+import vn.vietlife.utils.feign.dto.request.paraclinical.DeletedServiceFeignRequest
 import vn.vietlife.utils.feign.dto.response.CategoryFeignResponseDTO
 import vn.vietlife.utils.feign.dto.response.ServiceFeignResponse
 import vn.vietlife.utils.feign.dto.response.ServiceGroupFeignResponse
 import vn.vietlife.utils.feign.pacs.*
-import vn.vietlife.utils.jpa.JpaUtils
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.*
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 import java.util.stream.Collectors
 
 @Service
@@ -65,23 +65,21 @@ class RegisterServiceService(
     val eventPublisher: ApplicationEventPublisher,
     private val registerServiceRepository: RegisterServiceRepository,
     private val registerOrderService: RegisterOrderService,
-    private val objectMapper: ObjectMapper,
     private val adminClient: AdminClient,
-//    private val lisClient: LisClient,
     private val requestUtils: RequestUtils,
     private val examService: ExamService,
     private val registerRepository: RegisterRepository,
     private val registerOrderRepository: RegisterOrderRepository,
     private val pacsFeignClient: PacsFeignClient,
     private val patientRepository: PatientRepository,
-    private val jpaUtils: JpaUtils,
-    private val seqGenerateTableService: SeqGenerateTableService,
     private val pacsRepository: PacsRepository,
-    feignClient: PacsFeignClient,
     @Value("\${pacs.ris.ip}")
     private val pacsRisIp: String
 ) {
     val logger = LoggerFactory.getLogger(this::class.java)
+
+    // Executor riêng cho logging async để không block luồng chính
+    private val logExecutor: ExecutorService = Executors.newFixedThreadPool(5)
 
     @EventListener
     fun onRegisterServiceExecutedEvent(event: RegisterServiceExecutedEvent) {
@@ -96,14 +94,26 @@ class RegisterServiceService(
     fun saveAll(registerServices: List<RegisterServiceEntity>): List<RegisterServiceEntity> {
         registerServiceRepository.saveAll(registerServices)
 
-        val serviceIds = registerServices.mapNotNull { it.serviceId }
-        val lstRegisterServiceIsPacs = registerServiceRepository.getLstRegisterServiceIsPacs(serviceIds)
-        if (lstRegisterServiceIsPacs.isNotEmpty()) {
-            lstRegisterServiceIsPacs.forEach { item ->
-                // xử lý từng item
-                createOrderToPacs(item)
+        // Gửi log bất đồng bộ trong executor riêng để không block luồng chính
+        logExecutor.execute {
+            try {
+                val serviceIds = registerServices.mapNotNull { it.serviceId }
+                val lstRegisterServiceIsPacs = registerServiceRepository.getLstRegisterServiceIsPacs(serviceIds)
+                if (lstRegisterServiceIsPacs.isNotEmpty()) {
+                    lstRegisterServiceIsPacs.forEach { item ->
+                        // xử lý từng item
+                        createOrderToPacs(item)
+                    }
+                }
+            } catch (ex: Exception) {
+                // Catch tất cả exception để không ảnh hưởng đến luồng chính
+                logger.error(
+                    "Create order to Pacs error after payment",
+                    ex
+                )
             }
         }
+
         return registerServices
     }
 
@@ -125,7 +135,7 @@ class RegisterServiceService(
             )
         }
         if (serviceIds.size != services.size)
-            throw ValidationException("serviceId.size.invalid", "serviceId.size.invalid")
+            throw ValidationException("serviceId.size.invalid", "Số lượng dịch vụ không khớp")
         return services
     }
 
@@ -135,11 +145,11 @@ class RegisterServiceService(
         val serviceGroups = adminClient.findAllServiceGroupByIdIn(serviceGroupIds).run {
             if (status == HttpStatus.OK.value()) this.data.content else throw ValidationException(
                 "serviceGroup.notFound",
-                "serviceGroupIds not found"
+                "Không tìm thấy nhóm dịch vụ"
             )
         }
         if (serviceGroupIds.size != serviceGroups.size)
-            throw ValidationException("serviceId.size.invalid", "serviceId.size.invalid")
+            throw ValidationException("serviceId.size.invalid", "Số lượng dịch vụ không khớp")
         return serviceGroups
     }
 
@@ -248,7 +258,7 @@ class RegisterServiceService(
         if (oldRegisterService.feeStatus == FeeStatus.PAID)
             throw OperationException(
                 "edit.PrescribedService",
-                "Cannot edit PrescribedService because feeStatus is PAID"
+                "Không thể sửa dịch vụ kê đơn vì đã thanh toán"
             )
 
         return RegisterServiceEntity()
@@ -289,12 +299,16 @@ class RegisterServiceService(
         prescribedServices: List<PrescribedService>,
     ): PrescribedServiceResponse {
         val register = registerRepository.findById(registerId)
-            .orElseThrow { RegisterNotFoundException("notFound", "Register not found") }
+            .orElseThrow { RegisterNotFoundException("notFound", "Không tìm thấy hồ sơ tiếp nhận") }
         val siteId = requestUtils.getSiteId()
 
         val newServices = prescribedServices.filter { it.registerServiceId == null && !it.isDeleted!! }.toMutableList()
         val updatedServices = prescribedServices.filter { it.registerServiceId != null && !it.isDeleted!! }
         val deletedServices = prescribedServices.filter { it.registerServiceId != null && it.isDeleted == true }
+
+        val pacRegisterServices = mutableListOf<RegisterServiceEntity>()
+        val deleteRegisterIds = mutableSetOf<UUID>()
+        val updateRegisterIds = mutableSetOf<UUID>()
 
         val registerServices = mutableListOf<RegisterServiceEntity>()
 
@@ -302,6 +316,7 @@ class RegisterServiceService(
             registerServices.addAll(deletedServices.map {
                 RegisterServiceEntity(id = it.registerServiceId, isDeleted = true)
             })
+            deleteRegisterIds.addAll(deletedServices.mapNotNull { it.registerServiceId })
         }
 
         if (updatedServices.isNotEmpty()) {
@@ -338,6 +353,7 @@ class RegisterServiceService(
                     }
                 }
                 registerServices.addAll(changedOtherServices)
+                updateRegisterIds.addAll(changedOtherServices.mapNotNull { it.id })
             }
 
             if (changedDepartmentPrescribedServices.isNotEmpty()) {
@@ -402,19 +418,47 @@ class RegisterServiceService(
 
             mapRegisterOrders(restServices, register, examId, siteId!!)
             newRegisterServices = registerServiceRepository.saveAll(restServices.map {
+                val service = services[it.serviceId]
+                var pacsCode: String? = null
+                if (service != null && service.isPacs == true) {
+                    pacsCode = generateCodeByTableNameAndDate()
+                }
+
                 RegisterServiceEntity(
                     register,
                     it,
                     examId,
                     siteId,
-                    services[it.serviceId]?.serviceTypeId
+                    services[it.serviceId]?.serviceTypeId,
+                    pacsCode
                 )
             })
+            pacRegisterServices.addAll(newRegisterServices)
         }
 
-        registerServiceRepository.saveAll(registerServices)
+        pacRegisterServices.addAll(registerServiceRepository.saveAll(registerServices))
+
+        // Gửi log bất đồng bộ trong executor riêng để không block luồng chính
+        logExecutor.execute {
+            try {
+                prescribePacs(register, pacRegisterServices, deleteRegisterIds, updateRegisterIds)
+
+            } catch (ex: Exception) {
+                // Catch tất cả exception để không ảnh hưởng đến luồng chính
+                logger.error(
+                    "Create order to Pacs error",
+                    ex
+                )
+            }
+        }
 
         //Anh Cử xử lý tiếp sinh SID theo newRegisterServices, deletedServices
+        creatSID(newRegisterServices, deletedServices)
+
+        return getPrescribedServices(register.id!!, examId)
+    }
+
+    fun creatSID(newRegisterServices: MutableList<RegisterServiceEntity>, deletedServices: List<PrescribedService>) {
         newRegisterServices.map { it.id!! }.takeIf { it.isNotEmpty() }?.let {
             eventPublisher.publishEvent(RegistrationServicePendingEvent(it))
         }
@@ -428,7 +472,7 @@ class RegisterServiceService(
         }.associateBy { it.id }
 
         deletedServices.map {
-            DeletedParaclinicalService().apply {
+            DeletedServiceFeignRequest().apply {
                 registerOrderId = it.registerOrderId
                 registerServiceId = it.registerServiceId
                 serviceTypeCode = serviceGroupMap[it.serviceGroupId]!!.typeCode
@@ -438,8 +482,34 @@ class RegisterServiceService(
         }.let {
             eventPublisher.publishEvent(RegistrationServiceDeletedEvent(it))
         }
+    }
 
-        return getPrescribedServices(register.id!!, examId)
+    fun prescribePacs(
+        register: RegisterEntity,
+        pacRegisterServices: List<RegisterServiceEntity>,
+        deletedRegisterIds: Set<UUID>,
+        updatedRegisterIds: Set<UUID>
+    ) {
+        if (register.noFees == true) {
+            val registerServiceIdSet = pacRegisterServices.mapNotNull { it.id }.toSet()
+
+            val deletedPacCodes = pacRegisterServices.filter { it.id in deletedRegisterIds }.mapNotNull { it.pacsCode }
+            val updatedRegisterServices = pacRegisterServices.filter { it.id in updatedRegisterIds && it.pacsCode != null }
+            val newRegisterServiceIds = registerServiceIdSet - deletedRegisterIds - updatedRegisterIds
+            val newRegisterServices = pacRegisterServices.filter { it.id in newRegisterServiceIds && it.pacsCode != null }
+
+            deletedPacCodes.forEach {
+                deletedOrderInPacs(it)
+            }
+
+            updatedRegisterServices.forEach {
+                updateOrderToPacs(it)
+            }
+
+            newRegisterServices.forEach {
+                createOrderToPacs(it)
+            }
+        }
     }
 
     fun mapRegisterOrders(
@@ -515,7 +585,8 @@ class RegisterServiceService(
     }
 
     fun getPrescribedServices(registerId: UUID, examId: UUID?): PrescribedServiceResponse {
-        val registerTotalPrice = registerServiceRepository.calculateRegisterPrice(registerId, RegisterServiceStatus.EXECUTED)
+        val registerTotalPrice =
+            registerServiceRepository.calculateRegisterPrice(registerId, RegisterServiceStatus.EXECUTED)
         val defaultPriceType = registerRepository.findDefaultRegisterType(registerId)
         val prescribedServices: List<PrescribedServicesProjection>
         if (examId != null) {
@@ -566,7 +637,7 @@ class RegisterServiceService(
 
     fun findById(id: UUID): RegisterServiceEntity {
         return registerServiceRepository.findById(id)
-            .orElseThrow { NotFoundException("registerService.notFound", "RegisterService not found: $id") }
+            .orElseThrow { NotFoundException("registerService.notFound", "Không tìm thấy dịch vụ chỉ định: $id") }
     }
 
     //update sau khi thanh toan
@@ -620,9 +691,20 @@ class RegisterServiceService(
 
 
             // sau khi thanh toán check dịch vụ nào làm pacs thì đẩy sang pacs
-            updatedEntities.forEach { rs ->
-                if (!rs.pacsCode.isNullOrBlank()) {
-                    createOrderToPacs(rs)
+            // Gửi log bất đồng bộ trong executor riêng để không block luồng chính
+            logExecutor.execute {
+                try {
+                    updatedEntities.forEach { rs ->
+                        if (!rs.pacsCode.isNullOrBlank()) {
+                            createOrderToPacs(rs)
+                        }
+                    }
+                } catch (ex: Exception) {
+                    // Catch tất cả exception để không ảnh hưởng đến luồng chính
+                    logger.error(
+                        "Create order to Pacs error after payment",
+                        ex
+                    )
                 }
             }
 
@@ -703,7 +785,7 @@ class RegisterServiceService(
 
         // VALIDATE registerId, serviceIds, serviceGroupIds EXISTS
         val register = registerRepository.findById(registerId)
-            .orElseThrow { NotFoundException("notFound", "RegisterNotFoundException") }
+            .orElseThrow { NotFoundException("notFound", "Không tìm thấy hồ sơ tiếp nhận") }
 
         val serviceIds = prescribedServices.map { prescribedService -> prescribedService.serviceId!! }.toSet()
 
@@ -736,7 +818,7 @@ class RegisterServiceService(
                 if (oldRegisterServiceMap[oldServiceId]?.feeStatus == FeeStatus.PAID)
                     throw OperationException(
                         "remove.PrescribedService",
-                        "Cannot remove Service because feeStatus is PAID"
+                        "Không thể xóa dịch vụ vì đã thanh toán"
                     )
             }
 
@@ -833,13 +915,13 @@ class RegisterServiceService(
             val service =
                 serviceMap[it.serviceId] ?: throw ValidationException(
                     "service.notFound",
-                    "serviceId not found"
+                    "Không tìm thấy dịch vụ với id ${it.serviceId}"
                 )
             val registerOrder =
                 registerOrderByServiceGroupMap["${serviceMap[it.serviceId]?.isOutService}${serviceMap[it.serviceId]?.serviceGroupId}"]
                     ?: throw ValidationException(
                         "registerOrder.notFound",
-                        " not found registerOrder in service.serviceGroupId"
+                        "Không tìm thấy phiếu chỉ định cho nhóm dịch vụ"
                     )
             it.apply {
                 this.registerId = register.id
@@ -936,10 +1018,11 @@ class RegisterServiceService(
     }
 
     fun getByRegisterOrder(registerOrderId: UUID) = registerServiceRepository.findByRegisterOrder(
-        registerOrderId, arrayOf(
-            ClsServiceResultHeaderStatus.PENDING_RESULT.name,
-            ClsServiceResultHeaderStatus.COMPLETE.name
-        )
+        registerOrderId
+//        , arrayOf(
+//            ClsServiceResultHeaderStatus.PENDING_RESULT.name,
+//            ClsServiceResultHeaderStatus.COMPLETE.name
+//        )
     )
 
     fun updateRegisterServiceWhenExecuteParaclinical(
@@ -950,12 +1033,12 @@ class RegisterServiceService(
         return try {
             val entity = registerServiceRepository.findById(registerServiceId).orElse(null)
 
-            if (registerServiceStatus === RegisterServiceStatus.EXECUTING) {
-                val flagCheckIsPacs = registerServiceRepository.getIsPacsByRegisterServiceId(registerServiceId)
-                if (flagCheckIsPacs) {
-                    createOrderToPacs(entity)
-                }
-            }
+//            if (registerServiceStatus === RegisterServiceStatus.EXECUTING) {
+//                val flagCheckIsPacs = registerServiceRepository.getIsPacsByRegisterServiceId(registerServiceId)
+//                if (flagCheckIsPacs) {
+//                    createOrderToPacs(entity)
+//                }
+//            }
             entity?.let {
                 it.status = registerServiceStatus
                 it.userService = userService
@@ -974,119 +1057,215 @@ class RegisterServiceService(
         }
     }
 
-//    fun createOrderToPacs(item: RegisterServiceEntity) {
+//    fun createOrUpdateOrderToPacs(item: RegisterServiceEntity, flagCheckCreateOrUpdate : Boolean) {
 //        val patientInfo = patientRepository.findByIdGeneral(item.patientId!!)
 //        val register =
 //            registerRepository.findById(item.registerId!!).orElseThrow { RuntimeException("Patient not found") }
 //        val sysService = registerServiceRepository.getServiceByRegisterServiceId(item.id!!)
 //        val registerService = registerServiceRepository.findInforRegisterServiceById(item.id!!)
 //
-////                patient
-//        val patient = Patient()
-//        patient.fullUrl = PACS_PATIENT + "/" + patientInfo.getCode()
-//        patient.resource?.id = patientInfo.getCode()
-//        patient.resource?.identifier?.get(0)?.system = PACS_PATIENT_ID
-//        patient.resource?.identifier?.get(0)?.value = patientInfo.getCode()
-//        patient.resource?.identifier?.get(1)?.system = PACS_CCCD
-//        patient.resource?.identifier?.get(1)?.value = patientInfo.getIdNum()
-//        patient.resource?.identifier?.get(2)?.system = PACS_MSCS
-//        patient.resource?.identifier?.get(2)?.value = null
-//        patient.resource?.identifier?.get(3)?.system = PACS_BHYT
-//        patient.resource?.identifier?.get(3)?.value = null
-//        patient.resource?.identifier?.get(3)?.effectiveDate = null
-//        patient.resource?.identifier?.get(3)?.expirationDate = null
-//        patient.resource?.name?.get(0)?.use = PACS_OFFICIAL
-//        patient.resource?.name?.get(0)?.text = patientInfo.getFullName()
-//        patient.resource?.telecom?.get(0)?.system = PACS_PHONE
-//        patient.resource?.telecom?.get(0)?.value = patientInfo.getPhoneNumber()
-//        patient.resource?.gender = "Female"
-//        patient.resource?.birthDate = patientInfo.getDateOfBirth()?.format(DateTimeFormatter.ISO_DATE) ?: ""
-//        patient.resource?.deceasedBoolean = false
-//        patient.resource?.address?.get(0)?.use = PACS_ADDRESS_HOME
-//        patient.resource?.address?.get(0)?.line = patientInfo.getFullAddress()
-//        patient.resource?.address?.get(0)?.city = patientInfo.getCityName()
-//        patient.resource?.address?.get(0)?.district = patientInfo.getWardName()
-//        patient.resource?.address?.get(0)?.country = patientInfo.getNationalName()
+//        // Patient
+//        val patient = Patient(
+//            fullUrl = "$PACS_PATIENT/${patientInfo.getCode()}",
+//            resource = PatientResource(
+//                id = patientInfo.getCode(),
+//                identifier = mutableListOf(
+//                    Identifier(system = PACS_PATIENT_ID, value = patientInfo.getCode()),
+//                    Identifier(system = PACS_CCCD, value = patientInfo.getIdNum() ?: ""),
+//                    Identifier(system = PACS_MSCS, value = ""),
+//                    Identifier(
+//                        system = PACS_BHYT,
+//                        value = "",
+//                        effectiveDate = "",
+//                        expirationDate = ""
+//                    )
+//                ),
+//                name = mutableListOf(
+//                    Name(use = PACS_OFFICIAL, text = patientInfo.getFullName())
+//                ),
+//                telecom = mutableListOf(
+//                    Telecom(system = PACS_PHONE, value = patientInfo.getPhoneNumber())
+//                ),
+//                gender = if (patientInfo.getGender() == "Nam") "Male" else "Female",
+//                birthDate = patientInfo.getDateOfBirth()?.format(DateTimeFormatter.ISO_DATE) ?: "",
+//                deceasedBoolean = false,
+//                address = mutableListOf(
+//                    Address(
+//                        use = PACS_ADDRESS_HOME,
+//                        line = patientInfo.getFullAddress()?.let { listOf(it) },
+//                        city = patientInfo.getCityName(),
+//                        district = patientInfo.getWardName(),
+//                        country = patientInfo.getNationalName()
+//                    )
+//                )
+//            )
+//        )
 //
-//        //encounter
-//        val encounter = Encounter()
-//        encounter.fullUrl = PACS_ENCOUNTER + "/" + register.code
-//        encounter.resource?.id = register.code
-//        encounter.resource?.identifier?.get(0)?.value = register.code
-//        encounter.resource?.status = PACS_STATUS_IN_PROGRESS
-//        encounter.resource?.period?.start =
-//            register.registerDate?.atZone(ZoneId.of("Asia/Ho_Chi_Minh"))?.toOffsetDateTime()
-//        encounter.resource?.location?.get(0)?.location?.reference = null
+//        // Encounter
+//        val encounter = Encounter(
+//            fullUrl = "$PACS_ENCOUNTER/${register.code}",
+//            resource = EncounterResource(
+//                id = register.code,
+//                identifier = mutableListOf(
+//                    Identifier(value = register.code)
+//                ),
+//                status = PACS_STATUS_IN_PROGRESS,
+//                klass = ClassEncounter(
+//                    system = "",
+//                    code = "",
+//                    display = ""
+//                ),
+//                period = Period(
+//                    start = register.registerDate
+//                        ?.atZone(ZoneId.of("Asia/Ho_Chi_Minh"))
+//                        ?.toOffsetDateTime()
+//                        ?.format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ssXXX")),
+//                ),
+//                location = mutableListOf(
+//                    EncounterLocation(
+//                        location = Reference(reference = "")
+//                    )
+//                )
+//            )
+//        )
 //
-//        //service request
-//        val serviceRequest = ServiceRequest()
-//        serviceRequest.fullUrl = PACS_SERVICE_REQUEST + "/" + item.pacsCode
-//        serviceRequest.resource?.id = item.pacsCode
-//        serviceRequest.resource?.status = PACS_STATUS_ACTIVE
-//        serviceRequest.resource?.intent = PACS_INTENT_ORDER
-//        serviceRequest.resource?.priority = PACS_PRIORITY_ROUTINE
-//        serviceRequest.resource?.code?.coding?.get(0)?.code = item.pacsCode
-//        serviceRequest.resource?.code?.text = sysService.getName()
-//        serviceRequest.resource?.subject?.reference = patient.fullUrl
-//        serviceRequest.resource?.authoredOn =
-//            register.registerDate?.atZone(ZoneId.of("Asia/Ho_Chi_Minh"))?.toOffsetDateTime()
-//        serviceRequest.resource?.requester?.reference = registerService.userOrderCode
-//        serviceRequest.resource?.reasonCode?.get(0)?.text = registerService.examPrescriptionNote
-//        serviceRequest.resource?.locationReference?.get(0)?.identifier?.system = ""
-//        serviceRequest.resource?.locationReference?.get(0)?.identifier?.value = registerService.departmentCode
-//        serviceRequest.resource?.locationReference?.get(0)?.display = registerService.departmentName
-//        serviceRequest.resource?.note?.get(0)?.extension?.get(0)?.valueCodeableConcept?.coding?.get(0)?.code =
-//            item.pacsCode
-//        serviceRequest.resource?.note?.get(0)?.extension?.get(0)?.valueCodeableConcept?.text = item.pacsCode
+//        // Service Request
+//        val serviceRequest = ServiceRequest(
+//            fullUrl = "$PACS_SERVICE_REQUEST/${item.pacsCode}",
+//            resource = ServiceRequestResource(
+//                id = item.pacsCode,
+//                status = PACS_STATUS_ACTIVE,
+//                intent = PACS_INTENT_ORDER,
+//                priority = PACS_PRIORITY_ROUTINE,
+//                code = CodeAbleConcept(
+//                    coding = mutableListOf(
+//                        Coding(system = PACS_LOCAL, code = item.pacsCode)
+//                    ),
+//                    text = sysService.getName()
+//                ),
+//                subject = Reference(reference = patient.fullUrl),
+//                authoredOn = register.registerDate
+//                    ?.atZone(ZoneId.of("Asia/Ho_Chi_Minh"))
+//                    ?.toOffsetDateTime()
+//                    ?.format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ssXXX")),
+//                requester = Reference(reference = "$PACS_PRACTITIONER/${registerService.userOrderCode}"),
+//                reasonCode = mutableListOf(
+//                    ReasonCode(text = registerService.examPrescriptionNote ?: "")
+//                ),
+//                locationReference = mutableListOf(
+//                    LocationReference(
+//                        identifier = Identifier(
+//                            system = "",
+//                            value = registerService.departmentCode
+//                        ),
+//                        display = registerService.departmentName
+//                    )
+//                ),
+//                note = mutableListOf(
+//                    Note(
+//                        extension = mutableListOf(
+//                            Extension(
+//                                valueCodeableConcept = CodeAbleConcept(
+//                                    coding = mutableListOf(
+//                                        Coding(code = PACS_NUMBER)
+//                                    ),
+//                                    text = item.pacsCode
+//                                )
+//                            )
+//                        )
+//                    )
+//                )
+//            )
+//        )
 //
+//        // Imaging Study
+//        val imagingStudy = ImagingStudy(
+//            fullUrl = "$PACS_IMAGING_STUDY/${item.pacsCode}",
+//            resource = ImagingStudyResource(
+//                resourceType = PACS_IMAGING_STUDY,
+//                id = item.pacsCode,
+//                identifier = mutableListOf(
+//                    Identifier(system = PACS_HIS, value = item.pacsCode)
+//                ),
+//                status = PACS_STATUS_IN_PROGRESS,
+//                modality = mutableListOf(
+//                    Modality(system = PACS_LOCAL, code = "MR")
+//                ),
+//                subject = Reference(reference = patient.fullUrl),
+//                basedOn = mutableListOf(
+//                    Reference(reference = serviceRequest.fullUrl)
+//                )
+//            )
+//        )
 //
-//        //imaging study
-//        val imagingStudy = ImagingStudy()
-//        imagingStudy.fullUrl = PACS_IMAGING_STUDY + "/" + item.pacsCode
-//        imagingStudy.resource?.resourceType = PACS_IMAGING_STUDY
-//        imagingStudy.resource?.id = item.pacsCode
-//        imagingStudy.resource?.identifier?.get(0)?.system = PACS_HIS
-//        imagingStudy.resource?.identifier?.get(0)?.value = item.pacsCode
-//        imagingStudy.resource?.status = PACS_STATUS_IN_PROGRESS
-//        imagingStudy.resource?.modality?.get(0)?.system = ""
-//        imagingStudy.resource?.subject?.reference = patient.fullUrl
-//        imagingStudy.resource?.basedOn?.get(0)?.reference = serviceRequest.fullUrl
+//        // Practitioner
+//        val practitioner = Practitioner(
+//            fullUrl = "$PACS_PRACTITIONER/${registerService.userOrderCode}",
+//            resource = PractitionerResource(
+//                id = registerService.userOrderCode,
+//                identifier = mutableListOf(
+//                    Identifier(
+//                        system = "",
+//                        value = registerService.userOrderCode
+//                    )
+//                ),
+//                name = mutableListOf(
+//                    Name(use = PACS_OFFICIAL, text = registerService.userOrder)
+//                )
+//            )
+//        )
 //
-//
-//        // practitioner
-//        val practitioner = Practitioner()
-//        practitioner.fullUrl = PACS_PRACTITIONER + "/" + registerService.userOrderCode
-//        practitioner.resource?.id = registerService.userOrderCode
-//        practitioner.resource?.identifier?.get(0)?.system = ""
-//        practitioner.resource?.identifier?.get(0)?.value = registerService.userOrderCode
-//        practitioner.resource?.name?.get(0)?.use = PACS_OFFICIAL
-//        practitioner.resource?.name?.get(0)?.text = registerService.userOrder
-//
-//
-//        val orderRequest = OrderRequest()
-//        orderRequest.id = item.pacsCode.toString()
-//        orderRequest.entry.add(patient)
-//        orderRequest.entry.add(encounter)
-//        orderRequest.entry.add(serviceRequest)
-//        orderRequest.entry.add(imagingStudy)
-//        orderRequest.entry.add(practitioner)
+//        val orderRequest = OrderRequest(
+//            id = item.pacsCode.toString(),
+//            entry = mutableListOf(patient, encounter, serviceRequest, imagingStudy, practitioner)
+//        )
 //
 //        val sitePacsCode = requestUtils.getSiteId()
 //            ?.let { adminClient.getSitePacsCodeBySiteId(it).data }
-//            ?: throw IllegalArgumentException("Site PACS code not found")
+//            ?: throw IllegalArgumentException("Không tìm thấy mã PACS site")
 //
-//        pacsFeignClient.createOrder(sitePacsCode, orderRequest)
-//
+//        if(flagCheckCreateOrUpdate) {
+//            pacsFeignClient.createOrder(sitePacsCode, orderRequest)
+//        } else {
+//            pacsFeignClient.updateOrder(sitePacsCode, registerService.pacsCode!!, orderRequest)
+//        }
 //    }
 
     fun createOrderToPacs(item: RegisterServiceEntity) {
+        try {
+            val orderRequest = buildOrderRequest(item)
+            val sitePacsCode = getSitePacsCode()
+
+            try {
+                pacsFeignClient.createOrder(sitePacsCode, orderRequest)
+            } catch (ex: Exception) {
+                logger.warn("Push PACS failed, retrying... registerServiceId=${item.id}", ex)
+                try {
+                    pacsFeignClient.createOrder(sitePacsCode, orderRequest)
+                } catch (retryEx: Exception) {
+                    logger.error("Push PACS failed after retry registerServiceId=${item.id}", retryEx)
+                }
+            }
+        } catch (ex: Exception) {
+            logger.error("Failed to build order to PACS registerServiceId=${item.id}", ex)
+        }
+    }
+
+    fun updateOrderToPacs(item: RegisterServiceEntity) {
+        val orderRequest = buildOrderRequest(item)
+        val sitePacsCode = getSitePacsCode()
+
+        val registerService = registerServiceRepository.findInforRegisterServiceById(item.id!!)
+        pacsFeignClient.updateOrder(sitePacsCode, registerService.pacsCode!!, orderRequest)
+    }
+
+    private fun buildOrderRequest(item: RegisterServiceEntity): OrderRequest {
         val patientInfo = patientRepository.findByIdGeneral(item.patientId!!)
-        val register =
-            registerRepository.findById(item.registerId!!).orElseThrow { RuntimeException("Patient not found") }
+        val register = registerRepository.findById(item.registerId!!)
+            .orElseThrow { RuntimeException("Không tìm thấy hồ sơ tiếp nhận") }
         val sysService = registerServiceRepository.getServiceByRegisterServiceId(item.id!!)
         val registerService = registerServiceRepository.findInforRegisterServiceById(item.id!!)
 
-        // Patient
         val patient = Patient(
             fullUrl = "$PACS_PATIENT/${patientInfo.getCode()}",
             resource = PatientResource(
@@ -1095,19 +1274,10 @@ class RegisterServiceService(
                     Identifier(system = PACS_PATIENT_ID, value = patientInfo.getCode()),
                     Identifier(system = PACS_CCCD, value = patientInfo.getIdNum() ?: ""),
                     Identifier(system = PACS_MSCS, value = ""),
-                    Identifier(
-                        system = PACS_BHYT,
-                        value = "",
-                        effectiveDate = "",
-                        expirationDate = ""
-                    )
+                    Identifier(system = PACS_BHYT, value = "", effectiveDate = "", expirationDate = "")
                 ),
-                name = mutableListOf(
-                    Name(use = PACS_OFFICIAL, text = patientInfo.getFullName())
-                ),
-                telecom = mutableListOf(
-                    Telecom(system = PACS_PHONE, value = patientInfo.getPhoneNumber())
-                ),
+                name = mutableListOf(Name(use = PACS_OFFICIAL, text = patientInfo.getFullName())),
+                telecom = mutableListOf(Telecom(system = PACS_PHONE, value = patientInfo.getPhoneNumber())),
                 gender = if (patientInfo.getGender() == "Nam") "Male" else "Female",
                 birthDate = patientInfo.getDateOfBirth()?.format(DateTimeFormatter.ISO_DATE) ?: "",
                 deceasedBoolean = false,
@@ -1123,35 +1293,23 @@ class RegisterServiceService(
             )
         )
 
-        // Encounter
         val encounter = Encounter(
             fullUrl = "$PACS_ENCOUNTER/${register.code}",
             resource = EncounterResource(
                 id = register.code,
-                identifier = mutableListOf(
-                    Identifier(value = register.code)
-                ),
+                identifier = mutableListOf(Identifier(value = register.code)),
                 status = PACS_STATUS_IN_PROGRESS,
-                klass = ClassEncounter(
-                    system = "",
-                    code = "",
-                    display = ""
-                ),
+                klass = ClassEncounter(system = "", code = "", display = ""),
                 period = Period(
                     start = register.registerDate
                         ?.atZone(ZoneId.of("Asia/Ho_Chi_Minh"))
                         ?.toOffsetDateTime()
-                        ?.format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ssXXX")),
+                        ?.format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ssXXX"))
                 ),
-                location = mutableListOf(
-                    EncounterLocation(
-                        location = Reference(reference = "")
-                    )
-                )
+                location = mutableListOf(EncounterLocation(location = Reference(reference = "")))
             )
         )
 
-        // Service Request
         val serviceRequest = ServiceRequest(
             fullUrl = "$PACS_SERVICE_REQUEST/${item.pacsCode}",
             resource = ServiceRequestResource(
@@ -1160,9 +1318,7 @@ class RegisterServiceService(
                 intent = PACS_INTENT_ORDER,
                 priority = PACS_PRIORITY_ROUTINE,
                 code = CodeAbleConcept(
-                    coding = mutableListOf(
-                        Coding(system = PACS_LOCAL, code = item.pacsCode)
-                    ),
+                    coding = mutableListOf(Coding(system = PACS_LOCAL, code = sysService.getCode())),
                     text = sysService.getName()
                 ),
                 subject = Reference(reference = patient.fullUrl),
@@ -1171,15 +1327,10 @@ class RegisterServiceService(
                     ?.toOffsetDateTime()
                     ?.format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ssXXX")),
                 requester = Reference(reference = "$PACS_PRACTITIONER/${registerService.userOrderCode}"),
-                reasonCode = mutableListOf(
-                    ReasonCode(text = registerService.examPrescriptionNote ?: "")
-                ),
+                reasonCode = mutableListOf(ReasonCode(text = registerService.examPrescriptionNote ?: "")),
                 locationReference = mutableListOf(
                     LocationReference(
-                        identifier = Identifier(
-                            system = "",
-                            value = registerService.departmentCode
-                        ),
+                        identifier = Identifier(system = "", value = registerService.departmentCode),
                         display = registerService.departmentName
                     )
                 ),
@@ -1188,9 +1339,7 @@ class RegisterServiceService(
                         extension = mutableListOf(
                             Extension(
                                 valueCodeableConcept = CodeAbleConcept(
-                                    coding = mutableListOf(
-                                        Coding(code = PACS_NUMBER)
-                                    ),
+                                    coding = mutableListOf(Coding(code = PACS_NUMBER)),
                                     text = item.pacsCode
                                 )
                             )
@@ -1200,54 +1349,34 @@ class RegisterServiceService(
             )
         )
 
-        // Imaging Study
         val imagingStudy = ImagingStudy(
             fullUrl = "$PACS_IMAGING_STUDY/${item.pacsCode}",
             resource = ImagingStudyResource(
                 resourceType = PACS_IMAGING_STUDY,
                 id = item.pacsCode,
-                identifier = mutableListOf(
-                    Identifier(system = PACS_HIS, value = item.pacsCode)
-                ),
+                identifier = mutableListOf(Identifier(system = PACS_HIS, value = item.pacsCode)),
                 status = PACS_STATUS_IN_PROGRESS,
-                modality = mutableListOf(
-                    Modality(system = PACS_LOCAL, code = "MR")
-                ),
+                modality = mutableListOf(Modality(system = PACS_LOCAL, code = "MR")),
                 subject = Reference(reference = patient.fullUrl),
-                basedOn = mutableListOf(
-                    Reference(reference = serviceRequest.fullUrl)
-                )
+                basedOn = mutableListOf(Reference(reference = serviceRequest.fullUrl))
             )
         )
 
-        // Practitioner
         val practitioner = Practitioner(
             fullUrl = "$PACS_PRACTITIONER/${registerService.userOrderCode}",
             resource = PractitionerResource(
                 id = registerService.userOrderCode,
-                identifier = mutableListOf(
-                    Identifier(
-                        system = "",
-                        value = registerService.userOrderCode
-                    )
-                ),
-                name = mutableListOf(
-                    Name(use = PACS_OFFICIAL, text = registerService.userOrder)
-                )
+                identifier = mutableListOf(Identifier(system = "", value = registerService.userOrderCode)),
+                name = mutableListOf(Name(use = PACS_OFFICIAL, text = registerService.userOrder))
             )
         )
 
-        val orderRequest = OrderRequest(
+        return OrderRequest(
             id = item.pacsCode.toString(),
             entry = mutableListOf(patient, encounter, serviceRequest, imagingStudy, practitioner)
         )
-
-        val sitePacsCode = requestUtils.getSiteId()
-            ?.let { adminClient.getSitePacsCodeBySiteId(it).data }
-            ?: throw IllegalArgumentException("Site PACS code not found")
-
-        pacsFeignClient.createOrder(sitePacsCode, orderRequest)
     }
+
 
     fun createRegisterOrder(
         registerServiceInfo: RegisterServiceInformation,
@@ -1282,7 +1411,10 @@ class RegisterServiceService(
             }
         }
 
-        val flagCheckToPacs = registerServiceInfo.serviceId?.let { adminClient.checkServiceToPacs(it).data }
+        val serviceId = registerServiceInfo.serviceId
+        val flagCheckToPacs = serviceId?.let {
+            adminClient.checkServiceToPacs(it).data
+        }
 
         val registerServiceEntity = RegisterServiceEntity(
             regNum = registerEntity.code,
@@ -1330,7 +1462,19 @@ class RegisterServiceService(
 
         //tạo sang pacs
         if (!registerServiceEntity.isPayBefore!! && flagCheckToPacs == true) {
-            createOrderToPacs(registerServiceEntity)
+
+            // Gửi log bất đồng bộ trong executor riêng để không block luồng chính
+            logExecutor.execute {
+                try {
+                    createOrderToPacs(registerServiceEntity)
+                } catch (ex: Exception) {
+                    // Catch tất cả exception để không ảnh hưởng đến luồng chính
+                    logger.error(
+                        "Create order to Pacs error ",
+                        ex
+                    )
+                }
+            }
         }
 
         return registerServiceEntity
@@ -1373,6 +1517,24 @@ class RegisterServiceService(
 //            }
 //    }
 
+    fun deleteAllByIds(ids: List<UUID>): List<RegisterServiceEntity> {
+        if (ids.isEmpty()) {
+            return emptyList()
+        }
+
+        val registerServices = registerServiceRepository.getAllByIdInAndIsDeletedFalse(ids).map {
+            it.isDeleted = false
+            it
+        }
+        val lstRSDeletedInPacs = registerServices.filter { !it.pacsCode.isNullOrBlank() }
+        lstRSDeletedInPacs.forEach {
+            if (it.isPayBefore == false || it.feeStatus == FeeStatus.PAID) {
+                deletedRSInPacs(it.pacsCode!!)
+            }
+        }
+        return saveAll(registerServices)
+    }
+
     fun deleteAllRegisterServiceByRegisterId(registerId: UUID): List<RegisterServiceEntity> {
         val lstRegisterService =
             registerServiceRepository.findAllByRegisterIdAndIsDeletedFalseAndIsActiveTrue(registerId = registerId)
@@ -1385,13 +1547,15 @@ class RegisterServiceService(
         // xóa dvu đẩy sang pacs
         val lstRSDeletedInPacs = lstRegisterService.filter { !it.pacsCode.isNullOrBlank() }
         lstRSDeletedInPacs.forEach {
-            deletedRSInPacs(it.pacsCode!!)
+            if (it.isPayBefore == false || it.feeStatus == FeeStatus.PAID) {
+                deletedOrderInPacs(it.pacsCode!!)
+            }
         }
         return lstRegisterService
     }
 
     // xóa dvu đẩy sang pacs
-    fun deletedRSInPacs(pacsCode: String) {
+    fun deletedOrderInPacs(pacsCode: String) {
         val sitePacsCode = getSitePacsCode()
         pacsFeignClient.deleteOrder(sitePacsCode, pacsCode)
     }
@@ -1399,7 +1563,7 @@ class RegisterServiceService(
     fun getSitePacsCode(): String {
         val sitePacsCode = requestUtils.getSiteId()
             ?.let { adminClient.getSitePacsCodeBySiteId(it).data }
-            ?: throw IllegalArgumentException("Site PACS code not found")
+            ?: throw IllegalArgumentException("Không tìm thấy mã PACS site")
         return sitePacsCode
     }
 
@@ -1443,14 +1607,14 @@ class RegisterServiceService(
         val registerServiceId = statusOtherMedicalServiceOrdersListRequest.registerServiceId
             ?: throw ValidationException(
                 "registerServiceId.notFound",
-                "registerServiceId is null"
+                "registerServiceId không được null"
             )
 
         val registerServiceUpdate = registerServiceRepository.findById(registerServiceId)
             .orElseThrow {
                 ValidationException(
                     "registerService.notFound",
-                    "registerService is not found"
+                    "Không tìm thấy dịch vụ chỉ định"
                 )
             }
 
@@ -1559,18 +1723,18 @@ class RegisterServiceService(
 
 
             }
+
             //thanh toán xong thì đẩy dịch vụ làm pacs sang pacs
-//            createOrderToPacs(registerService)
             registerServiceRepository.saveAll(updatedEntities)
 
-            val serviceIds = updatedEntities.mapNotNull { it.serviceId }
-            val lstRegisterServiceIsPacs = registerServiceRepository.getLstRegisterServiceIsPacs(serviceIds)
-            if (lstRegisterServiceIsPacs.isNotEmpty()) {
-                lstRegisterServiceIsPacs.forEach { item ->
-                    // xử lý từng item
-                    createOrderToPacs(item)
-                }
-            }
+//            val serviceIds = updatedEntities.mapNotNull { it.serviceId }
+//            val lstRegisterServiceIsPacs = registerServiceRepository.getLstRegisterServiceIsPacs(serviceIds)
+//            if (lstRegisterServiceIsPacs.isNotEmpty()) {
+//                lstRegisterServiceIsPacs.forEach { item ->
+//                    // xử lý từng item
+//                    createOrderToPacs(item)
+//                }
+//            }
             return updatedEntities
 
         } catch (e: Exception) {
@@ -1581,18 +1745,18 @@ class RegisterServiceService(
 
     fun updateRegisterOrderRequest(updateRegisterOrderRequest: UpdateRegisterOrderRequest) {
         val registerOrderId = updateRegisterOrderRequest.registerOrderId
-            ?: throw NotFoundException("registerOrder.registerOrderId", "registerOrderId cannot be null")
+            ?: throw NotFoundException("registerOrder.registerOrderId", "registerOrderId không được null")
 
         val registerOrder = registerOrderRepository.findById(registerOrderId)
             .orElseThrow {
                 NotFoundException(
                     "registerOrder.registerOrderId",
-                    "RegisterOrder with id $registerOrderId not found"
+                    "Không tìm thấy phiếu chỉ định với id $registerOrderId"
                 )
             }
 
         if (updateRegisterOrderRequest.userAdditional == null) {
-            throw NotFoundException("updateRegisterOrderRequest.userAdditional", "userAdditional cannot be null")
+            throw NotFoundException("updateRegisterOrderRequest.userAdditional", "userAdditional không được null")
         }
 //        if (updateRegisterOrderRequest.specialityAdditional == null) {
 //            throw NotFoundException(

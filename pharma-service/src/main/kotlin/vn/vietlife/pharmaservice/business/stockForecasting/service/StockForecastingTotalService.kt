@@ -64,7 +64,7 @@ class StockForecastingTotalService(
 
     fun getById(id: UUID): StockForecastingTotal {
         return stockForecastingTotalRepository.findFirstByIdAndIsDeleted(id)
-            ?: throw StockForecastingTotalNotFoundException("notFound", "Stock forecasting total not found")
+            ?: throw StockForecastingTotalNotFoundException("notFound", "Không tìm thấy tổng dự trù")
     }
 
     fun approveById(id: UUID): StockForecastingTotal {

@@ -25,12 +25,12 @@ class TerminalService(
     private val modelMapper: ModelMapper,
 ) {
     fun getTerminalByIdAndStatus(bankType: BankType = BankType.MB, id: UUID, status: Number): Terminal {
-        return terminalRepository.findByIdAndStatus(id, status) ?: throw RuntimeException("No terminal with id: $id")
+        return terminalRepository.findByIdAndStatus(id, status) ?: throw RuntimeException("Không tìm thấy terminal với id: $id")
     }
 
     fun getTerminalByTerminalIdAndStatus(bankType: BankType = BankType.MB, terminal: String, status: Number): Terminal {
         return terminalRepository.findByTerminalIdAndStatus(terminal, status)
-            ?: throw RuntimeException("No terminal with terminalId: $terminal")
+            ?: throw RuntimeException("Không tìm thấy terminal với terminalId: $terminal")
     }
 
     //TODO: todo

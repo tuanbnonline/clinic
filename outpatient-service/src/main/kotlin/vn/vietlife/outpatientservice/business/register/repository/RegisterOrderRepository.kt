@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.core.constant.FixedCategoryCode
 import vn.vietlife.core.constant.FixedCategoryGroupCode
+import vn.vietlife.core.constant.ServiceType
 import vn.vietlife.core.constant.outpatient.RegisterOrderStatus
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterOrderHistoryProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterOrderTestProjection
@@ -107,11 +108,14 @@ interface RegisterOrderRepository : JpaRepository<RegisterOrderEntity, UUID> {
                ro.service_type_id       AS serviceTypeId,
                c.code                   AS serviceTypeCode,
                c.name                   AS serviceTypeName,               
-               ro.status                AS status
+               ro.status                AS registerOrderStatus,
+               srh.status               AS resultHeaderStatus
         FROM hms.register_order ro
                  JOIN system.sys_category c ON ro.service_type_id = c.id AND c.is_deleted = FALSE AND c.is_active = TRUE
                  JOIN system.sys_group_category gc ON c.group_id = gc.id AND gc.is_deleted = FALSE AND gc.is_active = TRUE
                  LEFT JOIN system.sys_service_group sg ON ro.service_group_id = sg.id AND sg.is_deleted = FALSE AND sg.is_active = TRUE
+                 LEFT JOIN hms.service_result_header srh ON ro.id = srh.register_order_id AND srh.is_deleted = FALSE AND srh.is_active = TRUE 
+                    AND c.code = :testServiceTypeCode
         WHERE ro.register_id = :registerId
           AND ro.exam_id = :examId
           AND ro.is_deleted = FALSE
@@ -126,7 +130,8 @@ interface RegisterOrderRepository : JpaRepository<RegisterOrderEntity, UUID> {
         examId: UUID,
         status: String = RegisterOrderStatus.CANCELED.name,
         serviceTypeCode: String = FixedCategoryGroupCode.SERVICE_TYPE_GROUP_CODE.code,
-        examinationCode: String = FixedCategoryCode.EXAMINATION_CODE.code
+        examinationCode: String = FixedCategoryCode.EXAMINATION_CODE.code,
+        testServiceTypeCode: String = ServiceType.XN.code
     ): List<RegisterOrderTestProjection>
 
     fun findByRegisterIdAndServiceGroupId(registerId: UUID, serviceGroupId: UUID): MutableList<RegisterOrderEntity>
@@ -143,4 +148,22 @@ interface RegisterOrderRepository : JpaRepository<RegisterOrderEntity, UUID> {
     fun getAllByRegisterIdAndIsDeleted(registerId: UUID, isDeleted: Boolean = false): MutableList<RegisterOrderEntity>
 
     fun findByExamIdAndIsDeletedFalseAndIsActiveTrueAndStatusIn(examId: UUID, statuses: List<RegisterOrderStatus>): List<RegisterOrderEntity>
+
+    @Query(
+        """
+    select o
+    from RegisterOrderEntity o
+    where o.isDeleted = false
+      and o.isActive = true
+      and o.id in :candidateDeleteOrderIds
+      and not exists (
+          select 1
+          from RegisterServiceEntity rs
+          where rs.isDeleted = false
+            and rs.isActive = true
+            and rs.registerOrderId = o.id
+      )
+    """
+    )
+    fun findOrderIdsWithoutService(candidateDeleteOrderIds: List<UUID>): List<RegisterOrderEntity>
 }

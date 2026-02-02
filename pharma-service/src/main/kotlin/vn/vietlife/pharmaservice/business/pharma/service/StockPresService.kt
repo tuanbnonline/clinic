@@ -112,7 +112,7 @@ class StockPresService(
     }
 
     override fun delete(id: UUID): UUID {
-        throw RuntimeException("Can not do this")
+        throw RuntimeException("Không thể thực hiện")
     }
 
 
@@ -279,25 +279,36 @@ class StockPresService(
             )
         }
 
+
         //Luu vao detail
         val rs = batches.map {
+
+
+            val receiptDetail = stockDocumentDetailService.findDetailByPharmaIdDocReceiptIdAndBatchNumber(
+                pharmaId = it.pharmaId,
+                docReceiptId = it.docRef!!,
+                batchNumber = it.batchNumber,
+            )
+
+            val pVatRate = receiptDetail.vatRate ?: 0.0
+            val priceSell = it.priceSell ?: BigDecimal.ZERO
+            val quantity = BigDecimal.valueOf(it.quantity ?: 0.0)
+            val pVatValue = priceSell.mulPercentMC(BigDecimal.valueOf(pVatRate)).mulMC(quantity)
+
             val detail = it.toStockDocumentDetail(item.psdId).apply {
-                val priceSell = it.priceSell ?: BigDecimal.ZERO
-                val quantity = BigDecimal.valueOf(it.quantity ?: 0.0)
                 requestQuantity = item.requestQuantity ?: 0.0
 
-                vatRate = item.vatRate
+                vatRate = pVatRate
                 discountRate = item.discountRate
                 unitId = item.unitId
-                vatValue = item.vatValue
-                    ?: priceSell.mulPercentMC(item.vatRate ?: 0.0).mulMC(quantity)
+                vatValue = pVatValue
 
                 discountValue = item.discountValue
                     ?: priceSell.mulPercentMC(item.discountRate ?: 0.0).mulMC(quantity)
 
                 totalPayment =
                     priceSell.mulMC(quantity)
-                        .plusMC(vatValue ?: BigDecimal.ZERO)
+                        .plusMC(pVatValue)
                         .minusMC(discountValue ?: BigDecimal.ZERO)
                         .coerceAtLeast(BigDecimal.ZERO)
                 totalPurchaseValue = priceSell.mulMC(quantity)
@@ -307,8 +318,12 @@ class StockPresService(
                 detail.toStockDocumentPatient(
                     psdDetailId = detail.id,
                     reasonDiscount = item.reasonDiscount,
-                    qtyPerDosage = item.qtyPerDosage,
-                    dosageFrequencyId = item.dosageFrequencyId,
+                    morningDosageFrequencyId = item.morningDosageFrequencyId,
+                    morningQtyPerDosage = item.morningQtyPerDosage,
+                    noonDosageFrequencyId = item.noonDosageFrequencyId,
+                    noonQtyPerDosage = item.noonQtyPerDosage,
+                    eveningDosageFrequencyId = item.eveningDosageFrequencyId,
+                    eveningQtyPerDosage = item.eveningQtyPerDosage,
                     guideUserText = item.guideUserText,
                     patientId = item.patientId,
                     note = item.note,
@@ -536,7 +551,7 @@ class StockPresService(
     fun createStockDocumentForPres(request: ExamPrescriptionFeignRequest) {
         //Ktra neu co chung tu roi thi khong tao lai nua
         val pres = request.prescriptionId?.let { stockDocumentPresRepository.findFirstByPrescriptionId(it) }
-            ?: throw StockDocumentPresException("prescriptionIdNull", "PrescriptionIdNull")
+            ?: throw StockDocumentPresException("prescriptionIdNull", "Mã đơn thuốc không được null")
         //Tim chung tu theo id don thuoc, neu co roi thi thoi khong tao nua
         if (stockDocumentService.existById(pres.psdId!!)) throw StockDocumentPresException(
             "stockDocumentExist",
@@ -546,15 +561,15 @@ class StockPresService(
 
         val conclusion = modelMapper.map(request.conclusion, ConclusionFeignRequest::class.java)
         if (conclusion?.storageId == null) {
-            throw StockDocumentPresException("storageNotFound", "Storage not found for stock document")
+            throw StockDocumentPresException("storageNotFound", "Không tìm thấy kho cho chứng từ tồn")
         }
         val exam = outPatientClient.getByExamId(request.examId).run {
             if (this.status == HttpStatus.OK.value()) {
                 this.data
             } else {
-                throw FeignException("examNotFound", "Exam not found")
+                throw FeignException("examNotFound", "Không tìm thấy phiếu khám")
             }
-        } ?: throw StockDocumentPresException("examNotFound", "Exam not found")
+        } ?: throw StockDocumentPresException("examNotFound", "Không tìm thấy phiếu khám")
 
         val patient = outPatientClient.getById(
             exam.patientId!!
@@ -562,10 +577,10 @@ class StockPresService(
             if (this.status == HttpStatus.OK.value()) {
                 this.data
             } else {
-                throw FeignException("patientNotFound", "Patient not found")
+                throw FeignException("patientNotFound", "Không tìm thấy bệnh nhân")
 
             }
-        } ?: throw StockDocumentPresException("patientNotFound", "Patient not found")
+        } ?: throw StockDocumentPresException("patientNotFound", "Không tìm thấy bệnh nhân")
 
         val stockDocument = StockDocument(
             purposeId = getPurposeIdByCode(stockDocPurposeCodeBL),
@@ -725,9 +740,13 @@ class StockPresService(
                         unitUse = it.unitUse
                         guideUserText = it.guideUseText
                         note = it.note
-                        qtyPerDosage = it.qtyPerDosage
+                        morningDosageFrequencyId = it.morningDosageFrequencyId
+                        morningQtyPerDosage = it.morningQtyPerDosage
+                        noonDosageFrequencyId = it.noonDosageFrequencyId
+                        noonQtyPerDosage = it.noonQtyPerDosage
+                        eveningDosageFrequencyId = it.eveningDosageFrequencyId
+                        eveningQtyPerDosage = it.eveningQtyPerDosage
                         routeId = it.routeId
-                        dosageFrequencyId = it.dosageFrequencyId
                         totalPayment = it.priceSell?.mulMC(BigDecimal.valueOf(quantity ?: 0.0))
                     })
             }
@@ -928,5 +947,46 @@ class StockPresService(
         }
         //Luu stock document
         return stockDocumentService.save(stockDocument)
+    }
+
+    fun changeVatDetail(request: ChangeVatDetail): StockDocumentDetail {
+        return stockDocumentDetailService.getById(request.psdDetailId).apply {
+            if (request.vatRate == vatRate) return this
+
+//            if (request.vatRate != vatRate) {
+//                throw StockDocumentPresException("invalid", "Không thể sửa cả tỉ lệ thuế, và giá trị thuế cùng lúc.")
+//            }
+            val pQuantity = BigDecimal.valueOf(quantity ?: 0.0)
+
+            if (request.vatRate != null) {
+                val pVatRate = request.vatRate ?: 0.0
+                val pVatValue = priceSell?.mulPercentMC(request.vatRate!!) ?: BigDecimal.ZERO
+                vatRate = pVatRate
+                vatValue = pVatValue?.mulMC(pQuantity) ?: BigDecimal.ZERO
+                totalPayment =
+                    priceSell?.mulMC(pQuantity)
+                        ?.plusMC(pVatValue)
+                        ?.minusMC(discountValue ?: BigDecimal.ZERO)
+                        ?.coerceAtLeast(BigDecimal.ZERO) ?: BigDecimal.ZERO
+            } else
+                if (request.vatValue != null) {
+                    vatRate = 0.0
+                    vatValue = request.vatValue
+                    totalPayment =
+                        priceSell?.mulMC(pQuantity)
+                            ?.plusMC(request.vatValue!!)
+                            ?.minusMC(discountValue ?: BigDecimal.ZERO)
+                            ?.coerceAtLeast(BigDecimal.ZERO) ?: BigDecimal.ZERO
+                }
+
+            val patientDetail = stockDocumentPatientService.getByPsdDetailId(request.psdDetailId)
+
+            patientDetail.vatRate = this.vatRate
+            patientDetail.vatValue = this.vatValue
+            patientDetail.totalPayment = this.totalPayment
+            stockDocumentPatientService.save(patientDetail)
+            stockDocumentDetailService.save(this)
+            updateTotalPaymentStockDocument(this.psdId!!)
+        }
     }
 }

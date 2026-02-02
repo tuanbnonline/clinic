@@ -29,7 +29,7 @@ class StorageStockBookingDetailService(
             pharmaId,
             batchNumber,
             storageId
-        ) ?: throw StorageStockBookingDetailNotFoundException("notFound", "Storage Stock Booking Detail not found")
+        ) ?: throw StorageStockBookingDetailNotFoundException("notFound", "Không tìm thấy chi tiết đặt tồn kho")
     }
 
     fun findByPharmaIdAndBatchNumberAndStorageIdNotThrow(

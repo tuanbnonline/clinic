@@ -107,22 +107,16 @@ interface AdminClient {
         @PathVariable id: UUID,
     ): FeignResponse<CategoryFeignResponseDTO>
 
-    @GetMapping("/api/v1/service-parameters/search")
-    fun getAllServiceParameterByServiceIdIn(
-        @RequestParam serviceIds: List<UUID>,
-        pageable: Pageable? = Pageable.unpaged(),
-    ): FeignResponsePage<ServiceParameterFeignResponse>
+    @GetMapping("/api/v1/service-parameters/type-data")
+    fun getAllTypeDataByUnnestParameterIdAndServiceIdIn(
+        @RequestParam parameterIds: List<UUID>,
+        @RequestParam serviceIds: List<UUID>
+    ): FeignResponse<List<ServiceParameterTypeDataFeignResponse>>
 
     @GetMapping("/api/v1/service-parameters")
-    fun findAllByServiceIdOrderByOrderNumLastNull(
-        @RequestParam serviceId: UUID,
-        pageable: Pageable? = Pageable.unpaged(),
-    ): FeignResponsePage<ServiceParameterFeignResponse>
-
-    @GetMapping("/api/v1/service-parameters/{id}")
-    fun getServiceParameterById(
-        @PathVariable id: UUID,
-    ): FeignResponse<ServiceParameterFeignResponse>
+    fun getAllServiceParameterByIdIn(
+        @RequestParam ids: Collection<UUID>,
+    ): FeignResponse<List<ServiceParameterFeignResponse>>
 
     @PostMapping("/api/v1/service-parameters")
     fun createOrUpdateServiceParameter(@RequestBody request: Map<String, Any?>): FeignResponse<ServiceParameterFeignResponse>
@@ -132,6 +126,9 @@ interface AdminClient {
 
     @GetMapping("/api/v1/machines/{id}")
     fun getMachineById(@PathVariable id: UUID): FeignResponse<MachineFeignResponse>
+
+    @GetMapping("/api/v1/machines")
+    fun getAllMachineById(@RequestParam ids: Collection<UUID>): FeignResponse<List<MachineFeignResponse>>
 
     @GetMapping("/api/v1/services/list-all")
     fun getAllService(): FeignResponse<List<ServiceFeignResponse>>
@@ -188,8 +185,8 @@ interface AdminClient {
         @RequestParam siteId: UUID,
     ): FeignResponse<String>
 
-    @GetMapping("/api/v1/services/check-to-pacs")
+    @GetMapping("/api/v1/services/check-pacs")
     fun checkServiceToPacs(
-        @RequestParam serviceId: UUID,
+        @RequestParam("serviceId") serviceId: UUID
     ): FeignResponse<Boolean>
 }

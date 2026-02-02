@@ -97,7 +97,7 @@ class DynamicLog4j2Service(
         // Kiểm tra logger có tồn tại không
         val loggerConfig = config.getLoggerConfig(loggerName)
         if (loggerConfig == null) {
-            throw NotFoundException("logger.notFound", "No logger config found for $loggerName")
+            throw NotFoundException("logger.notFound", "Không tìm thấy cấu hình logger cho $loggerName")
         }
 
         // Xoá appender nếu có

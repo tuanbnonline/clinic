@@ -6,36 +6,34 @@ import org.slf4j.LoggerFactory
 import org.springframework.context.event.EventListener
 import org.springframework.scheduling.annotation.Async
 import org.springframework.stereotype.Service
+import org.springframework.transaction.event.TransactionalEventListener
 import vn.vietlife.paraclinicalservice.lab.event.Lab2LisEvent
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
-import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenTestService
+import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenTestRepository
 import vn.vietlife.utils.feign.common.LisClient
 
 class Lab2LisDTO(
 //    val order: Any,
 //    val orderDetails: Any,
-    val specimen: Any,
+    val specimens: Any,
     val specimenTests: Any
 )
 
 @Service
 class ClsLisService(
     val lisClient: LisClient,
-//    val registerOrderService: RegisterOrderService,
-//    val registerServiceService: RegisterServiceService,
     val specimenService: SpecimenService,
-    val labSpecimenTestService: SpecimenTestService,
+    val specimenTestRepository: SpecimenTestRepository,
     val objectMapper: ObjectMapper
 ) {
     val logger: Logger = LoggerFactory.getLogger(ClsLisService::class.java)
 
 
-    @EventListener
-    @Async
+    @TransactionalEventListener
     fun onCls2LisEvent(event: Lab2LisEvent) {
-        val sid = event.sid
-        val specimen = specimenService.findBySid(sid)
-        val specimenTests = labSpecimenTestService.findAllBySid(sid)
+        val specimenTestIds = event.specimenTestIds
+        val specimenTests = specimenTestRepository.findAllById(specimenTestIds)
+        val specimens = specimenService.findAllBySidIn(specimenTests.map { it.sid!! }.toSet())
 //        val order = registerOrderService.findById(specimen.registerOrderId!!)
 //        val orderDetails = registerServiceService.findAllByRegisterOrderId(specimen.registerOrderId!!)
         try {
@@ -43,7 +41,7 @@ class ClsLisService(
                 Lab2LisDTO(
 //                    order = order,
 //                    orderDetails = orderDetails,
-                    specimen = specimen,
+                    specimens = specimens,
                     specimenTests = specimenTests
                 )
             )

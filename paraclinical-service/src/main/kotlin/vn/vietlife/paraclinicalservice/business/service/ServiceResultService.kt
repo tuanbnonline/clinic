@@ -124,7 +124,7 @@ class ServiceResultService(
                     )
                 }
 
-                else -> throw IllegalArgumentException("Unsupported serviceTypeCode: $serviceTypeCode")
+                else -> throw IllegalArgumentException("Mã loại dịch vụ không hỗ trợ: $serviceTypeCode")
             }
             // luu log thay doi trang thai
             serviceProcessService.create(registerServiceId, serviceResultRequest?.registerServiceStatus)
@@ -134,7 +134,7 @@ class ServiceResultService(
                 ParaclinicalAction.EXECUTED to RegisterServiceStatus.EXECUTING,
                 ParaclinicalAction.SAVE to RegisterServiceStatus.PENDING_CONFIRMATION,
                 ParaclinicalAction.CONFIRM to RegisterServiceStatus.PENDING_RESULT,
-                ParaclinicalAction.RELEASE_RESULT to RegisterServiceStatus.RELEASE_RESULTS
+                ParaclinicalAction.RELEASE_RESULT to RegisterServiceStatus.EXECUTED
             )
             val registerServiceStatusUpdate: RegisterServiceStatus? = registerServiceStatusMapping[action]
 

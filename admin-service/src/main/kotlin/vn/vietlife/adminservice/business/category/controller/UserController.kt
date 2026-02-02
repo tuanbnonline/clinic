@@ -26,10 +26,11 @@ class UserController(
     @Permission(Action.VIEW)
     fun search(
         userTitle: String?,
+        username: String?,
         employeeName: String?,
         status: UserStatus?,
         pageable: Pageable = Pageable.unpaged()
-    ) = BaseResponse(userService.search(userTitle, employeeName, status, pageable))
+    ) = BaseResponse(userService.search(userTitle, username, employeeName, status, pageable))
 
 
     @GetMapping("/active")

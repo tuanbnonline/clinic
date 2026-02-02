@@ -1,6 +1,9 @@
 package vn.vietlife.paymentservice.business.payment.controller
 
 import org.springframework.data.domain.Pageable
+import org.springframework.http.HttpHeaders
+import org.springframework.http.MediaType
+import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.paymentservice.business.payment.dto.request.invoices.InvoiceHeaderSearchModel
 import vn.vietlife.paymentservice.business.payment.dto.request.invoices.InvoiceRequestModel
@@ -34,4 +37,16 @@ class InvoiceHeaderController(
     fun getInfoBuyer(
         @PathVariable patientId: UUID
     ) = BaseResponse(invoiceHeaderService.getInfoBuyerByPatientId(patientId))
+
+    @PostMapping("invoice-header/print/{invoiceHeaderId}")
+    fun printInvoiceHeader(
+        @PathVariable invoiceHeaderId: UUID
+    ): ResponseEntity<ByteArray> {
+        val pdfBytes = invoiceHeaderService.printInvoice(invoiceHeaderId)
+
+        return ResponseEntity.ok()
+            .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=invoice.pdf")
+            .contentType(MediaType.APPLICATION_PDF)
+            .body(pdfBytes)
+    }
 }

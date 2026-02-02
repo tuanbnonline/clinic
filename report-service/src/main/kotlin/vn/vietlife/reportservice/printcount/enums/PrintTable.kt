@@ -10,6 +10,6 @@ enum class PrintTable(val tableName: String) {
          */
         fun fromTableName(tableName: String): PrintTable =
             entries.firstOrNull { it.tableName == tableName }
-                ?: throw IllegalArgumentException("Unknown table name: $tableName")
+                ?: throw IllegalArgumentException("Không xác định được tên bảng: $tableName")
     }
 }

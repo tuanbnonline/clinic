@@ -528,6 +528,9 @@ class FeeService(
                     else -> dto.serviceId
                 }
 
+                //lấy ra bản ghi fee Detail thanh toán gần nhất mà bị hủy
+                val feeDetailCancelRecently = dto.serviceId?.let { feeDetailRepository.getServiceCancelRecently(it) }
+
                 HmsFeeDetail().apply {
                     id = null
                     siteId = requestUtils.getSiteId()
@@ -561,6 +564,7 @@ class FeeService(
                     feeRefDoc =
                         request.feeModel.discountId //tham chiếu: trường hợp dịch vụ bị hủy thì tham chiếu là id phiếu hủy, trường hợp là miễn giảm thì là id miễn giảm, trường hợp giảm xong hủy thì id cuối cùng là id hủy.
                     usageStatus = 0 //trạng thái thực hiện dịch vụ: 0: chưa thực hiện, 1 : Đã thực hiện
+                    docRef = feeDetailCancelRecently?.feeId
                 }
             }
             feeDetailRepository.saveAll(lstFeeDetail)
@@ -724,6 +728,56 @@ class FeeService(
 //            }
 //    }
 
+//    fun createInvoice(
+//        feeModel: FeeModel?,
+//        lstServiceModel: List<RegisterServiceResponseDTO>?,
+//        hmsFee: Fee
+//    ): InvoiceHeader? {
+//
+//        try {
+//            // Tạo invoice header
+//            val invoiceHeader = invoiceHeaderService.createInvoiceHeaderWhenPayment(feeModel!!)
+//
+//            // Tạo invoice fee
+//            val invoiceFee =
+//                invoiceFeeService.createInvoiceFeeWhenPayment(hmsFee.id, invoiceHeader?.id)
+//
+//            // Tạo invoice detail nếu có service
+//            val invoiceDetails = lstServiceModel
+//                ?.takeIf { it.isNotEmpty() }
+//                ?.let {
+//                    invoiceDetailService.createAllWhenPayment(it, invoiceHeader?.id)
+//                }
+//                ?: emptyList()
+//
+//            // Gọi service tạo hóa đơn
+//            val invoiceRequest =
+//                invoiceHeader?.let { InvoiceRequest(it, listOf(invoiceFee), invoiceDetails) }
+//
+//            feeInvoiceClient.createInvoice(invoiceRequest!!)
+//
+//            //phát hành hóa đơn
+//            try {
+//                val invoiceLogPublish = feeInvoiceClient.publishInvoice(invoiceHeader.id!!)
+//                invoiceLogService.create(invoiceHeader.id!!, invoiceLogPublish)
+//                hmsFee.feeStatus = 1
+//                feeRepository.save(hmsFee)
+//            } catch (e: Exception) {
+//                logger.error("Lỗi phát hành hóa đơn khi thanh toán: ${e.message}", e)
+//            }
+//
+//            // Update invoice series
+//            feeModel.invoiceSeriesSymbol?.let {
+//                adminClient.updateInvoiceSeries(it)
+//            }
+//
+//            return invoiceHeader
+//        } catch (e: Exception) {
+//            logger.error("Lỗi tạo hóa đơn khi thanh toán: ${e.message}", e)
+//            throw e
+//        }
+//    }
+
     fun createInvoice(
         feeModel: FeeModel?,
         lstServiceModel: List<RegisterServiceResponseDTO>?,
@@ -750,28 +804,56 @@ class FeeService(
             val invoiceRequest =
                 invoiceHeader?.let { InvoiceRequest(it, listOf(invoiceFee), invoiceDetails) }
 
-            feeInvoiceClient.createInvoice(invoiceRequest!!)
+            createInvoiceWithRetry(invoiceRequest!!, hmsFee.id!!)
 
-            //phát hành hóa đơn
-//            try {
-//                val invoiceLogPublish = feeInvoiceClient.publishInvoice(invoiceHeader.id!!)
-//                invoiceLogService.create(invoiceHeader.id!!, invoiceLogPublish)
-//                hmsFee.feeStatus = 1
-//                feeRepository.save(hmsFee)
-//            } catch (e: Exception) {
-//                logger.error("Lỗi phát hành hóa đơn khi thanh toán: ${e.message}", e)
-//                throw e
-//            }
+            // Phát hành hóa đơn
+            publishInvoiceWithRetry(invoiceHeader, hmsFee)
 
             // Update invoice series
             feeModel.invoiceSeriesSymbol?.let {
-                adminClient.updateInvoiceSeries(it)
+                try {
+                    adminClient.updateInvoiceSeries(it)
+                } catch (ex: Exception) {
+                    logger.error("Update invoice series failed: ${ex.message}", ex)
+                }
             }
 
             return invoiceHeader
         } catch (e: Exception) {
             logger.error("Lỗi tạo hóa đơn khi thanh toán: ${e.message}", e)
-            throw e
+            return null
+        }
+    }
+
+    private fun createInvoiceWithRetry(invoiceRequest: InvoiceRequest, feeId: UUID) {
+        try {
+            feeInvoiceClient.createInvoice(invoiceRequest)
+        } catch (ex: Exception) {
+            logger.warn("Create invoice failed, retrying... feeId=$feeId", ex)
+            try {
+                feeInvoiceClient.createInvoice(invoiceRequest)
+            } catch (retryEx: Exception) {
+                logger.error("Create invoice failed after retry feeId=$feeId", retryEx)
+            }
+        }
+    }
+
+    private fun publishInvoiceWithRetry(invoiceHeader: InvoiceHeader?, hmsFee: Fee) {
+        try {
+            val invoiceLogPublish = feeInvoiceClient.publishInvoice(invoiceHeader?.id!!)
+            invoiceLogService.create(invoiceHeader.id!!, invoiceLogPublish)
+            hmsFee.feeStatus = 1
+            feeRepository.save(hmsFee)
+        } catch (ex: Exception) {
+            logger.warn("Publish invoice failed, retrying... invoiceHeaderId=${invoiceHeader?.id}", ex)
+            try {
+                val invoiceLogPublish = feeInvoiceClient.publishInvoice(invoiceHeader?.id!!)
+                invoiceLogService.create(invoiceHeader.id!!, invoiceLogPublish)
+                hmsFee.feeStatus = 1
+                feeRepository.save(hmsFee)
+            } catch (retryEx: Exception) {
+                logger.error("Publish invoice failed after retry invoiceHeaderId=${invoiceHeader?.id}", retryEx)
+            }
         }
     }
 
@@ -1013,7 +1095,7 @@ class FeeService(
         val numLong = try {
             amount.setScale(0, BigDecimal.ROUND_DOWN).toLong()
         } catch (e: ArithmeticException) {
-            return "Invalid number format"
+            return "Định dạng số không hợp lệ"
         }
 
         val units = arrayOf("", "nghìn", "triệu", "tỷ")

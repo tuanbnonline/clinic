@@ -16,7 +16,7 @@ class MerchantService(
 ) {
     fun getByMerchantId(merchantId: UUID): Merchant {
         return merchantRepository.findById(merchantId).orElseThrow {
-            RuntimeException("No merchant with id: $merchantId")
+            RuntimeException("Không tìm thấy merchant với id: $merchantId")
         }
     }
 
@@ -28,6 +28,6 @@ class MerchantService(
      * TODO: Enable after admin permission is granted
      */
     fun syncMerchantToHis(): String {
-        throw IllegalStateException("Not available yet")
+        throw IllegalStateException("Chưa khả dụng")
     }
 }

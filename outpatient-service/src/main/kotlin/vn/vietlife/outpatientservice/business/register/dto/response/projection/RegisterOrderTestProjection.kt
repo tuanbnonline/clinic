@@ -11,5 +11,6 @@ interface RegisterOrderTestProjection {
     val serviceTypeId: UUID?
     val serviceTypeCode: String?
     val serviceTypeName: String?
-    val status: String?
+    val registerOrderStatus: String?
+    val resultHeaderStatus: String?
 }

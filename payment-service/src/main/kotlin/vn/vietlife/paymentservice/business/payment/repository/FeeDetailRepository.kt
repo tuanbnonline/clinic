@@ -19,6 +19,7 @@ SELECT hfd.id                   AS feeDetailId,
        ss.name                  AS serviceName,
        ss.id                    AS serviceId,
        hrs.price * hrs.quantity AS intoMoney,
+       hfd.fee_total_amount     AS feeTotalAmount,
        hfd.fee_item_id          AS feeItemId,
        hrs.quantity             AS quantity,
        hrs.price                AS price
@@ -66,5 +67,19 @@ WHERE hfd.is_deleted = FALSE
     ): List<FeeDetailResponse>
 
     fun findAllByIdIn(lstFeeDetailId: List<UUID>): List<HmsFeeDetail>
+
+    @Query(
+        """
+        SELECT fd.*
+        FROM hms.fee_detail fd
+        JOIN hms.fee_cancel_detail fcd
+            ON fd.fee_item_id = fcd.cancel_item
+        WHERE fcd.cancel_item = :registerServiceId
+        ORDER BY fd.created_at DESC
+        LIMIT 1
+    """,
+        nativeQuery = true
+    )
+    fun getServiceCancelRecently(registerServiceId: UUID): HmsFeeDetail?
 
 }

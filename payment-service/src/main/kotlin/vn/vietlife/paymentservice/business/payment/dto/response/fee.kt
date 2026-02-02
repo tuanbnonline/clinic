@@ -28,6 +28,7 @@ interface FeeDetailResponse {
     val feeItemId: UUID?
     val price: BigDecimal?
     val quantity: Long?
+    val feeTotalAmount: BigDecimal?
 }
 
 interface FeeResponseSearchDataModel {

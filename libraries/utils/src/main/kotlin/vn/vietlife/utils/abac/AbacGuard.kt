@@ -47,7 +47,7 @@ class AbacGuard(
         )
 
         if (permitted.decision !== ResourcePolicyEffect.PERMIT) {
-            throw ForbiddenException("forbidden", "Not permitted")
+            throw ForbiddenException("forbidden", "Không có quyền thực hiện thao tác")
         }
     }
 

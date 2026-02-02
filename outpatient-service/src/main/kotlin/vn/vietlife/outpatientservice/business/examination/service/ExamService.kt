@@ -55,7 +55,7 @@ class ExamService(
     val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
     fun findById(id: UUID): ExamEntity {
-        return examRepository.findById(id).orElseThrow { ExamException("examNotFound", "Exam not found") }
+        return examRepository.findById(id).orElseThrow { ExamException("examNotFound", "Không tìm thấy phiếu khám") }
     }
 
     fun findByRegisterIdAndStatus(registerId: UUID, status: ExaminationStatus): List<ExamEntity> {
@@ -199,7 +199,7 @@ class ExamService(
 
         val register =
             registerRepository.findById(exam.registerId!!)
-                .orElseThrow { RegisterNotFoundException("registerNotFound", "Register not found") }.apply {
+                .orElseThrow { RegisterNotFoundException("registerNotFound", "Không tìm thấy đăng ký") }.apply {
                     status = RegisterStatus.IN_EXAMINATION
                 }
         registerRepository.save(register)
@@ -259,7 +259,8 @@ class ExamService(
     fun getExamHistories(patientId: UUID) = examRepository.getExamHistory(patientId, ExamIcdType.DEFINITIVE)
 
     fun switchExamDepartment(examId: UUID, departmentId: UUID): ExamEntity {
-        val exam = examRepository.findById(examId).getOrElse { throw ExamException("examNotFound", "Exam not found") }
+        val exam = examRepository.findById(examId)
+            .getOrElse { throw ExamException("examNotFound", "Không tìm thấy phiếu khám") }
         exam.deptId = departmentId
         return examRepository.save(exam)
     }
@@ -312,7 +313,7 @@ class ExamService(
 
             val examEntities = lstRSServiceTypeKB.map { service ->
                 val registerEntity = registerRepository.findById(service.registerId!!)
-                    .orElseThrow { RuntimeException("Register not found") }
+                    .orElseThrow { RuntimeException("Không tìm thấy đăng ký") }
 
                 ExamEntity().apply {
                     siteId = requestUtils.getSiteId()
@@ -400,10 +401,10 @@ class ExamService(
     fun cancelExam(examId: UUID, cancelReason: String): ExamEntity {
         val exam = findById(examId)
         if (exam.examStatus == ExaminationStatus.CANCELED) {
-            throw ExamException("examCanceled", "This exam has already been canceled.")
+            throw ExamException("examCanceled", "Phiên khám này đã bị hủy.")
         }
         if (exam.examStatus == ExaminationStatus.COMPLETED) {
-            throw ExamException("examCompleted", "This exam has already been completed and cannot be canceled.")
+            throw ExamException("examCompleted", "Phiên khám đã hoàn thành, không thể hủy.")
         }
 
         exam.cancelReason = cancelReason
@@ -424,7 +425,7 @@ class ExamService(
                 } else {
                     throw ExamException(
                         "switchPrimaryExam",
-                        "You must switch another exam to primary before canceling this one."
+                        "Bạn phải chuyển phiếu khám khác thành chính trước khi hủy phiên này."
                     )
                 }
             }
@@ -447,7 +448,7 @@ class ExamService(
             if (registerOrders.any { currentRegisterOrder?.id == it.id && (it.status == RegisterOrderStatus.CREATED || it.status == RegisterOrderStatus.PENDING) }) {
                 throw ExamException(
                     "cancelCreatedPendingRegisterOrders",
-                    "You need to cancel all created and pending execution register orders first."
+                    "Bạn cần hủy tất cả phiếu chỉ định đã tạo và đang chờ thực hiện trước."
                 )
             }
         }
@@ -456,7 +457,7 @@ class ExamService(
             if (registerServices.any { it.serviceId != exam.serviceId && (it.status == RegisterServiceStatus.EXECUTING || it.status == RegisterServiceStatus.EXECUTED) }) {
                 throw ExamException(
                     "cannotCancelExamServiceExecutingExecuted",
-                    "You cannot cancel an exam that has services currently executing or already executed."
+                    "Không thể hủy phiếu khám có dịch vụ đang thực hiện hoặc đã thực hiện."
                 )
             }
         }
@@ -466,14 +467,14 @@ class ExamService(
             if (prescriptions.any { it.status == ExamPrescriptionStatus.RELEASED }) {
                 throw ExamException(
                     "cannotCancelExamPrescriptionReleased",
-                    "You cannot cancel an exam that has prescriptions already released."
+                    "Không thể hủy phiếu khám có đơn thuốc đã xuất."
                 )
             }
 
             if (prescriptions.any { it.status == ExamPrescriptionStatus.PENDING || it.status == ExamPrescriptionStatus.NOT_PURCHASED }) {
                 throw ExamException(
                     "cancelPendingNotPurchasedPrescriptions",
-                    "You need to cancel all pending and not purchased prescriptions first."
+                    "Bạn cần hủy tất cả đơn thuốc đang chờ và chưa mua trước."
                 )
             }
         }
@@ -497,5 +498,36 @@ class ExamService(
         }
 
         return examRepository.save(exam)
+    }
+
+    fun deleteAllByIds(ids: List<UUID>): List<ExamEntity> {
+        return examRepository.findAllByIdInAndIsDeletedFalse(ids).map {
+            it.isDeleted = true
+            it
+        }.run {
+            examRepository.saveAll(this)
+        }
+    }
+
+    fun updatePrimary(
+        modifiedExamIds: List<UUID>,
+        registerId: UUID
+    ) {
+        val exams = examRepository
+            .findAllByRegisterIdAndIsDeletedFalse(registerId)
+
+        val updatedExams = exams.mapNotNull { exam ->
+            when {
+                exam.id in modifiedExamIds ->
+                    exam.apply { examDocType = ExaminationDocType.PRIMARY }
+
+                exam.examDocType == ExaminationDocType.PRIMARY ->
+                    exam.apply { examDocType = ExaminationDocType.SECONDARY }
+
+                else -> null
+            }
+        }
+
+        examRepository.saveAll(updatedExams)
     }
 }

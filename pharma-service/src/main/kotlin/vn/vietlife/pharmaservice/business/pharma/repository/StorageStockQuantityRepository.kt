@@ -12,6 +12,7 @@ import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchPharmaWithRem
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockexpirationwarning.SearchStockExpirationWarning
 import vn.vietlife.pharmaservice.business.pharma.dto.request.storagestockquantity.GetAllByStorageAndPharmaIdsRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.storagestockquantity.SearchStorageStockQuantity
+import vn.vietlife.pharmaservice.business.pharma.dto.response.RemainProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.StorageStockQuantityDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.*
 import vn.vietlife.pharmaservice.business.pharma.entity.StorageStockQuantity
@@ -405,7 +406,11 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, U
 
         nativeQuery = true
     )
-    fun findPharmaRemainStorage(keyword: String, storageId: UUID, remain: Boolean): List<PharmaStorageStockRemainProjection>
+    fun findPharmaRemainStorage(
+        keyword: String,
+        storageId: UUID,
+        remain: Boolean
+    ): List<PharmaStorageStockRemainProjection>
 
 
     @Query(
@@ -456,4 +461,61 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, U
         storageId: UUID,
         batchNumber: String,
     ): Double
+
+    @Query(
+        value = """
+        SELECT 
+            COALESCE((
+                SELECT SUM(COALESCE(ssq.quantity, 0))
+                FROM hms.storage_stock_quantity ssq
+                WHERE ssq.pharma_id = :pharmaId
+                  AND ssq.storage_id = :storageId
+            ), 0)
+            -
+            COALESCE((
+                SELECT SUM(COALESCE(ssb.booking_value, 0))
+                FROM hms.storage_stock_booking ssb
+                WHERE ssb.pharma_id = :pharmaId
+                  AND ssb.storage_id = :storageId
+            ), 0)
+        """,
+        nativeQuery = true
+    )
+    fun getStorageQuantityMinusBookingByPharmaIdAndStorageId(
+        pharmaId: UUID,
+        storageId: UUID,
+    ): Double
+
+    @Query(
+        value = """
+        SELECT
+            p.pharma_id AS pharmaId,
+            COALESCE(stock.total_quantity, 0) - COALESCE(booking.total_booking, 0) AS remain
+        FROM (
+            SELECT UNNEST(:pharmaIds) AS pharma_id
+        ) p
+        LEFT JOIN (
+            SELECT
+                ssq.pharma_id,
+                SUM(COALESCE(ssq.quantity, 0)) AS total_quantity
+            FROM hms.storage_stock_quantity ssq
+            WHERE ssq.storage_id = :storageId
+            GROUP BY ssq.pharma_id
+        ) stock ON stock.pharma_id = p.pharma_id
+        LEFT JOIN (
+            SELECT
+                ssb.pharma_id,
+                SUM(COALESCE(ssb.booking_value, 0)) AS total_booking
+            FROM hms.storage_stock_booking ssb
+            WHERE ssb.storage_id = :storageId
+            GROUP BY ssb.pharma_id
+        ) booking ON booking.pharma_id = p.pharma_id
+    """,
+        nativeQuery = true
+    )
+    fun getRemainByPharmaIdsRaw(
+        pharmaIds: List<UUID>,
+        storageId: UUID
+    ): List<RemainProjection>
+
 }

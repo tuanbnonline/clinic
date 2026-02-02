@@ -49,7 +49,7 @@ class SurveyService(
 
     override fun validateCreate(entity: Survey): Boolean {
         if (repository.findAllByCodeAndIsDeleted(entity.code!!).isNotEmpty()) {
-            throw CategoryDuplicateCodeException("duplicateCode", "Duplicate category code")
+            throw CategoryDuplicateCodeException("duplicateCode", "Mã danh mục bị trùng")
         }
         return true
     }
@@ -82,7 +82,7 @@ class SurveyService(
         val res = customerClient.existsBySurveyIdAndIsDeletedFalse(surveyId)
 
         if (res.status != HttpStatus.OK.value()) {
-            throw FeignException("feignError", "FeignError")
+            throw FeignException("feignError", "Lỗi gọi dịch vụ")
         }
         return res.data ?: false
     }

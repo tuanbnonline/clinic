@@ -4,33 +4,28 @@ import org.modelmapper.ModelMapper
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import vn.vietlife.lisservice.business.dto.PatientTestResultRequest
+import vn.vietlife.lisservice.business.dto.ServiceParameterTestResultRequest
+import vn.vietlife.lisservice.business.entity.TestResult
 import vn.vietlife.lisservice.business.event.LisTestResult2HisEvent
 import vn.vietlife.lisservice.business.event.TestResult2HisDTO
 import vn.vietlife.lisservice.business.lab_analyzer.LabTestInquiry
 import vn.vietlife.lisservice.business.lab_analyzer.LabTestResult
-import vn.vietlife.lisservice.business.repository.HisJDBCTemplate
-import vn.vietlife.lisservice.business.repository.TestResultRepository
-import vn.vietlife.lisservice.business.entity.TestResult
 import vn.vietlife.lisservice.business.lab_analyzer.adviacentaur.AdviaCentaurCP
+import vn.vietlife.lisservice.business.lab_analyzer.au400.AU400
 import vn.vietlife.lisservice.business.lab_analyzer.celldyn3200.CellDyn3200
 import vn.vietlife.lisservice.business.lab_analyzer.clinitek_status.ClinitekStatus
 import vn.vietlife.lisservice.business.lab_analyzer.cobasc311.CobasC311
-import vn.vietlife.lisservice.business.lab_analyzer.au400.AU400
 import vn.vietlife.lisservice.business.lab_analyzer.cobase411.CobasE411
 import vn.vietlife.lisservice.business.lab_analyzer.dxh500.DxH500
 import vn.vietlife.lisservice.business.lab_analyzer.sensacore.SensacoreParser
-import vn.vietlife.lisservice.business.repository.SpecimenRepository
-import vn.vietlife.lisservice.business.repository.SpecimenTestRepository
-import vn.vietlife.lisservice.business.dto.PatientTestResultRequest
-import vn.vietlife.lisservice.business.repository.ServiceAnalyzerRefRangeRepository
-import vn.vietlife.lisservice.business.service.ServiceAnalyzerRefRangeService
-import vn.vietlife.lisservice.business.dto.ServiceParameterTestResultRequest
+import vn.vietlife.lisservice.business.repository.*
 import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.exception.OperationException
 import vn.vietlife.utils.feign.common.AdminClient
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import java.util.UUID
+import java.util.*
 
 @Service
 class TestResultService(
@@ -74,7 +69,7 @@ class TestResultService(
             "SENSACORE", "SENSACORE_HYPERTERMINAL" -> sensacoreParser.appendText(labAnalyzerId, rawText)
             "COBAS_C311" -> return cobasC311.appendText(labAnalyzerId, rawText)
             "COBAS_E411" -> return cobasE411.appendText(labAnalyzerId, rawText)
-            else -> throw OperationException("labAnalyzer.notSupport", "labAnalyzer $labAnalyzerId not found")
+            else -> throw OperationException("labAnalyzer.notSupport", "Không tìm thấy máy xét nghiệm $labAnalyzerId")
         }
         return ""
     }
@@ -83,9 +78,9 @@ class TestResultService(
     fun processTestResult(patientTestResult: LabTestResult) {
         val now = LocalDate.now()
         val prefix = now.format(DateTimeFormatter.ofPattern("yyMMdd"))
-        val sequence = patientTestResult.specimenId.split("-")[0]
+        val sequence = patientTestResult.sequenceBarcode.split("-")[0]
         val sid = "${prefix}-${sequence}"
-        val barcode = "${prefix}-${patientTestResult.specimenId}"
+        val barcode = "${prefix}-${patientTestResult.sequenceBarcode}"
 
         val optional = hisJDBCTemplate.findPatientDTOBySid(sid)
 
@@ -100,9 +95,14 @@ class TestResultService(
 
         val testResultMap = patientTestResult.testResultList.associateBy { it.code!! }
 
-        val serviceLabAnalyzers = serviceAnalyzerRefRangeRepository.findAllByLabAnalyzerIdAndHostCodeIn(
-            labAnalyzerId, testResultMap.keys
-        )
+        val projections = specimenTestRepository.findAllServiceIdAndParameterIdByBarcode(barcode)
+        val serviceIds = projections.map { it.serviceId!! }
+        val parameterIds = projections.map { it.parameterId!! }
+        val hostCodes = testResultMap.keys
+        val serviceLabAnalyzers =
+            serviceAnalyzerRefRangeRepository.findAllHostCodeByLabAnalyzerIdAndUnnestParameterIdAndServiceIdAndHostCodeIn(
+                labAnalyzerId, parameterIds, serviceIds, hostCodes
+            )
 
         val serviceRefRangeParam = PatientTestResultRequest().apply {
             this.age = age
@@ -155,7 +155,7 @@ class TestResultService(
         val serviceIds = projections.map { it.serviceId!! }
         val parameterIds = projections.map { it.parameterId!! }
         val hostCodes =
-            serviceAnalyzerRefRangeRepository.findAllHostCodeByLabAnalyzerIdAndUnnestParameterIdAndServiceIdIn(
+            serviceAnalyzerRefRangeRepository.findAllHostCodeByLabAnalyzerIdAndUnnestParameterIdAndServiceId(
                 labAnalyzerId,
                 parameterIds,
                 serviceIds
@@ -174,7 +174,7 @@ class TestResultService(
             }
         when (labAnalyzer.codeLis?.uppercase()) {
             "DXH500" -> return dxh500.appendText(labAnalyzerId, rawText)
-            else -> throw OperationException("labAnalyzer.notSupport", "labAnalyzer $labAnalyzerId not found")
+            else -> throw OperationException("labAnalyzer.notSupport", "Không tìm thấy máy xét nghiệm $labAnalyzerId")
         }
         return ""
     }

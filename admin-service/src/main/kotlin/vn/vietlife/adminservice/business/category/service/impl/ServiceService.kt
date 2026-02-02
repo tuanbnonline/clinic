@@ -52,7 +52,7 @@ class ServiceService(
     fun generateCode(): String {
         val maxNumber = repository.findMaxCodeNumber() ?: 0
         if (maxNumber >= 99999) {
-            throw CategoryValidateException("serviceCodeInvalid", "Code range exceeded (SE00001 - SE99999)")
+            throw CategoryValidateException("serviceCodeInvalid", "Mã dịch vụ vượt quá phạm vi (SE00001 - SE99999)")
         }
         val nextNumber = maxNumber + 1
         return "SE" + nextNumber.toString().padStart(5, '0')
@@ -95,7 +95,7 @@ class ServiceService(
 
             true -> {
                 if (requestUtils.getSiteId() == null) {
-                    throw ServiceException("siteIdNull", "Site id is null")
+                    throw ServiceException("siteIdNull", "Cơ sở không được để trống")
                 }
                 repository.searchHasPrice(searchModel, pageable, siteId = requestUtils.getSiteId()!!)
             }
@@ -107,9 +107,9 @@ class ServiceService(
 
     fun getListServiceToPacs() = repository.getListServiceToPacs()
 
-    fun checkToPacs(serviceId: UUID): Boolean? {
-        val service = repository.findById(serviceId)
-            .orElseThrow { RuntimeException("Service not found") }
-        return service.isPacs
+    fun checkToPacs(id: UUID): Boolean? {
+        val service = repository.findById(id)
+            .orElseThrow { RuntimeException("Không tìm thấy dịch vụ") }
+        return service.isPacs ?: false
     }
 }

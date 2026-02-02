@@ -324,7 +324,7 @@ data class Telecom(
     var value: String? = null
 )
 
-@JsonInclude(JsonInclude.Include.NON_NULL)
+//@JsonInclude(JsonInclude.Include.NON_NULL)
 data class Address(
     var use: String? = null,
     var line: List<String>? = null,

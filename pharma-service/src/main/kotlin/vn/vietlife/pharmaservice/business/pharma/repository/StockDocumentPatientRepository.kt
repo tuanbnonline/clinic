@@ -45,7 +45,8 @@ interface StockDocumentPatientRepository : JpaRepository<StockDocumentPatient, U
            sdp.guide_user_text as guideUserText,
            sdd.total_purchase_value as totalPurchaseValue,
            sdp.note as note,
-           sdp.id as id
+           sdp.id as id,
+           sdd.id as psdDetailId
         from hms.pharma_stock_document_patient sdp
                  join hms.pharma_stock_document_detail sdd on sdp.psd_detail_id = sdd.id and sdd.is_deleted = false
                  join hms.pharma_stock_document sd on sdd.psd_id = sd.id and sd.id = :psdId
@@ -58,4 +59,5 @@ interface StockDocumentPatientRepository : JpaRepository<StockDocumentPatient, U
     fun getStockDocumentPatientsByPsdId(psdId: UUID): List<StockPresDetailItemProjection>
 
 
+    fun findByPsdDetailIdAndIsActiveTrueAndIsDeletedFalse(psdDetailId: UUID): StockDocumentPatient?
 }

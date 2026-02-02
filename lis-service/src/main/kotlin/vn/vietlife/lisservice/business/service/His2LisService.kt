@@ -18,7 +18,7 @@ class His2LisService(
     fun saveHis(hisModel: HisModel) {
         val order = hisModel.order
         val orderDetails = hisModel.orderDetails
-        val specimen = hisModel.specimen
+        val specimens = hisModel.specimens
         val specimenTests = hisModel.specimenTests
         order?.let {
             lisOrderRepository.save(it)
@@ -26,8 +26,8 @@ class His2LisService(
         orderDetails?.let {
             lisOrderDetailRepository.saveAll(it)
         }
-        specimen?.let {
-            specimenRepository.save(it)
+        specimens?.let {
+            specimenRepository.saveAll(it)
         }
         specimenTests?.let {
             lisSpecimenTestRepository.saveAll(it)

@@ -23,13 +23,23 @@ class ServiceParameterController(
     fun findAllByServiceIdIn(@RequestParam serviceIds: Collection<UUID>, pageable: Pageable) =
         BaseResponse(serviceParameterService.findAllByServiceIdIn(serviceIds, pageable))
 
+//    @GetMapping
+//    fun findAllByServiceIdOrderByOrderNumLastNull(@RequestParam serviceId: UUID, pageable: Pageable) =
+//        BaseResponse(serviceParameterService.findAllByServiceIdOrderByOrderNumLastNull(serviceId, pageable))
+
+    @GetMapping("/type-data")
+    fun getAllTypeDataByUnnestParameterIdAndServiceIdIn(
+        @RequestParam parameterIds: List<UUID>,
+        @RequestParam serviceIds: List<UUID>
+    ) = serviceParameterService.getAllTypeDataByUnnestParameterIdAndServiceIdIn(parameterIds, serviceIds)
+
     @GetMapping
-    fun findAllByServiceIdOrderByOrderNumLastNull(@RequestParam serviceId: UUID, pageable: Pageable) =
-        BaseResponse(serviceParameterService.findAllByServiceIdOrderByOrderNumLastNull(serviceId, pageable))
+    fun getAllById(@RequestParam ids: List<UUID>) =
+        BaseResponse(serviceParameterService.getAllById(ids))
 
 
     @GetMapping("/{id}")
-    fun findById(@PathVariable id: UUID) = BaseResponse(serviceParameterService.findById(id))
+    fun findById(@PathVariable id: UUID) = BaseResponse(serviceParameterService.getById(id))
 
     @PostMapping
     fun createOrUpdate(@RequestBody param: ClsServiceParameter) =

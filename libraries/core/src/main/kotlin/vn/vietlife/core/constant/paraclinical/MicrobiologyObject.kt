@@ -9,7 +9,7 @@ enum class DoiTuongXNSoiTrucTiep(val label: String) {
         fun parse(label: String): DoiTuongXNSoiTrucTiep {
             val obj = DoiTuongXNSoiTrucTiep.entries.firstOrNull { it.label == label }
             if (obj == null)
-                throw IllegalArgumentException("Unknown DoiTuongXNSoiTrucTiep: $label")
+                throw IllegalArgumentException("Không xác định được đối tượng xét nghiệm soi trực tiếp: $label")
             return obj
         }
     }
@@ -24,7 +24,7 @@ enum class DoiTuongXNViSinhVat(val label: String) {
         fun parse(label: String): DoiTuongXNViSinhVat {
             val obj = DoiTuongXNViSinhVat.entries.firstOrNull { it.label == label }
             if (obj == null)
-                throw IllegalArgumentException("Unknown DoiTuongXNSoiTrucTiep: $label")
+                throw IllegalArgumentException("Không xác định được đối tượng xét nghiệm soi trực tiếp: $label")
             return obj
         }
     }

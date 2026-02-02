@@ -54,7 +54,7 @@ class ExaminationService(
         val register = registerRepository.findById(regId).orElseThrow {
             RegisterNotFoundException(
                 "registerNotFound",
-                "Register not found"
+                "Không tìm thấy đăng ký"
             )
         }
 

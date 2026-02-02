@@ -28,12 +28,12 @@ class PromotionProgramService(
 
     fun getById(id: UUID): PromotionProgram {
         return promotionProgramRepository.findFirstByIdAndIsDeletedFalse(id)
-            ?: throw PromotionProgramNotFoundException("notFound", "PromotionProgram not found")
+            ?: throw PromotionProgramNotFoundException("notFound", "Không tìm thấy chương trình khuyến mãi")
     }
 
     fun create(request: PromotionProgramRequestDTO): PromotionProgram {
         if (promotionProgramRepository.findAllByCodeAndIsDeleted(request.code).isNotEmpty()) {
-            throw PromotionProgramDuplicateCodeException("duplicateCode", "Duplicate code")
+            throw PromotionProgramDuplicateCodeException("duplicateCode", "Mã chương trình khuyến mãi trùng lặp")
         }
         val entity = modelMapper.map(request, PromotionProgram::class.java)
         return promotionProgramRepository.save(entity)
@@ -43,7 +43,7 @@ class PromotionProgramService(
         getById(id)
         val sameCodeEntities = promotionProgramRepository.findAllByCodeAndIsDeleted(request.code)
         if (sameCodeEntities.find { it.id != id } != null) {
-            throw PromotionProgramDuplicateCodeException("duplicateCode", "Duplicate code")
+            throw PromotionProgramDuplicateCodeException("duplicateCode", "Mã chương trình khuyến mãi trùng lặp")
         }
 
         val entity = modelMapper.map(request, PromotionProgram::class.java).apply {

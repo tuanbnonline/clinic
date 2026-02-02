@@ -30,7 +30,7 @@ class VitalSignService(
 
     fun getById(id: UUID): VitalSignEntity {
         return vitalSignRepository.findById(id)
-            .orElseThrow { VitalSignNotFoundException("vitalSignNotFound", "Vital sign not found") }
+            .orElseThrow { VitalSignNotFoundException("vitalSignNotFound", "Không tìm thấy dấu hiệu sinh tồn") }
     }
 
     fun getLatestVitalSign(registerId: UUID) =

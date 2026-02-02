@@ -29,6 +29,7 @@ data class StockPresDetailResponse(
 @JsonInclude(JsonInclude.Include.NON_NULL)
 interface StockPresDetailItemProjection {
     fun getId(): UUID?
+    fun getPsdDetailId(): UUID?
     fun getPharmaId(): UUID?
     fun getPharmaName(): String?
     fun getStorageOutId(): UUID?
