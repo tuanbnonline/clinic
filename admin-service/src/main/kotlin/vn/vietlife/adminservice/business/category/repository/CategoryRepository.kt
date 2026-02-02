@@ -9,10 +9,8 @@ import vn.vietlife.adminservice.business.category.dto.BaseCategory
 import vn.vietlife.adminservice.business.category.dto.CategorySearchModel
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.response.CategoryDTO
-import vn.vietlife.adminservice.business.category.dto.response.SpecialityProjection
 import vn.vietlife.adminservice.business.category.entity.Category
 import vn.vietlife.adminservice.business.category.entity.ServicePrice
-import vn.vietlife.core.constant.CategoryGroupCode
 import java.util.*
 
 @Repository
@@ -121,19 +119,4 @@ interface CategoryRepository : ICategoryHasCodeRepository<Category> {
     """
     )
     fun findByNameAndParentId(groupCode: String, parentId: UUID): List<BaseCategory>
-
-    @Query(
-        """
-         SELECT
-             scat_speciality.id as specialityId,
-             scat_speciality.name as specialityName
-         FROM system.sys_category scat_speciality
-         WHERE scat_speciality.is_active = TRUE
-         AND scat_speciality.is_deleted = FALSE
-         AND scat_speciality.group_code = :categoryGroupCode
-    """, nativeQuery = true
-    )
-    fun getListByGroupCode(
-        categoryGroupCode: String = CategoryGroupCode.SPECIALITY.name,
-    ): List<SpecialityProjection>
 }
