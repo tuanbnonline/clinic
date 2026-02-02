@@ -6,6 +6,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.pharma.StockForecastStatus
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.LackPharmaProjection
 import vn.vietlife.pharmaservice.business.pharma.service.PharmaTransactionLogService
 import vn.vietlife.pharmaservice.business.pharma.service.StorageStockBookingService
 import vn.vietlife.pharmaservice.business.pharma.service.StorageStockQuantityService
@@ -185,5 +186,10 @@ class StockForecastingService(
             approveDate = now.toLocalDate()
             stockForecastingRepository.save(this)
         }
+    }
+
+    //Trả về danh sách thuốc còn thiếu, trong phiếu dự trù mà chưa được điều chuyển
+    fun getLackTransferPharma(forecastId: UUID): List<LackPharmaProjection> {
+        return stockForecastingRepository.getLackTransferPharma(forecastId)
     }
 }

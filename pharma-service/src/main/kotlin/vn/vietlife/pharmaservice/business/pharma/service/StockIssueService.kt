@@ -11,6 +11,7 @@ import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.core.constant.pharma.StockDocumentType
 import vn.vietlife.pharmaservice.business.pharma.dto.DistributedBatchPharma
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockissue.*
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.LackPharmaProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocPurposeProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockIssueDetailItemProjection
@@ -316,6 +317,10 @@ class StockIssueService(
 
     fun reject(id: UUID): StockDocument {
         return getById(id)
+    }
+
+    fun getLackTransferPharma(issueId: UUID): List<LackPharmaProjection> {
+        return stockDocumentRepository.getIssueLackTransferPharma(issueId)
     }
 
 
