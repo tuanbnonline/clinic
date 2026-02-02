@@ -11,12 +11,10 @@ import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.paraclinicalservice.business.entity.ServiceResultHeader
 import vn.vietlife.paraclinicalservice.business.service.LabServiceResultHeaderService
 import vn.vietlife.paraclinicalservice.business.shared.AttachmentService
-import vn.vietlife.paraclinicalservice.lab.cytology.CytologyServiceTestResultRequest
 import vn.vietlife.paraclinicalservice.lab.entity.AbstractServiceTestResult
-import vn.vietlife.paraclinicalservice.lab.entity.CytologyServiceTestResult
 import vn.vietlife.paraclinicalservice.lab.entity.PathologyServiceTestResult
-import vn.vietlife.paraclinicalservice.lab.event.PathologyPrescribedServiceDeletedEvent
-import vn.vietlife.paraclinicalservice.lab.event.PathologyPrescribedServiceEvent
+import vn.vietlife.paraclinicalservice.lab.event.PathologyServiceDeletedEvent
+import vn.vietlife.paraclinicalservice.lab.event.PathologyServiceExecuteEvent
 import vn.vietlife.paraclinicalservice.lab.shared.AbstractServiceTestResultService
 import vn.vietlife.paraclinicalservice.lab.shared.ResultCancelReasonRepository
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
@@ -46,7 +44,7 @@ class PathologyServiceTestResultService(
     resultCancelReasonRepository
 ) {
     @EventListener
-    fun onPathologyServicePrescribedEvent(event: PathologyPrescribedServiceEvent) {
+    fun onPathologyServicePrescribedEvent(event: PathologyServiceExecuteEvent) {
         val prescribedServices = event.prescribedServices
         prescribedServices.map {
             modelMapper.map(it, PathologyServiceTestResult::class.java).apply {
@@ -59,7 +57,7 @@ class PathologyServiceTestResultService(
     }
 
     @EventListener
-    fun onPathologyPrescribedServiceDeletedEvent(event: PathologyPrescribedServiceDeletedEvent) {
+    fun onPathologyPrescribedServiceDeletedEvent(event: PathologyServiceDeletedEvent) {
         val resultHeaderIds = event.prescribedServices.map { it.resultHeaderId!! }
         serviceTestResultRepository.softDeleteByResultHeaderIdIn(resultHeaderIds)
         labServiceResultHeaderService.softDeleteAllByResultHeaderIdIn(resultHeaderIds)

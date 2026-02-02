@@ -40,7 +40,7 @@
 	<parameter name="feeDate" class="java.lang.String"/>
 	<parameter name="feePaymentDoc" class="java.lang.String"/>
 	<parameter name="feeDiscount" class="java.lang.String"/>
-	<parameter name="logo" class="java.awt.Image"/>
+	<parameter name="A5_PORTRAIT_HEADER" class="java.awt.Image"/>
 	<parameter name="BARCODE_BASE64" class="java.lang.String"/>
 	<parameter name="QR_CODE_BASE64" class="java.lang.String"/>
 	<parameter name="EMPLOYEE_NAME" class="java.lang.String"/>
@@ -67,8 +67,8 @@
 		</groupHeader>
 	</group>
 	<pageHeader height="190">
-		<element kind="image" uuid="fbeff700-f312-491d-ae63-4ba6623841a6" x="0" y="0" width="95" height="40" onErrorType="Blank">
-			<expression><![CDATA[$P{logo}]]></expression>
+		<element kind="image" uuid="410d1125-ee9a-4c5c-83ac-a11c2f1bfce8" x="0" y="0" width="380" height="60" scaleImage="FillFrame" onErrorType="Blank">
+			<expression><![CDATA[$P{A5_PORTRAIT_HEADER}]]></expression>
 		</element>
 		<element kind="image" uuid="71a4e62c-0ffb-4db8-af02-eddf327e2f26" x="0" y="45" width="45" height="40" scaleImage="RetainShape" onErrorType="Blank">
 			<printWhenExpression><![CDATA[
@@ -111,20 +111,6 @@
 		</element>
 		<element kind="textField" uuid="d49badb7-2491-4ff5-a749-2efb6bee186b" positionType="Float" x="0" y="170" width="380" height="15" fontSize="9.0" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle">
 			<expression><![CDATA["Địa chỉ: " + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{fullAddress})]]></expression>
-		</element>
-		<element kind="frame" uuid="a6d49e34-044f-43ba-8736-7476d69eebd7" positionType="Float" x="100" y="0" width="280" height="60">
-			<element kind="textField" uuid="7024e5d7-eba0-46a8-b286-7dd5c6c8ce1e" stretchType="ElementGroupHeight" x="0" y="0" width="280" height="15" fontSize="9.0" textAdjust="StretchHeight" blankWhenNull="true" bold="true" hTextAlign="Right" vTextAlign="Middle">
-				<expression><![CDATA[$P{siteName}]]></expression>
-			</element>
-			<element kind="textField" uuid="c1845f08-0a56-4aca-b491-03cb8612f824" stretchType="ContainerHeight" x="0" y="15" width="280" height="15" fontSize="9.0" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Right" vTextAlign="Middle">
-				<expression><![CDATA["Địa chỉ: " + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{siteAddress})]]></expression>
-			</element>
-			<element kind="textField" uuid="9e89cd51-d063-431d-aa19-1fe50dd5f407" positionType="Float" x="0" y="30" width="280" height="15" fontSize="9.0" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Right" vTextAlign="Middle">
-				<expression><![CDATA["SĐT: " + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{sitePhone})]]></expression>
-			</element>
-			<element kind="textField" uuid="5588bee7-2c95-46e8-a10d-d9e7145e9af7" positionType="Float" x="0" y="45" width="280" height="15" fontSize="9.0" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Right" vTextAlign="Middle">
-				<expression><![CDATA["Email: " + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{siteEmail})]]></expression>
-			</element>
 		</element>
 		<property name="com.jaspersoft.studio.unit.height" value="px"/>
 	</pageHeader>

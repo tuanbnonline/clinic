@@ -13,8 +13,8 @@ import vn.vietlife.paraclinicalservice.business.service.LabServiceResultHeaderSe
 import vn.vietlife.paraclinicalservice.business.shared.AttachmentService
 import vn.vietlife.paraclinicalservice.lab.entity.AbstractServiceTestResult
 import vn.vietlife.paraclinicalservice.lab.entity.CytologyServiceTestResult
-import vn.vietlife.paraclinicalservice.lab.event.CytologyPrescribedServiceDeletedEvent
-import vn.vietlife.paraclinicalservice.lab.event.CytologyPrescribedServiceEvent
+import vn.vietlife.paraclinicalservice.lab.event.CytologyServiceDeletedEvent
+import vn.vietlife.paraclinicalservice.lab.event.CytologyServiceExecuteEvent
 import vn.vietlife.paraclinicalservice.lab.shared.AbstractServiceTestResultService
 import vn.vietlife.paraclinicalservice.lab.shared.ResultCancelReasonRepository
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
@@ -44,7 +44,7 @@ class CytologyServiceTestResultService(
     cancelReasonRepository
 ) {
     @EventListener
-    fun onCytologyServicePrescribedEvent(event: CytologyPrescribedServiceEvent) {
+    fun onCytologyServicePrescribedEvent(event: CytologyServiceExecuteEvent) {
         event.prescribedServices.map {
             modelMapper.map(it, CytologyServiceTestResult::class.java).apply {
                 status = ServiceResultTestStatus.DRAFT
@@ -55,7 +55,7 @@ class CytologyServiceTestResultService(
     }
 
     @EventListener
-    fun onCytologyPrescribedServiceDeletedEvent(event: CytologyPrescribedServiceDeletedEvent) {
+    fun onCytologyPrescribedServiceDeletedEvent(event: CytologyServiceDeletedEvent) {
         val resultHeaderIds = event.prescribedServices.map { it.resultHeaderId!! }
         serviceTestResultRepository.softDeleteByResultHeaderIdIn(resultHeaderIds)
         labServiceResultHeaderService.softDeleteAllByResultHeaderIdIn(resultHeaderIds)

@@ -277,6 +277,10 @@ class RegisterOrderService(
         return modelMapper.map(newRO, RegisterOrderResponse::class.java)
     }
 
+    fun findAllById(ids: Collection<UUID>): List<RegisterOrderEntity> {
+        return registerOrderRepository.findAllById(ids)
+    }
+
     //Tìm những order nào mà không có dịch vụ nào ở trong để xóa
     fun deleteByCandidateOrderIds(candidateDeleteOrderIds: List<UUID>): List<RegisterOrderEntity> {
         if (candidateDeleteOrderIds.isEmpty()) return listOf()
