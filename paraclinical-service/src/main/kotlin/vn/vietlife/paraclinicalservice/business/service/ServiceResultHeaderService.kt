@@ -133,16 +133,14 @@ class LabServiceResultHeaderService(
         }
     }
 
-
-
     fun findPatientDTOByRegisterOrderId(registerOrderId: UUID): ResultHeaderPatientProjection {
         return serviceResultHeaderRepository.findPatientDTOByRegisterOrderId(registerOrderId).orElseThrow {
             throw NotFoundException("registerOrder.notFound", "Không tìm thấy phiếu chỉ định")
         }
     }
 
-    fun findAllResultHeaderIdByBarcode(barcode: String): List<UUID> {
-        return serviceResultHeaderJdbcTemplate.findAllResultHeaderIdByBarcode(barcode);
+    fun findAllResultHeaderIdByBarcode(barcode: String): List<ServiceResultHeader> {
+        return serviceResultHeaderRepository.findAllResultHeaderIdByBarcode(barcode);
     }
 
     fun onServicePrescribed(prescribedServices: List<LabPrescribedService>) {

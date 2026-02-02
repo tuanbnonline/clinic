@@ -130,13 +130,4 @@ class SpecimenJDBCClient(private val jdbcClient: JdbcClient) {
             .query(SpecimenReceptionResponse::class.java)
             .optional()
     }
-
-    fun findIsOutServiceByRegisterOrderId(registerOrderId: UUID): Optional<Boolean> {
-        return jdbcClient.sql("""SELECT is_out_service FROM hms.register_order WHERE id = ?""")
-            .param(registerOrderId)
-            .query(Boolean::class.java)
-            .optional()
-    }
-
-
 }

@@ -51,40 +51,30 @@ class PatientTestResultRequest {
     var age: Int? = null
     var sex: String? = null
     var labAnalyzerId: UUID? = null
-    var testResults: List<ServiceParameterTestResultRequest>? = emptyList()
+    var testResults: List<AbnormalFlagTestResultRequest>? = emptyList()
 }
 
-class ServiceParameterTestResultRequest {
+class AbnormalFlagTestResultRequest {
     var serviceId: UUID? = null
     var parameterId: UUID? = null
     var resultValue: String? = null
 }
 
-//open class ServiceParameterRequest {
-//    var serviceId: UUID? = null
-//    var parameterId: UUID? = null
-//    var value: String? = null
-//}
-
-class ServiceParameterTestResultResponse {
+class AbnormalFlagTestResultResponse {
     var serviceId: UUID? = null
     var parameterId: UUID? = null
     var resultValue: String? = null
+    var referenceRange: String? = null
     var unit: String? = null
     var typeData: LisTypeData? = null
-    var referenceRange: String? = null
     var abnormalFlag: LisAbnormalFlag? = null
 }
 
 interface AnalyzerProjection {
     var id: UUID?
+    var code: String?
     var codeLis: String?
     var name: String?
-}
-
-interface ServiceParameterTypeDataProjection {
-    val parameterId: UUID?
-    var typeData: LisTypeData?
 }
 
 class ServiceAnalyzerRefPatientResponse {
@@ -94,6 +84,7 @@ class ServiceAnalyzerRefPatientResponse {
     var unit: String? = null
     var typeData: LisTypeData? = null
     var referenceRange: String? = null
+    var orderNum: Int? = null
 }
 
 class ParameterHostCodeRequest {
@@ -108,3 +99,4 @@ interface ParameterHostCodeProjection {
     var parameterCode: String?
     var hostCode: String?
 }
+

@@ -65,9 +65,13 @@ class ServiceAnalyzerRefRangerController(
     fun getAllAnalyzerByServiceId(@PathVariable serviceId: UUID, pageable: Pageable) =
         BaseResponse(serviceAnalyzerRefRangeService.getAllAnalyzerByServiceId(serviceId, pageable))
 
+    @GetMapping("/analyzer")
+    fun getAllAnalyzerByServiceIdIn(serviceIds: List<UUID>, pageable: Pageable) =
+        BaseResponse(serviceAnalyzerRefRangeService.getAllAnalyzerByServiceIdIn(serviceIds, pageable))
+
     @PostMapping("/abnormal")
     fun getRefRangeServiceParameter(@RequestBody param: PatientTestResultRequest) =
-        BaseResponse(serviceAnalyzerRefRangeService.getRefRangeServiceParameter(param))
+        BaseResponse(serviceAnalyzerRefRangeService.getAbnormalFlagServiceParameter(param))
 
     @PostMapping
     fun createOrUpdate(@RequestBody param: ServiceParameterAnalyzerRefRequest) =

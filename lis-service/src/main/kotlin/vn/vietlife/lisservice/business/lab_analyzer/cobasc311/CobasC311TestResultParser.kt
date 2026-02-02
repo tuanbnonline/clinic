@@ -7,10 +7,7 @@ import kotlin.text.split
 
 
 class CobasC311TestResult(
-    val applicationCode: String,
-    val value: String?,
-    val unit: String? = null,
-    val flag: String? = null
+    val applicationCode: String, val value: String?, val unit: String? = null, val flag: String? = null
 )
 
 class AstmMessage {
@@ -28,7 +25,15 @@ class AstmMessage {
     }
 }
 
-data class TestInquiry(val sid: String, val applicationCodes: List<String>)
+class TestInquiry {
+    var sid: String? = null
+    var sequenceNo: String? = null
+    var rackID: String? = null
+    var positionNo: String? = null
+    var sampleType: String? = null
+    var containerType: String? = null
+    var applicationCodes: List<String>? = listOf()
+}
 
 class CobasC311AstmLisResponseMessage(val enquiries: List<TestInquiry>) {
 
@@ -67,9 +72,9 @@ class CobasC311AstmLisResponseMessage(val enquiries: List<TestInquiry>) {
 
         // 1) Application records: H + (O for each enquiry) + L
         val records = mutableListOf<String>()
-
+        //H|\^&|||host^1|||||cobas c 311|TSDWN^REPLY|P|1[CR]
         // Header (H) – theo E1394
-        val header = "H|\\^&\r"
+        val header = "H|\\^&|||host^2|||||c311|TSDWN^REPLY|P|1\r"
         records += header
 
 // Thêm Patient record (P) tại đây
@@ -77,8 +82,7 @@ class CobasC311AstmLisResponseMessage(val enquiries: List<TestInquiry>) {
         enquiries.forEachIndexed { idx, enquiry ->
             records += buildPatientRecord()
             records += buildOrderRecord(
-                sid = enquiry.sid,
-                applicationCodes = enquiry.applicationCodes,
+                enquiry,
                 orderSeq = (idx + 1) // O2 sequence: 1..n
             )
         }
@@ -98,8 +102,7 @@ class CobasC311AstmLisResponseMessage(val enquiries: List<TestInquiry>) {
     /**
      * Tiện ích: in frame ở dạng mnemonics (để kiểm tra/log)
      */
-    fun visualize(frames: List<ByteArray>): String =
-        frames.joinToString("\n\n") { visualizeFrame(it) }
+    fun visualize(frames: List<ByteArray>): String = frames.joinToString("\n\n") { visualizeFrame(it) }
 
     // ==============================
     // Application-layer builders (E1394)
@@ -113,18 +116,21 @@ class CobasC311AstmLisResponseMessage(val enquiries: List<TestInquiry>) {
      * - O26 = O\Q (Order in response to Query)
      * - Kết thúc record bằng <CR>
      */
-    private fun buildOrderRecord(sid: String, applicationCodes: List<String>, orderSeq: Int): String {
-        val o5List = applicationCodes.joinToString(separator = "\\") { "^^^$it^" }
-
-        // Các trường trống từ O7..O11 (5) + O12 (1) + O13..O25 (13) = 19 dấu ‘|’
-        val empties = "|".repeat(10)
-
-        // Lưu ý: Không thêm tiền tố "SID" vào O3 nếu hệ thống không yêu cầu;
-        // theo ví dụ chính thức, O3 là “18653”, v.v. (Record Data Contents). 〔Siemens Guide〕
+    private fun buildOrderRecord(inquiry: TestInquiry, orderSeq: Int): String {
+        val sid = inquiry.sid?.padStart(22,' ')
         val now = LocalDateTime.now()
         val formatter = DateTimeFormatter.ofPattern("yyyyMMddHHmmss")
         val formatted = now.format(formatter)
-        return "O|$orderSeq|$sid||$o5List|R||${formatted}||||1${empties}O\r"
+        val sequenceNo = inquiry.sequenceNo
+        val rackID = inquiry.rackID
+        val positionNo = inquiry.positionNo
+        val sampleType = inquiry.sampleType ?: "S1"
+        val containerType = inquiry.containerType ?: "SC"
+        val instrumentSID = "$sequenceNo^$rackID^$positionNo^^$sampleType^$containerType"
+        val o5List = inquiry.applicationCodes?.joinToString(separator = "\\") { "^^^$it^" }
+
+        val empties = "|".repeat(10)
+        return "O|$orderSeq|$sid|$instrumentSID|$o5List|R||${formatted}||||A||||1||||||||||O\r"
     }
 
     // ==============================
@@ -239,12 +245,9 @@ class CobasC311AstmLisResponseMessage(val enquiries: List<TestInquiry>) {
     }
 
 
-    fun visualizeHex(frames: List<ByteArray>): String =
-        frames.withIndex().joinToString("\n") { (i, f) ->
-            "──── Frame #${i + 1} (${f.size} bytes) ────\n" +
-                    visualizeHexFrame(f) +
-                    "\n"
-        }
+    fun visualizeHex(frames: List<ByteArray>): String = frames.withIndex().joinToString("\n") { (i, f) ->
+        "──── Frame #${i + 1} (${f.size} bytes) ────\n" + visualizeHexFrame(f) + "\n"
+    }
 
     /**
      * Hiển thị một frame với:
@@ -257,9 +260,7 @@ class CobasC311AstmLisResponseMessage(val enquiries: List<TestInquiry>) {
         val sb = StringBuilder()
 
         if (frame.size < 7 || frame[0] != STX) {
-            return sb.append("Frame không hợp lệ (thiếu STX hoặc quá ngắn)\n")
-                .append(hexDump(frame))
-                .toString()
+            return sb.append("Frame không hợp lệ (thiếu STX hoặc quá ngắn)\n").append(hexDump(frame)).toString()
         }
 
         val stx = frame[0]
@@ -282,8 +283,7 @@ class CobasC311AstmLisResponseMessage(val enquiries: List<TestInquiry>) {
         sb.appendLine(
             "Checksum (calc ): $calcCs  ${
                 if (frameCs.equals(
-                        calcCs,
-                        ignoreCase = true
+                        calcCs, ignoreCase = true
                     )
                 ) "[OK]" else "[FAIL]"
             }"
@@ -339,17 +339,16 @@ class CobasC311AstmLisResponseMessage(val enquiries: List<TestInquiry>) {
      * Dòng mnemonics + hex, ví dụ:
      * <STX> 31 48 7C 5C 5E 26 0D <ETX> 45 35 0D 0A
      */
-    private fun oneLineMnemonicHex(frame: ByteArray): String =
-        frame.joinToString(" ") { b ->
-            when (b.toInt() and 0xFF) {
-                0x02 -> "<STX>"
-                0x03 -> "<ETX>"
-                0x17 -> "<ETB>"
-                0x0D -> "<CR>"
-                0x0A -> "<LF>"
-                else -> "%02X".format(b.toInt() and 0xFF)
-            }
+    private fun oneLineMnemonicHex(frame: ByteArray): String = frame.joinToString(" ") { b ->
+        when (b.toInt() and 0xFF) {
+            0x02 -> "<STX>"
+            0x03 -> "<ETX>"
+            0x17 -> "<ETB>"
+            0x0D -> "<CR>"
+            0x0A -> "<LF>"
+            else -> "%02X".format(b.toInt() and 0xFF)
         }
+    }
 
     /**
      * Hiển thị data segment: in ASCII, thay control bằng mnemonics để đọc.
@@ -406,14 +405,21 @@ class QueryRecord(
     val record: String
 ) {
     val sid: String
-        get() = record.split('|')[2].replace("^", "")
+        get() = record.split('|')[2].split('^')[2].trim()
+    val sequenceNo: String
+        get() = record.split('|')[2].split('^')[3].trim()
+    val rackIDNo: String
+        get() = record.split('|')[2].split('^')[4].trim()
+    val positionNo: String
+        get() = record.split('|')[2].split('^')[5].trim()
+    val sampleType: String
+        get() = record.split('|')[2].split('^')[7].trim()
+    val containerType: String
+        get() = record.split('|')[2].split('^')[8].trim()
 }
 
 fun replaceRangeFromChar(
-    text: String,
-    anchor: Char,
-    length: Int,
-    replacement: String
+    text: String, anchor: Char, length: Int, replacement: String
 ): String {
 
     val sb = StringBuilder(text)
@@ -433,13 +439,10 @@ fun replaceRangeFromChar(
 class CobasC311TestResultParser {
     fun parse(rawText: String): AstmMessage {
         val newRawText = replaceRangeFromChar(rawText, ETB, 7, "")
-        val records = newRawText
-            .replace("\u0002", "") // STX
+        val records = newRawText.replace("\u0002", "") // STX
             .replace("\u0003", "") // ETX
             .replace("\u0004", "") // EOT
-            .split('\r')
-            .map { it.trim() }
-            .filter { it.isNotEmpty() }
+            .split('\r').map { it.trim() }.filter { it.isNotEmpty() }
         val message = AstmMessage()
         val resultMap = mutableMapOf<String, SampleRecordGroup>()
         var currentPatient: String? = null
@@ -457,12 +460,11 @@ class CobasC311TestResultParser {
                 "H" -> message.header = record
                 "P" -> currentPatient = record
                 "O" -> {
-                    val sid = parts.getOrNull(2)?.split("^")?.getOrNull(1)?.trim() ?: continue
+                    val sid = parts.getOrNull(2)?.trim() ?: continue
                     currentSID = sid
                     val sampleGroup = resultMap.getOrPut(sid) {
                         SampleRecordGroup(
-                            patient = currentPatient,
-                            sid
+                            patient = currentPatient, sid
                         )
                     }
                     sampleGroup.orders?.add(record)

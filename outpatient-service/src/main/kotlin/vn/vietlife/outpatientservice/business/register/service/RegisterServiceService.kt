@@ -420,7 +420,7 @@ class RegisterServiceService(
 
         pacRegisterServices.addAll(registerServiceRepository.saveAll(registerServices))
 
-        prescribePacs(pacRegisterServices, deleteRegisterIds, updateRegisterIds)
+        //prescribePacs(pacRegisterServices, deleteRegisterIds, updateRegisterIds)
 
         //Anh Cử xử lý tiếp sinh SID theo newRegisterServices, deletedServices
         creatSID(newRegisterServices, deletedServices)

@@ -1,12 +1,13 @@
 package vn.vietlife.paraclinicalservice.lab.shared.dto
 
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
+import vn.vietlife.core.constant.paraclinical.ResultSource
 import vn.vietlife.utils.feign.dto.response.file.AttachmentFeignResponse
-import vn.vietlife.utils.payload.AttachmentResponse
 import java.time.LocalDateTime
 import java.util.*
 
 abstract class ResultHeaderRequest {
+    var resultSource: ResultSource? = null
     var reportedBy: UUID? = null
     var signedBy: UUID? = null
     var deptService: UUID? = null
@@ -16,8 +17,10 @@ abstract class ResultHeaderRequest {
     var attachmentIds: Set<UUID>? = null
 }
 
- open class ResultHeaderResponse {
+open class ResultHeaderResponse {
     var resultHeaderId: UUID? = null
+    var registerOrderId: UUID? = null
+    var resultSource: ResultSource? = null
     var reportedBy: UUID? = null
     var signedBy: UUID? = null
     var practiceMethod: UUID? = null
