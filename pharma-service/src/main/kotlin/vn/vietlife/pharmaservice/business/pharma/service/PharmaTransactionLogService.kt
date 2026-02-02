@@ -27,15 +27,15 @@ class PharmaTransactionLogService(
             PharmaTransactionLogType.RECEIPT -> stockDocument.storageInId
             PharmaTransactionLogType.ISSUE -> stockDocument.storageOutId
         }
-        requireNotNull(detail.pharmaId) { "PharmaId is required" }
-        requireNotNull(storageId) { "StorageId is required" }
-        requireNotNull(detail.batchNumber) { "BatchNumber is required" }
+        requireNotNull(detail.pharmaId) { "PharmaId bắt buộc" }
+        requireNotNull(storageId) { "StorageId bắt buộc" }
+        requireNotNull(detail.batchNumber) { "BatchNumber bắt buộc" }
 
         val refDocument = stockRef ?: stockDocumentRepository.findById(
             detail.docReceiptId
-                ?: throw PharmaTransactionLogInvalidException("notValid", "docReceiptId is required")
+                ?: throw PharmaTransactionLogInvalidException("notValid", "docReceiptId bắt buộc")
         )
-            .orElseThrow { PharmaTransactionLogInvalidException("notValid", "Cannot found stock supplier") }
+            .orElseThrow { PharmaTransactionLogInvalidException("notValid", "Không tìm thấy nhà cung cấp") }
         val quantityBefore =
             getQuantityBeforeByPharmaId(detail.pharmaId!!, storageId, detail.batchNumber!!)
 

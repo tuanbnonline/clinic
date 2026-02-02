@@ -1,5 +1,7 @@
 package vn.vietlife.paraclinicalservice.lab.event
 
+import java.util.UUID
+
 class Lab2LisEvent(
-    val sid: String
+    val specimenTestIds: List<UUID>
 )

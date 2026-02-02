@@ -7,7 +7,7 @@ import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.adminservice.business.auth.service.UserRoleMenuActionService
 import vn.vietlife.adminservice.business.category.dto.SiteDepartmentsRoles
 import vn.vietlife.adminservice.business.category.dto.request.UserAccountRequest
-import vn.vietlife.adminservice.business.category.dto.response.UserDTO
+import vn.vietlife.adminservice.business.category.dto.response.UserProjection
 import vn.vietlife.adminservice.business.category.entity.User
 import vn.vietlife.adminservice.business.category.entity.UserDept
 import vn.vietlife.adminservice.business.category.entity.UserRole
@@ -31,18 +31,19 @@ class UserService(
     private val authClient: AuthClient,
     private val requestUtils: RequestUtils,
 ) {
-    fun search(userTitle: String?, employeeName: String?, status: UserStatus?, pageable: Pageable): Page<UserDTO> {
+    fun search(userTitle: String?, username: String?, employeeName: String?, status: UserStatus?, pageable: Pageable): Page<UserProjection> {
         val userTitleQuery = StringFormat.addWildcards(userTitle)
+        val usernameQuery = StringFormat.addWildcards(username)
         val employeeNameQuery = StringFormat.addWildcards(employeeName)
 
-        return userRepository.search(userTitleQuery, employeeNameQuery, status?.name, pageable)
+        return userRepository.search(userTitleQuery, usernameQuery, employeeNameQuery, status?.name, UserStatus.DELETED.name, pageable)
     }
 
     @Transactional
     fun create(userAccountRequest: UserAccountRequest): User {
         var user = userAccountRequest.toUser()
         if (user.employeeId != null && userRepository.existsByEmployeeIdAndStatusNot(user.employeeId!!)) {
-            throw UserValidateException("employeeAssigned", "Employee already assigned")
+            throw UserValidateException("employeeAssigned", "Nhân viên đã được gán")
         }
         user = userRepository.save(user)
 
@@ -59,7 +60,7 @@ class UserService(
                 user.employeeId!!
             )
         ) {
-            throw UserValidateException("employeeAssigned", "Employee already assigned")
+            throw UserValidateException("employeeAssigned", "Nhân viên đã được gán")
         }
         user.id = userId
         user = userRepository.save(user)
@@ -72,7 +73,7 @@ class UserService(
     private fun saveUserCredential(userId: UUID, userAccountRequest: UserAccountRequest) {
         if (userAccountRequest.username != null) {
             if (userAccountRequest.password == null) {
-                throw UserValidateException("passwordEmpty", "Password required")
+                throw UserValidateException("passwordEmpty", "Yêu cầu nhập mật khẩu")
             } else {
                 authClient.saveUserCredentials(userId, userAccountRequest.toUserCredential(userId))
             }
@@ -84,7 +85,7 @@ class UserService(
 
     fun getById(userId: UUID): User {
         return userRepository.findById(userId).orElseThrow {
-            UserNotFoundException("userNotFound", "User not found")
+            UserNotFoundException("userNotFound", "Không tìm thấy người dùng")
         }
     }
 

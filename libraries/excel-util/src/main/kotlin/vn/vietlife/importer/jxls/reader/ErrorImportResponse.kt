@@ -280,7 +280,7 @@ class ErrorImportResponse(
         if (matcher.find()) {
             this.col = matcher.group("col")
             this.row = matcher.group("row")
-        } else throw RuntimeException("No match found cell")
+        } else throw RuntimeException("Không tìm thấy ô khớp")
     }
 
     private fun subsMessage(colName: String): String {

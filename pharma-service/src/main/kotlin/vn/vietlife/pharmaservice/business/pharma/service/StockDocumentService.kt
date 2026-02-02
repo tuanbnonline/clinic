@@ -46,7 +46,7 @@ open class StockDocumentService(
         return stockDocumentRepository.findFirstByIdAndIsDeletedFalse(id)
             ?: throw StockDocumentNotFoundException(
                 "notFound",
-                i18n.getMessage("stockDocument.notFound")
+                i18n.getMessage("Không tìm thấy chứng từ")
             )
     }
 
@@ -113,7 +113,7 @@ open class StockDocumentService(
     fun generateCodeByPurpose(purposeCode: StockDocPurpose): String {
         val now = LocalDate.now()
         val siteCode = (requestUtils.getSiteCode()!!)
-        val fixCode = purposeCode.generateFixCode ?: throw RuntimeException("fix code not found")
+        val fixCode = purposeCode.generateFixCode ?: throw RuntimeException("Không tìm thấy mã fix")
         val dateCode = now.format(DateTimeFormatter.ofPattern("yyMMdd"))
         val current = jpaUtils.getCurrentSeqByTableName("stock_document_${purposeCode.name.lowercase()}").toString()
             .padStart(3, '0')

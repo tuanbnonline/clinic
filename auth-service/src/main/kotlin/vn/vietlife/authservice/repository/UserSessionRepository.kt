@@ -8,7 +8,7 @@ import java.util.*
 
 interface UserSessionRepository : JpaRepository<UserSession, UUID> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    fun findByRefreshTokenAndRevoked(refreshToken: String, revoked: Boolean = false): UserSession?
+    fun findByRefreshToken(refreshToken: String): UserSession?
 
     fun findByUserId(userId: UUID): List<UserSession>
 }

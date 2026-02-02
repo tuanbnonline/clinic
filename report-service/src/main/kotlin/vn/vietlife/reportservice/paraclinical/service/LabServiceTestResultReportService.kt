@@ -54,6 +54,7 @@ class LabTestResultReportService(
         resultHeaderParams["LOGO"] = categoryReportService.getLogo()
         CodeGenerator.generateQrAndBarcode(resultHeaderParams, barcodeReportUrl)
         resultHeaderParams.putAll(getEmployee())
+        resultHeaderParams.putAll(categoryReportService.headerParams())
 
 //        val format = DateTimeFormatter.ofPattern("HH'h'mm 'ngày' dd 'tháng' MM 'năm' yyyy")
         val format = DateTimeFormatter.ofPattern("'ngày' dd 'tháng' MM 'năm' yyyy")
@@ -234,7 +235,7 @@ class LabTestResultReportService(
     private fun getJasperReport(fileName: String): JasperReport {
         return reportCache.getOrPut(fileName) {
             val stream = javaClass.getResourceAsStream("$JRXML_DIRECTORY_PATH/$fileName")
-                ?: throw IllegalStateException("JRXML not found: $fileName")
+                ?: throw IllegalStateException("Không tìm thấy file JRXML: $fileName")
             JasperCompileManager.compileReport(stream)
         }
     }

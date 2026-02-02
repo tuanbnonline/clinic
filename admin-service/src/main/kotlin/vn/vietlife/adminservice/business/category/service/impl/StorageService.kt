@@ -40,7 +40,7 @@ class StorageService(
 
     override fun validateCreate(entity: Storage): Boolean {
         if (repository.findAllByCodeAndIsDeleted(entity.code!!).isNotEmpty()) {
-            throw CategoryDuplicateCodeException("duplicateCode", "Duplicate category code")
+            throw CategoryDuplicateCodeException("duplicateCode", "Mã danh mục bị trùng")
         }
         return true
     }
@@ -85,7 +85,7 @@ class StorageService(
         departmentStorageRepository.findDefaultDepartmentStorage(siteId, departmentId, type)
             ?: throw DepartmentStorageNotFoundException(
                 "defaultDepartmentStorageNotFound",
-                "Default department storage not configured"
+                "Chưa cấu hình kho/phòng mặc định"
             )
 
     fun getBySiteUser(siteId: UUID, uuid: UUID) = repository.findBySiteUser(siteId, uuid, UserStatus.ACTIVE)

@@ -28,13 +28,13 @@ class MenuService(
 
     override fun validateCreate(entity: Menu): Boolean {
         if (repository.findAllByCodeAndIsDeleted(entity.code!!).isNotEmpty()) {
-            throw CategoryDuplicateCodeException("duplicateCode", "Duplicate category code")
+            throw CategoryDuplicateCodeException("duplicateCode", "Mã danh mục bị trùng")
         }
         return true
     }
 
     override fun create(entity: Menu): Menu {
-        if (!validateCreate(entity)) throw CategoryValidateException("notValidate", "Not validate")
+        if (!validateCreate(entity)) throw CategoryValidateException("notValidate", "Dữ liệu không hợp lệ")
 
         if (entity.parentId != null) {
             val parentMenu = findById(entity.parentId)
@@ -50,7 +50,7 @@ class MenuService(
 
     override fun update(id: UUID, entity: Menu): Menu {
         findById(id)
-        if (!validateUpdate(id, entity)) throw CategoryValidateException("notValidate", "Not validate")
+        if (!validateUpdate(id, entity)) throw CategoryValidateException("notValidate", "Dữ liệu không hợp lệ")
 
         if (entity.parentId != null) {
             val parentMenu = findById(entity.parentId)

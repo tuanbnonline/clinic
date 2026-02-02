@@ -1,6 +1,6 @@
 package vn.vietlife.outpatientservice.business.event
 
-import vn.vietlife.utils.feign.dto.request.paraclinical.DeletedParaclinicalService
+import vn.vietlife.utils.feign.dto.request.paraclinical.DeletedServiceFeignRequest
 import java.util.UUID
 
 class RegistrationServicePendingEvent(
@@ -8,5 +8,5 @@ class RegistrationServicePendingEvent(
 )
 
 class RegistrationServiceDeletedEvent(
-    val deletedParaclinicalService: List<DeletedParaclinicalService>
+    val deletedParaclinicalService: List<DeletedServiceFeignRequest>
 )

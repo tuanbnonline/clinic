@@ -5,7 +5,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
-import vn.vietlife.adminservice.business.category.dto.response.UserDTO
+import vn.vietlife.adminservice.business.category.dto.response.UserProjection
 import vn.vietlife.adminservice.business.category.entity.User
 import vn.vietlife.core.constant.user.UserStatus
 import java.util.*
@@ -13,26 +13,56 @@ import java.util.*
 @Repository
 interface UserRepository : JpaRepository<User, UUID> {
 
-    @Query(
-        """
-        SELECT new vn.vietlife.adminservice.business.category.dto.response.UserDTO(
-            u, e
-        )
-        FROM User u
-            LEFT JOIN Employee e ON e.id = u.employeeId AND e.isDeleted = false AND e.isActive = true 
-        WHERE unaccent(u.userTitle) ILIKE unaccent(:userTitle)
-            AND (:employeeName = '%' OR (u.employeeId IS NOT NULL AND unaccent(e.fullName) ILIKE unaccent(:employeeName)))
-            AND (:status IS NULL OR STR(u.status) = :status) 
-            AND STR(u.status) <> :deletedStatus
-    """
-    )
+//    @Query(
+//        """
+//        SELECT new vn.vietlife.adminservice.business.category.dto.response.UserDTO(
+//            u, e
+//        )
+//        FROM User u
+//            LEFT JOIN Employee e ON e.id = u.employeeId AND e.isDeleted = false AND e.isActive = true
+//        WHERE unaccent(u.userTitle) ILIKE unaccent(:userTitle)
+//            AND (:employeeName = '%' OR (u.employeeId IS NOT NULL AND unaccent(e.fullName) ILIKE unaccent(:employeeName)))
+//            AND (:status IS NULL OR STR(u.status) = :status)
+//            AND STR(u.status) <> :deletedStatus
+//    """
+//    )
+    @Query("""
+        SELECT u.id         AS id,
+               u.user_type  AS userType,
+               e.id         AS employeeId,
+               u.user_title AS userTitle,
+               uc.username  AS username,
+               u.avatar     AS avatar,
+               u.status     AS status,
+               u.locale     AS locale,
+               e.full_name  AS employeeName
+        FROM system.sys_user u
+                 LEFT JOIN system.sys_user_credential uc ON u.id = uc.user_id
+                 LEFT JOIN system.sys_employee e ON u.employee_id = e.id AND e.is_deleted = FALSE AND e.is_active = TRUE
+        WHERE unaccent(u.user_title) ILIKE unaccent(:userTitle)
+            AND unaccent(uc.username) ILIKE unaccent(:username)
+            AND (:employeeName = '%' OR (u.employee_id IS NOT NULL AND unaccent(e.full_name) ILIKE unaccent(:employeeName)))
+            AND (:status IS NULL OR u.status = CAST(:status AS system.user_status))
+            AND u.status <> CAST(:deletedStatus AS system.user_status)
+    """, countQuery = """
+                SELECT COUNT(1)
+        FROM system.sys_user u
+                 LEFT JOIN system.sys_user_credential uc ON u.id = uc.user_id
+                 LEFT JOIN system.sys_employee e ON u.employee_id = e.id AND e.is_deleted = FALSE AND e.is_active = TRUE
+        WHERE unaccent(u.user_title) ILIKE unaccent(:userTitle)
+            AND unaccent(uc.username) ILIKE unaccent(:username)
+            AND (:employeeName = '%' OR (u.employee_id IS NOT NULL AND unaccent(e.full_name) ILIKE unaccent(:employeeName)))
+            AND (:status IS NULL OR u.status = CAST(:status AS system.user_status))
+            AND u.status <> CAST(:deletedStatus AS system.user_status)
+    """, nativeQuery = true)
     fun search(
         userTitle: String,
+        username: String,
         employeeName: String,
         status: String?,
-        pageable: Pageable,
-        deletedStatus: String = UserStatus.DELETED.name
-    ): Page<UserDTO>
+        deletedStatus: String,
+        pageable: Pageable
+): Page<UserProjection>
 
     fun existsByEmployeeIdAndStatusNot(employeeId: UUID, status: UserStatus = UserStatus.DELETED): Boolean
 

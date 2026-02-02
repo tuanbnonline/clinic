@@ -22,7 +22,7 @@ open class SampleTestText {
             val sexList = listOf("0", "M", "F", "SP") // Danh sách giá trị hợp lệ
             val safeValue = value ?: "0"   // nếu null thì gán "0"
             if (safeValue !in sexList) {
-                throw IllegalArgumentException("sex value not support")
+                throw IllegalArgumentException("Giá trị giới tính không hỗ trợ")
             }
             field = safeValue
         }
@@ -32,7 +32,7 @@ open class SampleTestText {
             if (value.isNotEmpty()) {
                 val iValue = value.toInt()
                 if (iValue > 150 || iValue < 0)
-                    throw IllegalArgumentException("age invalid")
+                    throw IllegalArgumentException("Tuổi không hợp lệ")
 
                 field = iValue.toString().padStart(3, '0')
             }
@@ -42,7 +42,7 @@ open class SampleTestText {
         set(value) {
             var iValue = value.toInt()
             if (iValue > 12 || iValue <= 0)
-                throw IllegalArgumentException("month invalid")
+                throw IllegalArgumentException("Tháng không hợp lệ")
             iValue = iValue - 1
             field = iValue.toString().padStart(2, '0')
         }

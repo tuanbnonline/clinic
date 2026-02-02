@@ -41,7 +41,7 @@ class ExaminationReportService(
 ) {
     //Đơn thuốc
     fun examPrescription(prescriptionCode: String): ByteArray {
-        val siteParams = categoryReportService.site()
+        val siteParams = categoryReportService.headerParams()
 
         val prescriptionParams = examinationReportRepository
             .findExamPrescriptionInfo(prescriptionCode)
@@ -139,7 +139,7 @@ class ExaminationReportService(
         val jasperTemplate = this::class.java.getResourceAsStream("/jasper-templates/register-prescription.jrxml")
         val jasperReport = JasperCompileManager.compileReport(jasperTemplate)
 
-        val siteParams = categoryReportService.site()
+        val siteParams = categoryReportService.headerParams()
 
         val prescriptionParams = examinationReportRepository
             .findRegisterInfo(registerCode)
@@ -166,7 +166,7 @@ class ExaminationReportService(
             this::class.java.getResourceAsStream("/jasper-templates/specialist-examination-result.jrxml")
         val jasperReport = JasperCompileManager.compileReport(jasperTemplate)
 
-        val siteParams = categoryReportService.site()
+        val siteParams = categoryReportService.headerParams()
 
         val specialistExaminationResult = examinationReportRepository.findSpecialistExaminationResult(examNumber)
         val examinationResultParams = specialistExaminationResult.toMapParams()
@@ -195,7 +195,7 @@ class ExaminationReportService(
         val jasperTemplate = this::class.java.getResourceAsStream("/jasper-templates/examination-result.jrxml")
         val jasperReport = JasperCompileManager.compileReport(jasperTemplate)
 
-        val siteParams = categoryReportService.site()
+        val siteParams = categoryReportService.headerParams()
 
         val examinationResult = examinationReportRepository.findExaminationResult(examNumber)
         val examinationResultParams = examinationResult
@@ -231,7 +231,7 @@ class ExaminationReportService(
         val jasperTemplate = this::class.java.getResourceAsStream("/jasper-templates/register-order.jrxml")
         val jasperReport = JasperCompileManager.compileReport(jasperTemplate)
 
-        val siteParams = categoryReportService.site()
+        val siteParams = categoryReportService.headerParams()
 
         val registerOrderParams = examinationReportRepository
             .findRegisterOrderInfo(registerOrderNumber)
@@ -260,7 +260,7 @@ class ExaminationReportService(
         val jasperTemplate = this::class.java.getResourceAsStream("/jasper-templates/exam-prescription-manual.jrxml")
         val jasperReport = JasperCompileManager.compileReport(jasperTemplate)
 
-        val siteParams = categoryReportService.site()
+        val siteParams = categoryReportService.headerParams()
 
         val prescriptionParams = examinationReportRepository
             .findRegisterPrescriptionManual(examId)
@@ -284,7 +284,7 @@ class ExaminationReportService(
     fun registerOrders(request: RegisterOrderPrintRequest): ByteArray {
         val jasperTemplate = this::class.java.getResourceAsStream("/jasper-templates/register-order.jrxml")
         val jasperReport = JasperCompileManager.compileReport(jasperTemplate)
-        val siteParams = categoryReportService.site()
+        val siteParams = categoryReportService.headerParams()
         var mergedPrint: JasperPrint? = null
 
         request.registerOrderNumbers.forEachIndexed { _, registerOrderNumber ->
@@ -333,7 +333,7 @@ class ExaminationReportService(
 
     //Đơn thuốc
     fun examPrescriptionForExamination(examCode: String): ByteArray {
-        val siteParams = categoryReportService.site()
+        val siteParams = categoryReportService.headerParams()
 
         val prescriptionParams: MutableMap<String, Any?> =
             examinationReportRepository.findPrescriptionInfo(examCode)
@@ -434,7 +434,7 @@ class ExaminationReportService(
         val jasperTemplate = this::class.java.getResourceAsStream("/jasper-templates/register-order-summary.jrxml")
         val jasperReport = JasperCompileManager.compileReport(jasperTemplate)
 
-        val siteParams = categoryReportService.site()
+        val siteParams = categoryReportService.headerParams()
 
         val formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss")
         val registerOrderParams = examinationReportRepository
@@ -487,7 +487,7 @@ class ExaminationReportService(
             this::class.java.getResourceAsStream("/jasper-templates/register-order-follow-up-appointment.jrxml")
         val jasperReport = JasperCompileManager.compileReport(jasperTemplate)
 
-        val siteParams = categoryReportService.site()
+        val siteParams = categoryReportService.headerParams()
         val qrParams = categoryReportService.qr()
         val formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
 
@@ -532,7 +532,7 @@ class ExaminationReportService(
         val jasperTemplate = this::class.java.getResourceAsStream("/jasper-templates/referral_hospitalization.jrxml")
         val jasperReport = JasperCompileManager.compileReport(jasperTemplate)
 
-        val siteParams = categoryReportService.site()
+        val siteParams = categoryReportService.headerParams()
 
         val referralHospitalizationParams = examinationReportRepository
             .findReferralHospitalization(examNumber)
@@ -555,7 +555,7 @@ class ExaminationReportService(
         val jasperTemplate =
             this::class.java.getResourceAsStream("/jasper-templates/specialist-examination-result.jrxml")
         val jasperReport = JasperCompileManager.compileReport(jasperTemplate)
-        val siteParams = categoryReportService.site()
+        val siteParams = categoryReportService.headerParams()
         var mergedPrint: JasperPrint? = null
 
 

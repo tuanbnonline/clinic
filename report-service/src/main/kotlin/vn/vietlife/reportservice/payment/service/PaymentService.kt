@@ -70,6 +70,8 @@ class PaymentService(
             "REGISTER_CODE" to (discountItem.registerCode ?: ""),
         )
 
+        params.putAll(categoryReportService.headerParams())
+
         CodeGenerator.generateQrAndBarcode(params, barcodeReportUrl)
 
         System.setProperty("net.sf.jasperreports.awt.ignore.missing.font", "true")
@@ -115,6 +117,8 @@ class PaymentService(
             "logo" to categoryReportService.getLogo(),
             "REGISTER_CODE" to (feeAdvanceItem.registerCode ?: ""),
         )
+
+        params.putAll(categoryReportService.headerParams())
 
         CodeGenerator.generateQrAndBarcode(params, barcodeReportUrl)
 
@@ -178,6 +182,8 @@ class PaymentService(
             "countFeeCancelOfRegister" to (countFeeCancelOfRegister)
         )
 
+        params.putAll(categoryReportService.headerParams())
+
         CodeGenerator.generateQrAndBarcode(params, barcodeReportUrl)
 
         System.setProperty("net.sf.jasperreports.awt.ignore.missing.font", "true")
@@ -230,6 +236,8 @@ class PaymentService(
             "REGISTER_CODE" to (feeReturnItem.registerCode ?: ""),
         )
 
+        params.putAll(categoryReportService.headerParams())
+
         CodeGenerator.generateQrAndBarcode(params, barcodeReportUrl)
 
         val dataSource = JRBeanCollectionDataSource(null)
@@ -263,6 +271,8 @@ class PaymentService(
             "totalDoc" to numberToVietnameseCurrency(item.total),
             "logo" to categoryReportService.getLogo()
         )
+
+        params.putAll(categoryReportService.headerParams())
 
         CodeGenerator.generateQrAndBarcode(params, barcodeReportUrl)
 
@@ -339,6 +349,9 @@ class PaymentService(
             "feePaymentDoc" to numberToVietnameseCurrency(item.feePayment),
             "REGISTER_CODE" to (item.registerCode ?: ""),
         )
+
+        params.putAll(categoryReportService.headerParams())
+
         CodeGenerator.generateQrAndBarcode(params, barcodeReportUrl)
 
         val feeDetails = paymentRepository.getFeeDetailsByRegisterId(registerId)
@@ -923,6 +936,8 @@ class PaymentService(
             "REGISTER_CODE" to (serviceInsuranceInfo.registerCode ?: ""),
         )
 
+        params.putAll(categoryReportService.headerParams())
+
         CodeGenerator.generateQrAndBarcode(params, barcodeReportUrl)
 
         System.setProperty("net.sf.jasperreports.awt.ignore.missing.font", "true")
@@ -980,6 +995,8 @@ class PaymentService(
             "logo" to categoryReportService.getLogo(),
             "REGISTER_CODE" to (item.registerCode ?: ""),
         )
+
+        params.putAll(categoryReportService.headerParams())
 
         CodeGenerator.generateQrAndBarcode(params, barcodeReportUrl)
 

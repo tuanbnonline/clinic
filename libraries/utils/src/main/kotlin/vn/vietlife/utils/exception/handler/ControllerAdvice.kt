@@ -54,10 +54,10 @@ class GlobalExceptionHandler(
         val fieldErrors = ex.bindingResult.fieldErrors
             .groupBy(
                 { it.field },
-                { it.defaultMessage ?: "Invalid value" }
+                { it.defaultMessage ?: "Giá trị không hợp lệ" }
             )
         val objectErrors = ex.bindingResult.globalErrors.associate {
-            it.code to (it.defaultMessage ?: "Invalid object state")
+            it.code to (it.defaultMessage ?: "Trạng thái đối tượng không hợp lệ")
         }
 
 //        val errors = ex.bindingResult.allErrors.associate {

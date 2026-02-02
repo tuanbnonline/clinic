@@ -44,17 +44,17 @@ class ServiceResultProcedureService(
 
     fun getById(id: UUID): ServiceResultProcedure {
         return serviceResultProcedureRepository.findById(id)
-            .orElseThrow { ServiceResultProcedureException("notFound", "Can not find service result procedure") }
+            .orElseThrow { ServiceResultProcedureException("notFound", "Không tìm thấy dịch vụ PTTT") }
     }
 
     private fun getRegisterServiceById(id: UUID): RegisterServiceProjection {
         return serviceResultProcedureRepository.getRegisterServiceById(id)
-            ?: throw ServiceResultProcedureException("notFound", "Can not find register service")
+            ?: throw ServiceResultProcedureException("notFound", "Không tìm thấy dịch vụ PTTT")
     }
 
     fun getByResultHeader(id: UUID): ServiceResultProcedure {
         return serviceResultProcedureRepository.findById(id)
-            .orElseThrow { ServiceResultProcedureException("notFound", "Can not find service result procedure") }
+            .orElseThrow { ServiceResultProcedureException("notFound", "Không tìm thấy phiếu kết quả") }
     }
 
     fun getByRegisterServiceId(registerServiceId: UUID): ServiceResultProcedure? {
@@ -83,7 +83,7 @@ class ServiceResultProcedureService(
 
     fun getByResultHeaderIdDetail(resultHeaderId: UUID): ServiceResultProcedure {
         return serviceResultProcedureRepository.findFirstByResultHeaderId(resultHeaderId)
-            ?: throw ServiceResultProcedureNotFoundException("notFound", "Không tìm thấy kết quả thủ thuật")
+            ?: throw ServiceResultProcedureNotFoundException("notFound", "Không tìm thấy kết quả PTTT")
     }
 
     fun createSurgeryProcedureResult(request: SurgeryProcedureResultRequest): ServiceResultHeader {

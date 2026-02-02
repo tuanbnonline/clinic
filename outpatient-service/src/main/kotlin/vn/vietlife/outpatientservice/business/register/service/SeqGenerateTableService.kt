@@ -15,7 +15,7 @@ class SeqGenerateTableService(
 
     fun getByTableName(tableName: String): SeqGenerateTableEntity {
         return seqGenerateTableRepository.findFirstByTableName(tableName)
-            ?: throw Exception("table name notfound")
+            ?: throw Exception("Không tìm thấy tên bảng")
     }
 
     fun getByTableClass(clazz: Class<*>): SeqGenerateTableEntity {

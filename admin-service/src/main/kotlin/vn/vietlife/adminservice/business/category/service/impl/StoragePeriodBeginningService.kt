@@ -414,7 +414,7 @@ class StoragePeriodBeginningService(
     fun downloadImportTemplate(searchModel: SearchStoragePeriodBeginningRequestDTO): ByteArray? {
         val storagePeriodBeginningProjectionList = this.storagePeriodBeginningRepository.search(searchModel, Pageable.unpaged()).content;
         val templateStream = this::class.java.getResourceAsStream("/import-template/storage-period-beginning-template.xlsx")
-            ?: throw FileNotFoundException("Không tìm thấy template.xlsx trong resources")
+            ?: throw FileNotFoundException("Không tìm thấy file template.xlsx trong thư mục resources")
         val dtoList = StoragePeriodBeginningMapper.mapToDTOList(storagePeriodBeginningProjectionList)
         return EasyExcel.writeExcelFromTemplate(templateStream, dtoList)
     }

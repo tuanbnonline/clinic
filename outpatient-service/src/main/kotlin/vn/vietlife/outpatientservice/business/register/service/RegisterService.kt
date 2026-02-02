@@ -34,7 +34,7 @@ import vn.vietlife.utils.feign.common.AdminClient
 import vn.vietlife.utils.feign.common.CustomerClient
 import vn.vietlife.utils.feign.common.FileClient
 import vn.vietlife.utils.feign.dto.request.CommonSearchModel
-import vn.vietlife.utils.feign.dto.request.paraclinical.DeletedParaclinicalService
+import vn.vietlife.utils.feign.dto.request.paraclinical.DeletedServiceFeignRequest
 import vn.vietlife.utils.jpa.JpaUtils
 import vn.vietlife.utils.string.StringFormat
 import java.time.LocalDate
@@ -191,7 +191,7 @@ class RegisterService(
                     }.associateBy { it.id }
 
                     registerServices.map {
-                        DeletedParaclinicalService().apply {
+                        DeletedServiceFeignRequest().apply {
                             registerOrderId = it.registerOrderId
                             registerServiceId = it.id
                             serviceTypeCode = serviceGroupMap[it.serviceGroupId]!!.typeCode

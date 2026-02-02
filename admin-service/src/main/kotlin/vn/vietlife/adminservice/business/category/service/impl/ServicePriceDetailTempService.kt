@@ -44,7 +44,7 @@ class ServicePriceDetailTempService(
 
     fun saveV2(dto: ServicePriceDetailRequestV2): List<ServicePriceDetailTemp>? {
         val csp = servicePriceRepository.findById(dto.cspId)
-            .orElseThrow { ServicePriceNotFoundException("notFound", "Service price not found") }
+            .orElseThrow { ServicePriceNotFoundException("notFound", "Không tìm thấy bảng giá dịch vụ") }
 //        //Xoa het data ma co cspId = cai dang cap nhat
 //        tempRepository.deleteAllByCspId(dto.cspId)
         //Copy bang gia hien tai vao temp neu nhu chua ton tai cspId, de lay nhung gia tu cac bang gia truoc dang duoc ap dung
@@ -70,7 +70,7 @@ class ServicePriceDetailTempService(
             if (this.status == HttpStatus.OK.value()) {
                 this.data
             } else {
-                throw FeignException("feignException", "Cannot get all services")
+                throw FeignException("feignException", "Không thể lấy danh sách dịch vụ")
             }
         }
         //Lay tat ca dich vu ma khong chua chua duoc khoi tao gia; nghia la dich vu có tồn tại, nhưng chưa nằm trong bảng giá
@@ -152,6 +152,6 @@ class ServicePriceDetailTempService(
                 servicePriceDetailTemp
             })
         }
-            ?: throw ServicePriceException("nullPointer", "Service price id is null")
+            ?: throw ServicePriceException("nullPointer", "Mã bảng giá dịch vụ không được để trống")
     }
 }

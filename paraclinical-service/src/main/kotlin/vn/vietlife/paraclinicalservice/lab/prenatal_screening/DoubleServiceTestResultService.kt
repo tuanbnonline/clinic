@@ -12,11 +12,9 @@ import vn.vietlife.paraclinicalservice.business.entity.ServiceResultHeader
 import vn.vietlife.paraclinicalservice.business.service.LabServiceResultHeaderService
 import vn.vietlife.paraclinicalservice.business.shared.AttachmentService
 import vn.vietlife.paraclinicalservice.lab.entity.AbstractServiceTestResult
-import vn.vietlife.paraclinicalservice.lab.entity.PathologyServiceTestResult
 import vn.vietlife.paraclinicalservice.lab.entity.prenatal_screening.DoubleServiceTestResult
 import vn.vietlife.paraclinicalservice.lab.entity.prenatal_screening.RiskTestResult
 import vn.vietlife.paraclinicalservice.lab.event.DoublePrescribedServiceEvent
-import vn.vietlife.paraclinicalservice.lab.pathology.PathologyServiceTestResultRequest
 import vn.vietlife.paraclinicalservice.lab.shared.AbstractServiceTestResultService
 import vn.vietlife.paraclinicalservice.lab.shared.ResultCancelReasonRepository
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService

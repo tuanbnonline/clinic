@@ -20,7 +20,7 @@ class StorageNormService(
 ) {
     fun saveStorageNorm(request: StorageNormData, storageId: UUID): StorageNorm {
         if (storageNormRepository.existsByPharmaIdAndStorageIdAndIsActive(request.pharmaId, storageId)) {
-            throw StorageNormExistsRoleException("pharmaNormExists", "pharma norm already exists")
+            throw StorageNormExistsRoleException("pharmaNormExists", "Định mức thuốc đã tồn tại")
         }
 
         return storageNormRepository.save(
@@ -33,7 +33,7 @@ class StorageNormService(
 
     fun getById(id: UUID): StorageNorm {
         return storageNormRepository.findByIdAndIsActiveAndIsDeleted(id)
-            ?: throw StorageUserNotFoundException("notFound", "Storage user not found")
+            ?: throw StorageUserNotFoundException("notFound", "Không tìm thấy người dùng kho")
     }
 
     fun getAllByIds(ids: List<UUID>): List<StorageNorm> {

@@ -8,21 +8,18 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.ServiceType
 import vn.vietlife.core.constant.file.ObjectType
-import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
-import vn.vietlife.paraclinicalservice.business.dto.response.ServiceResultHeaderStatusResponse
 import vn.vietlife.paraclinicalservice.business.entity.ServiceResultHeader
 import vn.vietlife.paraclinicalservice.business.exception.ServiceResultHeaderNotFoundException
 import vn.vietlife.paraclinicalservice.business.repository.LabServiceResultHeaderJdbcTemplate
 import vn.vietlife.paraclinicalservice.business.repository.ServiceResultHeaderRepository
 import vn.vietlife.paraclinicalservice.business.shared.AttachmentService
-import vn.vietlife.paraclinicalservice.lab.event.LabDeletedPrescribedService
-import vn.vietlife.paraclinicalservice.lab.event.LabPrescribedServiceDeletedEvent
+import vn.vietlife.paraclinicalservice.lab.event.LabDeletedService
 import vn.vietlife.paraclinicalservice.lab.event.LabPrescribedService
-import vn.vietlife.paraclinicalservice.lab.event.LabPrescribedServiceEvent
+import vn.vietlife.paraclinicalservice.lab.event.LabServiceDeletedEvent
+import vn.vietlife.paraclinicalservice.lab.event.LabServicePrescribedEvent
 import vn.vietlife.paraclinicalservice.lab.routine.ResultHeaderPatientProjection
 import vn.vietlife.utils.exception.NotFoundException
-import vn.vietlife.utils.feign.dto.request.paraclinical.DeletedParaclinicalService
-import vn.vietlife.utils.feign.dto.request.paraclinical.PrescribedParaclinicalService
+import vn.vietlife.utils.feign.dto.request.paraclinical.DeletedServiceFeignRequest
 import vn.vietlife.utils.feign.dto.response.file.AttachmentFeignResponse
 import vn.vietlife.utils.jpa.JpaUtils
 import java.time.LocalDate
@@ -39,12 +36,12 @@ class ServiceResultHeaderService(
 
     fun getById(id: UUID): ServiceResultHeader {
         return serviceResultHeaderRepository.findByIdAndIsDeletedAndIsActive(id)
-            ?: throw ServiceResultHeaderNotFoundException("notFound", "Không tìm thấy kết quả")
+            ?: throw ServiceResultHeaderNotFoundException("notFound", "Không tìm thấy kết quả dịch vụ")
     }
 
     fun getByRegisterServiceId(registerServiceId: UUID): ServiceResultHeader {
         return serviceResultHeaderRepository.findByRegisterServiceIdAndIsDeletedAndIsActive(registerServiceId)
-            ?: throw ServiceResultHeaderNotFoundException("notFound", "Không tìm thấy kết quả")
+            ?: throw ServiceResultHeaderNotFoundException("notFound", "Không tìm thấy kết quả dịch vụ")
     }
 
     fun save(entity: ServiceResultHeader): ServiceResultHeader {
@@ -99,7 +96,7 @@ class LabServiceResultHeaderService(
 ) {
     fun findFirstByRegisterOrderNumber(registerOrderNumber: String): ServiceResultHeader {
         return serviceResultHeaderRepository.findFirstByRegisterOrderNumber(registerOrderNumber).orElseThrow {
-            NotFoundException("ClsServiceResultHeader.notFound", "ClsServiceResultHeader.notFound")
+            NotFoundException("ClsServiceResultHeader.notFound", "Không tìm thấy kết quả dịch vụ")
         }
     }
 
@@ -109,7 +106,7 @@ class LabServiceResultHeaderService(
 
     fun findFirstByRegisterOrderId(registerOrderId: UUID): ServiceResultHeader {
         return serviceResultHeaderRepository.findFirstByRegisterOrderId(registerOrderId).orElseThrow {
-            NotFoundException("ClsServiceResultHeader.notFound", "ClsServiceResultHeader.notFound")
+            NotFoundException("ClsServiceResultHeader.notFound", "Không tìm thấy kết quả dịch vụ")
         }
     }
 
@@ -118,7 +115,7 @@ class LabServiceResultHeaderService(
             registerOrderId,
             registerServiceId
         ).orElseThrow {
-            NotFoundException("ClsServiceResultHeader.notFound", "ClsServiceResultHeader.notFound")
+            NotFoundException("ClsServiceResultHeader.notFound", "Không tìm thấy kết quả dịch vụ")
         }
     }
 
@@ -140,7 +137,7 @@ class LabServiceResultHeaderService(
 
     fun findPatientDTOByRegisterOrderId(registerOrderId: UUID): ResultHeaderPatientProjection {
         return serviceResultHeaderRepository.findPatientDTOByRegisterOrderId(registerOrderId).orElseThrow {
-            throw NotFoundException("registerOrder.notFound", "registerOrder.notFound")
+            throw NotFoundException("registerOrder.notFound", "Không tìm thấy phiếu chỉ định")
         }
     }
 
@@ -148,7 +145,7 @@ class LabServiceResultHeaderService(
         return serviceResultHeaderJdbcTemplate.findAllResultHeaderIdByBarcode(barcode);
     }
 
-    fun onPrescribedServicePaymentCompleted(prescribedServices: List<PrescribedParaclinicalService>) {
+    fun onServicePrescribed(prescribedServices: List<LabPrescribedService>) {
         //CLS -> XN
         prescribedServices.filter {
             it.serviceTypeCode == ServiceType.XN.code
@@ -157,7 +154,7 @@ class LabServiceResultHeaderService(
         }.takeIf {
             it.isNotEmpty()
         }?.let {
-            eventPublisher.publishEvent(LabPrescribedServiceEvent(it))
+            eventPublisher.publishEvent(LabServicePrescribedEvent(it))
         }
     }
 
@@ -166,19 +163,19 @@ class LabServiceResultHeaderService(
     }
 
 
-    fun onPrescribedServiceDeleted(deletedParaclinicalServices: List<DeletedParaclinicalService>) {
+    fun onPrescribedServiceDeleted(deletedParaclinicalServices: List<DeletedServiceFeignRequest>) {
         val registerOrderIds = deletedParaclinicalServices.map { it.registerOrderId!! }
         val serviceResulHeaders = serviceResultHeaderRepository.findAllByRegisterOrderIdIn(registerOrderIds)
         val serviceResulHeaderMap = serviceResulHeaders.associate { it.registerOrderId!! to it.id }
 
         val deletedPrescribedServices =
             deletedParaclinicalServices.map {
-                modelMapper.map(it, LabDeletedPrescribedService::class.java)
+                modelMapper.map(it, LabDeletedService::class.java)
                     .apply {
                         resultHeaderId = serviceResulHeaderMap[it.registerOrderId]
                     }
             }
-        eventPublisher.publishEvent(LabPrescribedServiceDeletedEvent(deletedPrescribedServices))
+        eventPublisher.publishEvent(LabServiceDeletedEvent(deletedPrescribedServices))
     }
 
     fun getAllAttachmentByResultHeaderId(resultHeaderId: UUID): List<AttachmentFeignResponse> {

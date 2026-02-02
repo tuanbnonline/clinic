@@ -104,8 +104,11 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
                 r.register_date, rs.created_at
         FROM hms.exam e
          LEFT JOIN hms.register r ON e.register_id = r.id
+         LEFT JOIN hms.register_order ro
+                   ON e.id = ro.exam_id AND r.id = ro.register_id AND ro.is_deleted = FALSE AND ro.is_active = TRUE
          LEFT JOIN hms.register_service rs
-                   ON rs.exam_id = e.id AND rs.service_id = e.service_id AND rs.is_active = TRUE AND
+                   ON rs.service_id = e.service_id AND ro.id = rs.register_order_id AND
+                      rs.is_active = TRUE AND
                       rs.is_deleted = FALSE
          LEFT JOIN hms.patient p ON r.patient_id = p.id
          LEFT JOIN system.sys_category gender ON p.gender = gender.id
@@ -135,8 +138,11 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
         SELECT DISTINCT COUNT(1)
         FROM hms.exam e
          LEFT JOIN hms.register r ON e.register_id = r.id
+         LEFT JOIN hms.register_order ro
+                   ON e.id = ro.exam_id AND r.id = ro.register_id AND ro.is_deleted = FALSE AND ro.is_active = TRUE
          LEFT JOIN hms.register_service rs
-                   ON rs.exam_id = e.id AND rs.service_id = e.service_id AND rs.is_active = TRUE AND
+                   ON rs.service_id = e.service_id AND ro.id = rs.register_order_id AND
+                      rs.is_active = TRUE AND
                       rs.is_deleted = FALSE
          LEFT JOIN hms.patient p ON r.patient_id = p.id
          LEFT JOIN system.sys_category gender ON p.gender = gender.id

@@ -72,13 +72,13 @@ fun update(stockPeriodRequestDTO: StockPeriodRequestDTO, id: UUID) {
 
 fun prepareStockPeriod(stockPeriodRequestDTO: StockPeriodRequestDTO): StockPeriodRequestDTO {
         val year = stockPeriodRequestDTO.year
-            ?: throw StockPeriodException("invalidField", "Year is required", null)
+            ?: throw StockPeriodException("invalidField", "Yêu cầu chọn năm", null)
         val type = stockPeriodRequestDTO.type
-            ?: throw StockPeriodException("invalidField", "Type is required", null)
+            ?: throw StockPeriodException("invalidField", "Yêu cầu chọn loại", null)
         val startDate = stockPeriodRequestDTO.startDate
-            ?: throw StockPeriodException("invalidField", "startDate is required", null)
+            ?: throw StockPeriodException("invalidField", "Yêu cầu chọn ngày bắt đầu", null)
         val endDate = stockPeriodRequestDTO.endDate
-            ?: throw StockPeriodException("invalidField", "endDate is required", null)
+            ?: throw StockPeriodException("invalidField", "Yêu cầu chọn ngày kết thúc", null)
 
         if (endDate.isBefore(startDate)) {
             throw StockPeriodException("invalidField", "Thời gian kết thúc phải lớn hơn thời gian bắt đầu", null)
@@ -106,7 +106,7 @@ fun prepareStockPeriod(stockPeriodRequestDTO: StockPeriodRequestDTO): StockPerio
 
             PeriodType.Q -> {
                 val quarter = stockPeriodRequestDTO.quarter
-                    ?: throw StockPeriodException("invalidField", "Quarter is required", null)
+                    ?: throw StockPeriodException("invalidField", "Yêu cầu chọn quý", null)
                 val month = stockPeriodRequestDTO.month ?: 0
                 if (month != 0) {
                     throw StockPeriodException(
@@ -121,14 +121,14 @@ fun prepareStockPeriod(stockPeriodRequestDTO: StockPeriodRequestDTO): StockPerio
                     2 -> LocalDate.of(year, 4, 1)
                     3 -> LocalDate.of(year, 7, 1)
                     4 -> LocalDate.of(year, 10, 1)
-                    else -> throw StockPeriodException("invalidQuarter", "Invalid quarter", null)
+                    else -> throw StockPeriodException("invalidQuarter", "Quý không hợp lệ", null)
                 }
                 val expectedEnd = when (quarter) {
                     1 -> LocalDate.of(year, 3, 31)
                     2 -> LocalDate.of(year, 6, 30)
                     3 -> LocalDate.of(year, 9, 30)
                     4 -> LocalDate.of(year, 12, 31)
-                    else -> throw StockPeriodException("invalidQuarter", "Invalid quarter", null)
+                    else -> throw StockPeriodException("invalidQuarter", "Quý không hợp lệ", null)
                 }
                 if (startDate.isBefore(expectedStart) || endDate.isAfter(expectedEnd)
                     || startDate.year != endDate.year || startDate.year != year || endDate.year != year) {
@@ -162,14 +162,14 @@ fun prepareStockPeriod(stockPeriodRequestDTO: StockPeriodRequestDTO): StockPerio
                         2 -> LocalDate.of(year, 4, 1)
                         3 -> LocalDate.of(year, 7, 1)
                         4 -> LocalDate.of(year, 10, 1)
-                        else -> throw StockPeriodException("invalidQuarter", "Invalid quarter", null)
+                        else -> throw StockPeriodException("invalidQuarter", "Quý không hợp lệ", null)
                     }
                     val expectedEndQuarter = when (quarter) {
                         1 -> LocalDate.of(year, 3, 31)
                         2 -> LocalDate.of(year, 6, 30)
                         3 -> LocalDate.of(year, 9, 30)
                         4 -> LocalDate.of(year, 12, 31)
-                        else -> throw StockPeriodException("invalidQuarter", "Invalid quarter", null)
+                        else -> throw StockPeriodException("invalidQuarter", "Quý không hợp lệ", null)
                     }
 
                     if (startDate.isBefore(expectedStartQuarter) || endDate.isAfter(expectedEndQuarter)

@@ -17,7 +17,7 @@ class TemplateProcessor(
         return regex.replace(template) { match ->
             val key = match.groupValues[1].trim() // Variable name
             val format = match.groupValues.getOrNull(2)?.trim() // Optional format
-            val value = resolvers[key] ?: throw TemplateException("valueIsNull", "Value is null with key: $key")
+            val value = resolvers[key] ?: throw TemplateException("valueIsNull", "Giá trị null với key: $key")
 
             formatValue(value, format)
         }
@@ -31,7 +31,7 @@ class TemplateProcessor(
                 try {
                     value.format(DateTimeFormatter.ofPattern(effectiveFormat))
                 } catch (e: IllegalArgumentException) {
-                    throw TemplateException("invalidDateFormat", "Invalid date format: $format")
+                    throw TemplateException("invalidDateFormat", "Định dạng ngày không hợp lệ: $format")
                 }
             }
 
@@ -41,7 +41,7 @@ class TemplateProcessor(
                     value.toString()
                 } else {
                     effectiveFormat.toIntOrNull()?.let { "%0${it}d".format(value) }
-                        ?: throw TemplateException("invalidIntegerFormat", "Invalid integer format: $effectiveFormat")
+                        ?: throw TemplateException("invalidIntegerFormat", "Định dạng số nguyên không hợp lệ: $effectiveFormat")
                 }
             }
 

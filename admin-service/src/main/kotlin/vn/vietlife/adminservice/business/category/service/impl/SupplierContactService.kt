@@ -19,7 +19,7 @@ class SupplierContactService(
 ) {
     fun getById(id: UUID): SupplierContact {
         return supplierContactRepository.findById(id)
-            .orElseThrow { SupplierNotFoundException("notFound", "Supplier with id $id not found") }
+            .orElseThrow { SupplierNotFoundException("notFound", "Không tìm thấy nhà cung cấp với mã $id") }
     }
 
     fun search(

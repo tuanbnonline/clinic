@@ -18,8 +18,8 @@ import vn.vietlife.paraclinicalservice.business.shared.AttachmentService
 import vn.vietlife.paraclinicalservice.lab.entity.AbstractServiceTestResult
 import vn.vietlife.paraclinicalservice.lab.entity.RoutineServiceTestResult
 import vn.vietlife.paraclinicalservice.lab.event.Lis2LabTestResultEvent
-import vn.vietlife.paraclinicalservice.lab.event.RoutinePrescribedServiceDeletedEvent
-import vn.vietlife.paraclinicalservice.lab.event.RoutinePrescribedServiceEvent
+import vn.vietlife.paraclinicalservice.lab.event.RoutineServiceDeletedEvent
+import vn.vietlife.paraclinicalservice.lab.event.RoutineServiceExecuteEvent
 import vn.vietlife.paraclinicalservice.lab.shared.AbstractServiceTestResultService
 import vn.vietlife.paraclinicalservice.lab.shared.ResultCancelReasonRepository
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
@@ -68,25 +68,21 @@ class RoutineServiceTestResultService(
     @EventListener
     fun onLis2ClsTestResultEvent(event: Lis2LabTestResultEvent) {
         val param = objectMapper.readValue(event.json, Lab2LisRoutineResult::class.java)
-        //1 barcode co nhieu test, 1 test service lai in rieng nhieu phieu ket qua
+        //1 barcode co nhieu test, nhieu test service lai in rieng nhieu phieu ket qua
         val serviceResultHeaderIds = labServiceResultHeaderService.findAllResultHeaderIdByBarcode(param.barcode)
         val serviceTestResults = routineServiceTestResultRepository.findAllByResultHeaderIdIn(serviceResultHeaderIds)
-        val paramMap = param.testResults?.associateBy { it.parameterId }
+        val paramMap = param.testResults!!.associateBy { it.parameterId }
         serviceTestResults.forEach { entity ->
-            paramMap?.get(entity.parameterId)?.let {
-                modelMapper.map(it, entity)
-            }
+            modelMapper.map(paramMap[entity.parameterId], entity)
         }
         routineServiceTestResultRepository.saveAll(serviceTestResults)
     }
 
     @EventListener
-    fun onRoutinePrescribedServiceEvent(event: RoutinePrescribedServiceEvent) {
+    fun onRoutineServiceExecuteEvent(event: RoutineServiceExecuteEvent) {
         val prescribedServices = event.prescribedServices
         val resultHeaderIdMap = prescribedServices.associate { it.serviceId to it.resultHeaderId }
-        prescribedServices.groupBy { it.separatePrint }.forEach {
 
-        }
         prescribedServices.groupBy { it.separatePrint }.map { entry ->
             // Khi đã gom nhóm thì tạo ra 2 List<SpecimenTest> -> 1 list separatePrint=true & 1 list separatePrint=false
 //            val separatePrint = entry.key
@@ -105,7 +101,7 @@ class RoutineServiceTestResultService(
     }
 
     @EventListener
-    fun onRoutinePrescribedServiceDeletedEvent(event: RoutinePrescribedServiceDeletedEvent) {
+    fun onRoutinePrescribedServiceDeletedEvent(event: RoutineServiceDeletedEvent) {
         val resultHeaderIds = event.prescribedServices.map { it.resultHeaderId!! }
         routineServiceTestResultRepository.softDeleteByResultHeaderIdIn(resultHeaderIds)
         labServiceResultHeaderService.softDeleteAllByResultHeaderIdIn(resultHeaderIds)

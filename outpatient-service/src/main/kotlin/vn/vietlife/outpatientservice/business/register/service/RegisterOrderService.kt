@@ -44,7 +44,7 @@ class RegisterOrderService(
     fun findById(registerOrderId: UUID): RegisterOrderEntity {
         return registerOrderRepository.findById(registerOrderId).orElseThrow {
             NotFoundException(
-                "registerOrder.notFound", "RegisterOrder not found for registerOrderNumber $registerOrderId"
+                "registerOrder.notFound", "Không tìm thấy phiếu chỉ định cho số $registerOrderId"
             )
         }
     }
@@ -52,7 +52,7 @@ class RegisterOrderService(
     fun findByRegisterOrderNumber(registerOrderNumber: String): RegisterOrderEntity {
         return registerOrderRepository.findByRegisterOrderNumber(registerOrderNumber).orElseThrow {
             RegisterOrderNotFoundException(
-                "registerOrder.notFound", "RegisterOrder not found for registerOrderNumber $registerOrderNumber"
+                "registerOrder.notFound", "Không tìm thấy phiếu chỉ định cho số $registerOrderNumber"
             )
         }
     }
@@ -235,7 +235,7 @@ class RegisterOrderService(
             if (registerServices.any { registerService -> registerService.feeStatus === FeeStatus.PAID }) {
                 throw RegisterOrderException(
                     "registerOrderServicePaid",
-                    "Register order ${registerOrder.registerOrderNumber} has service already paid."
+                    "Phiếu chỉ định ${registerOrder.registerOrderNumber} đã có dịch vụ được thanh toán."
                 )
             }
 
@@ -275,5 +275,9 @@ class RegisterOrderService(
         }
         registerServiceRepository.saveAll(registerServices)
         return modelMapper.map(newRO, RegisterOrderResponse::class.java)
+    }
+
+    fun findAllById(ids: Collection<UUID>): List<RegisterOrderEntity> {
+        return registerOrderRepository.findAllById(ids)
     }
 }

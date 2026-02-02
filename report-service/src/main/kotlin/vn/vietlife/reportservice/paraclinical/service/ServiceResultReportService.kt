@@ -31,7 +31,7 @@ class ServiceResultReportService(
     private val functionTestReport by lazy {
         val stream = javaClass.getResourceAsStream(
             "/jasper-templates/service-result/service-result-function-test.jrxml"
-        ) ?: throw IllegalStateException("JRXML not found")
+        ) ?: throw IllegalStateException("Không tìm thấy file JRXML")
 
         JasperCompileManager.compileReport(stream)
     }
@@ -43,8 +43,9 @@ class ServiceResultReportService(
         val rs = getResultFunctionTest(serviceResultFunctionTestId)
 
         val params = mutableMapOf<String, Any?>().apply {
-            putAll(categoryReportService.site())
+            putAll(categoryReportService.headerParams())
             rs.data?.toMapParams()?.let { putAll(it) }
+            putAll(getEmployee())
             put("PATH_PREFIX", "${requestUtils.host}${FILE_PUBLIC_PREFIX}")
         }
 
@@ -160,7 +161,7 @@ class ServiceResultReportService(
         val rs = getResultRadiology(resultRadiologyId)
 
         val params = mutableMapOf<String, Any?>().apply {
-            putAll(categoryReportService.site())
+            putAll(categoryReportService.headerParams())
             rs.data?.toMapParams()?.let { putAll(it) }
             putAll(getEmployee())
             put("PATH_PREFIX", "${requestUtils.host}${FILE_PUBLIC_PREFIX}")

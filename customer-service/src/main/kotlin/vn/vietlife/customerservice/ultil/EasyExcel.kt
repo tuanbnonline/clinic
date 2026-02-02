@@ -3,22 +3,22 @@ package vn.vietlife.customerservice.ultil
 import com.alibaba.excel.EasyExcel
 import com.alibaba.excel.context.AnalysisContext
 import com.alibaba.excel.read.listener.ReadListener
+import com.alibaba.excel.write.handler.SheetWriteHandler
+import com.alibaba.excel.write.handler.WriteHandler
+import com.alibaba.excel.write.metadata.holder.WriteSheetHolder
+import com.alibaba.excel.write.metadata.holder.WriteWorkbookHolder
+import com.alibaba.excel.write.metadata.style.WriteCellStyle
+import com.alibaba.excel.write.metadata.style.WriteFont
+import com.alibaba.excel.write.style.HorizontalCellStyleStrategy
+import com.alibaba.excel.write.style.column.SimpleColumnWidthStyleStrategy
 import jakarta.servlet.http.HttpServletResponse
+import org.apache.poi.ss.usermodel.HorizontalAlignment
+import org.apache.poi.ss.usermodel.VerticalAlignment
 import org.slf4j.LoggerFactory
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
-import com.alibaba.excel.write.handler.WriteHandler
-import com.alibaba.excel.write.metadata.style.WriteCellStyle
-import com.alibaba.excel.write.metadata.style.WriteFont
-import com.alibaba.excel.write.style.HorizontalCellStyleStrategy
-import com.alibaba.excel.write.style.column.SimpleColumnWidthStyleStrategy
-import org.apache.poi.ss.usermodel.HorizontalAlignment
-import org.apache.poi.ss.usermodel.VerticalAlignment
-import com.alibaba.excel.write.handler.SheetWriteHandler
-import com.alibaba.excel.write.metadata.holder.WriteSheetHolder
-import com.alibaba.excel.write.metadata.holder.WriteWorkbookHolder
 
 object EasyExcelUtil {
 
@@ -55,7 +55,7 @@ object EasyExcelUtil {
                 .doFill(data)
         } catch (ex: Exception) {
             logger.error("EasyExcel.writeExcelFromTemplate failed: ${ex.message}", ex)
-            throw RuntimeException("Failed to write Excel template", ex)
+            throw RuntimeException("Không ghi được mẫu Excel", ex)
         }
 
         // Return generated Excel file as byte array
@@ -90,7 +90,7 @@ object EasyExcelUtil {
                 .doWrite(data)
         } catch (ex: Exception) {
             logger.error("EasyExcel.writeExcel failed: ${ex.message}", ex)
-            throw RuntimeException("Failed to write Excel file", ex)
+            throw RuntimeException("Không ghi được file Excel", ex)
         }
 
         // Return generated Excel file as byte array
@@ -200,7 +200,7 @@ object EasyExcelUtil {
 
         } catch (ex: Exception) {
             logger.error("EasyExcel.readExcelFromTemplate failed: ${ex.message}", ex)
-            throw RuntimeException("Failed to read Excel template", ex)
+            throw RuntimeException("Không đọc được mẫu Excel", ex)
         }
 
         // Return parsed data list
