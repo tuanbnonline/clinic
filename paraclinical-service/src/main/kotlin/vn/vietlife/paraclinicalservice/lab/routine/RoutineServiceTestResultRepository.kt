@@ -106,7 +106,11 @@ class RoutineServiceTestResultJDBCTemplate(val namedParameterJdbcTemplate: Named
 		JOIN system.sys_service_group ssg ON ssg.id=ss.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE
 		JOIN system.service_parameter ssp ON ssp.id=hcstr.parameter_id AND ssp.is_deleted = FALSE AND ssp.is_active = TRUE
         JOIN hms.service_result_header hcsrh ON hcsrh.id=hcstr.result_header_id AND hcsrh.is_deleted = FALSE AND hcsrh.is_active = TRUE
-		WHERE hcstr.result_header_id = :resultHeaderId
+		WHERE hcstr.result_header_id = :resultHeaderId AND hcstr.is_deleted = FALSE AND hcstr.is_active = TRUE
+        ORDER BY 
+              CASE WHEN ssp.order_num IS NULL THEN 1 ELSE 0 END,
+                ssp.order_num, 
+                hcstr.created_at
     """
 
     fun findAllByResultHeaderId(resultHeaderId: UUID): List<RoutineTestResultProjection> {

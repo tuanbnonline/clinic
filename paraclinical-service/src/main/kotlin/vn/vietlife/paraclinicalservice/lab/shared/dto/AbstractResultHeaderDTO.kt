@@ -7,7 +7,6 @@ import java.time.LocalDateTime
 import java.util.*
 
 abstract class ResultHeaderRequest {
-    var resultSource: ResultSource? = null
     var reportedBy: UUID? = null
     var signedBy: UUID? = null
     var deptService: UUID? = null

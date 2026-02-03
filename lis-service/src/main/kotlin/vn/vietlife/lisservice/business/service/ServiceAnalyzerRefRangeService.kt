@@ -269,6 +269,7 @@ class ServiceAnalyzerRefRangeService(
                 val sp = serviceParameterMap[it.parameterId]!!
                 typeData = sp.typeData
                 parameterCode = sp.parameterCode
+                parameterName = sp.parameterName
                 referenceRange = getReferenceRange(sp.typeData!!, it, sex, age)
                 orderNum = sp.orderNum
             }

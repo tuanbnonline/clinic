@@ -19,7 +19,7 @@ interface LisClient {
         @PathVariable labAnalyzerId: UUID,
         @RequestParam sex: String,
         @RequestParam age: Int,
-        @RequestParam serviceIds: List<UUID>
+        @RequestParam serviceIds: Collection<UUID>
     ): FeignResponse<List<ServiceAnalyzerRefPatientResponse>>
 
     @PostMapping("/api/v1/service-analyzer-ref-range/abnormal")

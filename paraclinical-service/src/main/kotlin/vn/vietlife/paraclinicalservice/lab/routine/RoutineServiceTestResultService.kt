@@ -97,10 +97,14 @@ class RoutineServiceTestResultService(
             val group = entry.value
             val concatSidAndServiceIdList = group.map { "${it.sid}${it.serviceId}" }
             specimenTestRepository.findAllByConcatSidAndServiceIdIn(concatSidAndServiceIdList)
-        }.flatMap { it }.map { specimenTest ->
-            modelMapper.map(specimenTest, RoutineServiceTestResult::class.java).apply {
-                id = null
-                resultHeaderId = resultHeaderIdMap[specimenTest.serviceId]
+        }.flatMap { it }.map {
+            RoutineServiceTestResult().apply {
+                resultHeaderId = resultHeaderIdMap[it.serviceId]
+                serviceId = it.serviceId
+                parameterId = it.parameterId
+                typeData = it.typeData
+                unit = it.unit
+                referenceRange = it.referenceRange
                 status = ServiceResultTestStatus.DRAFT
             }
         }.let { testResults ->
@@ -154,7 +158,10 @@ class RoutineServiceTestResultService(
                     status = ServiceResultTestStatus.DRAFT
                     labAnalyzerCode = analyzerCode
                 }
+            }?.takeIf { it.isNotEmpty() }?.let {
+                routineServiceTestResultRepository.saveAll(it)
             }
+            specimen.labAnalyzerId = param.labAnalyzerId
         } else {
             val testResultMap = param.testResults?.filter {
                 it.status != ServiceResultTestStatus.CONFIRM && it.resultValue != null
@@ -206,10 +213,6 @@ class RoutineServiceTestResultService(
         val serviceResultHeader = getServiceResultHeaderByResultHeaderId(resultHeaderId)
         val testResults = param.testResults!!
 
-        val testResultMap = testResults.associateBy { it.testId!! }
-
-        val routineTestResults = routineServiceTestResultRepository.findAllByIdIn(testResultMap.keys)
-
         val patient =
             labServiceResultHeaderService.findPatientDTOByRegisterOrderId(serviceResultHeader.registerOrderId!!)
 
@@ -228,39 +231,53 @@ class RoutineServiceTestResultService(
             }).run {
             if (status == HttpStatus.OK.value()) data!! else emptyList()
         }
-
         val refMap = refRanges.associateBy { "${it.serviceId}${it.parameterId}" }
-        if (serviceResultHeader.status != ClsServiceResultHeaderStatus.CANCEL)
-            routineTestResults.forEach {
-                val key = "${it.serviceId}${it.parameterId}"
-                it.apply {
-                    val rValue = testResultMap[it.id]?.resultValue
-                    if (rValue != null && rValue.trim().isNotEmpty()) {
-                        resultValue = rValue
-                        abnormalFlag = refMap[key]?.abnormalFlag
+        val testResultMap = testResults.associateBy { it.testId }
+
+        //TRUONG HOP THAY DOI MAY XN Đã Save
+        val isAllNotNull = testResults.all { it.testId != null }
+        if (isAllNotNull) {
+            val routineTestResults =
+                routineServiceTestResultRepository.findAllByIdIn(testResultMap.keys as Collection<UUID>)
+            if (serviceResultHeader.status != ClsServiceResultHeaderStatus.CANCEL)
+                routineTestResults.forEach {
+//                    if (it.status == ServiceResultTestStatus.CONFIRM)
+//                        throw OperationException(
+//                            "routine.updateStatusTestResult",
+//                            "Không thể cập nhật kết quả đã xác nhận."
+//                        )
+                    val key = "${it.serviceId}${it.parameterId}"
+                    it.apply {
+                        val rValue = testResultMap[it.id]?.resultValue
+                        if (rValue != null && rValue.trim().isNotEmpty()) {
+                            resultValue = rValue
+                            abnormalFlag = refMap[key]?.abnormalFlag
+                        }
+                        status = param.status
                     }
-                    status = param.status
                 }
+
+            val serviceIdParameterIdList = testResults.map {
+                if (it.parameterId != null) "${it.serviceId}${it.parameterId}"
+                else it.serviceId.toString()
             }
+
+            val specimen = specimenService.findByRegisterOrderId(serviceResultHeader.registerOrderId!!)
+
+            val specimenTests = specimenTestRepository.findAllBySidAndConcatServiceIdAndParameterIdIn(
+                specimen.sid!!, serviceIdParameterIdList
+            )
+            specimenTests.forEach {
+                it.resultAt = LocalDateTime.now()
+                it.status = if (param.status == ServiceResultTestStatus.CONFIRM)
+                    SpecimenTestStatus.CONFIRM
+                else SpecimenTestStatus.DRAFT
+            }
+        }
+
         testResults.forEach {
             val key = "${it.serviceId}${it.parameterId}"
             it.abnormalFlag = refMap[key]?.abnormalFlag
-        }
-
-        val serviceIdParameterIdList = testResults.map {
-            if (it.parameterId != null) "${it.serviceId}${it.parameterId}"
-            else it.serviceId.toString()
-        }
-
-        val specimen = specimenService.findByRegisterOrderId(serviceResultHeader.registerOrderId!!)
-
-        val specimenTests = specimenTestRepository.findAllBySidAndConcatServiceIdAndParameterIdIn(
-            specimen.sid!!, serviceIdParameterIdList
-        )
-        specimenTests.forEach {
-            it.resultAt = LocalDateTime.now()
-            it.status = if (param.status == ServiceResultTestStatus.CONFIRM) SpecimenTestStatus.CONFIRM
-            else SpecimenTestStatus.DRAFT
         }
         return testResultMap.values.toList()
     }
@@ -301,7 +318,12 @@ class RoutineServiceTestResultService(
         val patient =
             labServiceResultHeaderService.findPatientDTOByRegisterOrderId(serviceResultHeader.registerOrderId!!)
         val testResults = routineServiceTestResultRepository.findAllByResultHeaderId(resultHeaderId)
-        val serviceIds = testResults.map { it.serviceId!! }
+        val serviceIds = testResults.map { it.serviceId!! }.toSet()
+        val serviceMap = adminClient.findAllServiceDetailByIdIn(serviceIds).run {
+            if (status != HttpStatus.OK.value())
+                throw OperationException("adminClient.findAllServiceDetailByIdIn", "Có lỗi lấy thông tin dịch vụ.")
+            data
+        }?.associateBy { it.id!! }
         return lisClient.getAllRefRangePatientByLabAnalyzerIdAndServiceIds(
             labAnalyzerId,
             patient.getSex()!!,
@@ -316,6 +338,9 @@ class RoutineServiceTestResultService(
         }?.map {
             modelMapper.map(it, RoutineTestResultProjection::class.java).apply {
                 status = ServiceResultTestStatus.DRAFT
+                val service = serviceMap?.get(it.serviceId)
+                serviceCode = service?.code
+                serviceName = service?.name
             }
         } ?: emptyList()
     }

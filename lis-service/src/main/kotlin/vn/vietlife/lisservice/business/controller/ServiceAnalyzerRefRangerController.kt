@@ -66,7 +66,7 @@ class ServiceAnalyzerRefRangerController(
         BaseResponse(serviceAnalyzerRefRangeService.getAllAnalyzerByServiceId(serviceId, pageable))
 
     @GetMapping("/analyzer")
-    fun getAllAnalyzerByServiceIdIn(serviceIds: List<UUID>, pageable: Pageable) =
+    fun getAllAnalyzerByServiceIdIn(@RequestParam serviceIds: List<UUID>, pageable: Pageable) =
         BaseResponse(serviceAnalyzerRefRangeService.getAllAnalyzerByServiceIdIn(serviceIds, pageable))
 
     @PostMapping("/abnormal")

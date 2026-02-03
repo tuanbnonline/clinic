@@ -25,7 +25,7 @@ class RoutineTestResultProjection(
     var serviceCode: String? = null,
     var serviceName: String? = null,
     var labAnalyzerId: UUID? = null,
-    var labAnalyzerCode: UUID? = null,
+    var labAnalyzerCode: String? = null,
     var labAnalyzerName: String? = null,
     var testParameter: Boolean? = null,
     var parameterId: UUID? = null,

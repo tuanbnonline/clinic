@@ -57,13 +57,13 @@ interface ServiceAnalyzerRefRangeRepository : JpaRepository<ServiceAnalyzerRefRa
 
     @Query(
         """
-        SELECT DISTINCT sarr.lab_analyzer_id AS id,
+        SELECT DISTINCT m.id,
                 m.code,
                 m.code_lis,
                 m.name
         FROM system.lis_service_analyzer_ref_range sarr
         JOIN system.sys_machine m ON m.id = sarr.lab_analyzer_id AND m.is_active = TRUE AND m.is_deleted = FALSE
-        WHERE sarr.service_id IN :serviceIds AND sarr.siteId =:siteId AND m. AND sarr.is_active = TRUE AND sarr.is_deleted = FALSE
+        WHERE sarr.service_id IN :serviceIds AND sarr.site_id =:siteId AND sarr.is_active = TRUE AND sarr.is_deleted = FALSE
     """, nativeQuery = true
     )
     fun findAllAnalyzerByServiceIdIn(

@@ -80,6 +80,7 @@ interface AnalyzerProjection {
 class ServiceAnalyzerRefPatientResponse {
     var parameterId: UUID? = null
     var parameterCode: String? = null
+    var parameterName: String? = null
     var serviceId: UUID? = null
     var unit: String? = null
     var typeData: LisTypeData? = null
