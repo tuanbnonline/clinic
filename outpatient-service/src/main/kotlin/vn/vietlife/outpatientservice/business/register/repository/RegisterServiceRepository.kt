@@ -930,4 +930,6 @@ where rs.id = :registerServiceId
         nativeQuery = true
     )
     fun getLstRegisterServiceIsPacs(lstServiceId: List<UUID>): List<RegisterServiceEntity>
+
+    fun getAllByIdInAndIsDeletedFalse(ids: List<UUID>): MutableList<RegisterServiceEntity>
 }
