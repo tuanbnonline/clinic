@@ -42,7 +42,7 @@ open class ServiceParameterAnalyzerRefRequest {
 
     var hostCode: String? = null
 
-    var codeLis: String? = null
+    var code: String? = null
 }
 
 class ServiceParameterAnalyzerRefResponse : ServiceParameterAnalyzerRefRequest()

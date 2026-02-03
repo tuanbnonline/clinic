@@ -177,7 +177,7 @@ class ServiceAnalyzerRefRangeService(
             if (status != HttpStatus.OK.value())
                 throw ValidationException("getAllMachine.failed", "Có lỗi khi lấy thông tin máy CodeLis MXN.")
             data!!
-        }.associate { it.id to it.codeLis }
+        }.associate { it.id to it.code }
         val serviceParameterMap = adminClient.getAllServiceParameterByIdIn(parameterIds).run {
             if (status != HttpStatus.OK.value())
                 throw ValidationException("getAllServiceParameterByIdIn.failed", "Có lỗi khi lấy chỉ tiêu.")
@@ -191,7 +191,7 @@ class ServiceAnalyzerRefRangeService(
                 parameterName = sp?.parameterName
                 typeData = sp?.typeData
                 orderNum = sp?.orderNum
-                codeLis = labAnalyzerMap[it.labAnalyzerId]
+                code = labAnalyzerMap[it.labAnalyzerId]
             }
         }
         return PageImpl(newContent, pageable, refPage.totalElements)
