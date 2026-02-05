@@ -52,7 +52,6 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.*
-import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.stream.Collectors
@@ -1532,7 +1531,7 @@ class RegisterServiceService(
         val lstRSDeletedInPacs = registerServices.filter { !it.pacsCode.isNullOrBlank() }
         lstRSDeletedInPacs.forEach {
             if (it.isPayBefore == false || it.feeStatus == FeeStatus.PAID) {
-                deletedRSInPacs(it.pacsCode!!)
+                deletedOrderInPacs(it.pacsCode!!)
             }
         }
         return saveAll(registerServices)
