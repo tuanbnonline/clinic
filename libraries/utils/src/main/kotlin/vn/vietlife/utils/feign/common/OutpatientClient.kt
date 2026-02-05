@@ -56,6 +56,7 @@ interface OutpatientClient {
         @RequestParam registerServiceId: UUID,
         @RequestParam registerServiceStatus: RegisterServiceStatus?,
         @RequestParam userService: UUID?,
+        @RequestParam deptService: UUID?,
         isFilm: Boolean,
     ): ResponseEntity<Void>
 

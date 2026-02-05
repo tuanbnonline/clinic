@@ -51,6 +51,17 @@ interface ServiceResultHeaderRepository : JpaRepository<ServiceResultHeader, UUI
     )
     fun softDeleteAllByResultHeaderIdIn(resultHeaderIds: List<UUID>)
     fun findByRegisterOrderIdAndRegisterServiceId(registerOrderId: UUID, registerServiceId: UUID): Optional<ServiceResultHeader>
+
+    @Query(value = """
+         SELECT hsrh.*
+        FROM hms.service_result_header hsrh
+        JOIN hms.specimen hs ON hs.register_order_id=hsrh.register_order_id AND hs.is_deleted = FALSE AND hs.is_active = TRUE
+        WHERE sid = (
+            SELECT sb.sid FROM hms.specimen_barcode sb
+            WHERE sb.barcode = :barcode
+        )
+    """,nativeQuery = true)
+    fun  findAllResultHeaderIdByBarcode(barcode: String): List<ServiceResultHeader>
 }
 
 
@@ -58,10 +69,7 @@ interface ServiceResultHeaderRepository : JpaRepository<ServiceResultHeader, UUI
 class LabServiceResultHeaderJdbcTemplate(val namedParameterJdbcTemplate: NamedParameterJdbcTemplate) {
 
     val SQLfindAllResultHeaderIdByBarcode: String = """
-            SELECT hsrh.id
-        FROM hms.service_result_header hsrh
-        LEFT JOIN hms.specimen hs ON hs.register_order_id=hsrh.register_order_id AND hs.is_deleted = FALSE AND hs.is_active = TRUE
-        WHERE hs.barcode @> to_jsonb(ARRAY[:barcode])
+           
     """
 
     fun findAllResultHeaderIdByBarcode(barcode: String): List<UUID> {

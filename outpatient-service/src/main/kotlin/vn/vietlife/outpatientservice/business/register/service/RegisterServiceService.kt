@@ -52,7 +52,6 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.*
-import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.stream.Collectors
@@ -1028,7 +1027,9 @@ class RegisterServiceService(
     fun updateRegisterServiceWhenExecuteParaclinical(
         registerServiceId: UUID,
         registerServiceStatus: RegisterServiceStatus?,
-        userService: UUID?, isFilm: Boolean,
+        userService: UUID?,
+        deptService: UUID?,
+        isFilm: Boolean,
     ): RegisterServiceEntity? {
         return try {
             val entity = registerServiceRepository.findById(registerServiceId).orElse(null)
@@ -1042,6 +1043,7 @@ class RegisterServiceService(
             entity?.let {
                 it.status = registerServiceStatus
                 it.userService = userService
+                it.deptService = deptService ?: requestUtils.getDepartmentId()
                 it.isFilm = isFilm
                 it.startTime = if (registerServiceStatus == RegisterServiceStatus.EXECUTING)
                     LocalDateTime.now()
@@ -1529,7 +1531,7 @@ class RegisterServiceService(
         val lstRSDeletedInPacs = registerServices.filter { !it.pacsCode.isNullOrBlank() }
         lstRSDeletedInPacs.forEach {
             if (it.isPayBefore == false || it.feeStatus == FeeStatus.PAID) {
-                deletedRSInPacs(it.pacsCode!!)
+                deletedOrderInPacs(it.pacsCode!!)
             }
         }
         return saveAll(registerServices)

@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity
 import org.springframework.stereotype.Service
 import vn.vietlife.core.constant.ServiceGroupCode
 import vn.vietlife.core.constant.ServiceType
+import vn.vietlife.core.constant.outpatient.ServiceResultTestStatus
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.core.constant.paraclinical.DoiTuongXNSoiTrucTiep
 import vn.vietlife.core.constant.paraclinical.DoiTuongXNViSinhVat
@@ -168,7 +169,11 @@ class LabTestResultReportService(
 
         val jasperReport = getJasperReport(jrxmlFileName)
 
-        val detail = labJdbcClient.findAllRoutineServiceTestResultAllByResultHeaderId(resultHeaderId, testIds)
+        val detail = labJdbcClient.findAllRoutineServiceTestResultAllByResultHeaderId(
+            resultHeaderId, testIds,
+            ClsServiceResultHeaderStatus.COMPLETE.name,
+            ServiceResultTestStatus.CONFIRM.name
+        )
             .map { it.toMapParams(false) }
         val dataSource = JRBeanCollectionDataSource(detail)
         resultHeaderParams["ROUTINE_DETAIL"] = dataSource
@@ -260,6 +265,7 @@ class LabTestResultReportService(
         val detail = labJdbcClient.findAllRoutineServiceTestResultAllByRegisterId(
             registerId,
             ClsServiceResultHeaderStatus.COMPLETE.name,
+            ServiceResultTestStatus.CONFIRM.name,
             serviceGroupCodes
         )
             .map { it.toMapParams(false) }

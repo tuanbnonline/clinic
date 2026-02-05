@@ -75,10 +75,6 @@ class SpecimenService(
         specimenRepository.findSampleTypeNameByCategoryId(id)
             .orElseThrow { NotFoundException("sampleType.notFound", "sampleType not found") }
 
-    fun findAllBarcodeBySid(sid: String): List<String> {
-        return findBySid(sid).barcode!!
-    }
-
     fun getReceptionSpecimenBySid(sid: String): SpecimenReceptionResponse {
         return specimenJDBCClient.findBySid(sid)
             .orElseThrow { NotFoundException("specimenReception.notFound", "Không tìm thấy SID.") }

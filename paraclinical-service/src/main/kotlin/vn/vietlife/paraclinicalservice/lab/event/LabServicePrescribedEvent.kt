@@ -23,5 +23,5 @@ class LabPrescribedService{
 
 //EVENT XN
 class LabServicePrescribedEvent(
-    val prescribedService: List<LabPrescribedService>
+    val prescribedServices: List<LabPrescribedService>
 )

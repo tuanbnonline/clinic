@@ -47,7 +47,7 @@ interface ServiceParameterRepository : JpaRepository<ClsServiceParameter, UUID> 
     """, nativeQuery = true
     )
     fun findAllTypeDataByUnnestParameterIdAndServiceIdIn(
-        parameterIds: List<UUID>,
-        serviceIds: List<UUID>
+        parameterIds: Array<UUID>,
+        serviceIds: Array<UUID>
     ): List<ServiceParameterTypeDataProjection>
 }

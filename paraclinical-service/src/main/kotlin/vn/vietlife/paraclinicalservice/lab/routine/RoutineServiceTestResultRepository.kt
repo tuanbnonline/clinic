@@ -79,13 +79,6 @@ interface RoutineServiceTestResultRepository : JpaRepository<RoutineServiceTestR
     """
     )
     fun softDeleteByResultHeaderIdIn(resultHeaderIds: List<UUID>)
-
-    @Query(
-        """
-        SELECT code AS LabAnalyzerCode FROM system.sys_machine WHERE id = :labAnalyzerId 
-    """, nativeQuery = true
-    )
-    fun findLabAnalyzerCodeAllByLabAnalyzerId(labAnalyzerId: UUID): Optional<String>
 }
 
 @Component
@@ -107,26 +100,26 @@ class RoutineServiceTestResultJDBCTemplate(val namedParameterJdbcTemplate: Named
 		 hcstr.type_data AS typeData,
          hcstr.reference_range AS referenceRange,
          hcstr.abnormal_flag AS abnormalFlag,
-		 hcstr.status AS status,
-         hcp.lab_analyzer_id AS labAnalyzerId
+		 hcstr.status AS status
         FROM hms.routine_service_test_result hcstr
-		
-        LEFT JOIN system.sys_service ss ON ss.id=hcstr.service_id AND ss.is_deleted = FALSE AND ss.is_active = TRUE 
-		LEFT JOIN system.sys_service_group ssg ON ssg.id=ss.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE
-		LEFT JOIN system.service_parameter ssp ON ssp.id=hcstr.parameter_id AND ssp.is_deleted = FALSE AND ssp.is_active = TRUE
-        
-        LEFT JOIN hms.service_result_header hcsrh ON hcsrh.id=hcstr.result_header_id AND hcsrh.is_deleted = FALSE AND hcsrh.is_active = TRUE
-        LEFT JOIN hms.specimen hcp ON hcp.register_order_id=hcsrh.register_order_id AND hcp.is_deleted = FALSE AND hcp.is_active = TRUE
-		WHERE hcstr.result_header_id = :resultHeaderId
+        JOIN system.sys_service ss ON ss.id=hcstr.service_id AND ss.is_deleted = FALSE AND ss.is_active = TRUE 
+		JOIN system.sys_service_group ssg ON ssg.id=ss.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE
+		JOIN system.service_parameter ssp ON ssp.id=hcstr.parameter_id AND ssp.is_deleted = FALSE AND ssp.is_active = TRUE
+        JOIN hms.service_result_header hcsrh ON hcsrh.id=hcstr.result_header_id AND hcsrh.is_deleted = FALSE AND hcsrh.is_active = TRUE
+		WHERE hcstr.result_header_id = :resultHeaderId AND hcstr.is_deleted = FALSE AND hcstr.is_active = TRUE
+        ORDER BY 
+              CASE WHEN ssp.order_num IS NULL THEN 1 ELSE 0 END,
+                ssp.order_num, 
+                hcstr.created_at
     """
 
-    fun findAllByResultHeaderId(resultHeaderId: UUID): List<RoutineServiceParameterTestResultProjection> {
+    fun findAllByResultHeaderId(resultHeaderId: UUID): List<RoutineTestResultProjection> {
         return namedParameterJdbcTemplate.query(
             SQLfindAllByResultHeaderId,
             MapSqlParameterSource()
                 .addValue("resultHeaderId", resultHeaderId),
             BeanPropertyRowMapper(
-                RoutineServiceParameterTestResultProjection::class.java
+                RoutineTestResultProjection::class.java
             )
         )
     }

@@ -50,9 +50,9 @@ class Specimen(
     var receivedBy: UUID? = null, //nguoi nhan mau
     var receivedAt: LocalDateTime? = null,
 
-    @Column(columnDefinition = "jsonb")
-    @Type(JsonType::class)
-    var barcode: MutableList<String>? = mutableListOf(),
+//    @Column(columnDefinition = "jsonb")
+//    @Type(JsonType::class)
+//    var barcode: MutableList<String>? = mutableListOf(),
 
 
     var status: String? = null,
