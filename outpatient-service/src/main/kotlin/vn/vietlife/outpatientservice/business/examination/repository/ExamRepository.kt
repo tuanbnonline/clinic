@@ -328,4 +328,8 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
     fun deleteByRegisterId(registerId: UUID): List<ExamEntity>
 
     fun countByRegisterIdAndIsActiveTrueAndIsDeletedFalse(registerId: UUID): Long
+
+    fun findAllByIdInAndIsDeletedFalse(ids: List<UUID>): List<ExamEntity>
+
+    fun findAllByRegisterIdAndIsDeletedFalse(registerId: UUID): List<ExamEntity>
 }

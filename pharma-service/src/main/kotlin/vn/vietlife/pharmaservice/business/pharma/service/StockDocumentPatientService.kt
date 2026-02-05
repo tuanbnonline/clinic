@@ -7,6 +7,7 @@ import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocument
 import vn.vietlife.pharmaservice.business.pharma.dto.response.StockDocumentPatientDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.stockpres.StockPresDetailItemProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentPatient
+import vn.vietlife.pharmaservice.business.pharma.exception.StockDocumentPresException
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentPatientRepository
 import vn.vietlife.utils.feign.common.AdminClient
 import java.util.*
@@ -66,5 +67,15 @@ class StockDocumentPatientService(
 
     fun getStockDocumentPatientsByPsdId(psdId: UUID): List<StockPresDetailItemProjection> {
         return stockDocumentPatientRepository.getStockDocumentPatientsByPsdId(psdId)
+    }
+
+    fun getByPsdDetailId(psdDetailId: UUID): StockDocumentPatient {
+        return stockDocumentPatientRepository.findByPsdDetailIdAndIsActiveTrueAndIsDeletedFalse(psdDetailId)
+            ?: throw StockDocumentPresException("notFound", "Không tìm thấy chi tiết chứng từ của đơn thuốc")
+    }
+
+    fun save(patientDetail: StockDocumentPatient): StockDocumentPatient {
+        return stockDocumentPatientRepository.save(patientDetail)
+
     }
 }

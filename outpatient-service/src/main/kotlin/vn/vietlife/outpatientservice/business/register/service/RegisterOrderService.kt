@@ -280,4 +280,22 @@ class RegisterOrderService(
     fun findAllById(ids: Collection<UUID>): List<RegisterOrderEntity> {
         return registerOrderRepository.findAllById(ids)
     }
+
+    //Tìm những order nào mà không có dịch vụ nào ở trong để xóa
+    fun deleteByCandidateOrderIds(candidateDeleteOrderIds: List<UUID>): List<RegisterOrderEntity> {
+        if (candidateDeleteOrderIds.isEmpty()) return listOf()
+
+        val orderIdsWithoutService =
+            registerOrderRepository.findOrderIdsWithoutService(candidateDeleteOrderIds)
+
+        if (orderIdsWithoutService.isEmpty()) return listOf()
+
+        return orderIdsWithoutService.map {
+            it.isOutService = true
+            it
+        }.run {
+            registerOrderRepository.saveAll(this)
+        }
+
+    }
 }

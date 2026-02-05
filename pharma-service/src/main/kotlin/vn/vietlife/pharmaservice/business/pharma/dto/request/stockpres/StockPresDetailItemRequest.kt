@@ -18,10 +18,16 @@ data class StockPresDetailItemRequest(
     var discountValue: BigDecimal? = null,
     var reasonDiscount: UUID? = null,
     var routeId: UUID? = null,
-    var dosageFrequencyId: UUID? = null,
-    var qtyPerDosage: Double? = null,
-    var vatRate: Double? = null,
-    var vatValue: BigDecimal? = null,
+
+    var morningDosageFrequencyId: UUID? = null,
+    var morningQtyPerDosage: Double? = null,
+    var noonDosageFrequencyId: UUID? = null,
+    var noonQtyPerDosage: Double? = null,
+    var eveningDosageFrequencyId: UUID? = null,
+    var eveningQtyPerDosage: Double? = null,
+
+//    var vatRate: Double? = null,
+//    var vatValue: BigDecimal? = null,
     var note: String? = null,
     var guideUserText: String? = null,
     //For distribute batch
@@ -42,8 +48,6 @@ data class StockPresDetailItemRequest(
             quantity = this.quantity,
             discountRate = this.discountRate,
             discountValue = this.discountValue,
-            vatRate = this.vatRate,
-            vatValue = this.vatValue,
             psdId = this.psdId,
         )
     }
@@ -57,10 +61,16 @@ data class StockPresDetailItemRequest(
             discountValue = this.discountValue,
             reasonDiscount = this.reasonDiscount,
             routeId = this.routeId,
-            dosageFrequencyId = this.dosageFrequencyId,
-            qtyPerDosage = this.qtyPerDosage,
-            vatRate = this.vatRate,
-            vatValue = this.vatValue,
+
+            morningDosageFrequencyId = this.morningDosageFrequencyId,
+            morningQtyPerDosage = this.morningQtyPerDosage,
+            noonDosageFrequencyId = this.noonDosageFrequencyId,
+            noonQtyPerDosage = this.noonQtyPerDosage,
+            eveningDosageFrequencyId = this.eveningDosageFrequencyId,
+            eveningQtyPerDosage = this.eveningQtyPerDosage,
+
+//            vatRate = this.vatRate,
+//            vatValue = this.vatValue,
             note = this.note,
             guideUserText = this.guideUserText,
             psdDetailId = psdDetailId,

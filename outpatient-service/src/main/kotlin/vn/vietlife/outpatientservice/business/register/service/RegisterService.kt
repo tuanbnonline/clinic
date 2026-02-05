@@ -62,9 +62,10 @@ class RegisterService(
     private val adminClient: AdminClient,
     private val patientInsuranceService: PatientInsuranceService,
     private val fileClient: FileClient,
+    private val registerOrderService: RegisterOrderService,
 ) {
 
-//    @AbacCheck(RegisterEntity::class, Action.ADD)
+    //    @AbacCheck(RegisterEntity::class, Action.ADD)
     fun register(dto: RegisterRequest, resource: PatientResource = PatientResource.CLINIC_SYSTEM): RegisterEntity {
         //Thong tin hanh chinh va thong tin bo sung
         //Neu co benh nhan roi thi update
@@ -154,7 +155,7 @@ class RegisterService(
         }
     }
 
-//    @AbacCheck(RegisterEntity::class, Action.EDIT, idPath = "id")
+    //    @AbacCheck(RegisterEntity::class, Action.EDIT, idPath = "id")
     fun updateRegister(
         id: UUID,
         dto: RegisterRequest,
@@ -202,21 +203,13 @@ class RegisterService(
                         eventPublisher.publishEvent(RegistrationServiceDeletedEvent(it))
                     }
                 }
+            handleExamOrderRegisterService(
+                registerId = id,
+                dto = dto,
+                patient = patient,
+                registerEntity = registerEntity
+            )
 
-            registerServiceService.deleteAllRegisterServiceByRegisterId(id)
-            registerServiceService.deleteAllRegisterOrderByRegisterId(id)
-            examService.deleteAllByRegisterId(id)
-            dto.registerServiceInfo?.forEach {
-                val exam = examService.checkServiceAndSaveExam(dto, patient, registerEntity, it)
-                val registerOrder = registerServiceService.updateRegisterOrder(it, registerEntity, exam)
-                registerServiceService.updateRegisterService(
-                    it,
-                    registerEntity,
-                    registerOrder,
-                    exam,
-                    if (dto.registerInfo?.isInsurance == true) true else (dto.registerInfo?.noFees ?: false)
-                )
-            }
 
             //tvcu Thanh toán sau sẽ qua CLS
             onRegisterServiceByRegisterIdChanged(id)
@@ -234,6 +227,48 @@ class RegisterService(
             )
         }
         return registerEntity
+    }
+
+    private fun handleExamOrderRegisterService(
+        registerId: UUID,
+        dto: RegisterRequest,
+        patient: PatientEntity,
+        registerEntity: RegisterEntity
+    ) {
+        val registerServices = dto.registerServiceInfo ?: return
+        val deletedRegisterService = registerServices.filter { it.isDeleted == true }
+        val modifyRegisterService = registerServices.filter { it.id != null }
+        val createdRegisterService = registerServices.filter { it.id == null }
+
+        //Xóa
+        //Xóa exam
+        //Lúc chỉ định dịch vụ lẻ, hoặc tiếp nhận chưa gắn registerServiceId vào exam
+        val deleteExamIds = deletedRegisterService.mapNotNull { it.examId }
+        examService.deleteAllByIds(deleteExamIds)
+
+        val deleteRegisterServiceIds = deletedRegisterService.mapNotNull { it.id }
+        registerServiceService.deleteAllByIds(deleteRegisterServiceIds)
+
+        val candidateDeleteOrderIds = deletedRegisterService.mapNotNull { it.registerOrderId }
+        registerOrderService.deleteByCandidateOrderIds(candidateDeleteOrderIds)
+
+        //Update
+        val modifiedExamIds = modifyRegisterService.mapNotNull { it.examId }
+        examService.updatePrimary(modifiedExamIds, registerId)
+
+        //Create
+        createdRegisterService.forEach {
+            val exam = examService.checkServiceAndSaveExam(dto, patient, registerEntity, it)
+            val registerOrder = registerServiceService.updateRegisterOrder(it, registerEntity, exam)
+            registerServiceService.updateRegisterService(
+                it,
+                registerEntity,
+                registerOrder,
+                exam,
+                if (dto.registerInfo?.isInsurance == true) true else (dto.registerInfo?.noFees ?: false)
+            )
+        }
+
     }
 
     fun onRegisterServiceByRegisterIdChanged(registerId: UUID) {

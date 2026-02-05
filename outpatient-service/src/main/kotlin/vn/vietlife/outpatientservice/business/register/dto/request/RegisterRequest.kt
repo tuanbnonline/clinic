@@ -180,6 +180,9 @@ data class RegisterServiceInformation(
     var deptOrder: UUID? = null,
     var additionalFee: BigDecimal? = null,
     var isFilm: Boolean? = false,
+    var examId: UUID? = null,
+    var registerOrderId: UUID? = null,
+    var isDeleted: Boolean? = false,
 )
 
 data class RegisterPoliciesInformation(
