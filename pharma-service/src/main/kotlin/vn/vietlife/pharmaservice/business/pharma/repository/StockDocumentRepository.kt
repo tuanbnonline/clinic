@@ -88,13 +88,14 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
                     where sdd.is_deleted = false and sdd.is_active = true
                     and sdd.psd_id = sd.id
                 ) as numberOfGoods,
-                ref.code as stockDocumentRefCode
+                coalesce(ref.code,ref2.code) as stockDocumentRefCode
         from hms.pharma_stock_document sd
             left join system.sys_storage storageIn
                 on storageIn.id = sd.storage_in_id and storageIn.is_active = true and storageIn.is_deleted = false
             left join system.sys_storage storageOut
                 on storageOut.id = sd.storage_out_id and storageOut.is_active = true and storageOut.is_deleted = false
             left join hms.pharma_stock_document ref on sd.stock_document_ref = ref.id and ref.is_deleted = false
+            left join hms.stock_forecasting ref2 on sd.stock_document_ref = ref2.id and ref2.is_deleted = false 
         where 1=1
         and  (coalesce(:#{#search.storageInId},null) is null or sd.storage_in_id = :#{#search.storageInId} )
         and  (coalesce(:#{#search.storageOutId},null) is null or sd.storage_out_id = :#{#search.storageOutId} )
@@ -112,6 +113,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
             left join system.sys_storage storageOut
                 on storageOut.id = sd.storage_out_id and storageOut.is_active = true and storageOut.is_deleted = false
             left join hms.pharma_stock_document ref on sd.stock_document_ref = ref.id and ref.is_deleted = false
+            left join hms.stock_forecasting ref2 on sd.stock_document_ref = ref2.id and ref2.is_deleted = false 
         where 1=1
         and  (coalesce(:#{#search.storageInId},null) is null or sd.storage_in_id = :#{#search.storageInId} )
         and  (coalesce(:#{#search.storageOutId},null) is null or sd.storage_out_id = :#{#search.storageOutId} )

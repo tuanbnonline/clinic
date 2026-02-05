@@ -85,7 +85,12 @@ interface StockForecastingRepository : JpaRepository<StockForecasting, UUID> {
                     from hms.storage_stock_quantity ssq
                     where ssq.pharma_id = :pharmaId
                       and ssq.storage_id = :storageOrder
-              ) as stockAmount
+              ) as stockAmount,
+             (select sum(coalesce(booking_value,0)) as stockAmount
+                    from hms.storage_stock_booking ssq
+                    where ssq.pharma_id = :pharmaId
+                      and ssq.storage_id = :storageOrder
+              ) as stockBooking
     """, nativeQuery = true
     )
     fun getQuantityPharma(pharmaId: UUID, storageOrder: UUID): QuantitiesPharmaProjection

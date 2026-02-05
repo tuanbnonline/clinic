@@ -1,6 +1,7 @@
 package vn.vietlife.pharmaservice.business.pharma.controller
 
 import org.springframework.data.domain.Pageable
+import org.springframework.validation.annotation.Validated
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.pharmaservice.business.constant.ENDPOINT_PREFIX
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stocktransfer.SearchStockTransferRequest
@@ -33,10 +34,10 @@ class StockTransferController(
         BaseResponse(stockTransferService.createStockTransfer(request))
 
     @PostMapping("/{id}/add-pharma")
-    fun addPharma(@PathVariable id: UUID, @RequestBody body: StockTransferItemRequest) =
+    fun addPharma(@PathVariable id: UUID, @Validated @RequestBody body: StockTransferItemRequest) =
         BaseResponse(stockTransferService.addPharma(id, body))
 
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/{id}/delete-pharma")
     fun deletePharma(@PathVariable id: UUID, pharmaId: UUID) =
         BaseResponse(stockTransferService.deletePharma(id, pharmaId))
 
@@ -70,4 +71,8 @@ class StockTransferController(
     @GetMapping("/{id}/lack-pharma")
     fun getLackPharma(@PathVariable id: UUID) = BaseResponse(stockTransferService.getLackPharma(id))
 
+
+    @PostMapping("/from-forecast")
+    fun createTransferFromForecast(stockForecastId: UUID) =
+        BaseResponse(stockTransferService.createTransferFromForecast(stockForecastId))
 }

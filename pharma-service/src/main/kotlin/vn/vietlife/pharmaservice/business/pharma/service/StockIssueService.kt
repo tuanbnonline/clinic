@@ -278,7 +278,7 @@ class StockIssueService(
             pharmaId = item.pharmaId!!,
             storageId = stockDocument.storageOutId!!,
             quantity = approvedQuantity,
-            bookMaxAvailable = true
+            allowInsufficientStock = true
         )
 
         return distributed

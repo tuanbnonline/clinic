@@ -25,6 +25,9 @@ class StorageForecastingController(
     @GetMapping("/{id}/detail")
     fun getDetailById(@PathVariable id: UUID) = BaseResponse(storageForecastingService.getByIdDetail(id))
 
+    @GetMapping("/{id}")
+    fun geById(@PathVariable id: UUID) = BaseResponse(storageForecastingService.getById(id))
+
     @PostMapping
     fun createStockForecasting(@Validated @RequestBody request: StockForecastingRequest) =
         BaseResponse(storageForecastingService.createStockForecasting(request))
@@ -34,9 +37,6 @@ class StorageForecastingController(
         @PathVariable id: UUID,
         @Validated @RequestBody request: StockForecastingRequest,
     ) = BaseResponse(storageForecastingService.updateStockForecasting(id, request))
-
-    @PostMapping("/{id}/approve")
-    fun approveStockForecasting(@PathVariable id: UUID) = BaseResponse(storageForecastingService.approve(id))
 
     @DeleteMapping("/{id}")
     fun deleteStockForecasting(@PathVariable id: UUID) = BaseResponse(storageForecastingService.deleteById(id))
@@ -49,6 +49,34 @@ class StorageForecastingController(
     fun getDistributedPharma(forecastingId: UUID, storageOutId: UUID) =
         BaseResponse(storageForecastingService.getDistributedPharma(forecastingId, storageOutId))
 
+    @PostMapping("/{id}/confirm")
+    fun confirm(@PathVariable id: UUID) =
+        BaseResponse(storageForecastingService.completed(id))
+
+    @PostMapping("/{id}/cancel")
+    fun cancel(@PathVariable id: UUID) =
+        BaseResponse(storageForecastingService.cancel(id))
+
+    @PostMapping("/{id}/transfer")
+    fun transfer(@PathVariable id: UUID) = BaseResponse(storageForecastingService.transfer(id))
+
+    @PostMapping("/{id}/approve")
+    fun approve(@PathVariable id: UUID, @RequestBody @Validated request: StockForecastApproveRequest) =
+        BaseResponse(storageForecastingService.approve(id, request))
+
+    @PostMapping("/{id}/reject")
+    fun reject(@PathVariable id: UUID) = BaseResponse(storageForecastingService.reject(id))
+
+    @PutMapping("/{id}/temp")
+    fun updateTemp(@PathVariable id: UUID, @RequestBody @Validated request: StockForecastingRequest) =
+        BaseResponse(storageForecastingService.updateTemp(id, request))
+
+    @PostMapping("/temp")
+    fun createTemp(@RequestBody @Validated request: StockForecastingRequest) =
+        BaseResponse(storageForecastingService.createTemp(request))
+
+
+    //Cho tổng hợp dự trù
     //Duyệt phiếu tong hop da luu
     @PutMapping("/summary/approve-satellite/{id}")
     fun approveSatelliteSummary(

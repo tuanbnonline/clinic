@@ -9,6 +9,7 @@ import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.StockDocPurpose
 import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.core.constant.pharma.StockDocumentType
+import vn.vietlife.core.constant.pharma.StockForecastStatus
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stocktransfer.SearchStockTransferRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stocktransfer.StockTransferDetailRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stocktransfer.StockTransferItemRequest
@@ -20,6 +21,7 @@ import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import vn.vietlife.pharmaservice.business.pharma.exception.StockDocumentException
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentDetailRepository
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentRepository
+import vn.vietlife.pharmaservice.business.stockForecasting.service.StockForecastingDetailService
 import vn.vietlife.pharmaservice.business.stockForecasting.service.StockForecastingService
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.common.OutpatientClient
@@ -46,6 +48,7 @@ class StockTransferService(
     private val storageStockQuantityService: StorageStockQuantityService,
     private val stockForecastingService: StockForecastingService,
     private val stockIssueService: StockIssueService,
+    private val stockForecastingDetailService: StockForecastingDetailService,
 ) : StockDocumentService(
     i18n = i18n,
     modelMapper = modelMapper,
@@ -74,7 +77,11 @@ class StockTransferService(
             purposeId = getPurposeIdByCode(stockDocPurposeCode)
         }
         super.save(stockDocument)
-        updateStatusDocRef(request, stockDocument)
+        //Thêm thuốc đầu tiên
+        val pharma = request.transferItems.firstOrNull()
+        pharma?.let {
+            addPharma(stockDocument.id!!, it)
+        }
 //        saveAllStockTransferItems(stockDocument, request)
         return stockDocument
     }
@@ -93,33 +100,42 @@ class StockTransferService(
             status = request.status
         }
         super.save(stockDocument)
-        updateStatusDocRef(request, stockDocument)
 //        saveAllStockTransferItems(stockDocument, request)
         return stockDocument
     }
 
     //TODO:FIX THIS
     private fun updateStatusDocRef(
-        request: StockTransferDetailRequest,
-        stockDocument: StockDocument,
+        stockTransfer: StockDocument,
     ) {
-        if (request.stockOutRequests == true) {
+        if (stockTransfer.stockOutRequests == true) {
 
-            if (stockDocument.stockDocumentRef == null) throw StockDocumentException(
+            if (stockTransfer.stockDocumentRef == null) throw StockDocumentException(
                 "DocRefNull",
                 "Chứng từ yêu cầu lĩnh không tồn tại"
             )
-
             //Update trạng thái phiếu lĩnh,
 
         }
-        if (request.stockOutForecasts == true) {
-            if (stockDocument.stockDocumentRef == null) throw StockDocumentException(
+        if (stockTransfer.stockOutForecasts == true) {
+            if (stockTransfer.stockDocumentRef == null) throw StockDocumentException(
                 "DocRefNull",
-                "Chứng từ yêu cầu lĩnh không tồn tại"
+                "Phiếu dự trù không tồn tại"
             )
-
             //Update trạng thái phiếu dự trù,
+
+            if (stockTransfer.status == StockDocumentStatus.WAITING_RECEIVE) {
+                stockForecastingService.getById(stockTransfer.stockDocumentRef!!).apply {
+                    status = StockForecastStatus.WAITING_EXPORT
+                    stockForecastingService.save(this)
+                }
+            }
+            //Phiếu điều chuyển đã được nhận
+            if (stockTransfer.status == StockDocumentStatus.COMPLETED) {
+
+            }
+
+
 
         }
 
@@ -195,6 +211,8 @@ class StockTransferService(
                     )
                 }
                 this.status = StockDocumentStatus.WAITING_RECEIVE
+                updateStatusDocRef(this)
+
                 stockDocumentRepository.save(this)
             }
         }
@@ -254,6 +272,7 @@ class StockTransferService(
                     )
                 }
                 this.status = StockDocumentStatus.COMPLETED
+                updateStatusDocRef(this)
                 stockDocumentRepository.save(this)
             }
         }
@@ -285,6 +304,7 @@ class StockTransferService(
     }
 
     fun addPharma(id: UUID, body: StockTransferItemRequest): Boolean {
+        //TODO:Ktra nếu đã có dược rồi thì không được thêm nữa
         val stockDocument = getById(id)
         val distributed = storageStockBookingService.distributeBatchByPharmaIdAndStorageId(
             pharmaId = body.pharmaId,
@@ -331,6 +351,54 @@ class StockTransferService(
             )
         }
         return true
+    }
+
+    fun createTransferFromForecast(stockForecastId: UUID): StockDocument {
+        //Cập nhật trạng thái dự trù
+        val stockForecast = stockForecastingService.getById(stockForecastId).apply {
+            status = StockForecastStatus.WAITING_EXPORT
+            stockForecastingService.save(this)
+        }
+        //Tạo điều chuyển
+        val stockTransfer = createStockTransfer(
+            request = StockTransferDetailRequest(
+                storageInId = stockForecast.storageOrder!!,
+                pharmaTypeId = stockForecast.pharmaType!!,
+                storageOutId = requestUtils.getStorageId()!!,
+                stockOutForecasts = true,
+                stockDocumentRef = stockForecast.id,
+                status = StockDocumentStatus.CREATED,
+            )
+        )
+        val detailsForecast = stockForecastingDetailService.getAllByStockForecastingId(stockForecastId)
+
+        //Lưu chi tiết điều chuyển
+        detailsForecast.forEach { detail ->
+            val distributed = storageStockBookingService.distributeBatchByPharmaIdAndStorageId(
+                pharmaId = detail.pharmaId!!,
+                storageId = requestUtils.getStorageId()!!,
+                quantity = detail.quantity!!,
+                allowInsufficientStock = true,
+                allowEmptyBatch = true
+            )
+
+            //Chiếm tồn
+            distributed.forEach {
+                storageStockBookingService.booking(
+                    pharmaId = detail.pharmaId!!,
+                    batchNumber = it.batchNumber,
+                    bookingValue = it.quantity!!,
+                    storageId = requestUtils.getStorageId()!!,
+                )
+            }
+
+            stockDocumentDetailRepository.saveAll(
+                distributed.map { it.toStockDocumentDetail(stockTransfer.id!!) }
+            )
+        }
+
+
+        return stockTransfer
     }
 
 

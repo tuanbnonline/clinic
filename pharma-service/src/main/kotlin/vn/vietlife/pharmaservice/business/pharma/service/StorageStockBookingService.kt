@@ -15,7 +15,6 @@ import vn.vietlife.pharmaservice.business.pharma.exception.*
 import vn.vietlife.pharmaservice.business.pharma.repository.StorageStockBookingRepository
 import vn.vietlife.pharmaservice.business.pharma.repository.StorageStockQuantityRepository
 import java.util.*
-import kotlin.collections.isNotEmpty
 import kotlin.math.max
 
 @Service
@@ -36,7 +35,35 @@ class StorageStockBookingService(
         )
     }
 
-    //Dùng để chiếm tồn của 1 dược trong kho, cộng thẳng trực tiếp
+    /**
+     * Thực hiện chiếm tồn (booking) thuốc theo lô trong một kho.
+     *
+     * Hàm này dùng để:
+     * - Ghi nhận số lượng thuốc đã được chiếm tồn cho một lô cụ thể
+     * - Cộng dồn booking nếu lô đã tồn tại booking trước đó
+     * - Tạo mới booking nếu chưa có
+     *
+     * Thường được sử dụng trong các nghiệp vụ:
+     * - Giữ tồn cho phiếu lĩnh / điều chuyển
+     * - Đặt trước thuốc cho đơn hoặc quy trình xử lý sau
+     *
+     * Lưu ý:
+     * - Hàm này **persist trực tiếp** dữ liệu booking vào database
+     * - Không thực hiện xuất kho thực tế, chỉ ghi nhận chiếm tồn
+     *
+     * @param storageId ID kho thực hiện chiếm tồn
+     * @param pharmaId ID thuốc cần chiếm tồn
+     * @param batchNumber Số lô thuốc
+     * @param bookingValue Số lượng cần chiếm tồn
+     * @param throwException
+     *  Nếu `true`, kiểm tra tồn kho khả dụng trước khi chiếm tồn.
+     *  Nếu `false`, bỏ qua kiểm tra và cộng thẳng booking.
+     *
+     * @return Bản ghi `StorageStockBooking` sau khi đã được cập nhật hoặc tạo mới
+     *
+     * @throws InsufficientStockException
+     *  Khi số lượng tồn kho không đủ và `throwException = true`
+     */
     fun booking(
         storageId: UUID,
         pharmaId: UUID,
@@ -181,7 +208,30 @@ class StorageStockBookingService(
         }
     }
 
-    //Hàm này ok
+    /**
+     * Phân bổ (phân lô) thuốc theo `pharmaId` trong một kho cụ thể.
+     *
+     * Hàm này thực hiện:
+     * - Phân bổ số lượng yêu cầu theo các lô còn tồn trong kho
+     * - Ưu tiên các lô có hạn dùng gần nhất (FEFO – First Expired First Out)
+     * - Trả về danh sách các lô đã được phân bổ cùng số lượng tương ứng
+     *
+     * Lưu ý:
+     * - Không trực tiếp persist dữ liệu, chỉ thực hiện tính toán và phân bổ
+     * - Kết quả dùng cho các nghiệp vụ xuất kho / lĩnh thuốc / điều chuyển
+     *
+     * @param pharmaId ID của thuốc cần phân lô
+     * @param storageId ID kho thực hiện phân lô
+     * @param quantity Số lượng cần phân bổ
+     * @param ignoreBooking
+     *  Nếu `true`, bỏ qua kiểm tra số lượng khả dụng trong kho.
+     *  Sử dụng trong trường hợp thuốc đã được chiếm tồn (booking) trước đó. Mặc định: `false`
+     * @param allowInsufficientStock
+     *  Nếu `true`, phân bổ tối đa số lượng hiện có trong kho
+     *  (kể cả khi không đủ `quantity` yêu cầu). Mặc định: `false`
+     *
+     * @return Danh sách các lô thuốc đã được phân bổ kèm số lượng tương ứng
+     */
     fun distributeBatchByPharmaIdAndStorageId(
         pharmaId: UUID,
         storageId: UUID,
@@ -189,7 +239,8 @@ class StorageStockBookingService(
         //Dùng để phân lô trong trường hợp dược đó đã chiếm tồn rồi, nghĩa là dược đó đã chiếm tồn trong kho nên không phải kiểm tra trong kho có đủ hay không nữa, phân lô luôn
         ignoreBooking: Boolean = false,
         //Book tối đa số lượng có thể
-        bookMaxAvailable: Boolean = false
+        allowInsufficientStock: Boolean = false,
+        allowEmptyBatch: Boolean = false, // cho phép không có batch
     ): List<DistributedBatchPharma> {
         if (quantity <= 0) {
             return emptyList()
@@ -203,7 +254,14 @@ class StorageStockBookingService(
             )
         )
         if (batches.isEmpty()) {
-            throw StorageStockBookingException("noBatchSatisfied", "Không tồn tại lô nào của dược được chọn")
+            return if (allowEmptyBatch) {
+                emptyList()
+            } else {
+                throw StorageStockBookingException(
+                    "noBatchSatisfied",
+                    "Không tồn tại lô nào của dược được chọn"
+                )
+            }
         }
 
         var remainToDistribute = quantity
@@ -253,7 +311,7 @@ class StorageStockBookingService(
             if (remainToDistribute <= 0) break
         }
         // ===== Bước 6: Kiểm tra đủ hàng không =====
-        if (remainToDistribute > 0 && !bookMaxAvailable) {
+        if (remainToDistribute > 0 && !allowInsufficientStock) {
             throw StorageStockQuantityNotEnoughException("notEnough", "Không đủ số lượng thuốc trong kho")
         }
         return result
@@ -405,7 +463,7 @@ class StorageStockBookingService(
                     storageId = storageId,
                     quantity = request.quantity,
                     ignoreBooking = ignoreBooking,
-                    bookMaxAvailable = bookMaxAvailable
+                    allowInsufficientStock = bookMaxAvailable
                 )
             )
         }

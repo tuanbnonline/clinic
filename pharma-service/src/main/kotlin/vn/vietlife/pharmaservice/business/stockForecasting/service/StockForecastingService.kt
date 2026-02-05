@@ -11,6 +11,7 @@ import vn.vietlife.pharmaservice.business.pharma.service.PharmaTransactionLogSer
 import vn.vietlife.pharmaservice.business.pharma.service.StorageStockBookingService
 import vn.vietlife.pharmaservice.business.pharma.service.StorageStockQuantityService
 import vn.vietlife.pharmaservice.business.stockForecasting.dto.request.SearchForecastingRequest
+import vn.vietlife.pharmaservice.business.stockForecasting.dto.request.StockForecastApproveRequest
 import vn.vietlife.pharmaservice.business.stockForecasting.dto.request.StockForecastingRequest
 import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.*
 import vn.vietlife.pharmaservice.business.stockForecasting.entity.StockForecasting
@@ -36,23 +37,31 @@ class StockForecastingService(
     private val requestUtils: RequestUtils,
     private val jpaUtils: JpaUtils,
 ) {
-    fun createStockForecasting(request: StockForecastingRequest): StockForecasting {
-        if (request.stockForecastingDetails.isEmpty() && request.status == StockForecastStatus.WAITING_APPROVE) {
-            throw StockForecastingNotValidException(
-                "cannotCreate",
-                "Không thể lưu phiếu do thiếu thông tin bắt buộc."
-            )
-        }
+    fun createStockForecasting(
+        request: StockForecastingRequest,
+        status: StockForecastStatus = StockForecastStatus.CREATED,
+    ): StockForecasting {
+//        if (request.stockForecastingDetails.isEmpty() && request.status == StockForecastStatus.WAITING_APPROVE) {
+//            throw StockForecastingNotValidException(
+//                "cannotCreate",
+//                "Không thể lưu phiếu do thiếu thông tin bắt buộc."
+//            )
+//        }
         val stockForecastingEntity = modelMapper.map(request, StockForecasting::class.java)
             .run {
                 code = generateCodeStockForecasting()
+                this.status = status
                 stockForecastingRepository.save(this)
             }
         stockForecastingDetailService.saveAllDetails(stockForecastingEntity.id!!, request.stockForecastingDetails)
         return stockForecastingEntity
     }
 
-    fun updateStockForecasting(id: UUID, request: StockForecastingRequest): StockForecasting {
+    fun updateStockForecasting(
+        id: UUID,
+        request: StockForecastingRequest,
+        status: StockForecastStatus = StockForecastStatus.CREATED,
+    ): StockForecasting {
         val stockForecastingEntity = getById(id).apply {
             if (this.status == StockForecastStatus.APPROVED) throw StockForecastingNotValidException(
                 "cannotUpdate",
@@ -65,7 +74,7 @@ class StockForecastingService(
             pharmaType = request.pharmaType
             suggestionDate = request.suggestionDate
             note = request.note
-            status = request.status
+            this.status = status
             stockForecastingRepository.save(this)
         }
         stockForecastingDetailService.saveAllDetails(id, request.stockForecastingDetails)
@@ -176,8 +185,8 @@ class StockForecastingService(
         return stockForecastingRepository.findByDocRefAndIdNotInAndIsDeletedFalse(forecastTotalId, ids)
     }
 
-    fun approve(id: UUID): StockForecasting {
-        return getById(id).apply {
+    fun approve(id: UUID, request: StockForecastApproveRequest): StockForecasting {
+        val stockForecasting = getById(id).apply {
             val now = LocalDateTime.now()
             status = StockForecastStatus.APPROVED
             approveId = requestUtils.getEmployeeId()
@@ -186,10 +195,56 @@ class StockForecastingService(
             approveDate = now.toLocalDate()
             stockForecastingRepository.save(this)
         }
+        val mapDetailApproveQuantity = request.items.associate { it.stockForecastDetailId to it.approvedQuantity }
+        stockForecastingDetailService.getAllByStockForecastingId(id).map {
+            it.quantityApproved = mapDetailApproveQuantity[it.id] ?: 0.0
+            it
+        }.run {
+            stockForecastingDetailService.saveAll(this)
+        }
+
+        return stockForecasting
     }
 
     //Trả về danh sách thuốc còn thiếu, trong phiếu dự trù mà chưa được điều chuyển
     fun getLackTransferPharma(forecastId: UUID): List<LackPharmaProjection> {
         return stockForecastingRepository.getLackTransferPharma(forecastId)
+    }
+
+    fun completed(id: UUID): Boolean {
+        return true
+    }
+
+    fun cancel(id: UUID): StockForecasting {
+        return getById(id).apply {
+            status = StockForecastStatus.CANCELLED
+            stockForecastingRepository.save(this)
+        }
+    }
+
+    fun transfer(id: UUID): StockForecasting {
+        return getById(id).apply {
+            status = StockForecastStatus.WAITING_APPROVE
+            stockForecastingRepository.save(this)
+        }
+    }
+
+    fun reject(id: UUID): StockForecasting {
+        return getById(id).apply {
+            status = StockForecastStatus.REJECTED
+            stockForecastingRepository.save(this)
+        }
+    }
+
+    fun updateTemp(id: UUID, request: StockForecastingRequest): StockForecasting {
+        return updateStockForecasting(id, request, status = StockForecastStatus.DRAFT)
+    }
+
+    fun createTemp(request: StockForecastingRequest): StockForecasting {
+        return createStockForecasting(request, status = StockForecastStatus.DRAFT)
+    }
+
+    fun save(forecasting: StockForecasting): StockForecasting {
+        return stockForecastingRepository.save(forecasting)
     }
 }
