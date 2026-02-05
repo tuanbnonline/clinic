@@ -22,6 +22,7 @@ class ServiceResultRequest {
     var reportTemplateId: UUID? = null
     var reportedBy: UUID? = null
     var signedBy: UUID? = null
+    var deptService: UUID? = null
     var isFilmPrint: Boolean? = false
     var storageExternal: Boolean? = false
     var imageCount: Int? = null
