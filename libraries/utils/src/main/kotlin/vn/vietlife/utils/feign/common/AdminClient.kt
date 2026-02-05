@@ -107,10 +107,9 @@ interface AdminClient {
         @PathVariable id: UUID,
     ): FeignResponse<CategoryFeignResponseDTO>
 
-    @GetMapping("/api/v1/service-parameters/type-data")
+    @PostMapping("/api/v1/service-parameters/type-data")
     fun getAllTypeDataByUnnestParameterIdAndServiceIdIn(
-        @RequestParam parameterIds: List<UUID>,
-        @RequestParam serviceIds: List<UUID>
+        @RequestBody param: ServiceParameterTypeDataFeignRequest
     ): FeignResponse<List<ServiceParameterTypeDataFeignResponse>>
 
     @GetMapping("/api/v1/service-parameters")

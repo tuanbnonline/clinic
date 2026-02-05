@@ -86,7 +86,15 @@ class CobasC311(
             val enquiries = astmMessage.queryGroup.mapNotNull { it ->
                 try {
                     val inquiry = processInquiry(labAnalyzerId, it.sid)
-                    return@mapNotNull TestInquiry(it.sid, inquiry.labTestCodeList)
+                    return@mapNotNull TestInquiry().apply {
+                        sid = it.sid
+                        sequenceNo = it.sequenceNo
+                        rackID = it.rackIDNo
+                        positionNo = it.positionNo
+                        sampleType = it.sampleType
+                        containerType = it.containerType
+                        applicationCodes = inquiry.labTestCodeList
+                    }
                 } catch (ex: Exception) {
                     logger.error(it.sid, ex)
                 }

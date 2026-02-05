@@ -88,14 +88,14 @@ interface PendingOrderRepository : SpecimenRepository {
             clsp.collected_at AS collectedAt,
             rs.is_pay_before AS payBefore
         FROM hms.specimen clsp
-        LEFT JOIN hms.register hr ON hr.id=clsp.register_id AND hr.is_deleted = FALSE AND hr.is_active = TRUE
-        LEFT JOIN hms.register_order hro ON hro.id=clsp.register_order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE
-        LEFT JOIN hms.register_service rs ON rs.register_order_id = hro.id AND rs.is_deleted = FALSE AND rs.is_active = TRUE
-        LEFT JOIN hms.patient hp ON hp.id=clsp.patient_id AND hp.is_deleted = FALSE AND hp.is_active = TRUE
-        LEFT JOIN system.sys_department  sd_dept_order ON sd_dept_order.id=hro.dept_order AND sd_dept_order.is_deleted = FALSE AND sd_dept_order.is_active = TRUE
-        LEFT JOIN system.sys_employee se ON se.id=hro.user_order AND se.is_deleted = FALSE AND se.is_active = TRUE
-        LEFT JOIN system.sys_service_group ssg ON ssg.id=hro.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE
-        LEFT JOIN system.sys_department sd_dept_service ON sd_dept_service.id=hro.dept_service AND sd_dept_service.is_deleted = FALSE AND sd_dept_service.is_active = TRUE
+        JOIN hms.register hr ON hr.id=clsp.register_id AND hr.is_deleted = FALSE AND hr.is_active = TRUE
+        JOIN hms.register_order hro ON hro.id=clsp.register_order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE
+        JOIN hms.register_service rs ON rs.register_order_id = hro.id AND rs.is_deleted = FALSE AND rs.is_active = TRUE
+        JOIN hms.patient hp ON hp.id=clsp.patient_id AND hp.is_deleted = FALSE AND hp.is_active = TRUE
+        JOIN system.sys_department  sd_dept_order ON sd_dept_order.id=hro.dept_order AND sd_dept_order.is_deleted = FALSE AND sd_dept_order.is_active = TRUE
+        JOIN system.sys_employee se ON se.id=hro.user_order AND se.is_deleted = FALSE AND se.is_active = TRUE
+        JOIN system.sys_service_group ssg ON ssg.id=hro.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE
+        JOIN system.sys_department sd_dept_service ON sd_dept_service.id=hro.dept_service AND sd_dept_service.is_deleted = FALSE AND sd_dept_service.is_active = TRUE
         WHERE
              (:#{#searchModel.registerOrderStatuses.length == 0 } OR hro.status = ANY(CAST(:#{#searchModel.registerOrderStatuses} AS hms.register_order_status[])))
             AND (coalesce(:#{#searchModel.sid},null) is null or lower(clsp.sid) like concat('%',lower(:#{#searchModel.sid}),'%') )

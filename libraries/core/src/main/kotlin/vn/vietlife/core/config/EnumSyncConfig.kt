@@ -18,10 +18,7 @@ import vn.vietlife.core.constant.lis.LisAbnormalFlag
 import vn.vietlife.core.constant.lis.LisTypeConnect
 import vn.vietlife.core.constant.lis.LisTypeData
 import vn.vietlife.core.constant.outpatient.*
-import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
-import vn.vietlife.core.constant.paraclinical.DoiTuongXNSoiTrucTiep
-import vn.vietlife.core.constant.paraclinical.DoiTuongXNViSinhVat
-import vn.vietlife.core.constant.paraclinical.KQKhangSinhDo
+import vn.vietlife.core.constant.paraclinical.*
 import vn.vietlife.core.constant.payment.*
 import vn.vietlife.core.constant.pharma.InventoryCheckStatus
 import vn.vietlife.core.constant.pharma.StockDocumentStatus
@@ -68,6 +65,7 @@ class EnumSyncConfig(
         "system.period_type" to PeriodType::class.java,
         "hms.register_service_status" to RegisterServiceStatus::class.java,
         "hms.cls_service_result_header_status" to ClsServiceResultHeaderStatus::class.java,
+        "hms.result_source" to ResultSource::class.java,
         "hms.doi_tuong_xn_soi_truc_tiep" to DoiTuongXNSoiTrucTiep::class.java,
         "hms.doi_tuong_xn_vi_sinh_vat" to DoiTuongXNViSinhVat::class.java,
         "hms.kq_khang_sinh_do" to KQKhangSinhDo::class.java,

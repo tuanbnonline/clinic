@@ -1,7 +1,6 @@
 package vn.vietlife.paraclinicalservice.lab.routine
 
 import com.fasterxml.jackson.databind.ObjectMapper
-import jakarta.ws.rs.POST
 import org.springframework.beans.propertyeditors.StringTrimmerEditor
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.WebDataBinder
@@ -26,7 +25,8 @@ import java.util.*
 @RequestMapping("${ENDPOINT_PREFIX}${LAB_RESOURCE}/routine")
 // Routine (Xet nghiem thuong quy)->  SINH HOA, HUYET HOC, NUOC TIEU, MIEN DICH
 class RoutineServiceTestResultController(
-    private val routineServiceTestResultService: RoutineServiceTestResultService, private val objectMapper: ObjectMapper
+    private val routineServiceTestResultService: RoutineServiceTestResultService,
+    private val objectMapper: ObjectMapper
 ) {
     @InitBinder
     fun initBinder(binder: WebDataBinder) {
@@ -38,10 +38,10 @@ class RoutineServiceTestResultController(
         searchModel: RoutineTestResultLabSearch, pageable: Pageable
     ) = BaseResponse(routineServiceTestResultService.searchTestResult(searchModel, pageable))
 
-    @GetMapping("/{resultHeaderId}/detail")
-    fun findDetailTestResultByResultHeaderId(
+    @GetMapping("/{resultHeaderId}")
+    fun getResultHeaderByResultHeaderId(
         @PathVariable resultHeaderId: UUID,
-    ) = BaseResponse(routineServiceTestResultService.findTestResultDetailByResultHeaderId(resultHeaderId))
+    ) = BaseResponse(routineServiceTestResultService.getResultHeaderByResultHeaderId(resultHeaderId))
 
     //    const formData = new FormData();
 //    if (attachFile) {
@@ -54,7 +54,7 @@ class RoutineServiceTestResultController(
 //    { type: 'application/json' }
 //    ));
     //Luu tam KQ
-    @PutMapping("/{resultHeaderId}/detail")
+    @PutMapping("/{resultHeaderId}")
     fun saveTestResult(
         @PathVariable resultHeaderId: UUID,
         @RequestPart(name = "resultHeaderAttachFile", required = false) resultHeaderAttachFiles: List<MultipartFile>?,
@@ -86,23 +86,35 @@ class RoutineServiceTestResultController(
         return BaseResponse(routineServiceTestResultService.cancelResult(resultHeaderId, param))
     }
 
-    @GetMapping("/{resultHeaderId}/detail/test-service-parameter")
-    fun findAllTestServiceParameterByResultHeaderId(
+
+
+    @GetMapping("/{resultHeaderId}/ref-parameter/{labAnalyzerId}")
+    fun getAllRefParameterByResultHeaderIdAndLabAnalyzerId(
+        @PathVariable resultHeaderId: UUID,
+        @PathVariable labAnalyzerId: UUID,
+    ): Any {
+        return BaseResponse(
+            routineServiceTestResultService.getAllRefParameterByResultHeaderIdAndLabAnalyzerId(
+                resultHeaderId,labAnalyzerId
+            )
+        )
+    }
+    @GetMapping("/{resultHeaderId}/test-result")
+    fun getAllTestResultByResultHeaderId(
         @PathVariable resultHeaderId: UUID,
     ): Any {
         return BaseResponse(
-            routineServiceTestResultService.findAllTestServiceParameterByResultHeaderId(
+            routineServiceTestResultService.getAllTestResultByResultHeaderId(
                 resultHeaderId
             )
         )
     }
-
     //Confirm  & unConfirm & Cancel chi tieu xet ngiem
-    @PutMapping("/{resultHeaderId}/detail/test-service-parameter")
-    fun updateTestParameter(
-        @PathVariable resultHeaderId: UUID, @RequestBody param: RoutineTestParameterRequest
+    @PutMapping("/{resultHeaderId}/test-result")
+    fun updateStatusTestResult(
+        @PathVariable resultHeaderId: UUID, @RequestBody param: RoutineTestResultRequest
     ): Any {
-        return BaseResponse(routineServiceTestResultService.updateTestStatusServiceParameter(resultHeaderId, param))
+        return BaseResponse(routineServiceTestResultService.updateStatusTestResult(resultHeaderId, param))
     }
 
     @PostMapping("/{resultHeaderId}/rerelease")

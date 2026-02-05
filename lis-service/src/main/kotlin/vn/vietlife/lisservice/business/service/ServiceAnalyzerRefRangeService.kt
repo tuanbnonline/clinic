@@ -10,14 +10,6 @@ import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.lis.LisAbnormalFlag
 import vn.vietlife.core.constant.lis.LisTypeData
 import vn.vietlife.lisservice.business.dto.*
-import vn.vietlife.lisservice.business.dto.AnalyzerProjection
-import vn.vietlife.lisservice.business.dto.ParameterHostCodeProjection
-import vn.vietlife.lisservice.business.dto.ParameterHostCodeRequest
-import vn.vietlife.lisservice.business.dto.ServiceAnalyzerRefPatientResponse
-import vn.vietlife.lisservice.business.dto.PatientTestResultRequest
-import vn.vietlife.lisservice.business.dto.ServiceParameterAnalyzerRefRequest
-import vn.vietlife.lisservice.business.dto.ServiceParameterAnalyzerRefResponse
-import vn.vietlife.lisservice.business.dto.ServiceParameterTestResultResponse
 import vn.vietlife.lisservice.business.entity.ReferenceRangeValue
 import vn.vietlife.lisservice.business.entity.ServiceAnalyzerRefRange
 import vn.vietlife.lisservice.business.lab_analyzer.Gender
@@ -27,6 +19,7 @@ import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.exception.OperationException
 import vn.vietlife.utils.exception.ValidationException
 import vn.vietlife.utils.feign.common.AdminClient
+import vn.vietlife.utils.feign.dto.response.ServiceParameterTypeDataFeignRequest
 import java.util.*
 
 @Service
@@ -38,13 +31,6 @@ class ServiceAnalyzerRefRangeService(
 ) {
     @Transactional
     fun createOrUpdate(param: ServiceParameterAnalyzerRefRequest) {
-        val service = adminClient.getServiceById(param.serviceId!!).run {
-            if (status == HttpStatus.OK.value())
-                data!!
-            else
-                throw NotFoundException("service.notFound", "Không tìm thấy dịch vụ")
-        }
-
         val serviceParameterRequest = mutableMapOf(
             "id" to param.parameterId,
             param::serviceId.name to param.serviceId,
@@ -83,23 +69,26 @@ class ServiceAnalyzerRefRangeService(
         serviceAnalyzerRefRangeRepository.saveAllAndFlush(refs)
     }
 
-    fun getRefRangeServiceParameter(param: PatientTestResultRequest): List<ServiceParameterTestResultResponse> {
+    fun getAbnormalFlagServiceParameter(param: PatientTestResultRequest): List<AbnormalFlagTestResultResponse> {
         val age = param.age
         val sex = param.sex
         val testResults = param.testResults
         val parameterIds = testResults!!.map {
             it.parameterId!!
-        }
+        }.toTypedArray()
         val serviceIds = testResults.map {
             it.serviceId!!
-        }
+        }.toTypedArray()
 
         val serviceRefRanges =
             serviceAnalyzerRefRangeRepository.findAllByLabAnalyzerIdAndUnnestParameterIdAndServiceIdIn(
                 param.labAnalyzerId!!, parameterIds, serviceIds
             )
         val typeDataMap = adminClient.getAllTypeDataByUnnestParameterIdAndServiceIdIn(
-            parameterIds, serviceIds
+            ServiceParameterTypeDataFeignRequest().apply {
+                this.parameterIds = parameterIds
+                this.serviceIds = serviceIds
+            }
         ).run {
             if (status != HttpStatus.OK.value())
                 throw ValidationException(
@@ -128,10 +117,11 @@ class ServiceAnalyzerRefRangeService(
             }
 
             val referenceRange = getReferenceRange(typeData, ref, sex, age)
-            ServiceParameterTestResultResponse().apply {
+            AbnormalFlagTestResultResponse().apply {
                 serviceId = it.serviceId
                 parameterId = it.parameterId
                 this.typeData = typeData
+                this.resultValue = it.resultValue
                 unit = ref.unit
                 this.referenceRange = referenceRange
                 this.abnormalFlag = abnormalFlag
@@ -146,7 +136,10 @@ class ServiceAnalyzerRefRangeService(
     }
 
     fun getRefRange(ref: ServiceAnalyzerRefRange, sex: String?, age: Int?): ReferenceRangeValue {
-        if (ref.splitData == null) throw ValidationException("refRange.splitData.null", "splitData của refRange không được null")
+        if (ref.splitData == null) throw ValidationException(
+            "refRange.splitData.null",
+            "splitData của refRange không được null"
+        )
         return when {
             ref.splitData == true -> ref.generateRange
             age != null && age < 15 -> ref.childRange
@@ -205,13 +198,25 @@ class ServiceAnalyzerRefRangeService(
     }
 
     fun getAllAnalyzerByServiceId(serviceId: UUID, pageable: Pageable): Page<AnalyzerProjection> {
-        return serviceAnalyzerRefRangeRepository.findAllAnalyzerByServiceId(serviceId, pageable)
+        return serviceAnalyzerRefRangeRepository.findAllAnalyzerByServiceIdIn(
+            listOf(serviceId),
+            requestUtils.getSiteId()!!,
+            pageable
+        )
+    }
+
+    fun getAllAnalyzerByServiceIdIn(serviceIds: List<UUID>, pageable: Pageable): Page<AnalyzerProjection> {
+        return serviceAnalyzerRefRangeRepository.findAllAnalyzerByServiceIdIn(
+            serviceIds,
+            requestUtils.getSiteId()!!,
+            pageable
+        )
     }
 
     @Transactional
     fun softDeleteByServiceAnalyzerRefId(serviceAnalyzerRefId: UUID) {
         val ref = serviceAnalyzerRefRangeRepository.findById(serviceAnalyzerRefId)
-            .orElseThrow({ NotFoundException(" serviceAnalyzerRefRange.notFound", "Không tìm thấy tham chiếu") })
+            .orElseThrow { NotFoundException(" serviceAnalyzerRefRange.notFound", "Không tìm thấy tham chiếu") }
         serviceAnalyzerRefRangeRepository.softDeleteById(serviceAnalyzerRefId)
         val count = serviceAnalyzerRefRangeRepository.countByParameterId(ref.parameterId!!)
         if (count == 0L)
@@ -264,9 +269,11 @@ class ServiceAnalyzerRefRangeService(
                 val sp = serviceParameterMap[it.parameterId]!!
                 typeData = sp.typeData
                 parameterCode = sp.parameterCode
+                parameterName = sp.parameterName
                 referenceRange = getReferenceRange(sp.typeData!!, it, sex, age)
+                orderNum = sp.orderNum
             }
-        }
+        }.sortedBy { it.orderNum }
 
     }
 

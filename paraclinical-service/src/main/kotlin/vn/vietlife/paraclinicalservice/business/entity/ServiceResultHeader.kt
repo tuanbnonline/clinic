@@ -3,8 +3,10 @@ package vn.vietlife.paraclinicalservice.business.entity
 import jakarta.persistence.*
 import org.hibernate.annotations.SQLRestriction
 import org.hibernate.annotations.Type
+import vn.vietlife.core.config.enum.ResultSourceEnumType
 import vn.vietlife.core.config.enum.ServiceResultHeaderStatusEnumType
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
+import vn.vietlife.core.constant.paraclinical.ResultSource
 import vn.vietlife.utils.abac.ResourceDef
 import vn.vietlife.utils.audit.SoftDeletableEntity
 import java.time.LocalDateTime
@@ -67,4 +69,8 @@ class ServiceResultHeader(
     var noteSentOut: String? = null, //Ghi chú gửi kq ngoài
 
     var isSentOut: Boolean? = false, //Có phải gửi ngoài?
+
+    @Column(columnDefinition = "hms.result_source")
+    @Type(ResultSourceEnumType::class)
+    var resultSource: ResultSource? = ResultSource.MANUAL //Kq có phải được gửi từ lis.
 ) : SoftDeletableEntity()

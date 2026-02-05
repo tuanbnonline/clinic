@@ -27,9 +27,7 @@ import vn.vietlife.utils.exception.OperationException
 import vn.vietlife.utils.feign.common.AdminClient
 import vn.vietlife.utils.feign.common.LisClient
 import vn.vietlife.utils.feign.common.OutpatientClient
-import vn.vietlife.utils.feign.dto.ServiceAnalyzerRefPatientResponse
 import java.time.LocalDateTime
-import java.util.UUID
 
 @Service
 class LabTestResultService(
@@ -48,17 +46,15 @@ class LabTestResultService(
 ) {
     @EventListener
     fun onLabServicePrescribedEvent(event: LabServicePrescribedEvent) {
-        val prescribedService = event.prescribedService
+        val prescribedServices = event.prescribedServices
         val specimens = mutableListOf<Specimen>()
         val specimenBarcodes = mutableListOf<SpecimenBarcode>()
 
-        prescribedService.groupBy { it.registerOrderId }.forEach { (key, value) ->
-            val first = value.first()
+        prescribedServices.groupBy { it.registerOrderId }.forEach { (_, group) ->
+            val first = group.first()
             val sid = specimenService.getNextSid()
-            val barcode = sid//specimenService.getFirstBarcodeBySid(sid)
             val specimen = Specimen().apply {
                 this.sid = sid
-                this.barcode?.add(barcode)
                 this@apply.registerOrderId = first.registerOrderId
                 patientId = first.patientId
                 this.registerId = first.registerId
@@ -66,14 +62,12 @@ class LabTestResultService(
                 orderAt = LocalDateTime.now()
             }
             specimens.add(specimen)
-            value.map {
-                SpecimenBarcode().apply {
-                    registerServiceId = it.registerServiceId
+            group.forEach { ps ->
+                specimenBarcodes.add(SpecimenBarcode().apply {
+                    registerServiceId = ps.registerServiceId
                     this.sid = sid
                     this.barcode = sid
-                }
-            }.takeIf { it.isNotEmpty() }?.let {
-                specimenBarcodes.addAll(it)
+                })
             }
         }
         specimenBarCodeRepository.saveAll(specimenBarcodes)
@@ -83,6 +77,7 @@ class LabTestResultService(
     @EventListener
     fun onLabExecuteServiceEvent(event: LabServiceExecuteEvent) {
         val prescribedServices = event.prescribedServices
+        val labAnalyzerId = event.labAnalyzerId
         val prescribedServiceGroupBy = prescribedServices.groupBy { it.separatePrint!! }
         val serviceResultHeaders = prescribedServiceGroupBy.map { (separatePrint, group) ->
             val resultHeaders = if (separatePrint)
@@ -116,18 +111,20 @@ class LabTestResultService(
         val registerOrderIds = prescribedServices.map { it.registerOrderId!! }
         val specimenMap =
             specimenService.findAllByRegisterOrderIdIn(registerOrderIds).associateBy { it.registerOrderId!! }
-
+        specimenMap.forEach { (_, specimen) ->
+            specimen.labAnalyzerId = labAnalyzerId
+        }
         val specimenTests = mutableListOf<SpecimenTest>()
-        val refRageMap = if (event.labAnalyzerId != null) {
+        val refRageMap = if (labAnalyzerId != null) {
             val serviceIds = prescribedServices.map { it.serviceId!! }
             val patient =
                 serviceResultHeaderService.findPatientDTOByRegisterOrderId(prescribedServices.first().registerOrderId!!)
             lisClient.getAllRefRangePatientByLabAnalyzerIdAndServiceIds(
-                event.labAnalyzerId, patient.getSex()!!, patient.getAge()!!, serviceIds
+                labAnalyzerId, patient.getSex()!!, patient.getAge()!!, serviceIds
             ).run {
                 if (status != HttpStatus.OK.value()) throw OperationException(
                     "lisClient.getAllRefRangePatientByLabAnalyzerIdAndServiceIds.failed",
-                    "Có lỗi lấy thông tin chi tiết."
+                    "Có lỗi lấy thông tin chỉ tiêu chi tiết."
                 )
                 data!!
             }.groupBy { it.serviceId!! }
@@ -179,6 +176,7 @@ class LabTestResultService(
 
         specimenTestRepository.saveAll(specimenTests)
 
+
         val prescribedServicesMap = prescribedServices.associate { it.serviceId!! to it.isLis!! }
         specimenTests.filter { prescribedServicesMap[it.serviceId] == true }
             .map { it.id!! }
@@ -209,7 +207,6 @@ class LabTestResultService(
         }.takeIf { it.isNotEmpty() }?.let {
             eventPublisher.publishEvent(CytologyServiceExecuteEvent(it))
         }
-
 
         //Pathology GPB
         prescribedServices.filter { it.serviceGroupCode == ServiceGroupCode.XNGPB.code }.map {

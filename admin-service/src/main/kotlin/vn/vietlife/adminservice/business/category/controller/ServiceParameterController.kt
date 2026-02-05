@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
+import vn.vietlife.adminservice.business.category.dto.request.ServiceParameterTypeDataRequest
 import vn.vietlife.adminservice.business.category.entity.ClsServiceParameter
 import vn.vietlife.adminservice.business.category.service.impl.ServiceParameterService
 import vn.vietlife.utils.payload.BaseResponse
@@ -27,11 +28,10 @@ class ServiceParameterController(
 //    fun findAllByServiceIdOrderByOrderNumLastNull(@RequestParam serviceId: UUID, pageable: Pageable) =
 //        BaseResponse(serviceParameterService.findAllByServiceIdOrderByOrderNumLastNull(serviceId, pageable))
 
-    @GetMapping("/type-data")
+    @PostMapping("/type-data")
     fun getAllTypeDataByUnnestParameterIdAndServiceIdIn(
-        @RequestParam parameterIds: List<UUID>,
-        @RequestParam serviceIds: List<UUID>
-    ) = serviceParameterService.getAllTypeDataByUnnestParameterIdAndServiceIdIn(parameterIds, serviceIds)
+        @RequestBody param: ServiceParameterTypeDataRequest
+    ) = BaseResponse(serviceParameterService.getAllTypeDataByUnnestParameterIdAndServiceIdIn(param))
 
     @GetMapping
     fun getAllById(@RequestParam ids: List<UUID>) =

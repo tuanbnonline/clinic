@@ -6,6 +6,7 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import vn.vietlife.adminservice.business.category.dto.request.ServiceParameterTypeDataRequest
 import vn.vietlife.adminservice.business.category.dto.response.ServiceParameterTypeDataProjection
 import vn.vietlife.adminservice.business.category.entity.ClsServiceParameter
 import vn.vietlife.adminservice.business.category.repository.ServiceParameterRepository
@@ -53,10 +54,12 @@ class ServiceParameterService(
     }
 
     fun getAllTypeDataByUnnestParameterIdAndServiceIdIn(
-        parameterIds: List<UUID>,
-        serviceIds: List<UUID>
+        param: ServiceParameterTypeDataRequest
     ): List<ServiceParameterTypeDataProjection> {
-        return serviceParameterRepository.findAllTypeDataByUnnestParameterIdAndServiceIdIn(parameterIds, serviceIds)
+        return serviceParameterRepository.findAllTypeDataByUnnestParameterIdAndServiceIdIn(
+            param.parameterIds!!,
+            param.serviceIds!!
+        )
     }
 
 
