@@ -194,55 +194,63 @@ class StockTransferService(
                 )
             )
         }
-        stockTransfer.stockDocumentRef?.let { stockDocRef ->
-            if (stockTransfer.stockOutForecasts == true) {
-                val forecastDetails = stockForecastingService.getByIdDetail(stockDocRef)
-                val mapDetailForecast = forecastDetails.details.associateBy { it.getPharmaId()!! }
-                val mapPharmaIdProcess = mutableMapOf<UUID, Boolean>()
-                //Duyet qua tung thuoc trong item, neu co thi them thong tin, neu khong co thi thoi
-                items.forEach {
-                    if (mapDetailForecast.containsKey(it.pharmaId)) {
-                        it.quantityApproved = mapDetailForecast[it.pharmaId]!!.getQuantityApproved()
-                        it.forecastQuantity = mapDetailForecast[it.pharmaId]!!.getQuantity()
-                        it.stockAmountIn = mapDetailForecast[it.pharmaId]!!.getStockAmount()
-                        //Danh dau la thuoc nay da xu ly
-
-                        mapPharmaIdProcess[it.pharmaId!!] = true
-                    }
-                }
-                //Them nhung thuoc co trong du tru nhung khong co trong detail
-                mapDetailForecast.forEach {
-                    if (mapPharmaIdProcess.containsKey(it.key)) {
-                        return@forEach
-                    }
-                    items.add(
-                        StockTransferItemResponse(
-                            pharmaId = it.key,
-                            pharmaName = it.value.getPharmaName(),
-                            unitId = it.value.getUnitId(),
-                            unitName = it.value.getUnitName(),
-                            quantity = 0.0,
-                            forecastQuantity = it.value.getQuantity() ?: 0.0,
-                            quantityApproved = it.value.getQuantityApproved(),
-                            stockAmountIn = it.value.getStockAmount(),
-                            stockAmountOut = storageStockQuantityService.getStorageQuantityByPharmaIdAndStorageId(
-                                it.key,
-                                stockTransfer.storageOutId!!
-                            ),
-                            details = emptyList()
-                        )
-                    )
-                }
-
-
-            }
-            if (stockTransfer.stockOutRequests == true) {
-                val requestDetails = stockIssueService.getByIdDetail(stockDocRef)
-
-            }
+        val docRef = stockTransfer.stockDocumentRef ?: return items
+        if (stockTransfer.stockOutForecasts == true) {
+            mergeForecastItems(items, stockTransfer, docRef)
+        }
+        if (stockTransfer.stockOutRequests == true) {
+            val requestDetails = stockIssueService.getByIdDetail(docRef)
+            // TODO: merge requestDetails nếu cần
         }
         return items
     }
+
+    private fun mergeForecastItems(
+        items: MutableList<StockTransferItemResponse>,
+        stockTransfer: StockDocument,
+        docRef: UUID,
+    ) {
+
+        val forecastDetails = stockForecastingService.getByIdDetail(docRef)
+        val forecastMap = forecastDetails.details.associateBy { it.getPharmaId()!! }
+
+        val processedPharmaIds = mutableSetOf<UUID>()
+
+        // Merge vào item đã có
+        items.forEach { item ->
+            forecastMap[item.pharmaId]?.let { forecast ->
+                item.forecastQuantity = forecast.getQuantity()
+                item.quantityApproved = forecast.getQuantityApproved()
+                item.stockAmountIn = forecast.getStockAmount()
+                processedPharmaIds.add(item.pharmaId!!)
+            }
+        }
+
+        // Thêm thuốc chỉ có trong dự trù
+        forecastMap.forEach { (pharmaId, forecast) ->
+            if (pharmaId in processedPharmaIds) return@forEach
+
+            items.add(
+                StockTransferItemResponse(
+                    pharmaId = pharmaId,
+                    pharmaName = forecast.getPharmaName(),
+                    unitId = forecast.getUnitId(),
+                    unitName = forecast.getUnitName(),
+                    quantity = 0.0,
+                    forecastQuantity = forecast.getQuantity() ?: 0.0,
+                    quantityApproved = forecast.getQuantityApproved(),
+                    stockAmountIn = forecast.getStockAmount(),
+                    stockAmountOut = storageStockQuantityService
+                        .getStorageQuantityByPharmaIdAndStorageId(
+                            pharmaId,
+                            stockTransfer.storageOutId!!
+                        ),
+                    details = emptyList()
+                )
+            )
+        }
+    }
+
 
     private fun generateCode(): String {
         val now = LocalDate.now()
