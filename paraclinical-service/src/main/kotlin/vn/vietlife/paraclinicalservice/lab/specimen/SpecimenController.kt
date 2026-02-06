@@ -1,4 +1,4 @@
-package vn.vietlife.paraclinicalservice.lab.specimen_receiption
+package vn.vietlife.paraclinicalservice.lab.specimen
 
 import org.springframework.data.domain.Pageable
 import org.springframework.validation.annotation.Validated
@@ -13,44 +13,49 @@ import vn.vietlife.paraclinicalservice.constant.ENDPOINT_PREFIX
 import vn.vietlife.paraclinicalservice.constant.LAB_RESOURCE
 import vn.vietlife.paraclinicalservice.lab.shared.LabTestResultService
 import vn.vietlife.utils.payload.BaseResponse
-import java.util.*
+import java.util.UUID
 
 @RestController
 @RequestMapping("${ENDPOINT_PREFIX}${LAB_RESOURCE}/specimen-reception")
-class SpecimenReceptionController(
+class SpecimenController(
     private val labTestResultService: LabTestResultService,
-    private val specimenReceptionService: SpecimenReceptionService
+    private val specimenService: SpecimenService
 ) {
     //Chi tiet tiep nhan mau
     @GetMapping("/{sid}")
-    fun findBySid(
+    fun getReceptionSpecimenBySid(
         @PathVariable sid: String
-    ) = BaseResponse(specimenReceptionService.findBySid(sid))
+    ) = BaseResponse(specimenService.getReceptionSpecimenBySid(sid))
 
     //Chi tiet tiep nhan mau
-    @GetMapping("/{sid}/barcode/{serviceId}")
+    @GetMapping("/{sid}/barcode/{registerServiceId}")
     fun findAllBarcodeBySid(
-        @PathVariable sid: String, @PathVariable serviceId: UUID, pageable: Pageable = Pageable.ofSize(10)
-    ) = BaseResponse(specimenReceptionService.findAllBarcodeBySid(sid, serviceId, pageable))
+        @PathVariable sid: String, @PathVariable registerServiceId: UUID, pageable: Pageable = Pageable.ofSize(10)
+    ) = BaseResponse(specimenService.findAllBarcodeBySid(sid, registerServiceId, pageable))
 
     //THem Barcode
-    @PostMapping("/{sid}/barcode/{serviceId}")
+    @PostMapping("/{sid}/barcode/{registerServiceId}")
     fun addBarcode(
-        @PathVariable sid: String, @PathVariable serviceId: UUID
-    ) = BaseResponse(specimenReceptionService.addBarcode(sid, serviceId))
+        @PathVariable sid: String, @PathVariable registerServiceId: UUID
+    ) = BaseResponse(specimenService.addBarcode(sid, registerServiceId))
 
     @GetMapping("/{sid}/prescribed-services")
     fun findAllPrescribedService(
         @PathVariable sid: String, pageable: Pageable = Pageable.ofSize(10)
-    ) = BaseResponse(specimenReceptionService.findAllPrescribedServiceBySid(sid, pageable))
+    ) = BaseResponse(specimenService.findAllPrescribedServiceBySid(sid, pageable))
 
     @PutMapping("/{sid}/collect")
     fun collectSpecimen(
         @PathVariable sid: String, @RequestBody @Validated param: SpecimenReceptionRequest
-    ) = BaseResponse(specimenReceptionService.collectSpecimen(sid, param))
+    ) = BaseResponse(specimenService.collectSpecimen(sid, param))
 
     @PutMapping("/{sid}/recollect")
     fun reCollectSpecimen(
         @PathVariable sid: String, @RequestBody @Validated param: SpecimenReceptionRequest
-    ) = BaseResponse(specimenReceptionService.recollectSpecimen(sid, param))
+    ) = BaseResponse(specimenService.recollectSpecimen(sid, param))
+
+    @PostMapping("/{sid}/execute")
+    fun executeService(
+        @PathVariable sid: String, @RequestBody param: ExecutionServiceRequest
+    ) = BaseResponse(specimenService.executeService(sid, param))
 }

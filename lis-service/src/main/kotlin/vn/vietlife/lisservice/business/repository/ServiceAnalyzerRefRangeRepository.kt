@@ -8,10 +8,8 @@ import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.lisservice.business.dto.AnalyzerProjection
 import vn.vietlife.lisservice.business.dto.ParameterHostCodeProjection
-import vn.vietlife.lisservice.business.dto.ServiceParameterProjection
-import vn.vietlife.lisservice.business.dto.ServiceParameterTypeDataProjection
 import vn.vietlife.lisservice.business.entity.ServiceAnalyzerRefRange
-import java.util.UUID
+import java.util.*
 
 @Repository
 interface ServiceAnalyzerRefRangeRepository : JpaRepository<ServiceAnalyzerRefRange, UUID> {
@@ -28,8 +26,8 @@ interface ServiceAnalyzerRefRangeRepository : JpaRepository<ServiceAnalyzerRefRa
     )
     fun findAllByLabAnalyzerIdAndUnnestParameterIdAndServiceIdIn(
         labAnalyzerId: UUID,
-        parameterIds: List<UUID>,
-        serviceIds: List<UUID>
+        parameterIds: Array<UUID>,
+        serviceIds: Array<UUID>
     ): List<ServiceAnalyzerRefRange>
 
     @Query(
@@ -59,55 +57,39 @@ interface ServiceAnalyzerRefRangeRepository : JpaRepository<ServiceAnalyzerRefRa
 
     @Query(
         """
-        SELECT DISTINCT sarr.lab_analyzer_id AS id,
+        SELECT DISTINCT m.id,
+                m.code,
                 m.code_lis,
                 m.name
         FROM system.lis_service_analyzer_ref_range sarr
         JOIN system.sys_machine m ON m.id = sarr.lab_analyzer_id AND m.is_active = TRUE AND m.is_deleted = FALSE
-        WHERE sarr.service_id = :serviceId
+        WHERE sarr.service_id IN :serviceIds AND sarr.site_id =:siteId AND sarr.is_active = TRUE AND sarr.is_deleted = FALSE
     """, nativeQuery = true
     )
-    fun findAllAnalyzerByServiceId(serviceId: UUID, pageable: Pageable): Page<AnalyzerProjection>
+    fun findAllAnalyzerByServiceIdIn(
+        serviceIds: Collection<UUID>,
+        siteId: UUID,
+        pageable: Pageable
+    ): Page<AnalyzerProjection>
+
 
     @Query(
         """
-        SELECT sp.id AS parameterId,
-        sp.type_data FROM system.service_parameter sp
-            WHERE (sp.id, sp.service_id) IN (
+            SELECT sarr.* FROM system.lis_service_analyzer_ref_range sarr
+            JOIN system.service_parameter sp ON sp.id = sarr.parameter_id AND sp.is_active = TRUE AND sp.is_deleted = FALSE
+            WHERE (sarr.parameter_id, sarr.service_id) IN (
               SELECT *
               FROM unnest(:parameterIds, :serviceIds)
-            ) AND sp.is_active = TRUE AND sp.is_deleted = FALSE
-    """, nativeQuery = true
+            ) AND sarr.lab_analyzer_id = :labAnalyzerId AND sarr.host_code IN (:hostCodes)
+            AND sarr.is_active = TRUE AND sarr.is_deleted = FALSE
+        """, nativeQuery = true
     )
-    fun findAllTypeDataByUnnestParameterIdAndServiceIdIn(
-        parameterIds: List<UUID>,
-        serviceIds: List<UUID>
-    ): List<ServiceParameterTypeDataProjection>
-
-    @Query(
-        """
-        SELECT 
-            sp.id AS parameterId,
-            sp.parameter_code,
-            sp.parameter_name,
-            sp.service_id,
-            sp.type_data,
-            sp.order_num
-         FROM system.service_parameter sp
-        WHERE sp.id IN :parameterIds AND sp.is_active = TRUE AND sp.is_deleted = FALSE
-    """, nativeQuery = true
-    )
-    fun findAllServiceParameterByParameterIn(
-        parameterIds: Collection<UUID>,
-    ): List<ServiceParameterProjection>
-
-    @Query(
-        """
-                FROM ServiceAnalyzerRefRange sarr 
-                WHERE sarr.labAnalyzerId = :labAnalyzerId AND sarr.hostCode IN (:hostCodes)
-    """
-    )
-    fun findAllByLabAnalyzerIdAndHostCodeIn(labAnalyzerId: UUID, hostCodes: Set<String>): List<ServiceAnalyzerRefRange>
+    fun findAllHostCodeByLabAnalyzerIdAndUnnestParameterIdAndServiceIdAndHostCodeIn(
+        labAnalyzerId: UUID,
+        parameterIds: Array<UUID>,
+        serviceIds: Array<UUID>,
+        hostCodes: Collection<String>
+    ): List<ServiceAnalyzerRefRange>
 
     @Query(
         """
@@ -119,22 +101,16 @@ interface ServiceAnalyzerRefRangeRepository : JpaRepository<ServiceAnalyzerRefRa
             ) AND sarr.lab_analyzer_id = :labAnalyzerId AND sarr.is_active = TRUE AND sarr.is_deleted = FALSE
         """, nativeQuery = true
     )
-    fun findAllHostCodeByLabAnalyzerIdAndUnnestParameterIdAndServiceIdIn(
+    fun findAllHostCodeByLabAnalyzerIdAndUnnestParameterIdAndServiceId(
         labAnalyzerId: UUID,
-        parameterIds: List<UUID>,
-        serviceIds: List<UUID>
+        parameterIds: Array<UUID>,
+        serviceIds: Array<UUID>
     ): List<String>
+
+    fun countByParameterId(parameterId: UUID): Long
 
     @Query(
         """
-        SELECT m.id,m.code_lis
-        FROM system.sys_machine m
-        WHERE m.id IN :labAnalyzerIds AND m.is_active = TRUE AND m.is_deleted = FALSE
-    """, nativeQuery = true
-    )
-    fun findAllAnalyzerByLabAnalyzerId(labAnalyzerIds: Collection<UUID>): List<AnalyzerProjection>
-    fun countByParameterId(parameterId: UUID): Long
-    @Query("""
         SELECT sarr.id AS serviceAnalyzerRefId,
         sarr.parameter_id,
         sp.parameter_name,
@@ -143,7 +119,16 @@ interface ServiceAnalyzerRefRangeRepository : JpaRepository<ServiceAnalyzerRefRa
         FROM system.lis_service_analyzer_ref_range sarr
         JOIN system.service_parameter sp ON sp.id = sarr.parameter_id AND sp.is_active = TRUE AND sp.is_deleted = FALSE
         WHERE sarr.service_id = :serviceId AND sarr.lab_analyzer_id = :labAnalyzerId AND sarr.is_active = TRUE AND sarr.is_deleted = FALSE
-    """, nativeQuery = true)
-    fun findAllHostCodeByServiceIdAndLabAnalyzerId(serviceId: UUID, labAnalyzerId: UUID, pageable: Pageable) : Page<ParameterHostCodeProjection>
+    """, nativeQuery = true
+    )
+    fun findAllHostCodeByServiceIdAndLabAnalyzerId(
+        serviceId: UUID,
+        labAnalyzerId: UUID,
+        pageable: Pageable
+    ): Page<ParameterHostCodeProjection>
 
+    fun findAllByLabAnalyzerIdAndServiceIdIn(
+        labAnalyzerId: UUID,
+        serviceIds: List<UUID>
+    ): List<ServiceAnalyzerRefRange>
 }

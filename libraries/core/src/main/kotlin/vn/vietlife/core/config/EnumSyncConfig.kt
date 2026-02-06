@@ -18,10 +18,7 @@ import vn.vietlife.core.constant.lis.LisAbnormalFlag
 import vn.vietlife.core.constant.lis.LisTypeConnect
 import vn.vietlife.core.constant.lis.LisTypeData
 import vn.vietlife.core.constant.outpatient.*
-import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
-import vn.vietlife.core.constant.paraclinical.DoiTuongXNSoiTrucTiep
-import vn.vietlife.core.constant.paraclinical.DoiTuongXNViSinhVat
-import vn.vietlife.core.constant.paraclinical.KQKhangSinhDo
+import vn.vietlife.core.constant.paraclinical.*
 import vn.vietlife.core.constant.payment.*
 import vn.vietlife.core.constant.pharma.InventoryCheckStatus
 import vn.vietlife.core.constant.pharma.StockDocumentStatus
@@ -59,9 +56,7 @@ class EnumSyncConfig(
         "hms.specimen_test_status" to SpecimenTestStatus::class.java,
         "hms.specimen_status" to SpecimenStatus::class.java,
         "hms.fee_status" to FeeStatus::class.java,
-        "hms.type_data" to LisTypeData::class.java,
         "lis.type_data" to LisTypeData::class.java,
-        "hms.abnormal_flag" to LisAbnormalFlag::class.java,
         "lis.abnormal_flag" to LisAbnormalFlag::class.java,
         "lis.type_connect" to LisTypeConnect::class.java,
         "system.employee_partner_sale_status" to EmployeePartnerSaleStatus::class.java,
@@ -70,6 +65,7 @@ class EnumSyncConfig(
         "system.period_type" to PeriodType::class.java,
         "hms.register_service_status" to RegisterServiceStatus::class.java,
         "hms.cls_service_result_header_status" to ClsServiceResultHeaderStatus::class.java,
+        "hms.result_source" to ResultSource::class.java,
         "hms.doi_tuong_xn_soi_truc_tiep" to DoiTuongXNSoiTrucTiep::class.java,
         "hms.doi_tuong_xn_vi_sinh_vat" to DoiTuongXNViSinhVat::class.java,
         "hms.kq_khang_sinh_do" to KQKhangSinhDo::class.java,

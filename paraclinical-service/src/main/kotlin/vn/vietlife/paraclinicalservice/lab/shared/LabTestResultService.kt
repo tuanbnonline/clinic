@@ -8,63 +8,81 @@ import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.ServiceGroupCode
+import vn.vietlife.core.constant.ServiceType
+import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.core.constant.outpatient.SpecimenStatus
 import vn.vietlife.core.constant.outpatient.SpecimenTestStatus
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.paraclinicalservice.business.entity.ServiceResultHeader
 import vn.vietlife.paraclinicalservice.business.service.LabServiceResultHeaderService
 import vn.vietlife.paraclinicalservice.lab.entity.Specimen
+import vn.vietlife.paraclinicalservice.lab.entity.SpecimenBarcode
 import vn.vietlife.paraclinicalservice.lab.entity.SpecimenTest
 import vn.vietlife.paraclinicalservice.lab.event.*
-import vn.vietlife.paraclinicalservice.lab.history.HistoryTestResultRepository
+import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenBarCodeRepository
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenTestRepository
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.OperationException
 import vn.vietlife.utils.feign.common.AdminClient
 import vn.vietlife.utils.feign.common.LisClient
-import vn.vietlife.utils.feign.dto.RefRangeServiceParameterFeignRequest
-import vn.vietlife.utils.feign.dto.ServiceParameterFeignRequest
+import vn.vietlife.utils.feign.common.OutpatientClient
 import java.time.LocalDateTime
 
 @Service
 class LabTestResultService(
     private val objectMapper: ObjectMapper,
-    private val historyTestResultRepository: HistoryTestResultRepository,
     private val serviceResultHeaderService: LabServiceResultHeaderService,
     private val specimenService: SpecimenService,
     private val specimenTestRepository: SpecimenTestRepository,
+    private val specimenBarCodeRepository: SpecimenBarCodeRepository,
     private val eventPublisher: ApplicationEventPublisher,
     private val adminClient: AdminClient,
     private val lisClient: LisClient,
     private val modelMapper: ModelMapper,
     private val requestUtils: RequestUtils,
-    private val i18n: I18n
+    private val i18n: I18n,
+    private val outpatientClient: OutpatientClient
 ) {
     @EventListener
-    fun onLabServicePrescribedEvent(event: LabPrescribedServiceEvent) {
+    fun onLabServicePrescribedEvent(event: LabServicePrescribedEvent) {
         val prescribedServices = event.prescribedServices
+        val specimens = mutableListOf<Specimen>()
+        val specimenBarcodes = mutableListOf<SpecimenBarcode>()
 
-        //In KQ riêng:
-        // IF separatePrint = true -> 1 PrescribedService -> 1 phiếu 1 phiếu kết quả
-        // IF separatePrint = false {
-        //      IF Cùng nhóm && Cùng Phiếu chỉ định {
-        //          In CHUNG 1 phiếu kết quả
-        //      }ELSE
-        //          In RIÊNG  1 phiếu kết quả
-        // }
+        prescribedServices.groupBy { it.registerOrderId }.forEach { (_, group) ->
+            val first = group.first()
+            val sid = specimenService.getNextSid()
+            val specimen = Specimen().apply {
+                this.sid = sid
+                this@apply.registerOrderId = first.registerOrderId
+                patientId = first.patientId
+                this.registerId = first.registerId
+                status = SpecimenStatus.NEW
+                orderAt = LocalDateTime.now()
+            }
+            specimens.add(specimen)
+            group.forEach { ps ->
+                specimenBarcodes.add(SpecimenBarcode().apply {
+                    registerServiceId = ps.registerServiceId
+                    this.sid = sid
+                    this.barcode = sid
+                })
+            }
+        }
+        specimenBarCodeRepository.saveAll(specimenBarcodes)
+        specimenService.saveAll(specimens)
+    }
 
+    @EventListener
+    fun onLabExecuteServiceEvent(event: LabServiceExecuteEvent) {
+        val prescribedServices = event.prescribedServices
+        val labAnalyzerId = event.labAnalyzerId
         val prescribedServiceGroupBy = prescribedServices.groupBy { it.separatePrint!! }
         val serviceResultHeaders = prescribedServiceGroupBy.map { (separatePrint, group) ->
-            if (separatePrint)
+            val resultHeaders = if (separatePrint)
                 group.map {
                     modelMapper.map(it, ServiceResultHeader::class.java)
-                        .apply {
-                            code = serviceResultHeaderService.generateCode(
-                                it.serviceTypeCode!!
-                            )
-                            status = ClsServiceResultHeaderStatus.DRAFT
-                        }
                 }
             else {
                 //In CHUNG 1 phiếu kết quả -> khi chỉ định đã tạo phiếu phiếu chỉ định theo service_group_id & is_out_service
@@ -72,277 +90,217 @@ class LabTestResultService(
                     val prescribedService = group.first()
                     modelMapper.map(prescribedService, ServiceResultHeader::class.java).apply {
                         registerServiceId = null
-                        code = serviceResultHeaderService.generateCode(
-                            prescribedService.serviceTypeCode!!
-                        )
-                        status = ClsServiceResultHeaderStatus.DRAFT
                     }
                 }
             }
+            resultHeaders.forEach { resultHeader ->
+                resultHeader.apply {
+                    code = serviceResultHeaderService.generateCode(
+                        ServiceType.XN.name
+                    )
+                    status = ClsServiceResultHeaderStatus.PROCESSING
+                }
+            }
+            resultHeaders
         }.flatMap {
             it
         }.let {
             serviceResultHeaderService.saveAllLab(it)
         }
 
-        val serviceIds = prescribedServices.map { it.serviceId!! }
-        val serviceParameters = adminClient.getAllServiceParameterByServiceIdIn(serviceIds).run {
-            if (status == HttpStatus.OK.value()) this.data.content else throw OperationException(
-                code = "notFound",
-                message = i18n.getMessage("registerService.notFound")
-            )
+        val registerOrderIds = prescribedServices.map { it.registerOrderId!! }
+        val specimenMap =
+            specimenService.findAllByRegisterOrderIdIn(registerOrderIds).associateBy { it.registerOrderId!! }
+        specimenMap.forEach { (_, specimen) ->
+            specimen.labAnalyzerId = labAnalyzerId
         }
-
-        val sParameterMap = serviceParameters.groupBy { it.serviceId }
-
-        val specimens = mutableListOf<Specimen>()
         val specimenTests = mutableListOf<SpecimenTest>()
+        val refRageMap = if (labAnalyzerId != null) {
+            val serviceIds = prescribedServices.map { it.serviceId!! }
+            val patient =
+                serviceResultHeaderService.findPatientDTOByRegisterOrderId(prescribedServices.first().registerOrderId!!)
+            lisClient.getAllRefRangePatientByLabAnalyzerIdAndServiceIds(
+                labAnalyzerId, patient.getSex()!!, patient.getAge()!!, serviceIds
+            ).run {
+                if (status != HttpStatus.OK.value()) throw OperationException(
+                    "lisClient.getAllRefRangePatientByLabAnalyzerIdAndServiceIds.failed",
+                    "Có lỗi lấy thông tin chỉ tiêu chi tiết."
+                )
+                data!!
+            }.groupBy { it.serviceId!! }
+        } else mapOf()
 
-        prescribedServices.groupBy { it.registerOrderId }.forEach { (registerOrderId, group) ->
-            val first = group.first()
-            val sid = specimenService.getNextSid()
-            val barcode = sid//specimenService.getFirstBarcodeBySid(sid)
-            val specimen = Specimen().apply {
-                this.sid = sid
-                this.barcode?.add(barcode)
-                this@apply.registerOrderId = registerOrderId
-                patientId = first.patientId
-                this.registerId = first.registerId
-                status = SpecimenStatus.NEW
-                orderAt = LocalDateTime.now()
-            }
-
-            specimens.add(specimen)
-
+        prescribedServices.forEach { prescribedService ->
             //1 service co the co nhieu chi tieu hoac 1 chi tiet
-            group.forEach { prescribedService ->
-                val sParameterByServiceId = sParameterMap[prescribedService.serviceId]
-                if (prescribedService.testParameter!!) {
-                    //CO CHI TIEU chi tiet THEM NHIEU specimenTest
-                    sParameterByServiceId?.forEach { sParameter ->
-                        val specimenTest = SpecimenTest().apply {
-                            this.sid = sid
-                            this.barcode?.add(barcode)
-                            serviceId = sParameter.serviceId
-                            parameterId = sParameter.id
-                            parameterCode = sParameter.parameterCode
-                            status = SpecimenTestStatus.DRAFT
-                        }
-                        specimenTests.add(specimenTest)
-                    }
-                } else {
-                    //KO CHI TIEU chi tiet THEM 1 specimenTest
-                    val sParameter = sParameterByServiceId?.first()
+            val refRanges = refRageMap[prescribedService.serviceId]
+            val sid = specimenMap[prescribedService.registerOrderId]!!.sid!!
+            val barcodes =
+                specimenBarCodeRepository.findAllBySidAndRegisterServiceId(sid, prescribedService.registerServiceId!!)
+                    .map {
+                        it.barcode!!
+                    }.toMutableList()
+            if (prescribedService.testParameter!!) {
+                //CO CHI TIEU chi tiet THEM NHIEU specimenTest
+                refRanges?.forEach { refRange ->
                     val specimenTest = SpecimenTest().apply {
                         this.sid = sid
-                        this.barcode?.add(barcode)
-                        serviceId = sParameter?.serviceId ?: prescribedService.serviceId
-                        parameterId = sParameter?.id
-                        parameterCode = sParameter?.parameterCode
+                        this.barcode = barcodes
+                        serviceId = refRange.serviceId
+                        parameterId = refRange.parameterId
+                        parameterCode = refRange.parameterCode
                         status = SpecimenTestStatus.DRAFT
+                        typeData = refRange.typeData
+                        unit = refRange.unit
+                        referenceRange = refRange.referenceRange
+
                     }
                     specimenTests.add(specimenTest)
                 }
+            } else {
+                //KO CHI TIEU chi tiet THEM 1 specimenTest
+                val refRange = refRanges?.firstOrNull()
+                val specimenTest = SpecimenTest().apply {
+                    this.sid = sid
+                    this.barcode = barcodes
+                    serviceId = prescribedService.serviceId
+                    parameterId = refRange?.parameterId
+                    parameterCode = refRange?.parameterCode
+                    status = SpecimenTestStatus.DRAFT
+                    typeData = refRange?.typeData
+                    unit = refRange?.unit
+                    referenceRange = refRange?.referenceRange
+                }
+                specimenTests.add(specimenTest)
             }
         }
 
-
-        val refRangeServiceParameterRequest = specimenTests.map {
-            ServiceParameterFeignRequest().apply {
-                serviceId = it.serviceId
-                parameterId = it.parameterId
-            }
-        }
-
-        val patient =
-            serviceResultHeaderService.findPatientDTOByRegisterOrderId(prescribedServices.first().registerOrderId!!)
-        val refRangeServiceParameters = lisClient.getRefRangeServiceParameter(
-            RefRangeServiceParameterFeignRequest().apply {
-                age = patient.getAge()
-                sex = patient.getSex()
-                this.serviceParameters = refRangeServiceParameterRequest
-            }
-        ).run {
-            if (status == HttpStatus.OK.value()) data!! else emptyList()
-        }
-
-        val serviceRefRangeMap = refRangeServiceParameters.associateBy { "${it.serviceId}${it.parameterId}" }
-        specimenTests.forEach {
-            val key = "${it.serviceId}${it.parameterId}"
-            it.apply {
-                typeData = serviceRefRangeMap[key]?.typeData
-                unit = serviceRefRangeMap[key]?.unit
-                referenceRange = serviceRefRangeMap[key]?.referenceRange
-            }
-        }
-
-
-        specimenService.saveAll(specimens)
         specimenTestRepository.saveAll(specimenTests)
 
-        // registerServiceId & registerOrderId la UUID nen se ko bi trung key
-        //Neu registerServiceId=null mỗi registerOrderId chi co 1 serviceResultHeader
+
+        val prescribedServicesMap = prescribedServices.associate { it.serviceId!! to it.isLis!! }
+        specimenTests.filter { prescribedServicesMap[it.serviceId] == true }
+            .map { it.id!! }
+            .takeIf { it.isNotEmpty() }?.let {
+                eventPublisher.publishEvent(Lab2LisEvent(it))
+            }
+
         val serviceResultHeaderMap =
             serviceResultHeaders.associate { (it.registerServiceId ?: it.registerOrderId!!) to it.id!! }
 
-        val specimenMap = specimens.associate { it.registerOrderId!! to it.sid }
-
-        prescribedServices
-            .filter {
-                it.serviceGroupCode == ServiceGroupCode.XNHH.code
-                        || it.serviceGroupCode == ServiceGroupCode.XNNT.code
-                        || it.serviceGroupCode == ServiceGroupCode.XNSH.code
-                        || it.serviceGroupCode == ServiceGroupCode.XNMD.code
-                        || it.serviceGroupCode == ServiceGroupCode.XNDN.code
-            }
-            .map {
-                val resultHeaderId =
-                    serviceResultHeaderMap[it.registerServiceId] ?: serviceResultHeaderMap[it.registerOrderId]!!
-                RoutinePrescribedService(
-                    resultHeaderId,
-                    specimenMap[it.registerOrderId]!!,
-                    it.serviceId!!,
-                    it.separatePrint!!
-                )
-            }
-            .takeIf { it.isNotEmpty() }
-            ?.let {
-                eventPublisher.publishEvent(RoutinePrescribedServiceEvent(it))
-            }
+        prescribedServices.filter {
+            it.serviceGroupCode == ServiceGroupCode.XNHH.code || it.serviceGroupCode == ServiceGroupCode.XNNT.code || it.serviceGroupCode == ServiceGroupCode.XNSH.code || it.serviceGroupCode == ServiceGroupCode.XNMD.code || it.serviceGroupCode == ServiceGroupCode.XNDN.code
+        }.map {
+            val resultHeaderId =
+                serviceResultHeaderMap[it.registerServiceId] ?: serviceResultHeaderMap[it.registerOrderId]!!
+            RoutineExecuteService(
+                resultHeaderId, it.serviceId!!, specimenMap[it.registerOrderId]!!.sid!!, it.separatePrint!!
+            )
+        }.takeIf { it.isNotEmpty() }?.let {
+            eventPublisher.publishEvent(RoutineServiceExecuteEvent(it))
+        }
 
         //cytology //TBH
-        prescribedServices
-            .filter { it.serviceGroupCode == ServiceGroupCode.XNTBH.code }
-            .map {
-                val resultHeaderId =
-                    serviceResultHeaderMap[it.registerServiceId] ?: serviceResultHeaderMap[it.registerOrderId]!!
-                CytologyPrescribedService(resultHeaderId, it.serviceId!!)
-            }
-            .takeIf { it.isNotEmpty() }
-            ?.let {
-                eventPublisher.publishEvent(CytologyPrescribedServiceEvent(it))
-            }
-
+        prescribedServices.filter { it.serviceGroupCode == ServiceGroupCode.XNTBH.code }.map {
+            val resultHeaderId =
+                serviceResultHeaderMap[it.registerServiceId] ?: serviceResultHeaderMap[it.registerOrderId]!!
+            LabExecuteService(resultHeaderId, it.serviceId!!)
+        }.takeIf { it.isNotEmpty() }?.let {
+            eventPublisher.publishEvent(CytologyServiceExecuteEvent(it))
+        }
 
         //Pathology GPB
-        prescribedServices
-            .filter { it.serviceGroupCode == ServiceGroupCode.XNGPB.code }
-            .map {
-                val resultHeaderId =
-                    serviceResultHeaderMap[it.registerServiceId] ?: serviceResultHeaderMap[it.registerOrderId]!!
-                PathologyPrescribedService(resultHeaderId, it.serviceId!!)
-            }
-            .takeIf { it.isNotEmpty() }
-            ?.let {
-                eventPublisher.publishEvent(PathologyPrescribedServiceEvent(it))
-            }
+        prescribedServices.filter { it.serviceGroupCode == ServiceGroupCode.XNGPB.code }.map {
+            val resultHeaderId =
+                serviceResultHeaderMap[it.registerServiceId] ?: serviceResultHeaderMap[it.registerOrderId]!!
+            LabExecuteService(resultHeaderId, it.serviceId!!)
+        }.takeIf { it.isNotEmpty() }?.let {
+            eventPublisher.publishEvent(PathologyServiceExecuteEvent(it))
+        }
 
         //Microbiology VS
-        prescribedServices
-            .filter {
-                it.serviceGroupCode == ServiceGroupCode.XNVS.code
-            }
-            .map {
-                val resultHeaderId =
-                    serviceResultHeaderMap[it.registerServiceId] ?: serviceResultHeaderMap[it.registerOrderId]!!
-                MicrobiologyPrescribedService(resultHeaderId, it.serviceId!!)
-            }
-            .takeIf { it.isNotEmpty() }
-            ?.also {
-                eventPublisher.publishEvent(MicrobiologyPrescribedServiceEvent(it))
-            }
+        prescribedServices.filter {
+            it.serviceGroupCode == ServiceGroupCode.XNVS.code
+        }.map {
+            val resultHeaderId =
+                serviceResultHeaderMap[it.registerServiceId] ?: serviceResultHeaderMap[it.registerOrderId]!!
+            LabExecuteService(resultHeaderId, it.serviceId!!)
+        }.takeIf { it.isNotEmpty() }?.also {
+            eventPublisher.publishEvent(MicrobiologyServiceExecuteEvent(it))
+        }
 
         //DOUBLE XNDT
-        prescribedServices
-            .filter {
-                it.serviceGroupCode == ServiceGroupCode.XNDT.code
-            }.map {
-                val resultHeaderId =
-                    serviceResultHeaderMap[it.registerServiceId] ?: serviceResultHeaderMap[it.registerOrderId]!!
-                DoublePrescribedService(resultHeaderId, it.serviceId!!)
-            }
-            .takeIf { it.isNotEmpty() }
-            ?.also {
-                eventPublisher.publishEvent(DoublePrescribedServiceEvent(it))
-            }
+        prescribedServices.filter {
+            it.serviceGroupCode == ServiceGroupCode.XNDT.code
+        }.map {
+            val resultHeaderId =
+                serviceResultHeaderMap[it.registerServiceId] ?: serviceResultHeaderMap[it.registerOrderId]!!
+            LabExecuteService(resultHeaderId, it.serviceId!!)
+        }.takeIf { it.isNotEmpty() }?.also {
+            eventPublisher.publishEvent(DoublePrescribedServiceEvent(it))
+        }
 
         //TRIPLE XNTT
-        prescribedServices
-            .filter {
-                it.serviceGroupCode == ServiceGroupCode.XNTT.code
-            }.map {
-                val resultHeaderId =
-                    serviceResultHeaderMap[it.registerServiceId] ?: serviceResultHeaderMap[it.registerOrderId]!!
-                TriplePrescribedService(resultHeaderId, it.serviceId!!)
-            }
-            .takeIf { it.isNotEmpty() }
-            ?.also {
-                eventPublisher.publishEvent(TriplePrescribedServiceEvent(it))
+        prescribedServices.filter {
+            it.serviceGroupCode == ServiceGroupCode.XNTT.code
+        }.map {
+            val resultHeaderId =
+                serviceResultHeaderMap[it.registerServiceId] ?: serviceResultHeaderMap[it.registerOrderId]!!
+            LabExecuteService(resultHeaderId, it.serviceId!!)
+        }.takeIf { it.isNotEmpty() }?.also {
+            eventPublisher.publishEvent(TripleServiceExecuteEvent(it))
+        }
+
+        prescribedServices.mapNotNull { it.registerServiceId }
+            .takeIf {
+                it.isNotEmpty()
+            }?.forEach { registerServiceId ->
+                outpatientClient.updateRegisterServiceStatus(registerServiceId, RegisterServiceStatus.EXECUTING)
             }
     }
 
+
     @EventListener
-    fun onLabDeletedPrescribedServiceEvent(event: LabPrescribedServiceDeletedEvent) {
+    fun onLabDeletedPrescribedServiceEvent(event: LabServiceDeletedEvent) {
         val deletedPrescribedServices = event.deletedPrescribedServices
         //XNTT,XNHH, XNSH
-        deletedPrescribedServices
-            .filter {
-                it.serviceGroupCode == ServiceGroupCode.XNHH.code
-                        || it.serviceGroupCode == ServiceGroupCode.XNNT.code
-                        || it.serviceGroupCode == ServiceGroupCode.XNSH.code
-                        || it.serviceGroupCode == ServiceGroupCode.XNMD.code
-                        || it.serviceGroupCode == ServiceGroupCode.XNDN.code
-            }
-            .takeIf { it.isNotEmpty() }
-            ?.let {
-                eventPublisher.publishEvent(RoutinePrescribedServiceDeletedEvent(deletedPrescribedServices))
-            }
+        deletedPrescribedServices.filter {
+            it.serviceGroupCode == ServiceGroupCode.XNHH.code || it.serviceGroupCode == ServiceGroupCode.XNNT.code || it.serviceGroupCode == ServiceGroupCode.XNSH.code || it.serviceGroupCode == ServiceGroupCode.XNMD.code || it.serviceGroupCode == ServiceGroupCode.XNDN.code
+        }.takeIf { it.isNotEmpty() }?.let {
+            eventPublisher.publishEvent(RoutineServiceDeletedEvent(deletedPrescribedServices))
+        }
 
         //cytology //TBH
-        deletedPrescribedServices
-            .filter { it.serviceGroupCode == ServiceGroupCode.XNTBH.code }
-            .takeIf { it.isNotEmpty() }
-            ?.let {
-                eventPublisher.publishEvent(CytologyPrescribedServiceDeletedEvent(it))
+        deletedPrescribedServices.filter { it.serviceGroupCode == ServiceGroupCode.XNTBH.code }
+            .takeIf { it.isNotEmpty() }?.let {
+                eventPublisher.publishEvent(CytologyServiceDeletedEvent(it))
             }
 
 
         //Pathology GPB
-        deletedPrescribedServices
-            .filter { it.serviceGroupCode == ServiceGroupCode.XNGPB.code }
-            .takeIf { it.isNotEmpty() }
-            ?.let {
-                eventPublisher.publishEvent(PathologyPrescribedServiceDeletedEvent(it))
+        deletedPrescribedServices.filter { it.serviceGroupCode == ServiceGroupCode.XNGPB.code }
+            .takeIf { it.isNotEmpty() }?.let {
+                eventPublisher.publishEvent(PathologyServiceDeletedEvent(it))
             }
 
         //Microbiology VS
-        deletedPrescribedServices
-            .filter {
-                it.serviceGroupCode == ServiceGroupCode.XNVS.code
-            }
-            .takeIf { it.isNotEmpty() }
-            ?.also {
-                eventPublisher.publishEvent(MicrobiologyPrescribedServiceDeletedEvent(it))
-            }
+        deletedPrescribedServices.filter {
+            it.serviceGroupCode == ServiceGroupCode.XNVS.code
+        }.takeIf { it.isNotEmpty() }?.also {
+            eventPublisher.publishEvent(MicrobiologyServiceDeletedEvent(it))
+        }
 
         //DOUBLE XNDT
-        deletedPrescribedServices
-            .filter {
-                it.serviceGroupCode == ServiceGroupCode.XNDT.code
-            }
-            .takeIf { it.isNotEmpty() }
-            ?.also {
-                eventPublisher.publishEvent(DoublePrescribedServiceDeletedEvent(it))
-            }
+        deletedPrescribedServices.filter {
+            it.serviceGroupCode == ServiceGroupCode.XNDT.code
+        }.takeIf { it.isNotEmpty() }?.also {
+            eventPublisher.publishEvent(DoubleServiceDeletedEvent(it))
+        }
 
         //TRIPLE XNTT
-        deletedPrescribedServices
-            .filter {
-                it.serviceGroupCode == ServiceGroupCode.XNTT.code
-            }
-            .takeIf { it.isNotEmpty() }
-            ?.also {
-                eventPublisher.publishEvent(TriplePrescribedServiceDeletedEvent(it))
-            }
+        deletedPrescribedServices.filter {
+            it.serviceGroupCode == ServiceGroupCode.XNTT.code
+        }.takeIf { it.isNotEmpty() }?.also {
+            eventPublisher.publishEvent(TripleServiceDeletedEvent(it))
+        }
     }
 }

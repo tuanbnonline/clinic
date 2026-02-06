@@ -19,6 +19,7 @@ import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.exception.OperationException
 import vn.vietlife.utils.exception.ValidationException
 import vn.vietlife.utils.feign.common.AdminClient
+import vn.vietlife.utils.feign.dto.response.ServiceParameterTypeDataFeignRequest
 import java.util.*
 
 @Service
@@ -30,13 +31,6 @@ class ServiceAnalyzerRefRangeService(
 ) {
     @Transactional
     fun createOrUpdate(param: ServiceParameterAnalyzerRefRequest) {
-        val service = adminClient.getServiceById(param.serviceId!!).run {
-            if (status == HttpStatus.OK.value())
-                data!!
-            else
-                throw NotFoundException("service.notFound", "Không tìm thấy dịch vụ")
-        }
-
         val serviceParameterRequest = mutableMapOf(
             "id" to param.parameterId,
             param::serviceId.name to param.serviceId,
@@ -45,6 +39,7 @@ class ServiceAnalyzerRefRangeService(
             param::typeData.name to param.typeData,
             param::orderNum.name to param.orderNum,
             "siteId" to requestUtils.getSiteId(),
+            param::isActive.name to param.isActive,
         )
 
         val serviceParameter =
@@ -74,24 +69,35 @@ class ServiceAnalyzerRefRangeService(
         serviceAnalyzerRefRangeRepository.saveAllAndFlush(refs)
     }
 
-    fun getRefRangeServiceParameter(param: PatientTestResultRequest): List<ServiceParameterTestResultResponse> {
+    fun getAbnormalFlagServiceParameter(param: PatientTestResultRequest): List<AbnormalFlagTestResultResponse> {
         val age = param.age
         val sex = param.sex
         val testResults = param.testResults
         val parameterIds = testResults!!.map {
             it.parameterId!!
-        }
+        }.toTypedArray()
         val serviceIds = testResults.map {
             it.serviceId!!
-        }
+        }.toTypedArray()
 
         val serviceRefRanges =
             serviceAnalyzerRefRangeRepository.findAllByLabAnalyzerIdAndUnnestParameterIdAndServiceIdIn(
                 param.labAnalyzerId!!, parameterIds, serviceIds
             )
-        val typeDataMap = serviceAnalyzerRefRangeRepository.findAllTypeDataByUnnestParameterIdAndServiceIdIn(
-            parameterIds, serviceIds
-        ).associate { it.parameterId!! to it.typeData }
+        val typeDataMap = adminClient.getAllTypeDataByUnnestParameterIdAndServiceIdIn(
+            ServiceParameterTypeDataFeignRequest().apply {
+                this.parameterIds = parameterIds
+                this.serviceIds = serviceIds
+            }
+        ).run {
+            if (status != HttpStatus.OK.value())
+                throw ValidationException(
+                    "getAllTypeDataByUnnestParameterIdAndServiceIdIn.failed",
+                    "Có lỗi khi lấy thông tin chỉ tiêu."
+                )
+            data!!
+        }.associate { it.parameterId!! to it.typeData }
+
         val serviceRefRangeMap = serviceRefRanges.associateBy { "${it.serviceId}${it.parameterId}" }
         return testResults.mapNotNull {
             val ref = serviceRefRangeMap["${it.serviceId}${it.parameterId}"] ?: return@mapNotNull null
@@ -111,10 +117,11 @@ class ServiceAnalyzerRefRangeService(
             }
 
             val referenceRange = getReferenceRange(typeData, ref, sex, age)
-            ServiceParameterTestResultResponse().apply {
+            AbnormalFlagTestResultResponse().apply {
                 serviceId = it.serviceId
                 parameterId = it.parameterId
                 this.typeData = typeData
+                this.resultValue = it.resultValue
                 unit = ref.unit
                 this.referenceRange = referenceRange
                 this.abnormalFlag = abnormalFlag
@@ -129,11 +136,14 @@ class ServiceAnalyzerRefRangeService(
     }
 
     fun getRefRange(ref: ServiceAnalyzerRefRange, sex: String?, age: Int?): ReferenceRangeValue {
-        if (ref.splitData == null) throw ValidationException("refRange.splitData.null", "splitData của refRange không được null")
+        if (ref.splitData == null) throw ValidationException(
+            "refRange.splitData.null",
+            "splitData của refRange không được null"
+        )
         return when {
             ref.splitData == true -> ref.generateRange
             age != null && age < 15 -> ref.childRange
-            else -> when (Gender.Companion.parse(sex)) {
+            else -> when (Gender.parse(sex)) {
                 Gender.MALE -> ref.maleRange
                 Gender.FEMALE -> ref.femaleRange
                 else -> ref.generateRange
@@ -163,10 +173,17 @@ class ServiceAnalyzerRefRangeService(
         val content = refPage.content
         val parameterIds = content.map { it.parameterId!! }.toSet()
         val labAnalyzerIds = content.map { it.labAnalyzerId!! }.toSet()
-        val labAnalyzerMap = serviceAnalyzerRefRangeRepository.findAllAnalyzerByLabAnalyzerId(labAnalyzerIds)
-            .associate { it.id to it.codeLis }
-        val serviceParameterMap = serviceAnalyzerRefRangeRepository.findAllServiceParameterByParameterIn(parameterIds)
-            .associateBy { it.parameterId }
+        val labAnalyzerMap = adminClient.getAllMachineById(labAnalyzerIds).run {
+            if (status != HttpStatus.OK.value())
+                throw ValidationException("getAllMachine.failed", "Có lỗi khi lấy thông tin máy CodeLis MXN.")
+            data!!
+        }.associate { it.id to it.codeLis }
+        val serviceParameterMap = adminClient.getAllServiceParameterByIdIn(parameterIds).run {
+            if (status != HttpStatus.OK.value())
+                throw ValidationException("getAllServiceParameterByIdIn.failed", "Có lỗi khi lấy chỉ tiêu.")
+            data!!
+        }.associateBy { it.id!! }
+
         val newContent = content.map {
             modelMapper.map(it, ServiceParameterAnalyzerRefResponse::class.java).apply {
                 val sp = serviceParameterMap[it.parameterId]
@@ -178,17 +195,28 @@ class ServiceAnalyzerRefRangeService(
             }
         }
         return PageImpl(newContent, pageable, refPage.totalElements)
-
     }
 
     fun getAllAnalyzerByServiceId(serviceId: UUID, pageable: Pageable): Page<AnalyzerProjection> {
-        return serviceAnalyzerRefRangeRepository.findAllAnalyzerByServiceId(serviceId, pageable)
+        return serviceAnalyzerRefRangeRepository.findAllAnalyzerByServiceIdIn(
+            listOf(serviceId),
+            requestUtils.getSiteId()!!,
+            pageable
+        )
+    }
+
+    fun getAllAnalyzerByServiceIdIn(serviceIds: List<UUID>, pageable: Pageable): Page<AnalyzerProjection> {
+        return serviceAnalyzerRefRangeRepository.findAllAnalyzerByServiceIdIn(
+            serviceIds,
+            requestUtils.getSiteId()!!,
+            pageable
+        )
     }
 
     @Transactional
     fun softDeleteByServiceAnalyzerRefId(serviceAnalyzerRefId: UUID) {
         val ref = serviceAnalyzerRefRangeRepository.findById(serviceAnalyzerRefId)
-            .orElseThrow({ NotFoundException(" serviceAnalyzerRefRange.notFound", "Không tìm thấy tham chiếu") })
+            .orElseThrow { NotFoundException(" serviceAnalyzerRefRange.notFound", "Không tìm thấy tham chiếu") }
         serviceAnalyzerRefRangeRepository.softDeleteById(serviceAnalyzerRefId)
         val count = serviceAnalyzerRefRangeRepository.countByParameterId(ref.parameterId!!)
         if (count == 0L)
@@ -215,6 +243,38 @@ class ServiceAnalyzerRefRangeService(
         serviceAnalyzerRefRangeRepository.findAllById(ids).forEach {
             it.hostCode = paramMap[it.id]
         }
+    }
+
+    fun getAllRefRangePatientByLabAnalyzerIdAndServiceIdIn(
+        sex: String,
+        age: Int,
+        labAnalyzerId: UUID,
+        serviceIds: List<UUID>
+    ): List<ServiceAnalyzerRefPatientResponse> {
+        val refRanges =
+            serviceAnalyzerRefRangeRepository.findAllByLabAnalyzerIdAndServiceIdIn(labAnalyzerId, serviceIds)
+        val parameterIds = refRanges.map { it.parameterId!! }
+        val serviceParameterMap = adminClient.getAllServiceParameterByIdIn(parameterIds)
+            .run {
+                if (status != HttpStatus.OK.value())
+                    throw ValidationException(
+                        "getAllTypeDataByUnnestParameterIdAndServiceIdIn.failed",
+                        "Có lỗi khi lấy thông tin chỉ tiêu."
+                    )
+                data!!
+            }.associateBy { it.id!! }
+
+        return refRanges.map {
+            modelMapper.map(it, ServiceAnalyzerRefPatientResponse::class.java).apply {
+                val sp = serviceParameterMap[it.parameterId]!!
+                typeData = sp.typeData
+                parameterCode = sp.parameterCode
+                parameterName = sp.parameterName
+                referenceRange = getReferenceRange(sp.typeData!!, it, sex, age)
+                orderNum = sp.orderNum
+            }
+        }.sortedBy { it.orderNum }
+
     }
 
 }

@@ -5,7 +5,7 @@ import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.lisservice.business.dto.PatientTestResultRequest
-import vn.vietlife.lisservice.business.dto.ServiceParameterTestResultRequest
+import vn.vietlife.lisservice.business.dto.AbnormalFlagTestResultRequest
 import vn.vietlife.lisservice.business.entity.TestResult
 import vn.vietlife.lisservice.business.event.LisTestResult2HisEvent
 import vn.vietlife.lisservice.business.event.TestResult2HisDTO
@@ -78,9 +78,9 @@ class TestResultService(
     fun processTestResult(patientTestResult: LabTestResult) {
         val now = LocalDate.now()
         val prefix = now.format(DateTimeFormatter.ofPattern("yyMMdd"))
-        val sequence = patientTestResult.specimenId.split("-")[0]
+        val sequence = patientTestResult.sequenceBarcode.split("-")[0]
         val sid = "${prefix}-${sequence}"
-        val barcode = "${prefix}-${patientTestResult.specimenId}"
+        val barcode = "${prefix}-${patientTestResult.sequenceBarcode}"
 
         val optional = hisJDBCTemplate.findPatientDTOBySid(sid)
 
@@ -95,15 +95,21 @@ class TestResultService(
 
         val testResultMap = patientTestResult.testResultList.associateBy { it.code!! }
 
-        val serviceLabAnalyzers = serviceAnalyzerRefRangeRepository.findAllByLabAnalyzerIdAndHostCodeIn(
-            labAnalyzerId, testResultMap.keys
-        )
+        val projections = specimenTestRepository.findAllServiceIdAndParameterIdByBarcode(barcode)
+        val serviceIds = projections.map { it.serviceId!! }.toTypedArray()
+        val parameterIds = projections.map { it.parameterId!! }.toTypedArray()
+        val hostCodes = testResultMap.keys
+        val serviceLabAnalyzers =
+            serviceAnalyzerRefRangeRepository.findAllHostCodeByLabAnalyzerIdAndUnnestParameterIdAndServiceIdAndHostCodeIn(
+                labAnalyzerId, parameterIds, serviceIds, hostCodes
+            )
 
         val serviceRefRangeParam = PatientTestResultRequest().apply {
+            this.labAnalyzerId = labAnalyzerId
             this.age = age
             this.sex = sex
             this.testResults = serviceLabAnalyzers.map {
-                ServiceParameterTestResultRequest().apply {
+                AbnormalFlagTestResultRequest().apply {
                     serviceId = it.serviceId
                     parameterId = it.parameterId
                     resultValue = testResultMap[it.hostCode]?.value
@@ -111,24 +117,25 @@ class TestResultService(
             }
         }
 
-        val referenceRanges = serviceAnalyzerRefRangeService.getRefRangeServiceParameter(serviceRefRangeParam)
+        val testResultRefs = serviceAnalyzerRefRangeService.getAbnormalFlagServiceParameter(serviceRefRangeParam)
 
         val specimen = specimenRepository.findBySid(sid).orElseThrow {
             NotFoundException("specimen.notFound", "specimen.notFound")
         }
 
-        val testResults = referenceRanges.map { refRange ->
+        val testResults = testResultRefs.map {  testResultRef ->
             TestResult().apply {
                 orderId = specimen.registerOrderId
-                serviceId = refRange.serviceId
-                parameterId = refRange.parameterId
-                typeData = refRange.typeData
-                resultValue = refRange.resultValue
-                unit = refRange.unit
-                referenceRange = refRange.referenceRange
-                abnormalFlag = refRange.abnormalFlag
+                serviceId =  testResultRef.serviceId
+                parameterId =  testResultRef.parameterId
+                resultValue =  testResultRef.resultValue
+                referenceRange = testResultRef.referenceRange
+                unit = testResultRef.unit
+                typeData = testResultRef.typeData
+                abnormalFlag =  testResultRef.abnormalFlag
             }
         }
+
         testResultRepository.saveAll(testResults)
         val lisTestResults = testResults.map { testResult ->
             modelMapper.map(testResult, TestResult2HisDTO::class.java)
@@ -147,10 +154,10 @@ class TestResultService(
         specimenRepository.findBySid(sid)
             .orElseThrow { NotFoundException("specimen.notFound", "specimen $sid not found") }
         val projections = specimenTestRepository.findAllServiceIdAndParameterIdByBarcode(barcode)
-        val serviceIds = projections.map { it.serviceId!! }
-        val parameterIds = projections.map { it.parameterId!! }
+        val serviceIds = projections.map { it.serviceId!! }.toTypedArray()
+        val parameterIds = projections.map { it.parameterId!! }.toTypedArray()
         val hostCodes =
-            serviceAnalyzerRefRangeRepository.findAllHostCodeByLabAnalyzerIdAndUnnestParameterIdAndServiceIdIn(
+            serviceAnalyzerRefRangeRepository.findAllHostCodeByLabAnalyzerIdAndUnnestParameterIdAndServiceId(
                 labAnalyzerId,
                 parameterIds,
                 serviceIds

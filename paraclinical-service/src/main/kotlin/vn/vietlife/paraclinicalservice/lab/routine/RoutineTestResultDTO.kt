@@ -1,39 +1,33 @@
 package vn.vietlife.paraclinicalservice.lab.routine
 
+import vn.vietlife.core.constant.lis.LisAbnormalFlag
+import vn.vietlife.core.constant.lis.LisTypeData
 import vn.vietlife.core.constant.outpatient.ServiceResultTestStatus
 import vn.vietlife.paraclinicalservice.lab.shared.dto.ResultHeaderRequest
 import vn.vietlife.paraclinicalservice.lab.shared.dto.ResultHeaderResponse
 import java.time.LocalDateTime
 import java.util.*
 
-class RoutineTestParameterRequest(
-    val status: ServiceResultTestStatus,
-    var serviceTestResults: List<RoutineServiceParameterTestResultProjection>
-)
-
-
-open class RoutineTestResultRequest(
+class RoutineTestResultRequest(
+    val status: ServiceResultTestStatus? = null,
+    var labAnalyzerId: UUID? = null,
     var note: String? = null,
-    var serviceTestResults: List<RoutineServiceParameterTestResultProjection>? = null
+    var testResults: List<RoutineTestResultProjection>? = listOf()
 ) : ResultHeaderRequest()
-
 
 class RoutineResultHeaderResponse : ResultHeaderResponse() {
     var note: String? = null
+    var labAnalyzerId: UUID? = null
 }
 
-open class RoutineTestResultResponse(
+class RoutineTestResultProjection(
     var serviceId: UUID? = null,
     var serviceCode: String? = null,
     var serviceName: String? = null,
     var labAnalyzerId: UUID? = null,
-    var labAnalyzerCode: UUID? = null,
+    var labAnalyzerCode: String? = null,
     var labAnalyzerName: String? = null,
     var testParameter: Boolean? = null,
-    var serviceParameters: List<RoutineServiceParameterTestResultProjection>? = null
-)
-
-class RoutineServiceParameterTestResultProjection(
     var parameterId: UUID? = null,
     var parameterCode: String? = null, //Ma Chi Tieu
     var parameterName: String? = null, //Ten chi tieu
@@ -43,14 +37,14 @@ class RoutineServiceParameterTestResultProjection(
     var referenceRange: String? = null, //Khoang tham chieu
     var unit: String? = null,//Don vi
     var status: ServiceResultTestStatus? = null,
-    var typeData: String? = null, //    NUMERIC("Số"), //Định lượng    ,    TEXT("Ký tự"),//Định tính
-    var abnormalFlag: String? = null, // Cờ bất thường: L,H,N; L-> LOW-> canh trái, H->HIGH -> canh phải, N->NORMAL -> Canh Giữa
+    var typeData: LisTypeData? = null, //    NUMERIC("Số"), //Định lượng    ,    TEXT("Ký tự"),//Định tính
+    var abnormalFlag: LisAbnormalFlag? = null, // Cờ bất thường: L,H,N; L-> LOW-> canh trái, H->HIGH -> canh phải, N->NORMAL -> Canh Giữa
     var orderNum: Int? = null,
-) : RoutineTestResultResponse() {
+) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (other == null || javaClass != other.javaClass) return false
-        other as RoutineServiceParameterTestResultProjection
+        other as RoutineTestResultProjection
         return serviceId == other.serviceId
     }
 

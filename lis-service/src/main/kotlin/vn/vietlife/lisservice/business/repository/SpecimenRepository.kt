@@ -7,5 +7,5 @@ import java.util.*
 
 @Repository
 interface SpecimenRepository : JpaRepository<Specimen, UUID> {
-    fun findBySid(specimenCode: String): Optional<Specimen>
+    fun findBySid(sid: String): Optional<Specimen>
 }

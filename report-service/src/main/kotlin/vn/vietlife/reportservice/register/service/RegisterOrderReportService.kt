@@ -32,7 +32,7 @@ class RegisterOrderReportService(
             registerOrderReportJDBCClient.findRegisterOrderServices(registerId, ServiceType.XN.name, registerOrderIds)
         val jrxml = javaClass.getResourceAsStream("/jasper-templates/phieu-dv-xn-tong-hop.jrxml")
         val jasperReport = JasperCompileManager.compileReport(jrxml)
-        val site = categoryReportService.site()
+        val site = categoryReportService.headerParams()
         val params: MutableMap<String, Any?> = ((first ?: mapOf()) + site).toMutableMap()
         params["DETAIL"] = JRBeanCollectionDataSource(details)
         CodeGenerator.generateQrAndBarcode(params, barcodeReportUrl)

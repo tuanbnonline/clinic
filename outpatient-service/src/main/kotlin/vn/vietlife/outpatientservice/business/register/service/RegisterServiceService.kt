@@ -41,7 +41,7 @@ import vn.vietlife.utils.exception.ValidationException
 import vn.vietlife.utils.feign.common.AdminClient
 import vn.vietlife.utils.feign.dto.request.pacs.*
 import vn.vietlife.utils.feign.dto.request.pacs.PatientResource
-import vn.vietlife.utils.feign.dto.request.paraclinical.DeletedParaclinicalService
+import vn.vietlife.utils.feign.dto.request.paraclinical.DeletedServiceFeignRequest
 import vn.vietlife.utils.feign.dto.response.CategoryFeignResponseDTO
 import vn.vietlife.utils.feign.dto.response.ServiceFeignResponse
 import vn.vietlife.utils.feign.dto.response.ServiceGroupFeignResponse
@@ -52,6 +52,8 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.*
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 import java.util.stream.Collectors
 
 @Service
@@ -75,6 +77,9 @@ class RegisterServiceService(
 ) {
     val logger = LoggerFactory.getLogger(this::class.java)
 
+    // Executor riêng cho logging async để không block luồng chính
+    private val logExecutor: ExecutorService = Executors.newFixedThreadPool(5)
+
     @EventListener
     fun onRegisterServiceExecutedEvent(event: RegisterServiceExecutedEvent) {
         val registerServices = findById(event.registerServiceId)
@@ -92,12 +97,23 @@ class RegisterServiceService(
     fun saveAll(registerServices: List<RegisterServiceEntity>): List<RegisterServiceEntity> {
         registerServiceRepository.saveAll(registerServices)
 
-        val serviceIds = registerServices.mapNotNull { it.serviceId }
-        val lstRegisterServiceIsPacs = registerServiceRepository.getLstRegisterServiceIsPacs(serviceIds)
-        if (lstRegisterServiceIsPacs.isNotEmpty()) {
-            lstRegisterServiceIsPacs.forEach { item ->
-                // xử lý từng item
-                createOrderToPacs(item)
+        // Gửi log bất đồng bộ trong executor riêng để không block luồng chính
+        logExecutor.execute {
+            try {
+                val serviceIds = registerServices.mapNotNull { it.serviceId }
+                val lstRegisterServiceIsPacs = registerServiceRepository.getLstRegisterServiceIsPacs(serviceIds)
+                if (lstRegisterServiceIsPacs.isNotEmpty()) {
+                    lstRegisterServiceIsPacs.forEach { item ->
+                        // xử lý từng item
+                        createOrderToPacs(item)
+                    }
+                }
+            } catch (ex: Exception) {
+                // Catch tất cả exception để không ảnh hưởng đến luồng chính
+                logger.error(
+                    "Create order to Pacs error after payment",
+                    ex
+                )
             }
         }
         val registerOrderIdSet = registerServices.mapTo(mutableSetOf()) { it.registerOrderId }
@@ -429,7 +445,19 @@ class RegisterServiceService(
 
         pacRegisterServices.addAll(registerServiceRepository.saveAll(registerServices))
 
-        prescribePacs(pacRegisterServices, deleteRegisterIds, updateRegisterIds)
+        // Gửi log bất đồng bộ trong executor riêng để không block luồng chính
+        logExecutor.execute {
+            try {
+                prescribePacs(register, pacRegisterServices, deleteRegisterIds, updateRegisterIds)
+
+            } catch (ex: Exception) {
+                // Catch tất cả exception để không ảnh hưởng đến luồng chính
+                logger.error(
+                    "Create order to Pacs error",
+                    ex
+                )
+            }
+        }
 
         //Anh Cử xử lý tiếp sinh SID theo newRegisterServices, deletedServices
         creatSID(newRegisterServices, deletedServices)
@@ -456,7 +484,7 @@ class RegisterServiceService(
         }.associateBy { it.id }
 
         deletedServices.map {
-            DeletedParaclinicalService().apply {
+            DeletedServiceFeignRequest().apply {
                 registerOrderId = it.registerOrderId
                 registerServiceId = it.registerServiceId
                 serviceTypeCode = serviceGroupMap[it.serviceGroupId]!!.typeCode
@@ -469,29 +497,32 @@ class RegisterServiceService(
     }
 
     fun prescribePacs(
+        register: RegisterEntity,
         pacRegisterServices: List<RegisterServiceEntity>,
         deletedRegisterIds: Set<UUID>,
         updatedRegisterIds: Set<UUID>
     ) {
-        val registerServiceIdSet = pacRegisterServices.mapNotNull { it.id }.toSet()
+        if (register.noFees == true) {
+            val registerServiceIdSet = pacRegisterServices.mapNotNull { it.id }.toSet()
 
-        val deletedPacCodes = pacRegisterServices.filter { it.id in deletedRegisterIds }.mapNotNull { it.pacsCode }
-        val updatedRegisterServices =
-            pacRegisterServices.filter { it.id in updatedRegisterIds }
-        val newRegisterServiceIds = registerServiceIdSet - deletedRegisterIds - updatedRegisterIds
-        val newRegisterServices =
-            pacRegisterServices.filter { it.id in newRegisterServiceIds }
+            val deletedPacCodes = pacRegisterServices.filter { it.id in deletedRegisterIds }.mapNotNull { it.pacsCode }
+            val updatedRegisterServices =
+            pacRegisterServices.filter { it.id in updatedRegisterIds && it.pacsCode != null }
+            val newRegisterServiceIds = registerServiceIdSet - deletedRegisterIds - updatedRegisterIds
+            val newRegisterServices =
+            pacRegisterServices.filter { it.id in newRegisterServiceIds && it.pacsCode != null }
 
-        deletedPacCodes.forEach {
-            deletedRSInPacs(it)
-        }
+            deletedPacCodes.forEach {
+                deletedOrderInPacs(it)
+            }
 
-        updatedRegisterServices.forEach {
-            updateOrderToPacs(it)
-        }
+            updatedRegisterServices.forEach {
+                updateOrderToPacs(it)
+            }
 
-        newRegisterServices.forEach {
-            createOrderToPacs(it)
+            newRegisterServices.forEach {
+                createOrderToPacs(it)
+            }
         }
     }
 
@@ -674,9 +705,20 @@ class RegisterServiceService(
 
 
             // sau khi thanh toán check dịch vụ nào làm pacs thì đẩy sang pacs
-            updatedEntities.forEach { rs ->
-                if (!rs.pacsCode.isNullOrBlank()) {
-                    createOrderToPacs(rs)
+            // Gửi log bất đồng bộ trong executor riêng để không block luồng chính
+            logExecutor.execute {
+                try {
+                    updatedEntities.forEach { rs ->
+                        if (!rs.pacsCode.isNullOrBlank()) {
+                            createOrderToPacs(rs)
+                        }
+                    }
+                } catch (ex: Exception) {
+                    // Catch tất cả exception để không ảnh hưởng đến luồng chính
+                    logger.error(
+                        "Create order to Pacs error after payment",
+                        ex
+                    )
                 }
             }
 
@@ -1004,7 +1046,9 @@ class RegisterServiceService(
     fun updateRegisterServiceWhenExecuteParaclinical(
         registerServiceId: UUID,
         registerServiceStatus: RegisterServiceStatus?,
-        userService: UUID?, isFilm: Boolean,
+        userService: UUID?,
+        deptService: UUID?,
+        isFilm: Boolean,
     ): RegisterServiceEntity? {
         return try {
             val entity = registerServiceRepository.findById(registerServiceId).orElse(null)
@@ -1018,6 +1062,7 @@ class RegisterServiceService(
             entity?.let {
                 it.status = registerServiceStatus
                 it.userService = userService
+                it.deptService = deptService ?: requestUtils.getDepartmentId()
                 it.isFilm = isFilm
                 it.startTime = if (registerServiceStatus == RegisterServiceStatus.EXECUTING)
                     LocalDateTime.now()
@@ -1210,9 +1255,23 @@ class RegisterServiceService(
 //    }
 
     fun createOrderToPacs(item: RegisterServiceEntity) {
-        val orderRequest = buildOrderRequest(item)
-        val sitePacsCode = getSitePacsCode()
-        pacsFeignClient.createOrder(sitePacsCode, orderRequest)
+        try {
+            val orderRequest = buildOrderRequest(item)
+            val sitePacsCode = getSitePacsCode()
+
+            try {
+                pacsFeignClient.createOrder(sitePacsCode, orderRequest)
+            } catch (ex: Exception) {
+                logger.warn("Push PACS failed, retrying... registerServiceId=${item.id}", ex)
+                try {
+                    pacsFeignClient.createOrder(sitePacsCode, orderRequest)
+                } catch (retryEx: Exception) {
+                    logger.error("Push PACS failed after retry registerServiceId=${item.id}", retryEx)
+                }
+            }
+        } catch (ex: Exception) {
+            logger.error("Failed to build order to PACS registerServiceId=${item.id}", ex)
+        }
     }
 
     fun updateOrderToPacs(item: RegisterServiceEntity) {
@@ -1427,7 +1486,19 @@ class RegisterServiceService(
 
         //tạo sang pacs
         if (!registerServiceEntity.isPayBefore!! && flagCheckToPacs == true) {
-            createOrderToPacs(registerServiceEntity)
+
+            // Gửi log bất đồng bộ trong executor riêng để không block luồng chính
+            logExecutor.execute {
+                try {
+                    createOrderToPacs(registerServiceEntity)
+                } catch (ex: Exception) {
+                    // Catch tất cả exception để không ảnh hưởng đến luồng chính
+                    logger.error(
+                        "Create order to Pacs error ",
+                        ex
+                    )
+                }
+            }
         }
 
         return registerServiceEntity
@@ -1482,7 +1553,7 @@ class RegisterServiceService(
         val lstRSDeletedInPacs = registerServices.filter { !it.pacsCode.isNullOrBlank() }
         lstRSDeletedInPacs.forEach {
             if (it.isPayBefore == false || it.feeStatus == FeeStatus.PAID) {
-                deletedRSInPacs(it.pacsCode!!)
+                deletedOrderInPacs(it.pacsCode!!)
             }
         }
         return saveAll(registerServices)
@@ -1501,14 +1572,14 @@ class RegisterServiceService(
         val lstRSDeletedInPacs = lstRegisterService.filter { !it.pacsCode.isNullOrBlank() }
         lstRSDeletedInPacs.forEach {
             if (it.isPayBefore == false || it.feeStatus == FeeStatus.PAID) {
-                deletedRSInPacs(it.pacsCode!!)
+                deletedOrderInPacs(it.pacsCode!!)
             }
         }
         return lstRegisterService
     }
 
     // xóa dvu đẩy sang pacs
-    fun deletedRSInPacs(pacsCode: String) {
+    fun deletedOrderInPacs(pacsCode: String) {
         val sitePacsCode = getSitePacsCode()
         pacsFeignClient.deleteOrder(sitePacsCode, pacsCode)
     }

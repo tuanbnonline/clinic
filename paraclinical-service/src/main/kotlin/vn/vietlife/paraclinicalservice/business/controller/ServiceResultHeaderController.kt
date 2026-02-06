@@ -8,8 +8,9 @@ import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.paraclinicalservice.business.service.LabServiceResultHeaderService
-import vn.vietlife.utils.feign.dto.request.paraclinical.DeletedParaclinicalService
-import vn.vietlife.utils.feign.dto.request.paraclinical.PrescribedParaclinicalService
+import vn.vietlife.paraclinicalservice.lab.event.LabPrescribedService
+import vn.vietlife.utils.feign.dto.request.paraclinical.DeletedServiceFeignRequest
+import vn.vietlife.utils.feign.dto.request.paraclinical.PrescribedServiceFeignRequest
 import vn.vietlife.utils.payload.BaseResponse
 import java.util.UUID
 
@@ -19,14 +20,14 @@ class ServiceResultHeaderController(val labServiceResultHeaderService: LabServic
 
     //XN
     @PostMapping("/prescribed-service")
-    fun onPrescribedServicePaymentCompleted(@RequestBody prescribedServices: List<PrescribedParaclinicalService>): Any {
-        return BaseResponse(labServiceResultHeaderService.onPrescribedServicePaymentCompleted(prescribedServices))
+    fun onServicePrescribed(@RequestBody prescribedServices: List<LabPrescribedService>): Any {
+        return BaseResponse(labServiceResultHeaderService.onServicePrescribed(prescribedServices))
     }
 
 
     //XN
     @DeleteMapping("/prescribed-service")
-    fun onPrescribedServiceDeleted(@RequestBody deletedParaclinicalService: List<DeletedParaclinicalService>): Any {
+    fun onPrescribedServiceDeleted(@RequestBody deletedParaclinicalService: List<DeletedServiceFeignRequest>): Any {
         return BaseResponse(labServiceResultHeaderService.onPrescribedServiceDeleted(deletedParaclinicalService))
     }
 

@@ -4,6 +4,10 @@ import io.hypersistence.utils.hibernate.type.json.JsonType
 import jakarta.persistence.*
 import org.hibernate.annotations.Comment
 import org.hibernate.annotations.Type
+import vn.vietlife.core.config.enum.LisAbnormalFlagEnumType
+import vn.vietlife.core.config.enum.LisTypeDataEnumType
+import vn.vietlife.core.constant.lis.LisAbnormalFlag
+import vn.vietlife.core.constant.lis.LisTypeData
 import vn.vietlife.utils.audit.BaseEntity
 import java.time.LocalDateTime
 import java.util.*
@@ -31,12 +35,20 @@ class SpecimenTest(
             "Khi máy chạy thì chỉ chạy những chỉ số có trường specimen_test. is_executed = 1")
     var isExecuted: Boolean? = true,
     var status: String? = null,
-    var typeData: String? = null,
+
+    @Type(LisTypeDataEnumType::class)
+    @Column(columnDefinition = "lis.type_data")
+    var typeData: LisTypeData? = null,
+
     var unit: String? = null,
     var resultValue: String? = null,
     var resultAt: LocalDateTime? = null,
     var referenceRange: String? = null,
-    var abnormalFlag: String? = null,
+
+    @Type(LisAbnormalFlagEnumType::class)
+    @Column(columnDefinition = "lis.abnormal_flag")
+    var abnormalFlag: LisAbnormalFlag? = null,
+
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
 ) : BaseEntity()

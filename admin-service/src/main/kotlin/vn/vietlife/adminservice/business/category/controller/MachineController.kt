@@ -20,6 +20,9 @@ class MachineController(
     @GetMapping("/{id}")
     fun getById(@PathVariable id: UUID) = BaseResponse(machineService.findById(id))
 
+    @GetMapping
+    fun getByIds(@RequestParam ids: List<UUID>) = BaseResponse(machineService.getAllById(ids))
+
     @GetMapping("get-by-service")
     fun getByService(@RequestParam serviceId: UUID, @RequestParam serviceGroupId: UUID): Any {
         return BaseResponse(machineService.getAllByServiceId(serviceId, serviceGroupId))

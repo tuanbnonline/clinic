@@ -166,7 +166,9 @@ class CustomerPaymentStatusEnumType : PostgreSQLEnumType<CustomerPaymentStatus>(
 //Paraclinical
 class ServiceResultHeaderStatusEnumType :
     PostgreSQLEnumType<ClsServiceResultHeaderStatus>(ClsServiceResultHeaderStatus::class)
-
+class ResultSourceEnumType :
+    PostgreSQLEnumType<ResultSource>(ResultSource::class)
+//LAB
 class DoiTuongXNSoiTrucTiepEnumType : PostgreSQLEnumType<DoiTuongXNSoiTrucTiep>(DoiTuongXNSoiTrucTiep::class)
 class DoiTuongXNViSinhVatEnumType : PostgreSQLEnumType<DoiTuongXNViSinhVat>(DoiTuongXNViSinhVat::class)
 class KQKhangSinhDoEnumType : PostgreSQLEnumType<KQKhangSinhDo>(KQKhangSinhDo::class)

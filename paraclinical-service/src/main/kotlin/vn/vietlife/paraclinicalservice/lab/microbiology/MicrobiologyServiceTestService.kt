@@ -14,11 +14,9 @@ import vn.vietlife.paraclinicalservice.business.entity.ServiceResultHeader
 import vn.vietlife.paraclinicalservice.business.service.LabServiceResultHeaderService
 import vn.vietlife.paraclinicalservice.business.shared.AttachmentService
 import vn.vietlife.paraclinicalservice.lab.entity.AbstractServiceTestResult
-import vn.vietlife.paraclinicalservice.lab.entity.PathologyServiceTestResult
 import vn.vietlife.paraclinicalservice.lab.entity.microbiology.*
-import vn.vietlife.paraclinicalservice.lab.event.MicrobiologyPrescribedServiceDeletedEvent
-import vn.vietlife.paraclinicalservice.lab.event.MicrobiologyPrescribedServiceEvent
-import vn.vietlife.paraclinicalservice.lab.pathology.PathologyServiceTestResultRequest
+import vn.vietlife.paraclinicalservice.lab.event.MicrobiologyServiceDeletedEvent
+import vn.vietlife.paraclinicalservice.lab.event.MicrobiologyServiceExecuteEvent
 import vn.vietlife.paraclinicalservice.lab.shared.AbstractServiceTestResultService
 import vn.vietlife.paraclinicalservice.lab.shared.ResultCancelReasonRepository
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
@@ -55,7 +53,7 @@ class MicrobiologyServiceTestService(
     resultCancelReasonRepository
 ) {
     @EventListener
-    fun onMicrobiologyPrescribedServiceEvent(event: MicrobiologyPrescribedServiceEvent) {
+    fun onMicrobiologyPrescribedServiceEvent(event: MicrobiologyServiceExecuteEvent) {
         val prescribedServices = event.prescribedServices
         prescribedServices.forEach {
             val resultHeaderId = it.resultHeaderId
@@ -118,7 +116,7 @@ class MicrobiologyServiceTestService(
     }
 
     @EventListener
-    fun onMicrobiologyPrescribedServiceDeletedEvent(event: MicrobiologyPrescribedServiceDeletedEvent) {
+    fun onMicrobiologyPrescribedServiceDeletedEvent(event: MicrobiologyServiceDeletedEvent) {
         val resultHeaderIds = event.prescribedServices.map { it.resultHeaderId!! }
         microscopyStainServiceTestResultRepository.findAllByResultHeaderIdIn(resultHeaderIds).map { it.id!! }
             .takeIf { it.isNotEmpty() }
