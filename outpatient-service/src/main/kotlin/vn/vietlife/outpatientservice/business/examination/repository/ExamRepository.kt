@@ -101,16 +101,28 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
                     WHEN 'CANCELED' THEN 5
                     ELSE 99
                 END AS examStatusOrder,
+                CASE rs.status
+                    WHEN 'CREATED' THEN 1
+                    WHEN 'PENDING_PAYMENT' THEN 2
+                    WHEN 'PENDING_EXECUTION' THEN 3
+                    WHEN 'EXECUTING' THEN 4
+                    WHEN 'PENDING_CONFIRMATION' THEN 5
+                    WHEN 'PENDING_RESULT' THEN 6
+                    WHEN 'RELEASE_RESULTS' THEN 7
+                    WHEN 'EXECUTED' THEN 8
+                    WHEN 'CANCELED' THEN 9
+                    ELSE 99
+                END AS registerServiceStatusOrder,
                 r.register_date, rs.created_at
         FROM hms.exam e
-         LEFT JOIN hms.register r ON e.register_id = r.id
-         LEFT JOIN hms.register_order ro
+         JOIN hms.register r ON e.register_id = r.id
+         JOIN hms.register_order ro
                    ON e.id = ro.exam_id AND r.id = ro.register_id AND ro.is_deleted = FALSE AND ro.is_active = TRUE
-         LEFT JOIN hms.register_service rs
+         JOIN hms.register_service rs
                    ON rs.service_id = e.service_id AND ro.id = rs.register_order_id AND
                       rs.is_active = TRUE AND
                       rs.is_deleted = FALSE
-         LEFT JOIN hms.patient p ON r.patient_id = p.id
+         JOIN hms.patient p ON r.patient_id = p.id
          LEFT JOIN system.sys_category gender ON p.gender = gender.id
          LEFT JOIN system.sys_category priority ON r.priority_type = priority.id
          LEFT JOIN system.sys_service s ON e.service_id = s.id
@@ -124,6 +136,8 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
               AND unaccent(p.full_name) ILIKE unaccent(:#{#examinationSearch.fullName})
               AND unaccent(r.code) ILIKE unaccent(:#{#examinationSearch.registerCode})
               AND (CAST(:#{#examinationSearch.examStatus?.ordinal()} AS int) IS NULL OR e.exam_status = cast(:#{#examinationSearch.examStatus?.name} as hms.examination_status))
+              AND (CAST(:#{#examinationSearch.registerServiceStatus?.ordinal()} AS int) IS NULL OR rs.status = 
+                    cast(:#{#examinationSearch.registerServiceStatus?.name} as hms.register_service_status))
               AND r.register_date BETWEEN :#{#examinationSearch.registerDateTimeFrom} AND :#{#examinationSearch.registerDateTimeTo}
               AND (CAST(:#{#examinationSearch.departmentId} AS UUID) IS NULL OR e.dept_id = :#{#examinationSearch.departmentId})
               AND (CAST(:#{#examinationSearch.registerType} AS UUID) IS NULL OR r.register_type = :#{#examinationSearch.registerType})
@@ -133,18 +147,19 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
                       ELSE rs.fee_status = cast(:#{#feeStatus?.name } as hms.fee_status)
                 END
             AND e.is_active = TRUE AND e.is_deleted = FALSE
-        ORDER BY r.register_date DESC, rs.created_at DESC, e.created_at DESC, examStatusOrder
+            AND rs.is_active = TRUE AND rs.is_deleted = FALSE
+        ORDER BY r.register_date DESC, rs.created_at DESC, e.created_at DESC, registerServiceStatusOrder, examStatusOrder
     """, countQuery = """
         SELECT DISTINCT COUNT(1)
         FROM hms.exam e
-         LEFT JOIN hms.register r ON e.register_id = r.id
-         LEFT JOIN hms.register_order ro
+         JOIN hms.register r ON e.register_id = r.id
+         JOIN hms.register_order ro
                    ON e.id = ro.exam_id AND r.id = ro.register_id AND ro.is_deleted = FALSE AND ro.is_active = TRUE
-         LEFT JOIN hms.register_service rs
+         JOIN hms.register_service rs
                    ON rs.service_id = e.service_id AND ro.id = rs.register_order_id AND
                       rs.is_active = TRUE AND
                       rs.is_deleted = FALSE
-         LEFT JOIN hms.patient p ON r.patient_id = p.id
+         JOIN hms.patient p ON r.patient_id = p.id
          LEFT JOIN system.sys_category gender ON p.gender = gender.id
          LEFT JOIN system.sys_category priority ON r.priority_type = priority.id
          LEFT JOIN system.sys_service s ON e.service_id = s.id
@@ -158,6 +173,8 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
               AND unaccent(p.full_name) ILIKE unaccent(:#{#examinationSearch.fullName})
               AND unaccent(r.code) ILIKE unaccent(:#{#examinationSearch.registerCode})
               AND (CAST(:#{#examinationSearch.examStatus?.ordinal()} AS int) IS NULL OR e.exam_status = cast(:#{#examinationSearch.examStatus?.name} as hms.examination_status))
+              AND (CAST(:#{#examinationSearch.registerServiceStatus?.ordinal()} AS int) IS NULL OR rs.status = 
+                    cast(:#{#examinationSearch.registerServiceStatus?.name} as hms.register_service_status))
               AND r.register_date BETWEEN :#{#examinationSearch.registerDateTimeFrom} AND :#{#examinationSearch.registerDateTimeTo}
               AND (CAST(:#{#examinationSearch.departmentId} AS UUID) IS NULL OR e.dept_id = :#{#examinationSearch.departmentId})
               AND (CAST(:#{#examinationSearch.registerType} AS UUID) IS NULL OR r.register_type = :#{#examinationSearch.registerType})
