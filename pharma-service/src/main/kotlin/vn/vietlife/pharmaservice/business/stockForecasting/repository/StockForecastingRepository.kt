@@ -154,7 +154,7 @@ interface StockForecastingRepository : JpaRepository<StockForecasting, UUID> {
                 select 1 from storageOder so
                 where sf.storage_order = so.childId
             ))
-            and (:#{#request.inEditView} = true or  sf.doc_ref is null)
+            and (:#{#request.inEditView} = true or sf.doc_ref is null)
             and sf.type = cast(:type as hms.forecast_type )
             and sf.is_deleted = false
     """, nativeQuery = true

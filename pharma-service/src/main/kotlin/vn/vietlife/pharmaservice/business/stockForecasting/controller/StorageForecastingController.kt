@@ -83,27 +83,27 @@ class StorageForecastingController(
         @PathVariable id: UUID,
     ) = BaseResponse(storageForecastingSatelliteService.approveSatelliteSummary(id))
 
-    //Danh sách các phiếu dự trù
+    //Danh sách các phiếu dự trù tổng hơp
     @GetMapping("/summary/satellite-list")
     fun getSatelliteSummaryList(
         search: SearchSatelliteSummaryList,
         pageable: Pageable,
     ) = BaseResponse(storageForecastingSatelliteService.searchSatelliteList(search, pageable))
 
-    //Danh sách các phiếu dự trù
+    //Danh sách các phiếu dự trù tổng hợp
     @GetMapping("/summary/central-list")
     fun getCentralSummaryList(
         search: SearchSatelliteSummaryList,
         pageable: Pageable,
     ) = BaseResponse(storageForecastingCentralService.searchCentralList(search, pageable))
 
-    //Tìm kiếm danh sách các phiếu dự trù
+    //Tìm kiếm danh sách các phiếu dự trù để tổng hợp
     @GetMapping("/summary/satellite")
     fun getSatelliteListForecast(
         request: SearchForecastSummaryRequest,
     ) = BaseResponse(storageForecastingSatelliteService.getAllForecast(request))
 
-    //Tìm kiếm danh sách các phiếu dự trù
+    //Tìm kiếm danh sách các phiếu dự trù để tổng hợp
     @GetMapping("/summary/central")
     fun getCentralListForecast(
         request: SearchForecastSummaryRequest,
