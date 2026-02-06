@@ -19,7 +19,5 @@ class Site(
     var faxNumber: String? = null,
     var phoneNumber: String? = null,
     var provinceId: UUID? = null,
-    var districtId: UUID? = null,
-    var wardId: UUID? = null,
     var sitePacsCode: String? = null,
 ) : ACategory(), ICategoryCanDelete
