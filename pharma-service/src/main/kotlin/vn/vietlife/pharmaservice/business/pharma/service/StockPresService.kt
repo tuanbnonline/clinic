@@ -1,5 +1,6 @@
 package vn.vietlife.pharmaservice.business.pharma.service
 
+//import vn.vietlife.pharmaservice.business.nationalprescription.service.NationalPrescriptionService
 import org.modelmapper.ModelMapper
 import org.slf4j.LoggerFactory
 import org.springframework.data.domain.Page
@@ -73,6 +74,7 @@ class StockPresService(
     jpaUtils: JpaUtils,
     private val pharmaTransactionLogService: PharmaTransactionLogService,
     private val invoiceHelper: InvoiceHelper,
+//    private val nationalPrescriptionService: NationalPrescriptionService
 ) : StockDocumentService(
     i18n = i18n,
     modelMapper = modelMapper,
@@ -468,6 +470,9 @@ class StockPresService(
         if (request.isIssueInvoice) {
             saveInvoiceHeader(fee, request, details)
         }
+
+        //TODO: Trường xuất đơn thuốc quốc gia
+//        nationalPrescriptionService.pushPrescription()
     }
 
     private fun saveInvoiceHeader(
