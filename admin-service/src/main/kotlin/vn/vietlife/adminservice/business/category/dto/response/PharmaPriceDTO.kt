@@ -25,7 +25,10 @@ data class PharmaPriceDTO(
     var state: UUID? = null,
     var stateName: String? = null,
     var attachmentId: UUID? = null,
-    var version: Long? = null
+    var version: Long? = null,
+    var index: Int? = 0,
+    var activeStatus: String? = null,
+    var effectiveDateString: String? = null,
 ) : Serializable {
     constructor(sp: PharmaPrice, siteName: String?, stateName: String?, priceTypeName: String?) : this(
         id = sp.id,

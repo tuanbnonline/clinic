@@ -1,5 +1,6 @@
 package vn.vietlife.adminservice.business.category.controller
 
+import jakarta.servlet.http.HttpServletResponse
 import org.springframework.data.domain.Pageable
 import org.springframework.validation.annotation.Validated
 import org.springframework.web.bind.annotation.*
@@ -51,4 +52,10 @@ class PharmaController(
 
     @GetMapping("/{id}/units")
     fun getAllPharmaUnits(@PathVariable id: UUID) = BaseResponse(pharmaService.getAllPharmaUnits(id))
+
+    @GetMapping("/export")
+    fun export(
+        searchModel: SearchPharmaRequestDTO,
+        response: HttpServletResponse
+    ) = BaseResponse(pharmaService.exportJdbcStreaming(response, searchModel))
 }

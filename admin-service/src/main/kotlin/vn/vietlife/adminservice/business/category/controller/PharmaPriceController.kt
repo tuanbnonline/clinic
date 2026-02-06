@@ -1,5 +1,6 @@
 package vn.vietlife.adminservice.business.category.controller
 
+import jakarta.servlet.http.HttpServletResponse
 import org.springframework.data.domain.Pageable
 import org.springframework.validation.annotation.Validated
 import org.springframework.web.bind.annotation.*
@@ -40,4 +41,10 @@ class PharmaPriceController(
 
     @PostMapping("/{id}/apply")
     fun applyServicePrice(@PathVariable id: UUID) = BaseResponse(pharmaPriceService.apply(id))
+
+    @GetMapping("/export")
+    fun export(
+        searchModel: SearchModel,
+        response: HttpServletResponse
+    ) = BaseResponse(pharmaPriceService.exportJdbcStreaming(response, searchModel))
 }

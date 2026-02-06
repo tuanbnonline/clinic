@@ -14,7 +14,9 @@ data class PharmaTypeDTO(
     var description: String? = null,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
-    var orderNum: Int? = 0
+    var orderNum: Int? = 0,
+    var index: Int? = 0,
+    var activeStatus: String? = null,
 ) : Serializable {
     constructor(c: PharmaType) : this(
         id = c.id,

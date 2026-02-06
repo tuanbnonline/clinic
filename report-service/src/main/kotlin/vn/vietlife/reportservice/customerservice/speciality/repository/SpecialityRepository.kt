@@ -1,7 +1,7 @@
 package vn.vietlife.reportservice.customerservice.speciality.repository
 
-import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
+import org.springframework.data.domain.Slice
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.reportservice.customerservice.speciality.dto.response.SpecialityProjection
@@ -182,6 +182,32 @@ interface SpecialityRepository: JpaRepository<PrintReportEntity, UUID> {
         """,
             nativeQuery = true
         )
-    fun export(pageable: Pageable): Page<SpecialityProjection>
+    fun export(pageable: Pageable): Slice<SpecialityProjection>
+
+    @Query(
+        value = """
+         SELECT MAX(detailCount)
+            FROM (
+                SELECT
+                    CASE
+                        WHEN COUNT(endt.id) OVER (
+                            PARTITION BY en.id
+                        ) = 0
+                        THEN 0
+                        ELSE ROW_NUMBER() OVER (
+                            PARTITION BY en.id
+                            ORDER BY endt.date
+                        )
+                    END AS detailCount
+            
+                FROM hms.exam_nursing en
+                LEFT JOIN hms.exam_nursing_detail endt
+                       ON endt.exam_nursing_id = en.id
+            ) t
+        """,
+        nativeQuery = true
+    )
+    fun findMaxCareCount(): Int?
+
 
 }
