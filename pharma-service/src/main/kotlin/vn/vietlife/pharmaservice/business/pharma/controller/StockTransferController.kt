@@ -27,11 +27,15 @@ class StockTransferController(
     fun getByIdDetail(@PathVariable id: UUID) = BaseResponse(stockTransferService.getByIdDetail(id))
 
     @GetMapping("/{id}/items-detail")
-    fun getByIdItemsDetail(@PathVariable id: UUID) = BaseResponse(stockTransferService.getStockDocDetailByPsdId(id))
+    fun getByIdItemsDetail(@PathVariable id: UUID) = BaseResponse(stockTransferService.getStockDocItemsByPsdId(id))
 
     @PostMapping
     fun createStockTransfer(@RequestBody request: StockTransferDetailRequest) =
         BaseResponse(stockTransferService.createStockTransfer(request))
+
+    @PutMapping("/{id}/update-pharma")
+    fun changeQuantityPharma(@PathVariable id: UUID, @Validated @RequestBody body: StockTransferItemRequest) =
+        BaseResponse(stockTransferService.changeQuantityPharma(id, body))
 
     @PostMapping("/{id}/add-pharma")
     fun addPharma(@PathVariable id: UUID, @Validated @RequestBody body: StockTransferItemRequest) =

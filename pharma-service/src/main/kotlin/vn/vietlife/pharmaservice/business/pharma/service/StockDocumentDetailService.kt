@@ -120,7 +120,7 @@ class StockDocumentDetailService(
         }
     }
 
-    fun getPharmaLatestSupply(pharmaId: UUID, purposeId: UUID): PharmaLastestSupplyProjection {
+    fun getPharmaLatestSupply(pharmaId: UUID, purposeId: UUID): PharmaLastestSupplyProjection? {
         return stockDocumentDetailRepository.getPharmaLatestSupply(pharmaId, purposeId)
     }
 

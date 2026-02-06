@@ -17,6 +17,7 @@ import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.LackPha
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockTransferDetailItemProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.stocktransfer.StockTransferDetailResponse
+import vn.vietlife.pharmaservice.business.pharma.dto.response.stocktransfer.StockTransferItemResponse
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import vn.vietlife.pharmaservice.business.pharma.exception.StockDocumentException
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentDetailRepository
@@ -108,35 +109,46 @@ class StockTransferService(
     private fun updateStatusDocRef(
         stockTransfer: StockDocument,
     ) {
+        val docRef = stockTransfer.stockDocumentRef
         if (stockTransfer.stockOutRequests == true) {
-
-            if (stockTransfer.stockDocumentRef == null) throw StockDocumentException(
-                "DocRefNull",
-                "Chứng từ yêu cầu lĩnh không tồn tại"
-            )
-            //Update trạng thái phiếu lĩnh,
-
+            if (docRef == null) {
+                throw StockDocumentException(
+                    "DocRefNull",
+                    "Chứng từ yêu cầu lĩnh không tồn tại"
+                )
+            }
+            // TODO: Update trạng thái phiếu lĩnh
         }
+
         if (stockTransfer.stockOutForecasts == true) {
-            if (stockTransfer.stockDocumentRef == null) throw StockDocumentException(
-                "DocRefNull",
-                "Phiếu dự trù không tồn tại"
-            )
-            //Update trạng thái phiếu dự trù,
+            if (docRef == null) {
+                throw StockDocumentException(
+                    "DocRefNull",
+                    "Phiếu dự trù không tồn tại"
+                )
+            }
 
-            if (stockTransfer.status == StockDocumentStatus.WAITING_RECEIVE) {
-                stockForecastingService.getById(stockTransfer.stockDocumentRef!!).apply {
-                    status = StockForecastStatus.WAITING_EXPORT
-                    stockForecastingService.save(this)
+            val forecasting = stockForecastingService.getById(docRef)
+
+            when (stockTransfer.status) {
+
+                StockDocumentStatus.WAITING_RECEIVE -> {
+                    forecasting.status = StockForecastStatus.WAITING_EXPORT
                 }
+
+                StockDocumentStatus.COMPLETED -> {
+                    val lackPharmaSize = getLackPharma(stockTransfer.id!!).size
+                    forecasting.status =
+                        if (lackPharmaSize > 0)
+                            StockForecastStatus.RECEIVED_PARTIAL
+                        else
+                            StockForecastStatus.COMPLETED
+                }
+
+                else -> return
             }
-            //Phiếu điều chuyển đã được nhận
-            if (stockTransfer.status == StockDocumentStatus.COMPLETED) {
 
-            }
-
-
-
+            stockForecastingService.save(forecasting)
         }
 
     }
@@ -145,13 +157,91 @@ class StockTransferService(
         val rs = StockTransferDetailResponse()
         val stockTransfer = getById(id)
         modelMapper.map(stockTransfer, rs)
-        rs.transferItems = getStockDocDetailByPsdId(id)
-
+        rs.items = getStockDocItemsByPsdId(id, stockTransfer)
         return rs
     }
 
-    fun getStockDocDetailByPsdId(psdId: UUID): List<StockTransferDetailItemProjection> {
+    private fun getStockDocDetailByPsdId(psdId: UUID): List<StockTransferDetailItemProjection> {
         return stockDocumentDetailRepository.getStockTransferDetailItemByPsdId(psdId)
+    }
+
+    fun getStockDocItemsByPsdId(
+        psdId: UUID,
+        stockTransferParam: StockDocument? = null,
+    ): MutableList<StockTransferItemResponse> {
+        val items = mutableListOf<StockTransferItemResponse>()
+        val stockTransfer = stockTransferParam ?: getById(psdId)
+
+        val transferItems = getStockDocDetailByPsdId(psdId)
+
+        val transferItemGroup = transferItems.groupBy { it.getPharmaId()!! }
+        //Moi entry la 1 nhom o tren FE
+        //Con phai them cac entry cua phieu du tru nhung khong co trong transfer
+        transferItemGroup.forEach { entry ->
+            val pharma = entry.value.first()
+            items.add(
+                StockTransferItemResponse(
+                    pharmaId = entry.key,
+                    pharmaName = pharma.getPharmaName(),
+                    unitId = pharma.getPharmaId(),
+                    unitName = pharma.getUnitName(),
+                    quantity = entry.value.sumOf { it.getQuantity() ?: 0.0 },
+                    details = entry.value,
+                    stockAmountOut = storageStockQuantityService.getStorageQuantityByPharmaIdAndStorageId(
+                        entry.key,
+                        stockTransfer.storageOutId!!
+                    )
+                )
+            )
+        }
+        stockTransfer.stockDocumentRef?.let { stockDocRef ->
+            if (stockTransfer.stockOutForecasts == true) {
+                val forecastDetails = stockForecastingService.getByIdDetail(stockDocRef)
+                val mapDetailForecast = forecastDetails.details.associateBy { it.getPharmaId()!! }
+                val mapPharmaIdProcess = mutableMapOf<UUID, Boolean>()
+                //Duyet qua tung thuoc trong item, neu co thi them thong tin, neu khong co thi thoi
+                items.forEach {
+                    if (mapDetailForecast.containsKey(it.pharmaId)) {
+                        it.quantityApproved = mapDetailForecast[it.pharmaId]!!.getQuantityApproved()
+                        it.forecastQuantity = mapDetailForecast[it.pharmaId]!!.getQuantity()
+                        it.stockAmountIn = mapDetailForecast[it.pharmaId]!!.getStockAmount()
+                        //Danh dau la thuoc nay da xu ly
+
+                        mapPharmaIdProcess[it.pharmaId!!] = true
+                    }
+                }
+                //Them nhung thuoc co trong du tru nhung khong co trong detail
+                mapDetailForecast.forEach {
+                    if (mapPharmaIdProcess.containsKey(it.key)) {
+                        return@forEach
+                    }
+                    items.add(
+                        StockTransferItemResponse(
+                            pharmaId = it.key,
+                            pharmaName = it.value.getPharmaName(),
+                            unitId = it.value.getUnitId(),
+                            unitName = it.value.getUnitName(),
+                            quantity = 0.0,
+                            forecastQuantity = it.value.getQuantity() ?: 0.0,
+                            quantityApproved = it.value.getQuantityApproved(),
+                            stockAmountIn = it.value.getStockAmount(),
+                            stockAmountOut = storageStockQuantityService.getStorageQuantityByPharmaIdAndStorageId(
+                                it.key,
+                                stockTransfer.storageOutId!!
+                            ),
+                            details = emptyList()
+                        )
+                    )
+                }
+
+
+            }
+            if (stockTransfer.stockOutRequests == true) {
+                val requestDetails = stockIssueService.getByIdDetail(stockDocRef)
+
+            }
+        }
+        return items
     }
 
     private fun generateCode(): String {
@@ -244,7 +334,8 @@ class StockTransferService(
                         detail = it,
                     )
                 }
-                this.status = StockDocumentStatus.WAITING_RECEIVE
+                this.status = StockDocumentStatus.RECEIVE_REJECTED
+                updateStatusDocRef(this)
                 stockDocumentRepository.save(this)
             }
         }
@@ -313,7 +404,12 @@ class StockTransferService(
         )
         //Lưu chi tiết
         val details = distributed.map {
-            it.toStockDocumentDetail(id)
+            it.toStockDocumentDetail(id).apply {
+                stockAmount = storageStockQuantityService.getStorageQuantityByPharmaIdAndStorageId(
+                    it.pharmaId,
+                    stockDocument.storageOutId!!
+                )
+            }
         }.run {
             stockDocumentDetailRepository.saveAll(this)
         }
@@ -393,12 +489,22 @@ class StockTransferService(
             }
 
             stockDocumentDetailRepository.saveAll(
-                distributed.map { it.toStockDocumentDetail(stockTransfer.id!!) }
+                distributed.map {
+                    it.toStockDocumentDetail(stockTransfer.id!!).apply {
+                        this.unitId = detail.unitId
+                    }
+                }
             )
         }
 
 
         return stockTransfer
+    }
+
+    fun changeQuantityPharma(id: UUID, request: StockTransferItemRequest): Boolean {
+        deletePharma(id, request.pharmaId)
+        addPharma(id, request)
+        return true
     }
 
 

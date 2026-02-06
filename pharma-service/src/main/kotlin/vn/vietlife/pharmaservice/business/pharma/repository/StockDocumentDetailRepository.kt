@@ -328,7 +328,7 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, UUI
         limit 1
     """, nativeQuery = true
     )
-    fun getPharmaLatestSupply(pharmaId: UUID, purposeId: UUID): PharmaLastestSupplyProjection
+    fun getPharmaLatestSupply(pharmaId: UUID, purposeId: UUID): PharmaLastestSupplyProjection?
 
     @Query(
         """
