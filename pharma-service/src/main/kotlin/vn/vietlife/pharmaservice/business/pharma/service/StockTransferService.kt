@@ -43,10 +43,9 @@ class StockTransferService(
     private val pharmaTransactionLogService: PharmaTransactionLogService,
     private val storageStockQuantityService: StorageStockQuantityService,
 ) : StockDocumentService(
-    i18n = i18n,
+    stockDocumentRepository = stockDocumentRepository,
     modelMapper = modelMapper,
     outpatientClient = outpatientClient,
-    stockDocumentRepository = stockDocumentRepository,
     requestUtils = requestUtils,
     jpaUtils = jpaUtils,
     stockDocumentDetailService = stockDocumentDetailService,

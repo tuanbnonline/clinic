@@ -5,7 +5,6 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.CategoryGroupCode
 import vn.vietlife.core.constant.StockDocPurpose
 import vn.vietlife.core.constant.pharma.StockDocumentStatus
@@ -30,7 +29,6 @@ import java.util.*
 open class StockDocumentService(
     protected val stockDocumentRepository: StockDocumentRepository,
     protected val modelMapper: ModelMapper,
-    protected val i18n: I18n,
     protected val outpatientClient: OutpatientClient,
     protected val requestUtils: RequestUtils,
     protected val jpaUtils: JpaUtils,

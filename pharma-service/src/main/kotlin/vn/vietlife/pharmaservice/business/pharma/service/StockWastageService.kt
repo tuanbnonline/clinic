@@ -48,9 +48,8 @@ class StockWastageService(
     stockDocumentDetailService: StockDocumentDetailService,
     private val stockPresRepository: StockDocumentPresRepository,
 ) : StockDocumentService(
-    i18n = i18n,
-    modelMapper = modelMapper,
     stockDocumentRepository = stockDocumentRepository,
+    modelMapper = modelMapper,
     outpatientClient = outPatientClient,
     requestUtils = requestUtils,
     jpaUtils = jpaUtils,

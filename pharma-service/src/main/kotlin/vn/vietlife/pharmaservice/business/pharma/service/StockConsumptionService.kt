@@ -44,9 +44,8 @@ class StockConsumptionService(
     stockDocumentDetailService: StockDocumentDetailService,
     private val pharmaConversionRateHelper: PharmaConversionRateHelper,
 ) : StockDocumentService(
-    i18n = i18n,
-    modelMapper = modelMapper,
     stockDocumentRepository = stockDocumentRepository,
+    modelMapper = modelMapper,
     outpatientClient = outPatientClient,
     requestUtils = requestUtils,
     jpaUtils = jpaUtils,

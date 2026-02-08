@@ -76,12 +76,11 @@ class StockPresService(
     private val invoiceHelper: InvoiceHelper,
 //    private val nationalPrescriptionService: NationalPrescriptionService
 ) : StockDocumentService(
-    i18n = i18n,
-    modelMapper = modelMapper,
     stockDocumentRepository = stockDocumentRepository,
+    modelMapper = modelMapper,
     outpatientClient = outPatientClient,
-    jpaUtils = jpaUtils,
     requestUtils = requestUtils,
+    jpaUtils = jpaUtils,
     stockDocumentDetailService = stockDocumentDetailService,
 ) {
     private final val logger = LoggerFactory.getLogger(this::class.java)
