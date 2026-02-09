@@ -1,5 +1,6 @@
 package vn.vietlife.reportservice.customerservice.speciality.controller
 
+import jakarta.servlet.http.HttpServletResponse
 import org.springframework.web.bind.annotation.GetMapping
 
 import org.springframework.web.bind.annotation.RequestMapping
@@ -11,7 +12,7 @@ import vn.vietlife.reportservice.customerservice.speciality.service.SpecialitySe
 class SpecialityController(val specialityService: SpecialityService) {
 
     @GetMapping("/export")
-    fun export(): ByteArray? {
-        return specialityService.export()
+    fun export(response: HttpServletResponse) {
+        specialityService.export(response)
     }
 }

@@ -11,6 +11,9 @@ import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.exception.CategoryDuplicateCodeException
 import vn.vietlife.adminservice.business.category.repository.ActiveIngredientRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
+import vn.vietlife.utils.EasyExcelUtil
+import vn.vietlife.utils.FileUtils
+import java.io.OutputStream
 
 @Service
 class ActiveIngredientService(
@@ -32,5 +35,44 @@ class ActiveIngredientService(
             throw CategoryDuplicateCodeException("duplicateCode", "Duplicate category code")
         }
         return true
+    }
+
+    override fun exportStreamingByPage(
+        outputStream: OutputStream,
+        pageFetcher: (Int, Int) -> Page<out Any>,
+        pageSize: Int
+    ) {
+        val templateStream = FileUtils.loadExcelTemplate("/export-template/active-ingredient-template.xlsx")
+
+        templateStream.use { template ->
+            val ctx = EasyExcelUtil.openStreamingContextNoMemory(
+                outputStream,
+                template,
+                "Sheet1"
+            )
+
+            try {
+                EasyExcelUtil.streamByPage(
+                    pageSize = pageSize,
+                    fetcher = { page, size ->
+                        pageFetcher(page, size)
+                    },
+                    mapper = { index, dto ->
+                        val realDto = dto as ActiveIngredient
+                        realDto.index = index
+                        realDto.activeStatus = if (realDto.isActive) {
+                            "Hoạt động"
+                        } else {
+                            "Không hoạt động"
+                        }
+                        realDto
+                    }
+                ) { rows ->
+                    ctx.fillRows(rows)
+                }
+            } finally {
+                ctx.finish()
+            }
+        }
     }
 }

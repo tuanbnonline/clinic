@@ -10,6 +10,7 @@ import java.util.*
  * DTO for {@link vn.vietlife.adminservice.business.category.entity.PharmaCategory}
  */
 data class PharmaCategoryDTO(
+    var index: Int? = 0,
     override var id: UUID? = null,
     override var code: String? = null,
     override var name: String? = null,

@@ -12,4 +12,8 @@ class ActiveIngredient(
     var mechanismAction: String? = null,
     var sideEffects: String? = null,
     var atcCode: String? = null,
+    @Transient
+    var index: Int? = 0,
+    @Transient
+    var activeStatus: String? = null,
 ) : ACategory(), ICategoryCanDelete

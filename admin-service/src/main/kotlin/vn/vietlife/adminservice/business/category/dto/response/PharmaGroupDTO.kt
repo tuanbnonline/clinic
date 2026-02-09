@@ -9,6 +9,7 @@ import java.util.*
  * DTO for {@link vn.vietlife.adminservice.business.category.entity.PharmaGroup}
  */
 data class PharmaGroupDTO(
+    var index: Int? = 0,
     var id: UUID? = null,
     var code: String? = null,
     var name: String? = null,
@@ -17,6 +18,7 @@ data class PharmaGroupDTO(
     var orderNum: Int? = 0,
     var pharmaTypeId: UUID? = null,
     var pharmaTypeName: String? = null,
+    var activeStatus: String? = null,
 ) : Serializable {
     constructor(c: PharmaGroup, p: PharmaType?) : this(
         id = c.id,
