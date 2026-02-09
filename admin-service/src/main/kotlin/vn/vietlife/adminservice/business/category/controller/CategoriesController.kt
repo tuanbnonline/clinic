@@ -1,5 +1,6 @@
 package vn.vietlife.adminservice.business.category.controller
 
+import jakarta.servlet.http.HttpServletResponse
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.adminservice.business.category.dto.SearchModel
@@ -71,5 +72,15 @@ class CategoriesController(
     @Permission(Action.DELETE)
     fun delete(@PathVariable categoryName: CategoryType, @PathVariable id: UUID) =
         BaseResponse(factory.getService(categoryName).deleteById(id))
+
+
+    @GetMapping("/export")
+    fun export(
+        @PathVariable categoryName: CategoryType,
+        searchModel: SearchModel,
+        response: HttpServletResponse
+    ) {
+        factory.getService(categoryName).export(response, searchModel)
+    }
 
 }

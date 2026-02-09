@@ -22,6 +22,7 @@ class ConfigCategory(
     var editable: Boolean? = true,
     var newable: Boolean? = true,
     var deletable: Boolean? = true,
+    var exportable: Boolean? = true,
 
     @Type(JsonBinaryType::class)
     @Column(columnDefinition = "jsonb")

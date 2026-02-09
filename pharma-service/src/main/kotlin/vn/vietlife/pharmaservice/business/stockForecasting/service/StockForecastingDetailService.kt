@@ -36,4 +36,12 @@ class StockForecastingDetailService(
     fun getDetailsByStockForecastingId(stockForecastingId: UUID): MutableList<StockForecastingDetailProjection> {
         return stockForecastingDetailRepository.findAllDetailByStockForecastingId(stockForecastingId)
     }
+
+    fun getAllByStockForecastingId(stockForecastingId: UUID): List<StockForecastingDetail> {
+        return stockForecastingDetailRepository.findByStockForecastingId(stockForecastingId)
+    }
+
+    fun saveAll(stockForecastingDetails: List<StockForecastingDetail>): List<StockForecastingDetail> {
+        return stockForecastingDetailRepository.saveAll(stockForecastingDetails)
+    }
 }

@@ -3,7 +3,9 @@ package vn.vietlife.outpatientservice.business.register.repository
 import jakarta.persistence.EntityManager
 import jakarta.persistence.PersistenceContext
 import jakarta.persistence.Tuple
-import org.springframework.data.domain.*
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.PageImpl
+import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Repository
 import vn.vietlife.outpatientservice.business.register.dto.request.PatientSearchRequestDTO
 import vn.vietlife.outpatientservice.business.register.dto.response.CustomerResponseDTO
@@ -29,56 +31,40 @@ class PatientRepositoryCustomImpl(
 
         val dup = searchModel.duplicateCustomerItems
 
+
         //check DUPLICATE
         if (!dup.isNullOrEmpty()) {
-            when {
-                dup.containsAll(listOf("full_name", "date_of_birth", "gender")) -> {
-                    sqlData.append("""
-                        WITH duplicate AS (
-                            SELECT full_name, date_of_birth, gender
-                            FROM hms.patient
-                            WHERE is_active = true AND is_deleted = false
-                            GROUP BY full_name, date_of_birth, gender
-                            HAVING COUNT(*) > 1
-                        )
-                    """)
-                    sqlCount.append("""
-                        WITH duplicate AS (
-                            SELECT full_name, date_of_birth, gender
-                            FROM hms.patient
-                            WHERE is_active = true AND is_deleted = false
-                            GROUP BY full_name, date_of_birth, gender
-                            HAVING COUNT(*) > 1
-                        )
-                    """)
-                }
+            val fields = dup.joinToString(", ")
 
-                dup.containsAll(listOf("full_name", "date_of_birth", "gender", "phone_number")) -> {
-                    sqlData.append("""
-                        WITH duplicate AS (
-                            SELECT full_name, date_of_birth, gender, phone_number
-                            FROM hms.patient
-                            WHERE is_active = true AND is_deleted = false
-                            GROUP BY full_name, date_of_birth, gender, phone_number
-                            HAVING COUNT(*) > 1
-                        )
-                    """)
-                    sqlCount.append("""
-                        WITH duplicate AS (
-                            SELECT full_name, date_of_birth, gender, phone_number
-                            FROM hms.patient
-                            WHERE is_active = true AND is_deleted = false
-                            GROUP BY full_name, date_of_birth, gender, phone_number
-                            HAVING COUNT(*) > 1
-                        )
-                    """)
-                }
-            }
+            sqlData.append(
+                """
+                WITH duplicate AS (
+                    SELECT $fields
+                    FROM hms.patient
+                    WHERE is_active = true AND is_deleted = false
+                    GROUP BY $fields
+                    HAVING COUNT(*) > 1
+                )
+            """
+            )
+
+            sqlCount.append(
+                """
+                WITH duplicate AS (
+                    SELECT $fields
+                    FROM hms.patient
+                    WHERE is_active = true AND is_deleted = false
+                    GROUP BY $fields
+                    HAVING COUNT(*) > 1
+                )
+            """
+            )
         }
 
         sqlCount.append("""SELECT COUNT(*) FROM hms.patient p """)
 
-        sqlData.append("""
+        sqlData.append(
+            """
            select site.name          as site,
                p.id                  as id,
                p.code                as code,
@@ -105,46 +91,32 @@ class PatientRepositoryCustomImpl(
                p.created_at          as createdAt,
                register.register_date as registerDate
             FROM hms.patient p
-        """)
+        """
+        )
 
         // JOIN DUP
         if (!dup.isNullOrEmpty()) {
-            when {
-                dup.containsAll(listOf("full_name", "date_of_birth", "gender")) -> {
-                    sqlData.append("""
-                        JOIN duplicate
-                          ON duplicate.full_name = p.full_name
-                         AND duplicate.date_of_birth = p.date_of_birth
-                         AND duplicate.gender = p.gender
-                    """)
-                    sqlCount.append("""
-                        JOIN duplicate
-                          ON duplicate.full_name = p.full_name
-                         AND duplicate.date_of_birth = p.date_of_birth
-                         AND duplicate.gender = p.gender
-                    """)
-                }
-
-                dup.containsAll(listOf("full_name", "date_of_birth", "gender", "phone_number")) -> {
-                    sqlData.append("""
-                        JOIN duplicate
-                          ON duplicate.full_name = p.full_name
-                         AND duplicate.date_of_birth = p.date_of_birth
-                         AND duplicate.gender = p.gender
-                         AND duplicate.phone_number = p.phone_number
-                    """)
-                    sqlCount.append("""
-                        JOIN duplicate
-                          ON duplicate.full_name = p.full_name
-                         AND duplicate.date_of_birth = p.date_of_birth
-                         AND duplicate.gender = p.gender
-                         AND duplicate.phone_number = p.phone_number
-                    """)
-                }
+            val joinCondition = dup.joinToString("\n AND ") { field ->
+                "duplicate.$field = p.$field"
             }
+
+            sqlData.append(
+                """
+                JOIN duplicate
+                  ON $joinCondition
+            """
+            )
+
+            sqlCount.append(
+                """
+                JOIN duplicate
+                  ON $joinCondition
+            """
+            )
         }
 
-        appendJoin("""
+        appendJoin(
+            """
             LEFT JOIN system.sys_site site
                    ON p.site_id = site.id
                   AND site.is_deleted = false
@@ -155,19 +127,20 @@ class PatientRepositoryCustomImpl(
                   AND gender.is_deleted = false
                   AND gender.is_active = true
 
-            LEFT JOIN LATERAL (
-                SELECT r.register_date
+            LEFT JOIN (
+                SELECT DISTINCT ON (r.patient_id)
+                       r.patient_id,
+                       r.register_date
                 FROM hms.register r
-                WHERE r.patient_id = p.id
-                  AND r.is_deleted = false
+                WHERE r.is_deleted = false
                   AND r.is_active = true
-                ORDER BY r.register_date DESC
-                LIMIT 1
-            ) register ON true
+                ORDER BY r.patient_id, r.register_date DESC NULLS LAST
+            ) register ON register.patient_id = p.id
 
             WHERE p.is_active = true
               AND p.is_deleted = false
-        """)
+        """
+        )
 
         if (!searchModel.pid.isNullOrBlank()) {
             appendWhere(" AND lower(p.code) LIKE :pid")

@@ -120,7 +120,7 @@ class StockDocumentDetailService(
         }
     }
 
-    fun getPharmaLatestSupply(pharmaId: UUID, purposeId: UUID): PharmaLastestSupplyProjection {
+    fun getPharmaLatestSupply(pharmaId: UUID, purposeId: UUID): PharmaLastestSupplyProjection? {
         return stockDocumentDetailRepository.getPharmaLatestSupply(pharmaId, purposeId)
     }
 
@@ -134,5 +134,9 @@ class StockDocumentDetailService(
             docReceiptId,
             batchNumber
         ) ?: throw StockDocumentDetailNotFoundException("notFound", "Không tìm thấy chi tiết chứng từ")
+    }
+
+    fun saveAll(details: List<StockDocumentDetail>): List<StockDocumentDetail> {
+        return stockDocumentDetailRepository.saveAll(details)
     }
 }

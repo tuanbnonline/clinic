@@ -25,7 +25,7 @@ data class StockPresDetailItemRequest(
     var noonQtyPerDosage: Double? = null,
     var eveningDosageFrequencyId: UUID? = null,
     var eveningQtyPerDosage: Double? = null,
-
+    var duringDay: Long? = null,
 //    var vatRate: Double? = null,
 //    var vatValue: BigDecimal? = null,
     var note: String? = null,
@@ -68,7 +68,7 @@ data class StockPresDetailItemRequest(
             noonQtyPerDosage = this.noonQtyPerDosage,
             eveningDosageFrequencyId = this.eveningDosageFrequencyId,
             eveningQtyPerDosage = this.eveningQtyPerDosage,
-
+            duringDay = this.duringDay,
 //            vatRate = this.vatRate,
 //            vatValue = this.vatValue,
             note = this.note,

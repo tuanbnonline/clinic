@@ -1,6 +1,7 @@
 package vn.vietlife.utils
 
 import org.springframework.core.io.ClassPathResource
+import java.io.FileNotFoundException
 import java.io.InputStream
 
 object FileUtils {
@@ -11,4 +12,10 @@ object FileUtils {
         }
         return resource.inputStream
     }
+
+    fun loadExcelTemplate(path: String): InputStream {
+        return this::class.java.getResourceAsStream(path)
+            ?: throw FileNotFoundException("Không tìm thấy template: $path")
+    }
+
 }

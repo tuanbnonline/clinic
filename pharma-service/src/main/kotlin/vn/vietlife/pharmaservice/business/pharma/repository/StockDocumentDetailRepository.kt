@@ -118,6 +118,7 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, UUI
             left join system.sys_pharma p on psdd.pharma_id = p.id and p.is_active = true and p.is_deleted = false
             left join hms.storage_stock_quantity ssq on psdd.pharma_id = ssq.pharma_id and psd.storage_out_id = ssq.storage_id and psdd.batch_number = ssq.batch_number
         where psdd.psd_id = :psdId
+        and psdd.is_deleted = false and psdd.is_active = true
     """, nativeQuery = true
     )
     fun getStockTransferDetailItemByPsdId(psdId: UUID): List<StockTransferDetailItemProjection>
@@ -327,7 +328,7 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, UUI
         limit 1
     """, nativeQuery = true
     )
-    fun getPharmaLatestSupply(pharmaId: UUID, purposeId: UUID): PharmaLastestSupplyProjection
+    fun getPharmaLatestSupply(pharmaId: UUID, purposeId: UUID): PharmaLastestSupplyProjection?
 
     @Query(
         """

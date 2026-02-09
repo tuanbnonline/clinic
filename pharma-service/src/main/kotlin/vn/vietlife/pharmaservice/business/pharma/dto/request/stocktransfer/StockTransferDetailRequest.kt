@@ -2,6 +2,7 @@ package vn.vietlife.pharmaservice.business.pharma.dto.request.stocktransfer
 
 import jakarta.validation.constraints.Min
 import jakarta.validation.constraints.NotNull
+import jakarta.validation.constraints.Size
 import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import java.util.*
@@ -22,6 +23,7 @@ data class StockTransferDetailRequest(
     val stockOutRequests: Boolean? = false,
     val stockDocumentRef: UUID? = null,
     val status: StockDocumentStatus? = StockDocumentStatus.DRAFT,
+    @field:Size(max = 1)
     val transferItems: List<StockTransferItemRequest> = emptyList(),
 ) {
     fun toStockDocument(): StockDocument {
@@ -44,12 +46,12 @@ data class StockTransferDetailRequest(
 data class StockTransferItemRequest(
     val id: UUID? = null,
     @field:NotNull
-    val pharmaId: UUID,
+    var pharmaId: UUID,
     val unitId: UUID? = null,
     @field:NotNull
     @field:Min(0)
-    val quantity: Double,
-    val batchNumber: String? = null,
-    var docRef: UUID? = null,
-    var docReceiptId: UUID,
+    var quantity: Double,
+//    val batchNumber: String? = null,
+//    var docRef: UUID? = null,
+//    var docReceiptId: UUID,
 )

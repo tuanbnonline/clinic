@@ -1,7 +1,9 @@
 package vn.vietlife.adminservice.business.category.service
 
 import com.fasterxml.jackson.databind.ObjectMapper
+import jakarta.servlet.http.HttpServletResponse
 import org.springframework.data.domain.Page
+import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.adminservice.business.category.dto.BaseCategory
@@ -16,6 +18,11 @@ import vn.vietlife.adminservice.business.category.repository.ICategoryRepository
 import vn.vietlife.adminservice.business.category.repository.findAllActive
 import vn.vietlife.adminservice.business.category.repository.findAllActiveIdIn
 import vn.vietlife.adminservice.business.category.repository.findByCode
+import vn.vietlife.adminservice.constant.MAX_PAGE_SIZE_EXPORT
+import vn.vietlife.adminservice.constant.MIN_PAGE_SIZE_EXPORT
+import vn.vietlife.utils.EasyExcelUtil
+import vn.vietlife.utils.HttpResponseUtil
+import java.io.OutputStream
 import java.util.*
 
 @Service
@@ -137,6 +144,47 @@ abstract class ACategoryService<T : ICategory>(
 
     fun beforeAudit(entity: T) {}
     fun afterAudit(entity: T) {}
+
+    fun export(
+        response: HttpServletResponse,
+        searchModel: SearchModel,
+        fileName: String = "${categoryType.name.lowercase()}.xlsx",
+        pageSize: Int = MAX_PAGE_SIZE_EXPORT
+    ) {
+
+        val firstPage = EasyExcelUtil.validateAndGetFirstPage(
+            pageSize = MAX_PAGE_SIZE_EXPORT
+        ) { page, size ->
+            repository.searchCommon(
+                searchModel,
+                PageRequest.of(page, size)
+            )
+        }
+
+        HttpResponseUtil.prepareExcelDownloadWithUrlEncoding(response, fileName)
+
+        exportStreamingByPage(
+            outputStream = response.outputStream,
+            pageFetcher = { page, size ->
+                if (page == 0) firstPage
+                else repository.searchCommon(
+                    searchModel,
+                    PageRequest.of(page, size)
+                )
+            },
+            pageSize = pageSize
+        )
+    }
+
+    fun exportStreamingByPage(
+        outputStream: OutputStream,
+        pageFetcher: (Int, Int) -> Page<out Any>,
+        pageSize: Int
+    ) {
+        throw UnsupportedOperationException(
+            "Export by page not supported for $categoryType"
+        )
+    }
 
 //    fun activeById(id: UUID) {
 //        findById(id).run {

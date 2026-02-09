@@ -323,7 +323,7 @@ class StockSupplierService(
         })
     }
 
-    fun getPharmaLatestSupply(pharmaId: UUID): PharmaLastestSupplyProjection {
+    fun getPharmaLatestSupply(pharmaId: UUID): PharmaLastestSupplyProjection? {
         val purposeId =
             getPurposeIdByCode(stockDocPurposeNMNCCCode)
                 ?: throw RuntimeException("Không tìm thấy mục đích chứng từ phiếu nhập nhà cung cấp")

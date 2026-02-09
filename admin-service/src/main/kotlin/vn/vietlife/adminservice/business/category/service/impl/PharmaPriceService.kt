@@ -1,8 +1,10 @@
 package vn.vietlife.adminservice.business.category.service.impl
 
 import com.fasterxml.jackson.databind.ObjectMapper
+import jakarta.servlet.http.HttpServletResponse
 import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
+import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.adminservice.business.category.dto.SearchModel
@@ -17,9 +19,20 @@ import vn.vietlife.adminservice.business.category.exception.ServicePriceNotFound
 import vn.vietlife.adminservice.business.category.repository.CategoryRepository
 import vn.vietlife.adminservice.business.category.repository.PharmaPriceRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
+import vn.vietlife.adminservice.constant.MAX_EXPORT_ROWS
+import vn.vietlife.adminservice.constant.MAX_PAGE_SIZE_EXPORT
+import vn.vietlife.adminservice.constant.MIN_PAGE_SIZE_EXPORT
 import vn.vietlife.core.constant.CategoryGroupCode
 import vn.vietlife.core.constant.file.ObjectType
+import vn.vietlife.service.JdbcStreamingService
+import vn.vietlife.utils.DateFormatUtil
+import vn.vietlife.utils.EasyExcelUtil
+import vn.vietlife.utils.FileUtils
+import vn.vietlife.utils.HttpResponseUtil
 import vn.vietlife.utils.feign.common.FileClient
+import java.io.OutputStream
+import java.sql.PreparedStatement
+import java.sql.ResultSet
 import java.time.LocalDate
 import java.util.*
 
@@ -31,6 +44,7 @@ class PharmaPriceService(
     objectMapper: ObjectMapper,
     private val modelMapper: ModelMapper,
     private val fileClient: FileClient,
+    private val jdbcStreamingService: JdbcStreamingService
 ) : ACategoryService<PharmaPrice>(repository, objectMapper) {
     override val categoryType: CategoryType
         get() = CategoryType.PHARMA_PRICE
@@ -150,4 +164,223 @@ class PharmaPriceService(
             "PharmaPriceNotFound"
         )
     }
+
+    fun export(
+        response: HttpServletResponse,
+        searchModel: SearchModel
+    ) {
+        val normalizedSearchModel = searchModel.copy().apply {
+            if (keyword?.isBlank() == true) keyword = null
+        }
+
+        val firstPage = EasyExcelUtil.validateAndGetFirstPage(
+            pageSize = MAX_PAGE_SIZE_EXPORT
+        ) { page, size ->
+            searchCommon(
+                normalizedSearchModel,
+                PageRequest.of(page, size)
+            ) ?: Page.empty()
+        }
+
+        HttpResponseUtil.prepareExcelDownloadWithUrlEncoding(
+            response,
+            "pharma-price-template.xlsx"
+        )
+
+        exportStreamingByPage(
+            outputStream = response.outputStream,
+            pageFetcher = { page, size ->
+                if (page == 0) firstPage
+                else searchCommon(
+                    normalizedSearchModel,
+                    PageRequest.of(page, size)
+                ) ?: Page.empty()
+            },
+            pageSize = MAX_PAGE_SIZE_EXPORT
+        )
+
+    }
+
+    override fun exportStreamingByPage(
+        outputStream: OutputStream,
+        pageFetcher: (Int, Int) -> Page<out Any>,
+        pageSize: Int
+    ) {
+        val templateStream = FileUtils.loadExcelTemplate("/export-template/pharma-price-template.xlsx")
+
+        templateStream.use { template ->
+            val ctx = EasyExcelUtil.openStreamingContextNoMemory(
+                outputStream,
+                template,
+                "Sheet1"
+            )
+
+            try {
+                EasyExcelUtil.streamByPage(
+                    pageSize = pageSize,
+                    fetcher = { page, size ->
+                        pageFetcher(page, size)
+                    },
+                    mapper = { index, dto ->
+                        val realDto = dto as PharmaPriceDTO
+                        realDto.index = index
+                        realDto.effectiveDateString = DateFormatUtil.format(realDto.date)
+                        realDto.activeStatus = if (realDto.isActive == true) {
+                            "Có hiệu lực"
+                        } else {
+                            "Không hiệu lực"
+                        }
+                        realDto
+                    }
+                ) { rows ->
+                    ctx.fillRows(rows)
+                }
+            } finally {
+                ctx.finish()
+            }
+        }
+    }
+
+    fun exportJdbcStreaming(
+        response: HttpServletResponse,
+        searchModel: SearchModel
+    ) {
+
+        EasyExcelUtil.validateAndGetFirstPage(
+            pageSize = MIN_PAGE_SIZE_EXPORT
+        ) { page, size ->
+            searchCommon(
+                searchModel,
+                PageRequest.of(page, size)
+            ) ?: Page.empty()
+        }
+
+        normalizeSearch(searchModel)
+
+        HttpResponseUtil.prepareExcelDownloadWithUrlEncoding(
+            response,
+            "pharma-price-template.xlsx"
+        )
+
+        val templateStream =
+            FileUtils.loadExcelTemplate("/export-template/pharma-price-template.xlsx")
+
+        templateStream.use { template ->
+            val ctx = EasyExcelUtil.openStreamingContextNoMemory(
+                response.outputStream,
+                template,
+                "Sheet1"
+            )
+
+            try {
+                jdbcStreamingService.validateAndStream(
+                    sql = buildExportPriceSql(),
+                    fetchSize = MAX_PAGE_SIZE_EXPORT,
+                    binder = { ps -> bindExportPriceParams(ps, searchModel) },
+                    mapper = { index, rs -> mapToPharmaPriceDTO(index, rs) }
+                ) { dto ->
+                    ctx.fillRows(listOf(dto))
+                }
+            } finally {
+                ctx.finish()
+            }
+        }
+    }
+
+    private fun mapToPharmaPriceDTO(
+        index: Int,
+        rs: ResultSet
+    ): PharmaPriceDTO {
+        return PharmaPriceDTO(
+            index = index,
+            docNum = rs.getString("docNum"),
+            siteName = rs.getString("siteName"),
+            effectiveDateString = DateFormatUtil.format(
+                rs.getDate("effectiveDate")?.toLocalDate()
+            ),
+            priceTypeName = rs.getString("priceTypeName"),
+            description = rs.getString("description"),
+            stateName = rs.getString("stateName"),
+            activeStatus = if (rs.getBoolean("isActive")) {
+                "Có hiệu lực"
+            } else {
+                "Không hiệu lực"
+            }
+        )
+    }
+
+    private fun buildExportPriceSql(): String {
+        return """
+            SELECT
+                sp.doc_num as docNum,
+                sp.date as effectiveDate,
+                sp.description as description,
+                sp.is_active as isActive,
+                s.name   AS siteName,
+                c1.name  AS stateName,
+                c2.name  AS priceTypeName
+            FROM system.sys_pharma_price sp
+            LEFT JOIN system.sys_site s
+                ON sp.site_id = s.id
+               AND s.is_active = TRUE
+               AND s.is_deleted = FALSE
+            LEFT JOIN system.sys_category c1
+                ON sp.state = c1.id
+               AND c1.is_active = TRUE
+               AND c1.is_deleted = FALSE
+            LEFT JOIN system.sys_category c2
+                ON sp.price_type = c2.id
+               AND c2.is_active = TRUE
+               AND c2.is_deleted = FALSE
+            WHERE sp.is_deleted = FALSE
+          AND (
+                CAST(? AS TEXT) IS NULL
+                OR LOWER(sp.name) LIKE ?
+              )
+          AND (
+                CAST(? AS TEXT) IS NULL
+                OR LOWER(sp.code) LIKE ?
+              )
+          AND (
+                CAST(? AS TEXT) IS NULL
+                OR LOWER(sp.doc_num) LIKE ?
+                OR LOWER(sp.description) LIKE ?
+              )
+          AND (
+                CAST(? AS BOOLEAN) IS NULL
+                OR sp.is_active = ?
+              )
+        LIMIT ?
+    """.trimIndent()
+    }
+
+    private fun bindExportPriceParams(
+        ps: PreparedStatement,
+        search: SearchModel
+    ) {
+        var idx = 1
+
+        fun like(value: String?): String? =
+            value?.lowercase()?.let { "%$it%" }
+
+        ps.setString(idx++, search.name)
+        ps.setString(idx++, like(search.name))
+
+        ps.setString(idx++, search.code)
+        ps.setString(idx++, like(search.code))
+
+        ps.setString(idx++, search.keyword)
+        ps.setString(idx++, like(search.keyword))
+        ps.setString(idx++, like(search.keyword))
+
+        ps.setObject(idx++, search.isActive)
+        ps.setObject(idx++, search.isActive)
+
+        ps.setInt(idx++, MAX_EXPORT_ROWS)
+    }
+
+    private fun normalizeSearch(search: SearchModel) {
+        search.keyword = search.keyword?.trim()?.takeIf { it.isNotEmpty() }
+    }
+
 }
