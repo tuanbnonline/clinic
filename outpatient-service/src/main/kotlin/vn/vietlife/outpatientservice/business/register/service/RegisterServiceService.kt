@@ -87,6 +87,10 @@ class RegisterServiceService(
     }
 
     fun save(registerServiceEntity: RegisterServiceEntity): RegisterServiceEntity {
+        registerOrderService.updateRegisterOrderStatus(
+            registerServiceEntity.registerOrderId,
+            registerServiceEntity.registerOrderNumber
+        )
         return registerServiceRepository.save(registerServiceEntity)
     }
 
@@ -111,6 +115,10 @@ class RegisterServiceService(
                     ex
                 )
             }
+        }
+        val registerOrderIdSet = registerServices.mapTo(mutableSetOf()) { it.registerOrderId }
+        registerOrderIdSet.forEach {
+            registerOrderService.updateRegisterOrderStatus(it)
         }
 
         return registerServices
@@ -454,6 +462,11 @@ class RegisterServiceService(
         //Anh Cử xử lý tiếp sinh SID theo newRegisterServices, deletedServices
         creatSID(newRegisterServices, deletedServices)
 
+        registerServices.mapTo(mutableSetOf()) { it.registerOrderId }
+            .forEach {
+                registerOrderService.updateRegisterOrderStatus(it)
+            }
+
         return getPrescribedServices(register.id!!, examId)
     }
 
@@ -493,9 +506,11 @@ class RegisterServiceService(
             val registerServiceIdSet = pacRegisterServices.mapNotNull { it.id }.toSet()
 
             val deletedPacCodes = pacRegisterServices.filter { it.id in deletedRegisterIds }.mapNotNull { it.pacsCode }
-            val updatedRegisterServices = pacRegisterServices.filter { it.id in updatedRegisterIds && it.pacsCode != null }
+            val updatedRegisterServices =
+            pacRegisterServices.filter { it.id in updatedRegisterIds && it.pacsCode != null }
             val newRegisterServiceIds = registerServiceIdSet - deletedRegisterIds - updatedRegisterIds
-            val newRegisterServices = pacRegisterServices.filter { it.id in newRegisterServiceIds && it.pacsCode != null }
+            val newRegisterServices =
+            pacRegisterServices.filter { it.id in newRegisterServiceIds && it.pacsCode != null }
 
             deletedPacCodes.forEach {
                 deletedOrderInPacs(it)
@@ -952,6 +967,10 @@ class RegisterServiceService(
 
         registerServices = registerServiceRepository.saveAll(registerServices)
 
+        registerServices.mapTo(mutableSetOf()) { it.registerOrderId }
+            .forEach {
+                registerOrderService.updateRegisterOrderStatus(it)
+            }
         return registerServices
     }
 
@@ -1051,6 +1070,8 @@ class RegisterServiceService(
                     entity.startTime
 
                 registerServiceRepository.save(it)
+            }?.also {
+                registerOrderService.updateRegisterOrderStatus(it.registerOrderId)
             }
 
         } catch (e: Exception) {
@@ -1461,6 +1482,7 @@ class RegisterServiceService(
             }
         }
         registerServiceRepository.save(registerServiceEntity)
+        registerOrderService.updateRegisterOrderStatus(registerServiceEntity.registerOrderId)
 
         //tạo sang pacs
         if (!registerServiceEntity.isPayBefore!! && flagCheckToPacs == true) {
@@ -1584,6 +1606,8 @@ class RegisterServiceService(
             entity?.let {
                 it.status = newRegisterServiceStatus
                 registerServiceRepository.save(it)
+            }?.also {
+                registerOrderService.updateRegisterOrderStatus(it.registerOrderId)
             }
         } catch (e: Exception) {
             logger.error("Error updating status register services after paraclinical tests: ${e.message}", e)
@@ -1670,6 +1694,9 @@ class RegisterServiceService(
             }
         }
         registerServiceRepository.save(registerServiceUpdate)
+            .also {
+                registerOrderService.updateRegisterOrderStatus(it.registerOrderId)
+            }
     }
 
     fun exportOtherMedicalServiceOrdersList(
@@ -1737,6 +1764,10 @@ class RegisterServiceService(
 //                    createOrderToPacs(item)
 //                }
 //            }
+            lstRegisterService.mapTo(mutableSetOf()) { it.registerOrderId }
+                .forEach {
+                    registerOrderService.updateRegisterOrderStatus(it)
+                }
             return updatedEntities
 
         } catch (e: Exception) {
@@ -1797,14 +1828,20 @@ class RegisterServiceService(
                 this.startTime = startTime
             }
             this.status = status
-            registerServiceRepository.save(this)
+            registerServiceRepository.save(this).also {
+                registerOrderService.updateRegisterOrderStatus(it.registerOrderId)
+
+            }
+
         }
     }
 
     fun patchValue(id: UUID, data: Map<String, Any?>): RegisterServiceEntity {
         val entity = findById(id)
         entity.patchValue(data)
-        return registerServiceRepository.save(entity)
+        return registerServiceRepository.save(entity).also {
+            registerOrderService.updateRegisterOrderStatus(it.registerOrderId)
+        }
     }
 
     fun updateIsPayBeforeMultipleRegisterService(
@@ -1818,6 +1855,10 @@ class RegisterServiceService(
                     status = RegisterServiceStatus.PENDING_EXECUTION
                 }
             }
+            lstRegisterService.mapTo(mutableSetOf()) { it.registerOrderId }
+                .forEach {
+                    registerOrderService.updateRegisterOrderStatus(it)
+                }
             registerServiceRepository.saveAll(updatedEntities)
         } catch (e: Exception) {
             logger.error("Error updating is pay before register services: ${e.message}", e)

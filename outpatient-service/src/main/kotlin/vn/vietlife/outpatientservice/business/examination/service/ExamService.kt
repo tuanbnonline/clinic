@@ -28,6 +28,7 @@ import vn.vietlife.outpatientservice.business.register.exception.RegisterNotFoun
 import vn.vietlife.outpatientservice.business.register.repository.RegisterOrderRepository
 import vn.vietlife.outpatientservice.business.register.repository.RegisterRepository
 import vn.vietlife.outpatientservice.business.register.repository.RegisterServiceRepository
+import vn.vietlife.outpatientservice.business.register.service.RegisterOrderService
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.jpa.JpaUtils
 import vn.vietlife.utils.jpa.dto.EmpJpaResponse
@@ -50,8 +51,10 @@ class ExamService(
     private val examProtocolGuidelineRepository: ExamProtocolGuidelineRepository,
     private val registerServiceRepository: RegisterServiceRepository,
     private val registerOrderRepository: RegisterOrderRepository,
-    private val examPrescriptionRepository: ExamPrescriptionRepository
-) {
+    private val examPrescriptionRepository: ExamPrescriptionRepository,
+    private val registerOrderService: RegisterOrderService,
+
+    ) {
     val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
     fun findById(id: UUID): ExamEntity {
@@ -196,6 +199,12 @@ class ExamService(
             }
         }
         registerServiceRepository.saveAll(registerServices)
+
+        registerServices.mapTo(mutableSetOf()) { it.registerOrderId!! }.forEach {
+            registerOrderService.updateRegisterOrderStatus(
+                it
+            )
+        }
 
         val register =
             registerRepository.findById(exam.registerId!!)
@@ -495,6 +504,10 @@ class ExamService(
             it.status = RegisterOrderStatus.CANCELED
 
             registerOrderRepository.save(it)
+            //Cf nghiệp vụ
+            registerOrderService.updateRegisterOrderStatus(
+                currentRegisterOrder.id
+            )
         }
 
         return examRepository.save(exam)

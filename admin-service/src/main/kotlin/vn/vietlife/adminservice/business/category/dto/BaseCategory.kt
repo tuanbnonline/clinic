@@ -91,6 +91,10 @@ open class BaseCategory(
                 siteId = category.siteId
                 path = category.path
             }
+
+            is Employee -> {
+                name = category.fullName
+            }
         }
     }
 
