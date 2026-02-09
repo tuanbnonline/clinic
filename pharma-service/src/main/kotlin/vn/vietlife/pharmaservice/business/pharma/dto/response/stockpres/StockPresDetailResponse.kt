@@ -47,6 +47,15 @@ interface StockPresDetailItemProjection {
     fun getTotalPayment(): BigDecimal?
     fun getTotalPurchaseValue(): BigDecimal?
     fun getGuideUserText(): String?
+
+    fun getMorningDosageFrequencyId(): UUID?
+    fun getMorningQtyPerDosage(): String?
+    fun getNoonDosageFrequencyId(): UUID?
+    fun getNoonQtyPerDosage(): String?
+    fun getEveningDosageFrequencyId(): UUID?
+    fun getEveningQtyPerDosage(): String?
+    fun getDuringDay(): Long?
+
     fun getNote(): String?
     fun getPreQuantity(): Double?
 }

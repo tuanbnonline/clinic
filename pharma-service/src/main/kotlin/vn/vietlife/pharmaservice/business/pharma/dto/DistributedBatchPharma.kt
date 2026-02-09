@@ -13,6 +13,7 @@ data class DistributedBatchPharma(
     var pricePurchase: BigDecimal? = null,
     var priceCost: BigDecimal? = null,
     var priceSell: BigDecimal? = null,
+    //Đây là docRef trong storage stock quantity, la id phieu nhap
     var docRef: UUID? = null,
     var docDate: LocalDate? = null,
     var quantity: Double? = null,
@@ -26,7 +27,6 @@ data class DistributedBatchPharma(
             pricePurchase = this.pricePurchase,
             priceCost = this.priceCost,
             priceSell = this.priceSell,
-            docRef = this.docRef,
             docReceiptId = this.docRef,
             quantity = this.quantity,
             expireDate = this.expireDate,

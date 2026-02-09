@@ -329,6 +329,7 @@ class StockPresService(
                     guideUserText = item.guideUserText,
                     patientId = item.patientId,
                     note = item.note,
+                    duringDay = item.duringDay
                 )
             )
             detail

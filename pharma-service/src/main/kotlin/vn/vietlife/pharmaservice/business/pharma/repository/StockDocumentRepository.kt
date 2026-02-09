@@ -20,6 +20,7 @@ import vn.vietlife.pharmaservice.business.pharma.dto.request.stocktransfer.Searc
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stocktransfersite.SearchStockTransferOtherSite
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stocktransfersite.SearchStockTransferSiteRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockwastage.SearchStockWastageRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.LackPharmaProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocPurposeProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentPresProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentProjection
@@ -87,13 +88,14 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
                     where sdd.is_deleted = false and sdd.is_active = true
                     and sdd.psd_id = sd.id
                 ) as numberOfGoods,
-                ref.code as stockDocumentRefCode
+                coalesce(ref.code,ref2.code) as stockDocumentRefCode
         from hms.pharma_stock_document sd
             left join system.sys_storage storageIn
                 on storageIn.id = sd.storage_in_id and storageIn.is_active = true and storageIn.is_deleted = false
             left join system.sys_storage storageOut
                 on storageOut.id = sd.storage_out_id and storageOut.is_active = true and storageOut.is_deleted = false
             left join hms.pharma_stock_document ref on sd.stock_document_ref = ref.id and ref.is_deleted = false
+            left join hms.stock_forecasting ref2 on sd.stock_document_ref = ref2.id and ref2.is_deleted = false 
         where 1=1
         and  (coalesce(:#{#search.storageInId},null) is null or sd.storage_in_id = :#{#search.storageInId} )
         and  (coalesce(:#{#search.storageOutId},null) is null or sd.storage_out_id = :#{#search.storageOutId} )
@@ -111,6 +113,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
             left join system.sys_storage storageOut
                 on storageOut.id = sd.storage_out_id and storageOut.is_active = true and storageOut.is_deleted = false
             left join hms.pharma_stock_document ref on sd.stock_document_ref = ref.id and ref.is_deleted = false
+            left join hms.stock_forecasting ref2 on sd.stock_document_ref = ref2.id and ref2.is_deleted = false 
         where 1=1
         and  (coalesce(:#{#search.storageInId},null) is null or sd.storage_in_id = :#{#search.storageInId} )
         and  (coalesce(:#{#search.storageOutId},null) is null or sd.storage_out_id = :#{#search.storageOutId} )
@@ -796,5 +799,34 @@ AND
         search: SearchStockInventoryCheckRequest,
         pageable: Pageable,
     ): Page<StockDocumentProjection>
+
+    @Query(
+        """
+        with stockTransfer as(
+            select psdd.pharma_id, sum(quantity) as transfered
+            from hms.pharma_stock_document psd
+                join hms.pharma_stock_document_detail psdd on psdd.psd_id = psd.id and psdd.is_deleted = false and psdd.is_active = true
+            where psd.stock_document_ref = :issueId
+            and psd.is_deleted = false
+            and psd.is_active = true
+            group by psdd.pharma_id
+        )
+        
+        select greatest(coalesce(psdd.quantity,0) - coalesce(stockTransfer.transfered,0), 0) as lackQuantity,
+                p.id as pharmaId,
+                p.name as pharmaName,
+                p.code as pharmaCode,
+                unit.name as unitName
+        from hms.pharma_stock_document psd
+            join hms.pharma_stock_document_detail psdd on psdd.psd_id = psd.id and psdd.is_active = true and psdd.is_deleted = false
+            left join stockTransfer on stockTransfer.pharma_id = psdd.pharma_id 
+            left join system.sys_pharma p on psdd.pharma_id = p.id and p.is_deleted = false and p.is_active = true
+            left join system.sys_category unit on psdd.unit_id = unit.id and unit.is_deleted = false and unit.is_active = true
+        where psd.id = :issueId
+        and psd.is_deleted = false and psd.is_active = true
+    """, nativeQuery = true
+    )
+    fun getIssueLackTransferPharma(issueId: UUID): List<LackPharmaProjection>
+
 
 }

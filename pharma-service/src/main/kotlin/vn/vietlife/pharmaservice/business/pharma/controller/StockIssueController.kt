@@ -3,10 +3,7 @@ package vn.vietlife.pharmaservice.business.pharma.controller
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.pharmaservice.business.constant.ENDPOINT_PREFIX
-import vn.vietlife.pharmaservice.business.pharma.dto.request.stockissue.CalculateStockWastageRequest
-import vn.vietlife.pharmaservice.business.pharma.dto.request.stockissue.GetDetailPatientStockWastageRequest
-import vn.vietlife.pharmaservice.business.pharma.dto.request.stockissue.SearchStockIssueRequest
-import vn.vietlife.pharmaservice.business.pharma.dto.request.stockissue.StockIssueRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockissue.*
 import vn.vietlife.pharmaservice.business.pharma.service.StockIssueService
 import vn.vietlife.utils.payload.BaseResponse
 import java.util.*
@@ -68,14 +65,16 @@ class StockIssueController(
     fun transfer(@PathVariable id: UUID) = BaseResponse(stockIssueService.transfer(id))
 
     @PostMapping("/{id}/approve")
-    fun approve(@PathVariable id: UUID) = BaseResponse(stockIssueService.approve(id))
+    fun approve(@PathVariable id: UUID, @RequestBody request: ApproveStockIssueRequest) =
+        BaseResponse(stockIssueService.approve(id, request))
 
     @PostMapping("/{id}/reject")
-    fun reject(@PathVariable id: UUID) = BaseResponse(stockIssueService.approve(id))
+    fun reject(@PathVariable id: UUID) = BaseResponse(stockIssueService.reject(id))
 
-    @PostMapping("/{id}/temp")
-    fun updateTemp(@PathVariable id: UUID) = BaseResponse(stockIssueService.updateTemp(id))
+    @PutMapping("/{id}/temp")
+    fun updateTemp(@PathVariable id: UUID, @RequestBody request: StockIssueRequest) =
+        BaseResponse(stockIssueService.updateTemp(id, request))
 
     @PostMapping("/temp")
-    fun createTemp(@PathVariable id: UUID) = BaseResponse(stockIssueService.createTemp(id))
+    fun createTemp(@RequestBody request: StockIssueRequest) = BaseResponse(stockIssueService.createTemp(request))
 }
