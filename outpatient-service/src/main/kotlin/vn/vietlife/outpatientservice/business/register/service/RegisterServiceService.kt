@@ -708,8 +708,10 @@ class RegisterServiceService(
             // Gửi log bất đồng bộ trong executor riêng để không block luồng chính
             logExecutor.execute {
                 try {
+
+                    //thanh toán trước thì mới đẩy sang pacs, thanh toán sau đã đẩy sang pacs từ lúc tiếp nhận rồi
                     updatedEntities.forEach { rs ->
-                        if (!rs.pacsCode.isNullOrBlank()) {
+                        if (!rs.pacsCode.isNullOrBlank() && rs.isPayBefore == true) {
                             createOrderToPacs(rs)
                         }
                     }
@@ -1288,7 +1290,7 @@ class RegisterServiceService(
             .orElseThrow { RuntimeException("Không tìm thấy hồ sơ tiếp nhận") }
         val sysService = registerServiceRepository.getServiceByRegisterServiceId(item.id!!)
         val registerService = registerServiceRepository.findInforRegisterServiceById(item.id!!)
-
+        val machineGroupCode = item.serviceId?.let { adminClient.getMachineGroupCodeByServiceId(it).data }
         val patient = Patient(
             fullUrl = "$PACS_PATIENT/${patientInfo.getCode()}",
             resource = PatientResource(
@@ -1379,7 +1381,8 @@ class RegisterServiceService(
                 id = item.pacsCode,
                 identifier = mutableListOf(Identifier(system = PACS_HIS, value = item.pacsCode)),
                 status = PACS_STATUS_IN_PROGRESS,
-                modality = mutableListOf(Modality(system = PACS_LOCAL, code = "MR")),
+//                modality = mutableListOf(Modality(system = PACS_LOCAL, code = "MR")),
+                modality = mutableListOf(Modality(system = PACS_LOCAL, code = machineGroupCode)),
                 subject = Reference(reference = patient.fullUrl),
                 basedOn = mutableListOf(Reference(reference = serviceRequest.fullUrl))
             )
