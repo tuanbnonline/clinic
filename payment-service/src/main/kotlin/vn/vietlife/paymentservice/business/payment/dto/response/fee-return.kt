@@ -13,6 +13,7 @@ interface FeeReturnResponse {
     val feeReturnTime: LocalDate?
     val fullName: String?
     val typeReturn: String?
+    val feeReturnMethod: String?
 }
 
 interface FeeReturnSearchDataModel {
@@ -23,4 +24,5 @@ interface FeeReturnSearchDataModel {
     var feeReturnReason: UUID?
     var typeReturn: UUID?
     var employee: String?
+    val feeReturnMethod: String?
 }
