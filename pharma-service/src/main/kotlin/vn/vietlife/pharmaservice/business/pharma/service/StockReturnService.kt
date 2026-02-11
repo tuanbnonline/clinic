@@ -49,6 +49,7 @@ class StockReturnService(
     requestUtils = requestUtils,
     jpaUtils = jpaUtils,
     stockDocumentDetailService = stockDocumentDetailService,
+    i18n = i18n
 
     ) {
     private final val stockDocPurposeCode = StockDocPurpose.LNTTT

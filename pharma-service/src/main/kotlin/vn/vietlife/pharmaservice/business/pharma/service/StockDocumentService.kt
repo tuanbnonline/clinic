@@ -5,6 +5,7 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.CategoryGroupCode
 import vn.vietlife.core.constant.StockDocPurpose
 import vn.vietlife.core.constant.pharma.StockDocumentStatus
@@ -32,6 +33,7 @@ open class StockDocumentService(
     protected val outpatientClient: OutpatientClient,
     protected val requestUtils: RequestUtils,
     protected val jpaUtils: JpaUtils,
+    protected val i18n: I18n,
     protected val stockDocumentDetailService: StockDocumentDetailService,
 ) {
 
@@ -100,6 +102,10 @@ open class StockDocumentService(
 
     fun getPurposeIdsByCodes(purposeCodes: List<StockDocPurpose>): List<UUID> {
         return getPurposeOptionsByCodes(purposeCodes).mapNotNull { it.getId() }
+    }
+
+    fun getPurposeIdsByCodes(vararg purposeCodes: StockDocPurpose): List<UUID> {
+        return getPurposeOptionsByCodes(listOf(*purposeCodes)).mapNotNull { it.getId() }
     }
 
     fun getPurposeOptionsByCodes(purposes: List<StockDocPurpose>): List<StockDocPurposeProjection> {

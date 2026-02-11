@@ -462,6 +462,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         and (coalesce(:#{#search.toDate},null) is null or date(psd.created_at) <= :#{#search.toDate})
         and (coalesce(:#{#search.phoneNumber},null) is null or unaccent(lower(p.phone_number)) like concat('%',unaccent(lower(:#{#search.phoneNumber})),'%'))
         and (coalesce(:#{#search.address},null) is null or unaccent(lower(p.full_address)) like concat('%',unaccent(lower(:#{#search.address})),'%'))
+        and (coalesce(:#{#search.siteId},null) is null or psd.site_id = :#{#search.siteId})
         and fpsd.id is null
         and psd.is_received = true
     """, nativeQuery = true
@@ -512,6 +513,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         and (coalesce(:#{#search.toDate},null) is null or date(psd.created_at) <= :#{#search.toDate})
         and (coalesce(:#{#search.phoneNumber},null) is null or unaccent(lower(p.phone_number)) like concat('%',unaccent(lower(:#{#search.phoneNumber})),'%'))
         and (coalesce(:#{#search.address},null) is null or unaccent(lower(p.full_address)) like concat('%',unaccent(lower(:#{#search.address})),'%'))
+        and (coalesce(:#{#search.siteId},null) is null or psd.site_id = :#{#search.siteId})
         and fpsd.id is not null
     """, nativeQuery = true
     )
@@ -559,6 +561,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         and (coalesce(:#{#search.toDate},null) is null or date(psd.created_at) <= :#{#search.toDate})
         and (coalesce(:#{#search.phoneNumber},null) is null or unaccent(lower(p.phone_number)) like concat('%',unaccent(lower(:#{#search.phoneNumber})),'%'))
         and (coalesce(:#{#search.address},null) is null or unaccent(lower(p.full_address)) like concat('%',unaccent(lower(:#{#search.address})),'%'))
+        and (coalesce(:#{#search.siteId},null) is null or psd.site_id = :#{#search.siteId})
         and psd.is_received = false
     """, nativeQuery = true
     )

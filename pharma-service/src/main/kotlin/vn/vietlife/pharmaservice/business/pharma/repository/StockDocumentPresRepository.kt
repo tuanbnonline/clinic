@@ -29,36 +29,6 @@ interface StockDocumentPresRepository : JpaRepository<StockDocumentPres, UUID> {
 
     @Query(
         """
-        select 
-               psd.id         as stockDocumentId,
-               'RETAIL'          as presType,
-               null              as registerCode,
-               psd.code          as presCode,
-               p.code            as patientCode,
-               p.full_name       as patientName,
-               p.gender          as gender,
-               p.date_of_birth   as patientDob,
-               p.full_address         as patientAdd,
-               psd.created_at    as createdAt,
-               psd.approver_name as approverName
-        from hms.pharma_stock_document psd
-             left join hms.patient p on psd.customer_id = p.id
-             join system.sys_category c
-                  on c.id = psd.purpose_id and c.is_active = true and c.is_deleted = false and c.code = :#{#retailCode.code}
-        where psd.status = cast(:#{#pharmaStockDocumentWaitingExport.name} as hms.stock_document_status) and psd.is_received = true and psd.is_deleted = false and psd.is_active=true
-        and (coalesce(:#{#search.presCode},null) is null or lower(psd.code) like concat('%',lower(:#{#search.presCode}),'%'))
-        and (coalesce(:#{#search.registerCode},null) is null)
-        and (coalesce(:#{#search.patientName},null) is null or lower(p.full_name) like concat('%',lower(:#{#search.patientName}),'%'))
-    """, nativeQuery = true
-    )
-    fun searchPending(
-        search: SearchStockDocumentPresDTO,
-        pageable: Pageable,
-        pharmaStockDocumentWaitingExport: StockDocumentStatus = StockDocumentStatus.WAITING_EXPORT,
-    ): Page<StockDocumentPresProjection>
-
-    @Query(
-        """
         select p.id as PID, p.full_name as fullName, p.phone_number as phoneNumber, epp.id as predId, ex.doctor_id as presDoctorId
         from hms.exam_protocol_pres epp
          join hms.exam ex on epp.exam_id = ex.id
@@ -81,72 +51,6 @@ interface StockDocumentPresRepository : JpaRepository<StockDocumentPres, UUID> {
         retailCode: StockDocPurpose = StockDocPurpose.XBLNT,
         pharmaStockDocumentWaitingExport: StockDocumentStatus = StockDocumentStatus.WAITING_EXPORT,
     ): Page<PresPatientSearchProjection>
-
-    @Query(
-        """
-        select 
-               psd.id         as stockDocumentId,
-               'RETAIL'          as presType,
-               null              as registerCode,
-               psd.code          as presCode,
-               p.code            as patientCode,
-               p.full_name       as patientName,
-               p.gender          as gender,
-               p.date_of_birth   as patientDob,
-               p.full_address         as patientAdd,
-               psd.created_at    as createdAt,
-               psd.approver_name as approverName
-        from hms.pharma_stock_document psd
-             left join hms.patient p on psd.customer_id = p.id
-             join system.sys_category c
-                  on c.id = psd.purpose_id and c.is_active = true and c.is_deleted = false and c.code = :#{#retailCode.code}
-        where psd.status = cast(:#{#pharmaStockDocumentExported.name} as hms.stock_document_status) and psd.is_deleted = false and psd.is_active=true
-        and (coalesce(:#{#search.presCode},null) is null or lower(psd.code) like concat('%',lower(:#{#search.presCode}),'%'))
-        and (coalesce(:#{#search.registerCode},null) is null)
-        and (coalesce(:#{#search.patientName},null) is null or lower(p.full_name) like concat('%',lower(:#{#search.patientName}),'%'))
-    """, nativeQuery = true
-    )
-    fun searchDispense(
-        search: SearchStockDocumentPresDTO,
-        pageable: Pageable,
-        retailCode: StockDocPurpose = StockDocPurpose.XBLNT,
-        pharmaStockDocumentExported: StockDocumentStatus = StockDocumentStatus.EXPORTED,
-
-        ): Page<StockDocumentPresProjection>
-
-
-    @Query(
-        """
-        select 
-               psd.id         as stockDocumentId,
-               'RETAIL'          as presType,
-               null              as registerCode,
-               psd.code          as presCode,
-               p.code            as patientCode,
-               p.full_name       as patientName,
-               p.gender          as gender,
-               p.date_of_birth   as patientDob,
-               p.full_address         as patientAdd,
-               psd.created_at    as createdAt,
-               psd.approver_name as approverName
-        from hms.pharma_stock_document psd
-             left join hms.patient p on psd.customer_id = p.id
-             join system.sys_category c
-                  on c.id = psd.purpose_id and c.is_active = true and c.is_deleted = false and c.code = :#{#retailCode.code}
-        where psd.status = cast(:#{#pharmaStockDocumentWaitingExport.name} as hms.stock_document_status) and psd.is_received = false and psd.is_deleted = false and psd.is_active=true
-        and (coalesce(:#{#search.presCode},null) is null or lower(psd.code) like concat('%',lower(:#{#search.presCode}),'%'))
-        and (coalesce(:#{#search.registerCode},null) is null)
-        and (coalesce(:#{#search.patientName},null) is null or lower(p.full_name) like concat('%',lower(:#{#search.patientName}),'%'))
-    """, nativeQuery = true
-    )
-    fun searchDeclined(
-        search: SearchStockDocumentPresDTO,
-        pageable: Pageable,
-        retailCode: StockDocPurpose = StockDocPurpose.XBLNT,
-        pharmaStockDocumentWaitingExport: StockDocumentStatus = StockDocumentStatus.WAITING_EXPORT,
-
-        ): Page<StockDocumentPresProjection>
-
 
     @Query(
         """

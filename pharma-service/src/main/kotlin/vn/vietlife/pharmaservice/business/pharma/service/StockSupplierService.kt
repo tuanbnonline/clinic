@@ -58,6 +58,8 @@ class StockSupplierService(
     requestUtils = requestUtils,
     jpaUtils = jpaUtils,
     stockDocumentDetailService = stockDocumentDetailService,
+    i18n = i18n
+
 ) {
     //Nhap nha cung cap
     private final val stockDocPurposeNMNCCCode = StockDocPurpose.NMNCC

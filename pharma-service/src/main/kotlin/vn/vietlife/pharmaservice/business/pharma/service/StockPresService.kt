@@ -82,6 +82,8 @@ class StockPresService(
     requestUtils = requestUtils,
     jpaUtils = jpaUtils,
     stockDocumentDetailService = stockDocumentDetailService,
+    i18n = i18n
+
 ) {
     private final val logger = LoggerFactory.getLogger(this::class.java)
 
@@ -339,7 +341,7 @@ class StockPresService(
 
     }
 
-    private fun updateTotalPaymentStockDocument(psdId: UUID): StockDocument {
+    fun updateTotalPaymentStockDocument(psdId: UUID): StockDocument {
         return stockDocumentService.getById(psdId).apply {
             paymentValue = stockDocumentDetailService.getAllByPsdId(psdId).fold(BigDecimal.ZERO) { acc, projection ->
                 acc.plusMC(projection.getTotalPayment() ?: BigDecimal.ZERO)

@@ -11,6 +11,6 @@ data class ConclusionPrescriptionResponse(
     var storageId: UUID? = null,
     var note: String? = null,
     var status: ExamPrescriptionStatus? = null,
-    var detail: List<ConclusionPrescriptionDetailProjection>? = ArrayList(),
+    var details: List<ConclusionPrescriptionDetailProjection>? = ArrayList(),
 )
 
