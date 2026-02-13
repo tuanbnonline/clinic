@@ -15,6 +15,7 @@ import vn.vietlife.outpatientservice.business.register.dto.PatientInfoToPacs
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.*
 import vn.vietlife.outpatientservice.business.register.dto.response.PatientWaitingServiceProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.SysServiceProjection
+import vn.vietlife.outpatientservice.business.register.dto.response.projection.PrescribedServiceProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.UnregisteredConsumableRegisterServices
 import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.*
 import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
@@ -930,4 +931,18 @@ where rs.id = :registerServiceId
         nativeQuery = true
     )
     fun getLstRegisterServiceIsPacs(lstServiceId: List<UUID>): List<RegisterServiceEntity>
+
+    @Query("""
+        SELECT rs.id AS registerServiceId,
+        rs.register_order_id,
+        rs.register_order_number,
+        rs.service_id,
+        rs.service_group_id,
+        rs.dept_service,
+        s.separate_print
+        FROM hms.register_service rs
+        LEFT JOIN system.sys_service s ON s.id = rs.service_id AND s.is_deleted = FALSE AND s.is_active = TRUE
+        WHERE rs.register_order_id = :registerOrderId AND rs.is_deleted = FALSE AND rs.is_active = TRUE
+    """, nativeQuery = true)
+    fun findAllPrescribedServiceByRegisterOrderId(registerOrderId: UUID): List<PrescribedServiceProjection>
 }

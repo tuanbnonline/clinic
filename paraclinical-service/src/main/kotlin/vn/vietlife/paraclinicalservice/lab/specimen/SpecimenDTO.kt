@@ -1,6 +1,7 @@
 package vn.vietlife.paraclinicalservice.lab.specimen
 
 import jakarta.validation.constraints.NotNull
+import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import java.time.LocalDateTime
 import java.util.*
 
@@ -15,8 +16,10 @@ interface PrescribedServiceReceptionResponse {
     val serviceGroupCode: String?
     val registerOrderNumber: String?
     val registerOrderId: String?
+    val outService: Boolean?
     val registerServiceId: String?
     val extraRegisterOrderId: UUID?
+    val registerServiceStatus: RegisterServiceStatus?
     val separatePrint: Boolean?
 }
 

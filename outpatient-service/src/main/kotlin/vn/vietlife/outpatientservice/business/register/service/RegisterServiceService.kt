@@ -28,6 +28,7 @@ import vn.vietlife.outpatientservice.business.register.dto.request.RegisterReque
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterServiceInformation
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.*
 import vn.vietlife.outpatientservice.business.register.dto.response.PatientWaitingServiceProjection
+import vn.vietlife.outpatientservice.business.register.dto.response.projection.PrescribedServiceProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.UnregisteredConsumableRegisterServices
 import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.*
 import vn.vietlife.outpatientservice.business.register.entity.*
@@ -52,7 +53,6 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.*
-import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.stream.Collectors
@@ -494,9 +494,11 @@ class RegisterServiceService(
             val registerServiceIdSet = pacRegisterServices.mapNotNull { it.id }.toSet()
 
             val deletedPacCodes = pacRegisterServices.filter { it.id in deletedRegisterIds }.mapNotNull { it.pacsCode }
-            val updatedRegisterServices = pacRegisterServices.filter { it.id in updatedRegisterIds && it.pacsCode != null }
+            val updatedRegisterServices =
+                pacRegisterServices.filter { it.id in updatedRegisterIds && it.pacsCode != null }
             val newRegisterServiceIds = registerServiceIdSet - deletedRegisterIds - updatedRegisterIds
-            val newRegisterServices = pacRegisterServices.filter { it.id in newRegisterServiceIds && it.pacsCode != null }
+            val newRegisterServices =
+                pacRegisterServices.filter { it.id in newRegisterServiceIds && it.pacsCode != null }
 
             deletedPacCodes.forEach {
                 deletedOrderInPacs(it)
@@ -1839,5 +1841,9 @@ class RegisterServiceService(
 
     fun previewImage(pacsCode: String): String {
         return "$pacsRisIp/ris/his/viewer?serviceID=$pacsCode"
+    }
+
+    fun getAllPrescribedServiceByRegisterOrderId(registerOrderId: UUID): List<PrescribedServiceProjection> {
+        return registerServiceRepository.findAllPrescribedServiceByRegisterOrderId(registerOrderId)
     }
 }

@@ -50,10 +50,52 @@ class OutServiceService(
         return historyTestResultRepository.searchOutService(searchModel, pageable)
     }
 
-
+    //Gửi ngoài nguyên phiếu,
     @Transactional
     fun sendOutRegisterOrder(registerOrderId: UUID, param: SentOutServiceRequest) {
-        labServiceResultHeaderService.findAllByRegisterOrderId(registerOrderId).forEach {
+        val prescribedServices = outpatientClient.getAllPrescribedServiceByRegisterOrderId(registerOrderId).run {
+            if (status != HttpStatus.OK.value()) throw OperationException(
+                "outpatientClient.getAllPrescribedServiceByRegisterOrderId",
+                "Có lỗi lấy thông tin dịch vụ thực hiện"
+            ) else
+                data
+        }
+
+        val prescribedServiceGroupBy = prescribedServices?.groupBy { it.separatePrint!! }
+        prescribedServiceGroupBy?.map { (separatePrint, group) ->
+            val resultHeaders = if (separatePrint)
+                group.map {
+                    modelMapper.map(it, ServiceResultHeader::class.java)
+                }
+            else {
+                //In CHUNG 1 phiếu kết quả -> khi chỉ định đã tạo phiếu phiếu chỉ định theo service_group_id & is_out_service
+                group.groupBy { it.registerOrderId!! }.map { (registerOrderId, group) ->
+                    val prescribedService = group.first()
+                    modelMapper.map(prescribedService, ServiceResultHeader::class.java).apply {
+                        registerServiceId = null
+                    }
+                }
+            }
+            resultHeaders.forEach { resultHeader ->
+                resultHeader.apply {
+                    code = serviceResultHeaderService.generateCode(
+                        ServiceType.XN.name
+                    )
+                    status = ClsServiceResultHeaderStatus.PROCESSING
+                    sentBy = param.sentBy
+                    sentOutFrom = param.sentOutFrom
+                    sentOutTo = param.sentOutTo
+                    noteSentOut = param.noteSentOut
+                    isSentOut = true
+                }
+            }
+            resultHeaders
+        }?.flatMap { it }?.takeIf { it.isNotEmpty() }
+            ?.let {
+                serviceResultHeaderService.saveAllLab(it)
+            }
+
+        serviceResultHeaderService.findAllByRegisterOrderId(registerOrderId).forEach {
             it.status = ClsServiceResultHeaderStatus.RECEIVED
             it.isSentOut = true
             modelMapper.map(param, it)
@@ -137,18 +179,19 @@ class OutServiceService(
 
     @Transactional
     fun splitSendOutService(param: SplitSendOutServiceRequest): SendOutServiceDetailResponse {
+        //Task #1047
         val splitRegisterServices = param.splitRegisterServices!!
         val registerServiceIds = splitRegisterServices.map { it.registerServiceId!! }
         val newRegisterOrder = outpatientClient.splitRegisterOrder(registerServiceIds).run {
             if (this.status != HttpStatus.OK.value())
-                throw OperationException("splitRegisterOrder.failed", "Không thể tách phiếu chỉ định")
+                throw OperationException("splitRegisterOrder.failed", "Có lỗi tách phiếu chỉ định")
             else
                 data!!
         }
         if (param.splitRegisterServices?.size == 1) {
             val first = param.splitRegisterServices!!.first()
             if (first.separatePrint!!) {
-                var serviceResultHeader = labServiceResultHeaderService.findByRegisterOrderIdAndRegisterServiceId(
+                var serviceResultHeader = serviceResultHeaderService.findByRegisterOrderIdAndRegisterServiceId(
                     first.registerOrderId!!,
                     first.registerServiceId!!
                 )
@@ -173,7 +216,7 @@ class OutServiceService(
             deptService = newRegisterOrder.deptService
             isSentOut = true
         }
-        var serviceResultHeader = labServiceResultHeaderService.createServiceResultHeader(srh, ServiceType.XN)
+        var serviceResultHeader = serviceResultHeaderService.createServiceResultHeader(srh, ServiceType.XN)
         sendOutService(serviceResultHeader.id!!, param)
         serviceResultHeader = getServiceResultHeaderByResultHeaderId(serviceResultHeader.id!!)
         return modelMapper.map(serviceResultHeader, SendOutServiceDetailResponse::class.java)

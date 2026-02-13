@@ -58,7 +58,7 @@ class CytologyServiceTestResultService(
     fun onCytologyPrescribedServiceDeletedEvent(event: CytologyServiceDeletedEvent) {
         val resultHeaderIds = event.prescribedServices.map { it.resultHeaderId!! }
         serviceTestResultRepository.softDeleteByResultHeaderIdIn(resultHeaderIds)
-        labServiceResultHeaderService.softDeleteAllByResultHeaderIdIn(resultHeaderIds)
+        serviceResultHeaderService.softDeleteAllByResultHeaderIdIn(resultHeaderIds)
     }
 
 
