@@ -28,6 +28,7 @@ import vn.vietlife.outpatientservice.business.register.dto.request.RegisterReque
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterServiceInformation
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.*
 import vn.vietlife.outpatientservice.business.register.dto.response.PatientWaitingServiceProjection
+import vn.vietlife.outpatientservice.business.register.dto.response.projection.PrescribedServiceProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.UnregisteredConsumableRegisterServices
 import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.*
 import vn.vietlife.outpatientservice.business.register.entity.*
@@ -1900,5 +1901,9 @@ class RegisterServiceService(
 
     fun previewImage(pacsCode: String): String {
         return "$pacsRisIp/ris/his/viewer?serviceID=$pacsCode"
+    }
+
+    fun getAllPrescribedServiceByRegisterOrderId(registerOrderId: UUID): List<PrescribedServiceProjection> {
+        return registerServiceRepository.findAllPrescribedServiceByRegisterOrderId(registerOrderId)
     }
 }
