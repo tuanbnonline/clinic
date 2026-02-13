@@ -20,6 +20,7 @@ import vn.vietlife.outpatientservice.business.register.dto.request.RegisterServi
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterOrderResponse
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterOrderEntity
+import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
 import vn.vietlife.outpatientservice.business.register.exception.RegisterOrderException
 import vn.vietlife.outpatientservice.business.register.exception.RegisterOrderNotFoundException
 import vn.vietlife.outpatientservice.business.register.repository.RegisterOrderRepository
@@ -274,10 +275,85 @@ class RegisterOrderService(
             it.extraRegisterOrderId = newRO.id
         }
         registerServiceRepository.saveAll(registerServices)
+
+        //Cf nghiệp vụ
+        registerServices.mapTo(mutableSetOf()) { it.registerOrderId }
+            .forEach {
+                updateRegisterOrderStatus(it)
+            }
         return modelMapper.map(newRO, RegisterOrderResponse::class.java)
     }
 
     fun findAllById(ids: Collection<UUID>): List<RegisterOrderEntity> {
         return registerOrderRepository.findAllById(ids)
+    }
+
+    //Tìm những order nào mà không có dịch vụ nào ở trong để xóa
+    fun deleteByCandidateOrderIds(candidateDeleteOrderIds: List<UUID>): List<RegisterOrderEntity> {
+        if (candidateDeleteOrderIds.isEmpty()) return listOf()
+
+        val orderIdsWithoutService =
+            registerOrderRepository.findOrderIdsWithoutService(candidateDeleteOrderIds)
+
+        if (orderIdsWithoutService.isEmpty()) return listOf()
+
+        return orderIdsWithoutService.map {
+            it.isOutService = true
+            it
+        }.run {
+            registerOrderRepository.saveAll(this)
+        }
+
+    }
+
+    fun updateRegisterOrderStatus(
+        registerOrderId: UUID? = null,
+        registerOrderNumber: String? = null
+    ) {
+        require(registerOrderId != null || registerOrderNumber != null) {
+            "Either registerOrderId or registerOrderNumber must be provided"
+        }
+
+        val registerOrder = when {
+            registerOrderId != null ->
+                findById(registerOrderId)
+
+            else -> findByRegisterOrderNumber(registerOrderNumber!!)
+        }
+
+        val servicesInOrder =
+            registerServiceRepository
+                .findAllByRegisterOrderIdAndIsDeletedFalseAndIsActiveTrue(registerOrder.id!!)
+
+        val newStatus = calculateRegisterOrderStatus(servicesInOrder)
+            ?: return
+
+        if (registerOrder.status != newStatus) {
+            registerOrder.status = newStatus
+            registerOrderRepository.save(registerOrder)
+        }
+    }
+
+    private fun calculateRegisterOrderStatus(
+        services: List<RegisterServiceEntity>
+    ): RegisterOrderStatus? {
+        return when {
+            services.any { it.status == RegisterServiceStatus.EXECUTING } ->
+                RegisterOrderStatus.EXECUTING
+
+            services.any { it.status == RegisterServiceStatus.PENDING_EXECUTION } ->
+                RegisterOrderStatus.PENDING
+
+            services.all { it.status == RegisterServiceStatus.CREATED } ->
+                RegisterOrderStatus.CREATED
+
+            services.all { it.status == RegisterServiceStatus.EXECUTED } ->
+                RegisterOrderStatus.EXECUTED
+
+            services.all { it.status == RegisterServiceStatus.CANCELED } ->
+                RegisterOrderStatus.CANCELED
+
+            else -> null
+        }
     }
 }

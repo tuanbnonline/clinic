@@ -44,8 +44,16 @@ interface StockDocumentPatientRepository : JpaRepository<StockDocumentPatient, U
            sdp.total_payment as totalPayment,
            sdp.guide_user_text as guideUserText,
            sdd.total_purchase_value as totalPurchaseValue,
+           sdp.morning_dosage_frequency_id as morningDosageFrequencyId,
+           sdp.morning_qty_per_dosage as morningQtyPerDosage,
+           sdp.noon_dosage_frequency_id as noonDosageFrequencyId,
+           sdp.noon_qty_per_dosage as noonQtyPerDosage,
+           sdp.evening_dosage_frequency_id as eveningDosageFrequencyId,
+           sdp.evening_qty_per_dosage as eveningQtyPerDosage,
+           sdp.during_day as duringDay,
            sdp.note as note,
-           sdp.id as id
+           sdp.id as id,
+           sdd.id as psdDetailId
         from hms.pharma_stock_document_patient sdp
                  join hms.pharma_stock_document_detail sdd on sdp.psd_detail_id = sdd.id and sdd.is_deleted = false
                  join hms.pharma_stock_document sd on sdd.psd_id = sd.id and sd.id = :psdId
@@ -58,4 +66,5 @@ interface StockDocumentPatientRepository : JpaRepository<StockDocumentPatient, U
     fun getStockDocumentPatientsByPsdId(psdId: UUID): List<StockPresDetailItemProjection>
 
 
+    fun findByPsdDetailIdAndIsActiveTrueAndIsDeletedFalse(psdDetailId: UUID): StockDocumentPatient?
 }

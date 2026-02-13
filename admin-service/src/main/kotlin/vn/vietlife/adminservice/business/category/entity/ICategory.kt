@@ -78,4 +78,6 @@ enum class CategoryType(val categoryClass: KClass<out ICategory>) {
     ACTION(Action::class),
     RESOURCE(Resource::class),
     LAB_MACHINE(Machine::class),
+    ADVICE_TEMPLATE(AdviceTemplate::class),
+    ADMINISTRATIVE_DIVISION(AdministrativeDivision::class),
 }

@@ -44,4 +44,6 @@ interface StockForecastingDetailRepository : JpaRepository<StockForecastingDetai
 
     fun deleteByIdNotInAndStockForecastingId(ids: Collection<UUID>, stockForecastingId: UUID)
 
+
+    fun findByStockForecastingId(stockForecastingId: UUID): List<StockForecastingDetail>
 }

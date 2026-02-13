@@ -5,6 +5,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.core.constant.ForecastType
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.LackPharmaProjection
 import vn.vietlife.pharmaservice.business.stockForecasting.dto.request.SearchForecastSummaryRequest
 import vn.vietlife.pharmaservice.business.stockForecasting.dto.request.SearchForecastingRequest
 import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.QuantitiesPharmaProjection
@@ -84,7 +85,12 @@ interface StockForecastingRepository : JpaRepository<StockForecasting, UUID> {
                     from hms.storage_stock_quantity ssq
                     where ssq.pharma_id = :pharmaId
                       and ssq.storage_id = :storageOrder
-              ) as stockAmount
+              ) as stockAmount,
+             (select sum(coalesce(booking_value,0)) as stockAmount
+                    from hms.storage_stock_booking ssq
+                    where ssq.pharma_id = :pharmaId
+                      and ssq.storage_id = :storageOrder
+              ) as stockBooking
     """, nativeQuery = true
     )
     fun getQuantityPharma(pharmaId: UUID, storageOrder: UUID): QuantitiesPharmaProjection
@@ -148,7 +154,7 @@ interface StockForecastingRepository : JpaRepository<StockForecasting, UUID> {
                 select 1 from storageOder so
                 where sf.storage_order = so.childId
             ))
-            and (:#{#request.inEditView} = true or  sf.doc_ref is null)
+            and (:#{#request.inEditView} = true or sf.doc_ref is null)
             and sf.type = cast(:type as hms.forecast_type )
             and sf.is_deleted = false
     """, nativeQuery = true
@@ -204,4 +210,33 @@ interface StockForecastingRepository : JpaRepository<StockForecasting, UUID> {
 
 
     fun findByDocRefAndIdNotInAndIsDeletedFalse(docRef: UUID, id: MutableCollection<UUID>): List<StockForecasting>
+
+    @Query(
+        """
+        with stockTransfer as(
+            select psdd.pharma_id, sum(quantity) as transfered
+            from hms.pharma_stock_document psd
+                join hms.pharma_stock_document_detail psdd on psdd.psd_id = psd.id and psdd.is_deleted = false and psdd.is_active = true
+            where psd.stock_document_ref = :forecastId
+            and psd.is_deleted = false
+            and psd.is_active = true
+            group by psdd.pharma_id
+        )
+        
+        select  greatest(coalesce(sfd.quantity,0) - coalesce(stockTransfer.transfered,0), 0) as lackQuantity,
+                p.id as pharmaId,
+                p.name as pharmaName,
+                p.code as pharmaCode,
+                unit.name as unitName
+        from hms.stock_forecasting sf
+            join hms.stock_forecasting_detail sfd on sfd.stock_forecasting_id = sf.id
+            left join stockTransfer on sfd.pharma_id = stockTransfer.pharma_id
+            left join system.sys_pharma p on sfd.pharma_id = p.id and p.is_deleted = false and p.is_active = true
+            left join system.sys_category unit on sfd.unit_id = unit.id and unit.is_deleted = false and unit.is_active = true
+        where sf.id = :forecastId
+        and sf.is_deleted = false
+        and sf.is_active = true
+    """, nativeQuery = true
+    )
+    fun getLackTransferPharma(forecastId: UUID): List<LackPharmaProjection>
 }

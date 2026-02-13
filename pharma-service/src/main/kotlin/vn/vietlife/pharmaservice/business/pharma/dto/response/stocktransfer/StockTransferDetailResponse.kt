@@ -16,8 +16,9 @@ data class StockTransferDetailResponse(
     override var pharmaTypeId: UUID? = null,
     override var stockOutForecasts: Boolean? = false,
     override var stockDocumentRef: UUID? = null,
+    var stockDocumentRefCode: String? = null,
     override var status: StockDocumentStatus? = StockDocumentStatus.DRAFT,
-    var transferItems: List<StockTransferDetailItemProjection> = emptyList(),
+    var transferItems: List<StockTransferItemResponse> = emptyList(),
 ) : StockDocument() {
     constructor(sd: StockDocument) : this(
         storageOutId = sd.storageOutId,
@@ -32,3 +33,19 @@ data class StockTransferDetailResponse(
         status = sd.status,
     )
 }
+
+data class StockTransferItemResponse(
+    var id: UUID? = null,
+    var pharmaId: UUID? = null,
+    var pharmaName: String? = null,
+    var unitId: UUID? = null,
+    var unitName: String? = null,
+    var stockAmountIn: Double? = null,
+    var stockAmountOut: Double? = null,
+    var requestQuantity: Double? = null,
+    var forecastQuantity: Double? = null,
+    var quantity: Double? = null,
+    //So luong duyet la so luong cua du tru/linh duyet
+    var quantityApproved: Double? = null,
+    var details: List<StockTransferDetailItemProjection> = emptyList(),
+)

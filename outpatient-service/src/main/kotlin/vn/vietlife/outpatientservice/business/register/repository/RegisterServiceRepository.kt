@@ -779,7 +779,7 @@ where rs.is_active = true
          JOIN LATERAL generate_series(1, rs.quantity) AS gs ON TRUE
         WHERE
             (coalesce(:#{#search.serviceId}, null) is null or rs.service_id = :#{#search.serviceId})
-            and (coalesce(:#{#search.date}, null) is null or rs.start_time = :#{#search.date})        
+            and (coalesce(:#{#search.date}, null) is null or date(rs.start_time) = :#{#search.date})        
             and rs.status IN (
                 CAST(:#{#statusExecuted.name} AS hms.register_service_status),
                 CAST(:#{#statusPendingConfirmation.name} AS hms.register_service_status),
@@ -945,4 +945,6 @@ where rs.id = :registerServiceId
         WHERE rs.register_order_id = :registerOrderId AND rs.is_deleted = FALSE AND rs.is_active = TRUE
     """, nativeQuery = true)
     fun findAllPrescribedServiceByRegisterOrderId(registerOrderId: UUID): List<PrescribedServiceProjection>
+
+    fun getAllByIdInAndIsDeletedFalse(ids: List<UUID>): MutableList<RegisterServiceEntity>
 }

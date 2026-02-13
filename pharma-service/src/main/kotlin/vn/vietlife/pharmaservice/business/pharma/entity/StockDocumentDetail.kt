@@ -56,13 +56,21 @@ class StockDocumentDetail(
     //Số lượng bán trước khi bệnh nhân không lấy thuốc
     var preQuantity: Double? = null,
 
-    ) : BaseEntity() {
+    //Số lượng được duyệt
+    var approvedQuantity: Double? = null,
+) : BaseEntity(), Cloneable {
     fun toStockDocumentPatient(
         psdDetailId: UUID? = null,
         scope: Scope? = null,
         reasonDiscount: UUID? = null,
-        dosageFrequencyId: UUID? = null,
-        qtyPerDosage: Double? = null,
+
+        morningDosageFrequencyId: UUID? = null,
+        morningQtyPerDosage: Double? = null,
+        noonDosageFrequencyId: UUID? = null,
+        noonQtyPerDosage: Double? = null,
+        eveningDosageFrequencyId: UUID? = null,
+        eveningQtyPerDosage: Double? = null,
+
         unitUse: UUID? = null,
         duringDay: Long? = null,
         totalQty: Double? = null,
@@ -99,8 +107,12 @@ class StockDocumentDetail(
             discountValue = this.discountValue,
             reasonDiscount = reasonDiscount,
             totalPayment = this.totalPayment,
-            dosageFrequencyId = dosageFrequencyId,
-            qtyPerDosage = qtyPerDosage,
+            morningDosageFrequencyId = morningDosageFrequencyId,
+            morningQtyPerDosage = morningQtyPerDosage,
+            noonDosageFrequencyId = noonDosageFrequencyId,
+            noonQtyPerDosage = noonQtyPerDosage,
+            eveningDosageFrequencyId = eveningDosageFrequencyId,
+            eveningQtyPerDosage = eveningQtyPerDosage,
             unitUse = unitUse,
             duringDay = duringDay,
             totalQty = totalQty,
@@ -160,7 +172,7 @@ class StockDocumentDetail(
     }
 
 
-//    fun fromExamPrescriptionDetailRequest(request: ExamPrescriptionDetailRequest): StockDocumentDetail {
+    //    fun fromExamPrescriptionDetailRequest(request: ExamPrescriptionDetailRequest): StockDocumentDetail {
 //        return StockDocumentDetail(
 //            pharmaId = request.itemId,
 //            batchNumber = request.batchNumber,
@@ -194,5 +206,45 @@ class StockDocumentDetail(
 //            docReceiptId = request.docReceiptId,
 //        )
 //    }
+    public override fun clone(): StockDocumentDetail {
+        return StockDocumentDetail(
+            id = this.id,
+            psdId = this.psdId,
+            pharmaId = this.pharmaId,
+            batchNumber = this.batchNumber,
+            registerNumber = this.registerNumber,
+            importNumber = this.importNumber,
+            unitId = this.unitId,
+            requestQuantity = this.requestQuantity,
+            quantity = this.quantity,
+            discountRate = this.discountRate,
+            discountValue = this.discountValue,
+            pricePurchase = this.pricePurchase,
+            priceCost = this.priceCost,
+            priceSell = this.priceSell,
+            priceTypeId = this.priceTypeId,
+            vatRate = this.vatRate,
+            vatValue = this.vatValue,
+            otherTaxRate = this.otherTaxRate,
+            otherTaxValue = this.otherTaxValue,
+            totalPurchaseValue = this.totalPurchaseValue,
+            totalCostValue = this.totalCostValue,
+            status = this.status,
+            pharmaResourceId = this.pharmaResourceId,
+            docRef = this.docRef,
+            expireDate = this.expireDate,
+            description = this.description,
+            isActive = this.isActive,
+            isDeleted = this.isDeleted,
+            totalPayment = this.totalPayment,
+            stockAmount = this.stockAmount,
+            reason = this.reason,
+            docReceiptId = this.docReceiptId,
+            docReceiptDate = this.docReceiptDate,
+            presDetailId = this.presDetailId,
+            preQuantity = this.preQuantity,
+            approvedQuantity = this.approvedQuantity,
+        )
+    }
 }
 

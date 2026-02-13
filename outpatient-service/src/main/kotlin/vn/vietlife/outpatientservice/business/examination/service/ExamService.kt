@@ -28,6 +28,7 @@ import vn.vietlife.outpatientservice.business.register.exception.RegisterNotFoun
 import vn.vietlife.outpatientservice.business.register.repository.RegisterOrderRepository
 import vn.vietlife.outpatientservice.business.register.repository.RegisterRepository
 import vn.vietlife.outpatientservice.business.register.repository.RegisterServiceRepository
+import vn.vietlife.outpatientservice.business.register.service.RegisterOrderService
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.jpa.JpaUtils
 import vn.vietlife.utils.jpa.dto.EmpJpaResponse
@@ -50,8 +51,10 @@ class ExamService(
     private val examProtocolGuidelineRepository: ExamProtocolGuidelineRepository,
     private val registerServiceRepository: RegisterServiceRepository,
     private val registerOrderRepository: RegisterOrderRepository,
-    private val examPrescriptionRepository: ExamPrescriptionRepository
-) {
+    private val examPrescriptionRepository: ExamPrescriptionRepository,
+    private val registerOrderService: RegisterOrderService,
+
+    ) {
     val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
     fun findById(id: UUID): ExamEntity {
@@ -197,6 +200,12 @@ class ExamService(
         }
         registerServiceRepository.saveAll(registerServices)
 
+        registerServices.mapTo(mutableSetOf()) { it.registerOrderId!! }.forEach {
+            registerOrderService.updateRegisterOrderStatus(
+                it
+            )
+        }
+
         val register =
             registerRepository.findById(exam.registerId!!)
                 .orElseThrow { RegisterNotFoundException("registerNotFound", "Không tìm thấy đăng ký") }.apply {
@@ -259,7 +268,8 @@ class ExamService(
     fun getExamHistories(patientId: UUID) = examRepository.getExamHistory(patientId, ExamIcdType.DEFINITIVE)
 
     fun switchExamDepartment(examId: UUID, departmentId: UUID): ExamEntity {
-        val exam = examRepository.findById(examId).getOrElse { throw ExamException("examNotFound", "Không tìm thấy phiếu khám") }
+        val exam = examRepository.findById(examId)
+            .getOrElse { throw ExamException("examNotFound", "Không tìm thấy phiếu khám") }
         exam.deptId = departmentId
         return examRepository.save(exam)
     }
@@ -494,8 +504,43 @@ class ExamService(
             it.status = RegisterOrderStatus.CANCELED
 
             registerOrderRepository.save(it)
+            //Cf nghiệp vụ
+            registerOrderService.updateRegisterOrderStatus(
+                currentRegisterOrder.id
+            )
         }
 
         return examRepository.save(exam)
+    }
+
+    fun deleteAllByIds(ids: List<UUID>): List<ExamEntity> {
+        return examRepository.findAllByIdInAndIsDeletedFalse(ids).map {
+            it.isDeleted = true
+            it
+        }.run {
+            examRepository.saveAll(this)
+        }
+    }
+
+    fun updatePrimary(
+        modifiedExamIds: List<UUID>,
+        registerId: UUID
+    ) {
+        val exams = examRepository
+            .findAllByRegisterIdAndIsDeletedFalse(registerId)
+
+        val updatedExams = exams.mapNotNull { exam ->
+            when {
+                exam.id in modifiedExamIds ->
+                    exam.apply { examDocType = ExaminationDocType.PRIMARY }
+
+                exam.examDocType == ExaminationDocType.PRIMARY ->
+                    exam.apply { examDocType = ExaminationDocType.SECONDARY }
+
+                else -> null
+            }
+        }
+
+        examRepository.saveAll(updatedExams)
     }
 }

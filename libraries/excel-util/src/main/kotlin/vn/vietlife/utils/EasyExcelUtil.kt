@@ -6,6 +6,8 @@ import com.alibaba.excel.context.AnalysisContext
 import com.alibaba.excel.read.listener.ReadListener
 import com.alibaba.excel.write.handler.SheetWriteHandler
 import com.alibaba.excel.write.handler.WriteHandler
+import com.alibaba.excel.write.metadata.WriteSheet
+import com.alibaba.excel.write.metadata.fill.FillConfig
 import com.alibaba.excel.write.metadata.holder.WriteSheetHolder
 import com.alibaba.excel.write.metadata.holder.WriteWorkbookHolder
 import com.alibaba.excel.write.metadata.style.WriteCellStyle
@@ -18,6 +20,7 @@ import org.apache.poi.ss.util.CellRangeAddress
 import org.slf4j.LoggerFactory
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
+import java.io.OutputStream
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
 import java.sql.Date
@@ -25,6 +28,8 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
+import org.springframework.data.domain.Page
+import vn.vietlife.exception.NoDataToExportException
 
 object EasyExcelUtil {
 
@@ -511,6 +516,224 @@ object EasyExcelUtil {
             logger.error("EasyExcel.renderFixedColumnsStream failed", ex)
             throw RuntimeException("Không thể render các dòng Excel", ex)
         }
+    }
+
+    fun openStreamingWriter(
+        outputStream: OutputStream,
+        templateStream: InputStream
+    ): ExcelWriter {
+        return EasyExcel.write(outputStream)
+            .withTemplate(templateStream)
+            .inMemory(true)
+            .build()
+    }
+
+    fun getPoiSheet(
+        writer: ExcelWriter,
+        sheetIndex: Int = 0
+    ): Sheet {
+        return writer.writeContext()
+            .writeWorkbookHolder()
+            .workbook
+            .getSheetAt(sheetIndex)
+    }
+
+    fun renderFixedHeader(
+        sheet: Sheet,
+        headers: List<String>,
+        headerRowIndex: Int = 0
+    ) {
+        try {
+            val workbook = sheet.workbook
+
+            val headerFont = workbook.createFont().apply {
+                fontName = "Times New Roman"
+                bold = true
+            }
+
+            val headerStyle = workbook.createCellStyle().apply {
+                setFont(headerFont)
+                alignment = HorizontalAlignment.CENTER
+                verticalAlignment = VerticalAlignment.CENTER
+                wrapText = true
+            }
+
+            val headerRow = sheet.getRow(headerRowIndex)
+                ?: sheet.createRow(headerRowIndex)
+
+            headers.forEachIndexed { colIndex, title ->
+                val cell = headerRow.createCell(colIndex)
+                cell.setCellValue(title)
+                cell.cellStyle = headerStyle
+            }
+
+        } catch (ex: Exception) {
+            logger.error("EasyExcel.renderFixedHeader failed", ex)
+            throw RuntimeException("Không thể render header cố định", ex)
+        }
+    }
+
+    fun renderDynamicHeader(
+        sheet: Sheet,
+        fixedColumnCount: Int,
+        detailHeaders: List<String>,
+        maxDetail: Int,
+        headerTitleProvider: (Int) -> String = { i -> "Lần ${i + 1}" },
+        headerRowIndex: Int = 0,
+        subHeaderRowIndex: Int = 1
+    ) {
+        try {
+            val workbook = sheet.workbook
+
+            val headerFont = workbook.createFont().apply {
+                fontName = "Times New Roman"
+                bold = true
+            }
+
+            val headerStyle = workbook.createCellStyle().apply {
+                setFont(headerFont)
+                alignment = HorizontalAlignment.CENTER
+                verticalAlignment = VerticalAlignment.CENTER
+                wrapText = true
+            }
+
+            val headerRow = sheet.getRow(headerRowIndex)
+                ?: sheet.createRow(headerRowIndex)
+            val subHeaderRow = sheet.getRow(subHeaderRowIndex)
+                ?: sheet.createRow(subHeaderRowIndex)
+
+            val columnsPerDetail = detailHeaders.size
+
+            repeat(maxDetail) { i ->
+                val startCol = fixedColumnCount + i * columnsPerDetail
+                val endCol = startCol + columnsPerDetail - 1
+
+                sheet.addMergedRegion(
+                    CellRangeAddress(headerRowIndex, headerRowIndex, startCol, endCol)
+                )
+
+                for (col in startCol..endCol) {
+                    val cell = headerRow.getCell(col) ?: headerRow.createCell(col)
+                    if (col == startCol) {
+                        cell.setCellValue(headerTitleProvider(i))
+                    }
+                    cell.cellStyle = headerStyle
+                }
+
+                detailHeaders.forEachIndexed { idx, title ->
+                    subHeaderRow.createCell(startCol + idx).apply {
+                        setCellValue(title)
+                        cellStyle = headerStyle
+                    }
+                }
+            }
+        } catch (ex: Exception) {
+            logger.error("EasyExcel.renderDynamicHeader failed", ex)
+            throw RuntimeException("Không thể render header động", ex)
+        }
+    }
+
+    fun <P, T> streamBySlice(
+        pageSize: Int = 1000,
+        fetcher: (page: Int, size: Int) -> List<P>,
+        mapper: (List<P>) -> List<T>,
+        consumer: (List<T>) -> Unit
+    ) {
+        var page = 0
+
+        while (true) {
+            val pageData = fetcher(page, pageSize)
+            if (pageData.isEmpty()) break
+
+            val mapped = mapper(pageData)
+            if (mapped.isNotEmpty()) {
+                consumer(mapped)
+            }
+
+            page++
+        }
+    }
+
+    fun <P, T> streamByPage(
+        pageSize: Int = 1000,
+        fetcher: (page: Int, size: Int) -> Page<out P>,
+        mapper: (index: Int, item: P) -> T,
+        consumer: (List<T>) -> Unit
+    ) {
+        var page = 0
+        var rowIndex = 1
+
+        while (true) {
+            val pageData = fetcher(page, pageSize)
+            if (!pageData.hasContent()) break
+
+            val mapped = pageData.content.map { item ->
+                mapper(rowIndex++, item)
+            }
+
+            if (mapped.isNotEmpty()) {
+                consumer(mapped)
+            }
+
+            if (!pageData.hasNext()) break
+            page++
+        }
+    }
+
+    fun <P> validateAndGetFirstList(
+        pageSize: Int,
+        fetcher: (page: Int, size: Int) -> List<P>
+    ): List<P> {
+        val firstPage = fetcher(0, pageSize)
+        if (firstPage.isEmpty()) {
+            throw NoDataToExportException()
+        }
+        return firstPage
+    }
+
+    fun <P> validateAndGetFirstPage(
+        pageSize: Int,
+        fetcher: (page: Int, size: Int) -> Page<out P>
+    ): Page<out P> {
+        val firstPage = fetcher(0, pageSize)
+        if (!firstPage.hasContent()) {
+            throw NoDataToExportException()
+        }
+        return firstPage
+    }
+
+    data class StreamingContext(
+        private val writer: ExcelWriter,
+        private val sheet: WriteSheet
+    ) {
+        fun fillRows(data: List<Any>) {
+            if (data.isEmpty()) return
+
+            writer.fill(
+                data,
+                FillConfig.builder().forceNewRow(true).build(),
+                sheet
+            )
+        }
+
+        fun finish() {
+            writer.finish()
+        }
+    }
+
+    fun openStreamingContextNoMemory(
+        outputStream: OutputStream,
+        templateStream: InputStream,
+        sheetTab: String
+    ): StreamingContext {
+
+        val writer = EasyExcel.write(outputStream)
+            .withTemplate(templateStream)
+            .build()
+
+        val sheet = EasyExcel.writerSheet(sheetTab).build()
+
+        return StreamingContext(writer, sheet)
     }
 
 }

@@ -12,6 +12,7 @@ import vn.vietlife.pharmaservice.business.pharma.dto.request.StockDocumentDetail
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentDetailProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.stocksupplier.PharmaLastestSupplyProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetail
+import vn.vietlife.pharmaservice.business.pharma.exception.StockDocumentDetailNotFoundException
 import vn.vietlife.pharmaservice.business.pharma.exception.StockDocumentNotFoundException
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentDetailRepository
 import java.util.*
@@ -54,7 +55,7 @@ class StockDocumentDetailService(
         return stockDocumentDetailRepository.save(entity)
     }
 
-    fun create(entity: StockDocumentDetail): StockDocumentDetail {
+    fun save(entity: StockDocumentDetail): StockDocumentDetail {
         return stockDocumentDetailRepository.save(entity)
     }
 
@@ -119,7 +120,23 @@ class StockDocumentDetailService(
         }
     }
 
-    fun getPharmaLatestSupply(pharmaId: UUID, purposeId: UUID): PharmaLastestSupplyProjection {
+    fun getPharmaLatestSupply(pharmaId: UUID, purposeId: UUID): PharmaLastestSupplyProjection? {
         return stockDocumentDetailRepository.getPharmaLatestSupply(pharmaId, purposeId)
+    }
+
+    fun findDetailByPharmaIdDocReceiptIdAndBatchNumber(
+        pharmaId: UUID,
+        docReceiptId: UUID,
+        batchNumber: String
+    ): StockDocumentDetail {
+        return stockDocumentDetailRepository.findByPharmaIdAndPsdIdAndBatchNumberAndIsDeletedFalseAndIsActiveTrue(
+            pharmaId,
+            docReceiptId,
+            batchNumber
+        ) ?: throw StockDocumentDetailNotFoundException("notFound", "Không tìm thấy chi tiết chứng từ")
+    }
+
+    fun saveAll(details: List<StockDocumentDetail>): List<StockDocumentDetail> {
+        return stockDocumentDetailRepository.saveAll(details)
     }
 }

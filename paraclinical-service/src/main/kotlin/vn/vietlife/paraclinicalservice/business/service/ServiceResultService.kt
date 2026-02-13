@@ -73,7 +73,7 @@ class ServiceResultService(
                     description = serviceResultRequest.description
                     instructions = serviceResultRequest.instructions
                     status = serviceResultHeaderStatusUpdate
-                    deptService = requestUtils.getDepartmentId()
+                    deptService = serviceResultRequest.deptService ?: requestUtils.getDepartmentId()
                     reportedBy = serviceResultRequest.reportedBy
                     reportedAt = LocalDateTime.now()
                     signedBy = serviceResultRequest.signedBy
@@ -94,7 +94,7 @@ class ServiceResultService(
                     instructions = serviceResultRequest?.instructions
                     status = serviceResultHeaderStatusUpdate
                     note = null
-                    deptService = requestUtils.getDepartmentId()
+                    deptService = serviceResultRequest?.deptService ?: requestUtils.getDepartmentId()
                     reportedBy = serviceResultRequest?.reportedBy
                     reportedAt = LocalDateTime.now()
                     signedBy = serviceResultRequest?.signedBy
@@ -139,11 +139,13 @@ class ServiceResultService(
             val registerServiceStatusUpdate: RegisterServiceStatus? = registerServiceStatusMapping[action]
 
             val userService = serviceResultRequest?.signedBy
+            val deptService = serviceResultRequest?.deptService ?: requestUtils.getDepartmentId()
             val isFilm = serviceResultRequest?.isFilmPrint ?: false
             outpatientClient.updateRegisterServiceWhenExecuteParaclinical(
                 registerServiceId,
                 registerServiceStatusUpdate,
                 userService,
+                deptService,
                 isFilm
             )
 
