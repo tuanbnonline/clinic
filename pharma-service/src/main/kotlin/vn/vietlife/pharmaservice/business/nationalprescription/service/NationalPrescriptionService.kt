@@ -79,6 +79,11 @@ class NationalPrescriptionService(
         }
     }
 
+//    fun prescriptionData(patient: Patient) {
+//        val prescription =
+//
+//    }
+
     fun pushPrescription(
         request: NPSubmissionRequest,
         doctorLogin: NPDoctorLoginRequest
@@ -166,6 +171,6 @@ class NationalPrescriptionService(
             .map { chars.random() }
             .joinToString("")
 
-        return "$first5$second7-${prescriptionType.value}"
+        return "$first5$second7-${prescriptionType.type}"
     }
 }
