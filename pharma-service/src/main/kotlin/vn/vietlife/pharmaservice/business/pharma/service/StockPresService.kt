@@ -12,6 +12,7 @@ import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.StockDocPurpose
 import vn.vietlife.core.constant.pharma.StorageExportStatus
 import vn.vietlife.pharmaservice.business.constant.PresType
+import vn.vietlife.pharmaservice.business.nationalprescription.service.NationalPrescriptionService
 import vn.vietlife.pharmaservice.business.pharma.dto.request.DispensePresRequestDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.PresPatientSearchRequestDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentPresDTO
@@ -74,7 +75,7 @@ class StockPresService(
     jpaUtils: JpaUtils,
     private val pharmaTransactionLogService: PharmaTransactionLogService,
     private val invoiceHelper: InvoiceHelper,
-//    private val nationalPrescriptionService: NationalPrescriptionService
+    private val nationalPrescriptionService: NationalPrescriptionService
 ) : StockDocumentService(
     stockDocumentRepository = stockDocumentRepository,
     modelMapper = modelMapper,
