@@ -1,7 +1,10 @@
 package vn.vietlife.reportservice.payment.repository
 
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
+import org.springframework.data.repository.query.Param
 import org.springframework.stereotype.Repository
 import vn.vietlife.core.constant.customer.CustomerPaymentStatus
 import vn.vietlife.core.constant.outpatient.ExaminationDocType
@@ -632,11 +635,11 @@ SELECT fe.site_id                       AS siteId,
        fe.total                         AS amount
 FROM hms.fee_expense fe
          LEFT JOIN hms.patient p
-                   ON fe.type = 0 AND p.id = fe.received_id
+                   ON fe.type = 'PATIENT' AND p.id = fe.received_id
          LEFT JOIN system.sys_employee e
-                   ON fe.type = 1 AND e.id = fe.received_id
+                   ON fe.type = 'INTERNAL' AND e.id = fe.received_id
          LEFT JOIN system.sys_department d
-                   ON fe.type = 1 AND e.department_id = d.id
+                   ON fe.type = 'INTERNAL' AND e.department_id = d.id
 WHERE fe.date BETWEEN :#{#fromDate} AND :#{#toDate}
  ) t
 WHERE siteId = CAST(:#{#siteId} AS uuid)
@@ -1397,4 +1400,585 @@ where fc.register_id = :registerId
     fun getCountFeeCancelOfRegister(
         registerId: UUID?
     ): Long
+
+    @Query(
+        value = """
+        SELECT fd.id                           AS feeDetailId,
+        TO_CHAR(r.register_date, 'DD/MM/YYYY') AS registerDate,
+       r.code                                  AS registerCode,
+       p.code                                  AS patientCode,
+       p.full_name                             AS patientName,
+       p.phone_number                          AS phoneNumber,
+       gender.name                             AS gender,
+       p.year_of_birth                         AS yearOfBirth,
+       r.age                                   AS age,
+       p.full_address                          AS fullAddress,
+       sg.name                                 AS groupServiceName,
+       ss.name                                 AS serviceName,
+       fd.quantity                             AS quantity,
+       fd.fee_price_base                       AS feePriceBase,
+       fd.fee_total_revenue                    AS feeTotalRevenue,
+       (rs.cost + rs.additional_fee)           AS costAndAdditionalFee,
+       fd.fee_discount                         AS feeDiscount,
+       (fd.fee_discount / fd.fee_total_amount) AS discountRate,
+       discount.name                           AS discountReason,
+       fdi.discount_ref_no                     AS discountRefNo,
+       fd.fee_total_amount                     AS feeTotalAmount,
+       pp.name                                 AS promotionProgramName
+
+
+        FROM hms.fee_detail fd
+                 LEFT JOIN hms.fee f on f.id = fd.fee_id
+                 LEFT JOIN hms.patient p ON f.pid = p.id
+                 LEFT JOIN hms.register r ON f.register_id = r.id
+                 JOIN hms.register_service rs ON fd.fee_item_id = rs.id
+                 LEFT JOIN system.sys_category gender ON p.gender = gender.id
+                 LEFT JOIN system.sys_service ss ON rs.service_id = ss.id
+                 LEFT JOIN system.sys_service_group sg ON rs.service_group_id = sg.id
+                 LEFT JOIN hms.fee_discount fdi ON f.fee_discount_id = fdi.id
+                 LEFT JOIN system.sys_category discount ON fdi.discount_reason = discount.id
+                 LEFT JOIN (
+            -- Nhánh VOUCHER
+            SELECT fdi1.id as fdi_id,
+                   pv.program_id
+            FROM hms.fee_discount fdi1
+                     JOIN hms.voucher_serial vs ON fdi1.discount_ref = vs.id
+                     JOIN hms.voucher v ON vs.voucher_id = v.id
+                     JOIN hms.promotion_voucher pv ON v.id = pv.voucher_id
+            WHERE fdi1.discount_reason_code = 'VOUCHER'
+        
+            UNION ALL
+        
+            -- Nhánh MEMBERSHIP
+            SELECT fdi2.id as fdi_id,
+                   pm.program_id
+            FROM hms.fee_discount fdi2
+                     JOIN hms.membership_serial ms ON fdi2.discount_ref = ms.id
+                     JOIN hms.membership_card mc ON ms.membership_id = mc.id
+                     JOIN hms.promotion_membership pm ON mc.id = pm.membership_card_id
+            WHERE fdi2.discount_reason_code = 'MEMBERSHIP_CARD') discount_program ON discount_program.fdi_id = fdi.id
+                 INNER JOIN hms.promotion_program pp ON pp.id = discount_program.program_id
+        WHERE pp.id = :promotionProgramId
+        ORDER BY fd.created_at DESC
+        """, nativeQuery = true
+    )
+    fun searchReportPromotionProgram(promotionProgramId: UUID, pageable: Pageable): Page<ReportPromotionProgramDataModel>
+
+
+    @Query(
+                """
+            SELECT siteId,
+               date,
+               createdAt,
+               code,
+               guestOrEmployeeCode,
+               customerName,
+               fullAddress,
+               description,
+               amount
+        FROM ( SELECT fr.site_id                                AS siteId,
+               fr.fee_return_time AS date,
+               fr.created_at      AS createdAt,
+               fr.return_no                              AS code,
+               p.code                                    AS guestOrEmployeeCode,
+               p.full_name                               AS customerName,
+               sd.code                                   AS departmentCode,
+               p.full_address                            AS fullAddress,
+               sc.name                                   AS description,
+               fr.fee_return                             AS amount
+        FROM hms.fee_return fr
+                 LEFT JOIN hms.patient p ON fr.patient_id = p.id
+                 LEFT JOIN system.sys_employee se ON fr.employee_id = se.id
+                 LEFT JOIN system.sys_department sd ON se.department_id = sd.id
+                 LEFT JOIN system.sys_category sc ON fr.fee_return_reason = sc.id
+        WHERE fr.fee_return_time BETWEEN :fromDate AND :toDate
+        
+        UNION ALL
+        
+        SELECT fe.site_id                       AS siteId,
+               fe.date   AS date,
+               fe.created_at        AS createdAt,
+               fe.code                          AS code,
+               COALESCE(p.code, e.code)         AS guestOrEmployeeCode,
+               fe.received_name                 AS customerName,
+               d.code                           AS departmentCode,
+               COALESCE(p.full_address, d.name) AS fullAddress,
+               fe.note                          AS description,
+               fe.total                         AS amount
+        FROM hms.fee_expense fe
+                 LEFT JOIN hms.patient p
+                           ON fe.type = 'PATIENT' AND p.id = fe.received_id
+                 LEFT JOIN system.sys_employee e
+                           ON fe.type = 'INTERNAL' AND e.id = fe.received_id
+                 LEFT JOIN system.sys_department d
+                           ON fe.type = 'INTERNAL' AND e.department_id = d.id
+        WHERE fe.date BETWEEN :fromDate AND :toDate
+         ) t
+        WHERE siteId = :siteId
+        
+        ORDER BY createdAt 
+    """,
+    countQuery = """
+        SELECT COUNT(*)
+        FROM (
+            SELECT fr.site_id
+            FROM hms.fee_return fr
+            WHERE fr.fee_return_time BETWEEN :fromDate AND :toDate
+              AND fr.site_id = :siteId
+
+            UNION ALL
+
+            SELECT fe.site_id
+            FROM hms.fee_expense fe
+            WHERE fe.date BETWEEN :fromDate AND :toDate
+              AND fe.site_id = :siteId
+        ) c
+    """,
+    nativeQuery = true
+    )
+    fun searchPaymentReport(
+        @Param("siteId") siteId: UUID?,
+        @Param("fromDate") fromDate: LocalDate?,
+        @Param("toDate") toDate: LocalDate?,
+        pageable: Pageable
+    ): Page<BC014ChiTietPhieuChiRes>
+
+    @Query(
+        """
+            SELECT
+            f.site_id AS siteId,
+            f.fee_date AS feeDate,
+            COALESCE(SUM(f.fee_payment_total), 0) AS feePaymentTotal,
+            COALESCE(SUM(f.fee_discount), 0) AS feeDiscount,
+            COALESCE(SUM(f.fee_payment), 0) AS feePayment,
+            (SELECT COALESCE(SUM(f1.fee_payment), 0)
+             FROM hms.fee f1
+             LEFT JOIN system.sys_category sc1 ON f1.fee_payment_method_id = sc1.id
+             WHERE sc1.code = '01'
+               AND f1.site_id = f.site_id
+               AND f1.fee_date = f.fee_date) AS cashAmount,
+            (SELECT COALESCE(SUM(f2.fee_payment), 0)
+             FROM hms.fee f2
+             LEFT JOIN system.sys_category sc2 ON f2.fee_payment_method_id = sc2.id
+             WHERE sc2.code = '02'
+               AND f2.site_id = f.site_id
+               AND f2.fee_date = f.fee_date) AS transferAmount,
+            0 AS posAmount,
+            COALESCE(SUM(f.fee_ins_payment), 0) AS insuranceAmount
+        FROM hms.fee f
+        WHERE f.site_id = :siteId
+          AND f.fee_date BETWEEN :fromDate AND :toDate
+        GROUP BY f.site_id, f.fee_date
+        ORDER BY f.fee_date
+    """,
+        countQuery = """
+            SELECT COUNT(*)
+            FROM (
+                SELECT 1
+                FROM hms.fee f
+                WHERE f.site_id = :siteId
+                  AND f.fee_date BETWEEN :fromDate AND :toDate
+                GROUP BY f.site_id, f.fee_date
+            ) t
+    """,
+        nativeQuery = true
+    )
+    fun searchTotalRevenue(
+        @Param("siteId") siteId: UUID?,
+        @Param("fromDate") fromDate: LocalDate?,
+        @Param("toDate") toDate: LocalDate?,
+        pageable: Pageable
+    ): Page<BC011TongThuRes>
+
+
+    @Query(
+        """
+        SELECT
+               f.fee_time                        AS feeDate,
+               r.code                            AS registerCode,
+               p.code                            AS patientCode,
+               p.full_name                       AS patientName,
+               p.phone_number                    AS phoneNumber,
+               gender.name                       AS gender,
+               p.date_of_birth                   AS dateOfBirth,
+               r.age                             AS age,
+               p.full_address                    AS fullAddress,
+               sg.name                           AS serviceGroupName,
+               ss.name                           as serviceName,
+               fd.quantity                       AS quantity,
+               fd.fee_price_base                 AS feePriceBase,
+               fd.fee_total_revenue              AS feeTotalRevenue,
+               fd.fee_total_revenue              AS unrealizedRevenue
+        
+        FROM hms.fee_detail fd
+                 LEFT JOIN hms.fee f ON fd.fee_id = f.id
+                 LEFT JOIN hms.register_service rs ON fd.fee_item_id = rs.id
+                 LEFT JOIN hms.register r ON rs.register_id = r.id
+                 LEFT JOIN hms.patient p ON r.patient_id = p.id AND f.pid = p.id
+                 LEFT JOIN system.sys_category gender ON p.gender = gender.id
+                 LEFT JOIN system.sys_service_group sg ON rs.service_group_id = sg.id
+                 LEFT JOIN system.sys_service ss ON rs.service_id = ss.id
+        WHERE rs.status = cast(:#{#registerServiceStatus.name} as hms.register_service_status )
+          and rs.fee_status = cast(:#{#feeStatus.name} as hms.fee_status )
+        AND fd.site_id = :siteId
+        AND f.fee_time BETWEEN :fromDate AND :toDate
+        ORDER BY f.fee_time
+    """,
+    countQuery = """
+        SELECT COUNT(*)
+        FROM hms.fee_detail fd
+                 LEFT JOIN hms.fee f ON fd.fee_id = f.id
+                 LEFT JOIN hms.register_service rs ON fd.fee_item_id = rs.id
+                 LEFT JOIN hms.register r ON rs.register_id = r.id
+                 LEFT JOIN hms.patient p ON r.patient_id = p.id AND f.pid = p.id
+                 LEFT JOIN system.sys_category gender ON p.gender = gender.id
+                 LEFT JOIN system.sys_service_group sg ON rs.service_group_id = sg.id
+                 LEFT JOIN system.sys_service ss ON rs.service_id = ss.id
+        WHERE rs.status = CAST(:#{#registerServiceStatus.name} AS hms.register_service_status)
+          AND rs.fee_status = CAST(:#{#feeStatus.name} AS hms.fee_status)
+          AND fd.site_id = :siteId
+          AND f.fee_time BETWEEN :fromDate AND :toDate
+    """,
+        nativeQuery = true
+    )
+    fun searchUnearnedRevenue(
+        @Param("siteId") siteId: UUID?,
+        @Param("fromDate") fromDate: LocalDate?,
+        @Param("toDate") toDate: LocalDate?,
+        pageable: Pageable,
+        registerServiceStatus: RegisterServiceStatus = RegisterServiceStatus.PENDING_EXECUTION,
+        feeStatus: FeeStatus = FeeStatus.PAID
+    ): Page<BC023DTChuaThucHienRes>
+
+    @Query(
+        """
+        SELECT siteId,
+           createDate,
+           COALESCE(SUM(returnAmount), 0)                 AS returnAmount,
+           COALESCE(SUM(expenseAmount), 0)                AS expenseAmount,
+           COALESCE(SUM(returnAmount + expenseAmount), 0) AS amount
+        FROM (
+             -- Tổng chi từ bảng fee_return
+             SELECT fr.site_id                                   AS siteId,
+                    DATE(fr.fee_return_time) AS createDate,
+                    COALESCE(SUM(fr.fee_return), 0)              AS returnAmount,
+                    0                                            AS expenseAmount
+             FROM hms.fee_return fr
+                      LEFT JOIN system.sys_category sc ON fr.type_return = sc.id
+             WHERE fee_return_time BETWEEN :fromDate AND :toDate
+             GROUP BY fr.site_id, DATE(fr.fee_return_time)
+    
+             UNION ALL
+    
+             -- Tổng chi từ bảng fee_expense
+             SELECT site_id AS siteId,
+                 DATE (date) AS createDate,
+                 0 AS returnAmount,
+                 COALESCE(SUM(total), 0) AS expenseAmount
+             FROM hms.fee_expense
+             WHERE date BETWEEN :fromDate AND :toDate
+             GROUP BY site_id, DATE (date)) t
+        WHERE siteId = :siteId
+        GROUP BY siteId, createDate
+        ORDER BY createDate
+    """,
+    countQuery = """
+        SELECT COUNT(*)
+        FROM (
+             SELECT DATE(fr.fee_return_time) AS createDate
+             FROM hms.fee_return fr
+             WHERE fr.fee_return_time BETWEEN :fromDate AND :toDate
+               AND fr.site_id = :siteId
+        
+             UNION
+        
+             SELECT DATE(fe.date) AS createDate
+             FROM hms.fee_expense fe
+             WHERE fe.date BETWEEN :fromDate AND :toDate
+               AND fe.site_id = :siteId
+        ) t
+    """,
+        nativeQuery = true
+    )
+    fun searchTotalExpense(
+        @Param("siteId") siteId: UUID?,
+        @Param("fromDate") fromDate: LocalDate?,
+        @Param("toDate") toDate: LocalDate?,
+        pageable: Pageable,
+    ): Page<BC013TongChiRes>
+
+    @Query(
+        """
+        SELECT siteId,
+           date,
+           COALESCE(SUM(totalRevenue), 0) AS totalRevenue,
+           COALESCE(SUM(totalExpense), 0) AS totalExpense
+        FROM (
+                 -- Tổng thu từ bảng fee
+                 SELECT site_id                            AS siteId,
+                        DATE(fee_time)                     AS date,
+                        COALESCE(SUM(fee_ins_payment + fee_payment), 0) AS totalRevenue,
+                        0                                  AS totalExpense
+                 FROM hms.fee
+                 WHERE fee_time BETWEEN :fromDate AND :toDate
+                 GROUP BY site_id, DATE(fee_time)
+        
+                 UNION ALL
+        
+                 -- Tổng thu từ bảng fee_cash_other
+                 SELECT site_id    AS siteId,
+                        DATE(date) AS date,
+                        COALESCE(SUM(total), 0) AS totalRevenue,
+                        0          AS totalExpense
+                 FROM hms.fee_cash_other
+                 WHERE date BETWEEN :fromDate AND :toDate
+                 GROUP BY site_id, DATE(date)
+        
+                 UNION ALL
+        
+                 -- Tổng chi từ bảng fee_return
+                 SELECT fr.site_id            AS siteId,
+                        DATE(fee_return_time) AS date,
+                        0                     AS totalRevenue,
+                        COALESCE(SUM(fr.fee_return), 0)    AS totalExpense
+                 FROM hms.fee_return fr
+                          LEFT JOIN system.sys_category sc ON fr.type_return = sc.id
+                 WHERE fee_return_time BETWEEN :fromDate AND :toDate
+                 GROUP BY fr.site_id, DATE(fee_return_time)
+        
+                 UNION ALL
+        
+                 -- Tổng chi từ bảng fee_expense
+                 SELECT site_id    AS siteId,
+                        DATE(date) AS date,
+                        0          AS totalRevenue,
+                        COALESCE(SUM(total), 0) AS totalExpense
+                 FROM hms.fee_expense
+                 WHERE date BETWEEN :fromDate AND :toDate
+                 GROUP BY site_id, DATE(date)
+             ) t
+        WHERE siteId = :siteId
+        GROUP BY siteId, date
+        ORDER BY date
+    """,
+    countQuery = """
+        SELECT COUNT(DISTINCT date)
+        FROM (
+             SELECT DATE(fee_time) AS date
+             FROM hms.fee
+             WHERE fee_time BETWEEN :fromDate AND :toDate
+               AND site_id = :siteId
+        
+             UNION ALL
+        
+             SELECT DATE(date) AS date
+             FROM hms.fee_cash_other
+             WHERE date BETWEEN :fromDate AND :toDate
+               AND site_id = :siteId
+        
+             UNION ALL
+        
+             SELECT DATE(fee_return_time) AS date
+             FROM hms.fee_return
+             WHERE fee_return_time BETWEEN :fromDate AND :toDate
+               AND site_id = :siteId
+        
+             UNION ALL
+        
+             SELECT DATE(date) AS date
+             FROM hms.fee_expense
+             WHERE date BETWEEN :fromDate AND :toDate
+               AND site_id = :siteId
+        ) t
+    """,
+        nativeQuery = true
+    )
+    fun searchRevenueExpenseSummary(
+        @Param("siteId") siteId: UUID?,
+        @Param("fromDate") fromDate: LocalDate?,
+        @Param("toDate") toDate: LocalDate?,
+        pageable: Pageable,
+    ): Page<BC01TongHopThuChiRes>
+
+    @Query(
+        """
+    SELECT f.fee_date AS feeDate,
+               r.code              AS registerCode,
+               f.fee_number        AS feeNumber,
+               p.full_name         AS patientName,
+               sc.name             AS feePaymentMethod,
+               COALESCE(f.fee_payment_total, 0) AS feePaymentTotal,
+               COALESCE(f.fee_discount, 0)      AS feeDisCount,
+               COALESCE(f.fee_refund, 0)       AS feeRefund,
+               COALESCE(f.fee_payment, 0)      AS feePayment,
+               COALESCE(f.fee_ins_payment, 0)  AS feeInsPayment,
+               discount.name       AS discountReason,
+               sc1.name            AS insuranceCompany,
+               COALESCE(f.fee_paymentvat, 0)    AS feePaymentVAT,
+               f.description       AS description,
+               se1.full_name       AS feeEmp,
+               se2.full_name       AS feePaymentEmp
+        
+        FROM hms.fee f
+                 LEFT JOIN hms.register r ON f.register_id = r.id
+                 LEFT JOIN hms.patient p ON f.pid = p.id
+                 LEFT JOIN system.sys_category sc ON f.fee_payment_method_id = sc.id
+                 LEFT JOIN hms.fee_discount fd ON f.fee_discount_id = fd.id
+                 LEFT JOIN system.sys_category discount ON fd.discount_reason = discount.id
+                 LEFT JOIN system.sys_employee se1 ON f.fee_emp = se1.id
+                 LEFT JOIN system.sys_employee se2 ON f.fee_payment_emp = se2.id
+                 LEFT JOIN system.sys_category sc1 ON r.ins_id = sc1.id
+        
+        WHERE f.site_id = :siteId
+          AND f.fee_time BETWEEN :fromDate AND :toDate
+        ORDER BY f.fee_time
+    """,
+    countQuery = """
+        SELECT COUNT(*)
+        FROM hms.fee f
+        WHERE f.site_id = :siteId
+          AND f.fee_time BETWEEN :fromDate AND :toDate
+    """,
+        nativeQuery = true
+    )
+    fun searchReceiptDetails(
+        @Param("siteId") siteId: UUID?,
+        @Param("fromDate") fromDate: LocalDate?,
+        @Param("toDate") toDate: LocalDate?,
+        pageable: Pageable,
+    ): Page<BC012ChiTietPhieuThuRes>
+
+    @Query(
+        """
+            SELECT f.fee_time AS feeDate,
+               r.code                            AS registerCode,
+               p.code                            AS patientCode,
+               p.full_name                       AS patientName,
+               f.fee_number                      AS feeNumber,
+               sg.name                           AS serviceGroupName,
+               ss.name                           as serviceName,
+                COALESCE(fd.quantity, 0)                      AS quantity,
+                COALESCE(fd.fee_price_base, 0)                 AS feePriceBase,
+                COALESCE(rs.additional_fee, 0)                 AS surcharge, -- phu thu
+                COALESCE(fd.fee_insurance_amount, 0)           AS insuranceAmount,
+                COALESCE(fd.fee_total_revenue, 0)              AS feeTotalRevenue,
+                COALESCE(fd.fee_total_amount, 0)               AS feeTotalAmount,
+                COALESCE(fd.fee_discount, 0)                   AS feeDiscount,
+               0                                 AS deduction, -- chiết khấu
+               CASE
+                   WHEN fd.fee_total_revenue = 0 THEN 0
+                   ELSE fd.fee_discount * 100 / fd.fee_total_revenue
+                   END                           AS reductionRate,
+               discount.name                     AS discountReason,
+               hfd.discount_ref_no               AS discountRefNo,
+               CASE
+                    WHEN payment_method.code = '01'
+                    THEN COALESCE(fd.fee_total_paid, 0)
+                    ELSE 0
+                END AS cashAmount,
+                
+                CASE
+                    WHEN payment_method.code = '02'
+                    THEN COALESCE(fd.fee_total_paid, 0)
+                    ELSE 0
+                END AS transferAmount,
+                
+                CASE
+                    WHEN payment_method.code = '03'
+                    THEN COALESCE(fd.fee_total_paid, 0)
+                    ELSE 0
+                END AS walletAmount,
+                
+                CASE
+                    WHEN payment_method.code NOT IN ('01', '02', '03')
+                    THEN COALESCE(fd.fee_total_paid, 0)
+                    ELSE 0
+                END AS otherAmount,
+                COALESCE(fd.fee_outstanding_amount, 0)         AS feeOutstandingAmount,
+               payment_method.name               AS feePaymentMethod,
+               COALESCE(fd.fee_total_paid, 0)                AS feeTotalPaid,
+               (SELECT si.name FROM system.sys_insurance si WHERE r.is_insurance = TRUE AND f.is_insurance = TRUE AND r.ins_id = si.id) AS insuranceName,
+               (SELECT hr.code
+                FROM hms.register hr
+                WHERE hr.patient_id = p.id
+                ORDER BY hr.register_date
+                LIMIT 1)                         AS registerCodeFirst,
+               resource_visit.name               AS resourceVisit,
+               sf.name                           AS resourceUser,
+               spec.name                         AS specName,
+               sale.name                         AS saleName,
+               user_order.full_name              AS userOrder,
+               user_service.full_name            AS userService,
+               user_additional.full_name         AS userAdditional,
+               scc.contract_number               AS contractNumber,
+               combo.name                        AS comboName,
+               f.description                     AS description
+        
+        FROM hms.fee_detail fd
+                 LEFT JOIN hms.register_service rs ON fd.fee_item_id = rs.id
+                 LEFT JOIN hms.fee f ON fd.fee_id = f.id
+                 LEFT JOIN hms.register r ON f.register_id = r.id
+                 LEFT JOIN hms.register_order ro ON fd.register_order_number = ro.register_order_number
+                 LEFT JOIN hms.patient p ON f.pid = p.id
+                 LEFT JOIN system.sys_service ss ON rs.service_id = ss.id
+                 LEFT JOIN system.sys_service_group sg ON rs.service_group_id = sg.id
+                 LEFT JOIN system.sys_category payment_method ON f.fee_payment_method_id = payment_method.id
+                 LEFT JOIN hms.fee_discount hfd ON f.fee_discount_id = hfd.id
+                 LEFT JOIN system.sys_category discount ON hfd.discount_reason = discount.id
+                 LEFT JOIN system.sys_category resource_visit ON r.resource_visit = resource_visit.id
+                 LEFT JOIN system.sys_employee user_order ON rs.user_order = user_order.id
+                 LEFT JOIN system.sys_employee user_service ON rs.user_service = user_service.id
+                 LEFT JOIN system.sys_employee user_additional ON ro.user_additional = user_additional.id
+                 LEFT JOIN system.sys_employee_partner_org epo ON r.resource_user = epo.partner_id
+                 LEFT JOIN system.sys_facility sf ON epo.org_id = sf.id
+                 LEFT JOIN system.sys_category spec ON epo.spec_id = spec.id
+                 LEFT JOIN system.sys_employee_partner_sale eps ON r.resource_user = eps.partner_id
+                 LEFT JOIN system.sys_employee sale ON eps.employee_id = sale.id
+                 LEFT JOIN hms.service_combo_customer scc ON fd.combo_id = scc.id
+                 LEFT JOIN system.sys_service_combo combo ON scc.combo_id = combo.id
+        WHERE rs.fee_status = cast(:#{#feeStatus.name} as hms.fee_status )
+            AND f.site_id = :siteId
+          AND f.fee_time BETWEEN :fromDate AND :toDate
+        ORDER BY r.register_date
+    """,
+    countQuery = """
+       SELECT COUNT(*)
+        FROM (
+            SELECT fd.id
+            FROM hms.fee_detail fd
+                     LEFT JOIN hms.register_service rs ON fd.fee_item_id = rs.id
+                     LEFT JOIN hms.fee f ON fd.fee_id = f.id
+                     LEFT JOIN hms.register r ON f.register_id = r.id
+                     LEFT JOIN hms.register_order ro ON fd.register_order_number = ro.register_order_number
+                     LEFT JOIN hms.patient p ON f.pid = p.id
+                     LEFT JOIN system.sys_service ss ON rs.service_id = ss.id
+                     LEFT JOIN system.sys_service_group sg ON rs.service_group_id = sg.id
+                     LEFT JOIN system.sys_category payment_method ON f.fee_payment_method_id = payment_method.id
+                     LEFT JOIN hms.fee_discount hfd ON f.fee_discount_id = hfd.id
+                     LEFT JOIN system.sys_category discount ON hfd.discount_reason = discount.id
+                     LEFT JOIN system.sys_category resource_visit ON r.resource_visit = resource_visit.id
+                     LEFT JOIN system.sys_employee user_order ON rs.user_order = user_order.id
+                     LEFT JOIN system.sys_employee user_service ON rs.user_service = user_service.id
+                     LEFT JOIN system.sys_employee user_additional ON ro.user_additional = user_additional.id
+                     LEFT JOIN system.sys_employee_partner_org epo ON r.resource_user = epo.partner_id
+                     LEFT JOIN system.sys_facility sf ON epo.org_id = sf.id
+                     LEFT JOIN system.sys_category spec ON epo.spec_id = spec.id
+                     LEFT JOIN system.sys_employee_partner_sale eps ON r.resource_user = eps.partner_id
+                     LEFT JOIN system.sys_employee sale ON eps.employee_id = sale.id
+                     LEFT JOIN hms.service_combo_customer scc ON fd.combo_id = scc.id
+                     LEFT JOIN system.sys_service_combo combo ON scc.combo_id = combo.id
+            WHERE rs.fee_status = CAST(:#{#feeStatus.name} AS hms.fee_status)
+              AND f.site_id = :siteId
+              AND f.fee_time BETWEEN :fromDate AND :toDate
+        ) t
+    """,
+        nativeQuery = true
+    )
+    fun searchServiceRevenueDetails(
+        @Param("siteId") siteId: UUID?,
+        @Param("fromDate") fromDate: LocalDate?,
+        @Param("toDate") toDate: LocalDate?,
+        pageable: Pageable,
+        feeStatus: FeeStatus = FeeStatus.PAID,
+    ): Page<BCDoanhThuDVChiTietRes>
 }

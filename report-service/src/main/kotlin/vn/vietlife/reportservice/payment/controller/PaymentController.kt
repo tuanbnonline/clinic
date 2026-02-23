@@ -1,5 +1,6 @@
 package vn.vietlife.reportservice.payment.controller
 
+import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpHeaders
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
@@ -17,6 +18,7 @@ import vn.vietlife.reportservice.payment.dto.PrintFee
 import vn.vietlife.reportservice.payment.dto.ServiceInsuranceSearchModel
 import vn.vietlife.reportservice.payment.dto.TransactionHistorySearchModel
 import vn.vietlife.reportservice.payment.service.PaymentService
+import vn.vietlife.utils.payload.BaseResponse
 import java.time.LocalDate
 import java.util.*
 
@@ -313,4 +315,56 @@ class PaymentController(
             .body(excelBytes)
     }
 
+    @GetMapping("report-promotion-program")
+    fun searchReportPromotionProgram(promotionProgramId: UUID, pageable: Pageable)
+        = BaseResponse(paymentService.searchReportPromotionProgram(promotionProgramId, pageable))
+
+    @GetMapping("hospital-fee/payment-details")
+    fun searchPaymentReport(@RequestParam siteId: UUID?,
+                                     @RequestParam fromDate: LocalDate?,
+                                     @RequestParam toDate: LocalDate?,
+                                     pageable: Pageable)
+            = BaseResponse(paymentService.searchPaymentReport(siteId, fromDate, toDate, pageable))
+
+    @GetMapping("hospital-fee/total-revenue")
+    fun searchTotalRevenue(@RequestParam siteId: UUID?,
+                                     @RequestParam fromDate: LocalDate?,
+                                     @RequestParam toDate: LocalDate?,
+                                     pageable: Pageable)
+            = BaseResponse(paymentService.searchTotalRevenue(siteId, fromDate, toDate, pageable))
+
+    @GetMapping("hospital-fee/unearned-revenue")
+    fun searchUnearnedRevenue(@RequestParam siteId: UUID?,
+                           @RequestParam fromDate: LocalDate?,
+                           @RequestParam toDate: LocalDate?,
+                           pageable: Pageable)
+            = BaseResponse(paymentService.searchUnearnedRevenue(siteId, fromDate, toDate, pageable))
+
+    @GetMapping("hospital-fee/total-expense")
+    fun searchTotalExpense(@RequestParam siteId: UUID?,
+                              @RequestParam fromDate: LocalDate?,
+                              @RequestParam toDate: LocalDate?,
+                              pageable: Pageable)
+            = BaseResponse(paymentService.searchTotalExpense(siteId, fromDate, toDate, pageable))
+
+    @GetMapping("hospital-fee/revenue-expense-summary")
+    fun searchRevenueExpenseSummary(@RequestParam siteId: UUID?,
+                           @RequestParam fromDate: LocalDate?,
+                           @RequestParam toDate: LocalDate?,
+                           pageable: Pageable)
+            = BaseResponse(paymentService.searchRevenueExpenseSummary(siteId, fromDate, toDate, pageable))
+
+    @GetMapping("hospital-fee/receipt-details")
+    fun searchReceiptDetails(@RequestParam siteId: UUID?,
+                                    @RequestParam fromDate: LocalDate?,
+                                    @RequestParam toDate: LocalDate?,
+                                    pageable: Pageable)
+            = BaseResponse(paymentService.searchReceiptDetails(siteId, fromDate, toDate, pageable))
+
+    @GetMapping("hospital-fee/service-revenue-details")
+    fun searchServiceRevenueDetails(@RequestParam siteId: UUID?,
+                             @RequestParam fromDate: LocalDate?,
+                             @RequestParam toDate: LocalDate?,
+                             pageable: Pageable)
+            = BaseResponse(paymentService.searchServiceRevenueDetails(siteId, fromDate, toDate, pageable))
 }
