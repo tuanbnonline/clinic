@@ -2,12 +2,15 @@ package vn.vietlife.reportservice.customerservice.speciality.service
 
 import jakarta.servlet.http.HttpServletResponse
 import org.apache.poi.ss.usermodel.Row
+import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageRequest
+import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.reportservice.customerservice.speciality.dto.response.NursingDetailDTO
 import vn.vietlife.reportservice.customerservice.speciality.dto.response.SpecialityListDTO
 import vn.vietlife.reportservice.customerservice.speciality.dto.response.SpecialityProjection
 import vn.vietlife.reportservice.customerservice.speciality.repository.SpecialityRepository
+import vn.vietlife.reportservice.customerservice.speciality.dto.response.toSpecialityListDTO
 import vn.vietlife.utils.EasyExcelUtil
 import vn.vietlife.utils.EasyExcelUtil.setLocalDate
 import vn.vietlife.utils.FileUtils
@@ -238,6 +241,12 @@ class SpecialityService(
             row.createCell(startCol + 5).setCellValue(d.careCountResult ?: "")
             row.createCell(startCol + 6).setCellValue(d.careCountDetailNote ?: "")
         }
+    }
+
+    fun searchSpeciality(
+        pageable: Pageable
+    ): Page<SpecialityListDTO> {
+        return specialityRepository.searchSpeciality(pageable).map(SpecialityProjection::toSpecialityListDTO)
     }
 
 }
