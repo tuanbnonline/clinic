@@ -21,10 +21,12 @@ interface FeeReturnRepository : JpaRepository<HmsFeeReturn, UUID> {
            sc.name            AS feeReturnReason,
            fr.fee_return_time AS feeReturnTime,
            se.full_name       AS fullName,
-           sc1.name           AS typeReturn
+           sc1.name           AS typeReturn,
+           fee_return_method.name AS feeReturnMethod
     FROM hms.fee_return fr
              LEFT JOIN system.sys_category sc ON fr.fee_return_reason = sc.id
              LEFT JOIN system.sys_category sc1 ON fr.type_return = sc1.id
+             LEFT JOIN system.sys_category fee_return_method ON fr.fee_return_method = fee_return_method.id
              LEFT JOIN system.sys_employee se ON fr.employee_id = se.id
     WHERE fr.patient_id = :patientId
     AND fr.is_active = TRUE 
@@ -74,20 +76,27 @@ WHERE fr.patient_id = :patientId
        fr.fee_return        AS feeReturn,
        fr.fee_return_reason AS feeReturnReason,
        fr.type_return       AS typeReturn,
-       se.full_name         AS employee
+       se.full_name         AS employee,
+       fee_return_method.name   AS feeReturnMethod
 
 FROM hms.fee_return fr
          LEFT JOIN hms.patient hp ON fr.patient_id = hp.id
          LEFT JOIN hms.register hr ON fr.register_id = hr.id
          LEFT JOIN
      system.sys_employee se ON fr.employee_id = se.id
+     LEFT JOIN system.sys_category fee_return_method ON fr.fee_return_method = fee_return_method.id
 WHERE fr.is_active = TRUE
   AND fr.is_deleted = FALSE
   AND hp.is_deleted = FALSE
+    AND fr.site_id = :siteId
   AND (coalesce(:#{#searchModel.returnNo}, null) is null or
        lower(fr.return_no) like concat('%', lower(:#{#searchModel.returnNo}), '%'))
-  AND (coalesce(:#{#searchModel.returnFromDate}, null) IS NULL OR fr.fee_return_time >= TO_TIMESTAMP(:#{#searchModel.returnFromDate}, 'YYYY-MM-DD HH24:MI:SS'))
-  AND (coalesce(:#{#searchModel.returnToDate}, null) IS NULL OR fr.fee_return_time <= TO_TIMESTAMP(:#{#searchModel.returnToDate}, 'YYYY-MM-DD HH24:MI:SS'))
+  AND (coalesce(:#{#searchModel.returnFromDate}, null) IS NULL
+            OR fr.fee_return_time >= TO_TIMESTAMP(:#{#searchModel.returnFromDate}, 'YYYY-MM-DD')  
+       )
+  AND (coalesce(:#{#searchModel.returnToDate}, null) IS NULL
+            OR fr.fee_return_time < TO_TIMESTAMP(:#{#searchModel.returnToDate}, 'YYYY-MM-DD') + interval '1 day'
+       )
   AND (coalesce(:#{#searchModel.customerCode}, null) is null or
        lower(hp.code) like concat('%', lower(:#{#searchModel.customerCode}), '%'))
   AND (coalesce(:#{#searchModel.employeeName}, null) is null or
@@ -100,5 +109,5 @@ ORDER BY fr.fee_return_time DESC;
     """,
         nativeQuery = true
     )
-    fun search(searchModel: FeeReturnSearchModel, pageable: Pageable): Page<FeeReturnSearchDataModel>
+    fun search(searchModel: FeeReturnSearchModel, siteId: UUID?, pageable: Pageable): Page<FeeReturnSearchDataModel>
 }

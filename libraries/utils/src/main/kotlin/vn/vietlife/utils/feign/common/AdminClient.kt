@@ -184,6 +184,11 @@ interface AdminClient {
         @RequestParam siteId: UUID,
     ): FeignResponse<String>
 
+    @GetMapping("/api/v1/service-machine/get-machine-group-code")
+    fun getMachineGroupCodeByServiceId(
+        @RequestParam serviceId: UUID,
+    ): FeignResponse<String>
+
     @GetMapping("/api/v1/services/check-pacs")
     fun checkServiceToPacs(
         @RequestParam("serviceId") serviceId: UUID
