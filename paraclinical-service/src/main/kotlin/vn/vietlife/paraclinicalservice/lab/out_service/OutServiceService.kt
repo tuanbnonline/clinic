@@ -24,6 +24,8 @@ import vn.vietlife.utils.exception.OperationException
 import vn.vietlife.utils.feign.common.OutpatientClient
 import java.time.LocalDateTime
 import java.util.*
+import kotlin.collections.component1
+import kotlin.collections.component2
 
 @Service
 class OutServiceService(
@@ -50,7 +52,7 @@ class OutServiceService(
         return historyTestResultRepository.searchOutService(searchModel, pageable)
     }
 
-    //Gửi ngoài nguyên phiếu,
+    //Gửi ngoài nguyên phiếu, man hinh tiep nhan mau
     @Transactional
     fun sendOutRegisterOrder(registerOrderId: UUID, param: SentOutServiceRequest) {
         val prescribedServices = outpatientClient.getAllPrescribedServiceByRegisterOrderId(registerOrderId).run {
@@ -178,9 +180,52 @@ class OutServiceService(
     }
 
     @Transactional
-    fun splitSendOutService(param: SplitSendOutServiceRequest): SendOutServiceDetailResponse {
+    fun splitSendOutService(param: SplitSendOutServiceRequest) {
         //Task #1047
+        //kiem tra RH1 da ton tai
         val splitRegisterServices = param.splitRegisterServices!!
+        val registerOrderId = splitRegisterServices.first().registerOrderId!!
+        if (serviceResultHeaderService.findAllByRegisterOrderId(registerOrderId)
+                .isNotEmpty()
+        ) {
+            val prescribedServices = outpatientClient.getAllPrescribedServiceByRegisterOrderId(registerOrderId).run {
+                if (status != HttpStatus.OK.value()) throw OperationException(
+                    "outpatientClient.getAllPrescribedServiceByRegisterOrderId",
+                    "Có lỗi lấy thông tin dịch vụ thực hiện"
+                ) else
+                    data
+            }
+
+            val prescribedServiceGroupBy = prescribedServices?.groupBy { it.separatePrint!! }
+            prescribedServiceGroupBy?.map { (separatePrint, group) ->
+                val resultHeaders = if (separatePrint)
+                    group.map {
+                        modelMapper.map(it, ServiceResultHeader::class.java)
+                    }
+                else {
+                    //In CHUNG 1 phiếu kết quả -> khi chỉ định đã tạo phiếu phiếu chỉ định theo service_group_id & is_out_service
+                    group.groupBy { it.registerOrderId!! }.map { (registerOrderId, group) ->
+                        val prescribedService = group.first()
+                        modelMapper.map(prescribedService, ServiceResultHeader::class.java).apply {
+                            registerServiceId = null
+                        }
+                    }
+                }
+                resultHeaders.forEach { resultHeader ->
+                    resultHeader.apply {
+                        code = serviceResultHeaderService.generateCode(
+                            ServiceType.XN.name
+                        )
+                        status = ClsServiceResultHeaderStatus.PROCESSING
+                    }
+                }
+                resultHeaders
+            }?.flatMap { it }?.takeIf { it.isNotEmpty() }
+                ?.let {
+                    serviceResultHeaderService.saveAllLab(it)
+                }
+        }
+
         val registerServiceIds = splitRegisterServices.map { it.registerServiceId!! }
         val newRegisterOrder = outpatientClient.splitRegisterOrder(registerServiceIds).run {
             if (this.status != HttpStatus.OK.value())
@@ -188,37 +233,43 @@ class OutServiceService(
             else
                 data!!
         }
-        if (param.splitRegisterServices?.size == 1) {
-            val first = param.splitRegisterServices!!.first()
-            if (first.separatePrint!!) {
-                var serviceResultHeader = serviceResultHeaderService.findByRegisterOrderIdAndRegisterServiceId(
-                    first.registerOrderId!!,
-                    first.registerServiceId!!
-                )
-                serviceResultHeader.apply {
-                    registerOrderId = newRegisterOrder.id
-                    registerOrderNumber = newRegisterOrder.registerOrderNumber
+
+
+        val prescribedServiceGroupBy = splitRegisterServices.groupBy { it.separatePrint!! }
+        prescribedServiceGroupBy.map { (separatePrint, group) ->
+            val resultHeaders = if (separatePrint)
+            //In rieng
+                group.map {
+                    modelMapper.map(it, ServiceResultHeader::class.java)
+                }
+            else {
+                //In CHUNG 1 phiếu kết quả -> khi chỉ định đã tạo phiếu phiếu chỉ định theo service_group_id & is_out_service
+                group.groupBy { it.registerOrderId!! }.map { (registerOrderId, group) ->
+                    val prescribedService = group.first()
+                    modelMapper.map(prescribedService, ServiceResultHeader::class.java).apply {
+                        registerServiceId = null
+                    }
+                }
+            }
+            resultHeaders.forEach { resultHeader ->
+                resultHeader.apply {
+                    this.registerOrderId = newRegisterOrder.id
+                    this.registerOrderNumber = newRegisterOrder.registerOrderNumber
+                    code = serviceResultHeaderService.generateCode(
+                        ServiceType.XN.name
+                    )
+                    status = ClsServiceResultHeaderStatus.TAKE_OUT
+                    sentBy = param.sentBy
+                    sentOutFrom = param.sentOutFrom
+                    sentOutTo = param.sentOutTo
+                    noteSentOut = param.noteSentOut
                     isSentOut = true
                 }
-                sendOutService(serviceResultHeader.id!!, param)
-                serviceResultHeader = getServiceResultHeaderByResultHeaderId(serviceResultHeader.id!!)
-                return modelMapper.map(serviceResultHeader, SendOutServiceDetailResponse::class.java)
             }
-        }
-
-        val srh = ServiceResultHeader().apply {
-            serviceGroupId = newRegisterOrder.serviceGroupId
-            registerOrderId = newRegisterOrder.id
-            registerOrderNumber = newRegisterOrder.registerOrderNumber
-            if (param.splitRegisterServices?.size == 1)
-                registerServiceId = registerServiceIds.first()
-            status = ClsServiceResultHeaderStatus.PROCESSING
-            deptService = newRegisterOrder.deptService
-            isSentOut = true
-        }
-        var serviceResultHeader = serviceResultHeaderService.createServiceResultHeader(srh, ServiceType.XN)
-        sendOutService(serviceResultHeader.id!!, param)
-        serviceResultHeader = getServiceResultHeaderByResultHeaderId(serviceResultHeader.id!!)
-        return modelMapper.map(serviceResultHeader, SendOutServiceDetailResponse::class.java)
+            resultHeaders
+        }.flatMap { it }.takeIf { it.isNotEmpty() }
+            ?.let {
+                serviceResultHeaderService.saveAllLab(it)
+            }
     }
 }
