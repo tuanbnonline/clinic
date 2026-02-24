@@ -7,6 +7,7 @@ import vn.vietlife.exporter.ExcelExporter
 import vn.vietlife.reportservice.customerlookup.customercard.dto.request.CustomerCardSearchRequest
 import vn.vietlife.reportservice.customerlookup.customercard.dto.response.CustomerCardProjection
 import vn.vietlife.reportservice.customerlookup.customercard.repository.CustomerCardRepository
+import vn.vietlife.reportservice.utils.DateRangeUtils
 
 @Service
 class CustomerCardService(
@@ -17,7 +18,12 @@ class CustomerCardService(
         searchModel: CustomerCardSearchRequest,
         pageable: Pageable,
     ): Page<CustomerCardProjection> {
-        return customerCardRepository.customerCardSearch(searchModel, pageable)
+        val (registerDateStart, registerDateEnd) =
+            DateRangeUtils.toDateTimeRange(
+                searchModel.registerDateStart,
+                searchModel.registerDateEnd
+            )
+        return customerCardRepository.customerCardSearch(registerDateStart, registerDateEnd, searchModel, pageable)
     }
 
     fun customerCardExport(search: CustomerCardSearchRequest): ByteArray {
