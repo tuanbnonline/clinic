@@ -2,7 +2,8 @@ package vn.vietlife.pharmaservice.business.pharma.dto.response.projection
 
 import vn.vietlife.core.constant.pharma.StorageExportStatus
 import java.time.LocalDate
-import java.util.UUID
+import java.time.LocalDateTime
+import java.util.*
 
 interface SatellitePharmacy {
     val presCode: String?
@@ -15,7 +16,8 @@ interface PendingSatellitePharmacy : SatellitePharmacy {
     val registerCode:String?
     val patientName:String?
     val gender:String?
-    val patientDob: Int?
+    val patientDob: LocalDate?
+    val patientAge: Int?
     val patientAddress:String?
     val patientPhoneNumber:String?
     val doctorName:String?
@@ -23,7 +25,7 @@ interface PendingSatellitePharmacy : SatellitePharmacy {
     val storageExportStatus: StorageExportStatus?
     val paymentStatus: StorageExportStatus?
     val original:String?
-    val prescriptionDate: LocalDate?
+    val prescriptionDate: LocalDateTime?
 }
 
 interface DispenseSatellitePharmacy : SatellitePharmacy {

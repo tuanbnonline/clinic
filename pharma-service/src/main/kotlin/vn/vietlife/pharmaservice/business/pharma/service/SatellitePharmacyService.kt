@@ -1,6 +1,5 @@
 package vn.vietlife.pharmaservice.business.pharma.service
 
-import io.reactivex.rxjava3.internal.util.QueueDrainHelper.request
 import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
@@ -10,27 +9,20 @@ import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.StockDocPurpose
 import vn.vietlife.pharmaservice.business.pharma.dto.request.CanBookRequest
-import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentPresDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.satellitepharmacy.SatellitePharmacySearch
-import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.DeclinedSatellitePharmacy
-import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.DispenseSatellitePharmacy
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.PendingSatellitePharmacy
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentPres
+import vn.vietlife.pharmaservice.business.pharma.exception.StockDocumentException
+import vn.vietlife.pharmaservice.business.pharma.exception.StockDocumentPresException
 import vn.vietlife.pharmaservice.business.pharma.exception.StorageStockBookingException
-import vn.vietlife.pharmaservice.business.pharma.repository.SatellitePharmacyRepository
-import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentDetailRepository
-import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentPresRepository
-import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentRepository
-import vn.vietlife.pharmaservice.business.pharma.repository.StorageStockBookingRepository
+import vn.vietlife.pharmaservice.business.pharma.repository.*
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.FeignException
 import vn.vietlife.utils.feign.common.OutpatientClient
 import vn.vietlife.utils.jpa.JpaUtils
 import vn.vietlife.utils.number.mulMC
 import java.math.BigDecimal
-import java.util.UUID
-import kotlin.collections.forEach
 
 @Service
 class SatellitePharmacyService(
@@ -65,9 +57,12 @@ class SatellitePharmacyService(
 
 
     fun pendingPres(search: SatellitePharmacySearch, pageable: Pageable): Page<PendingSatellitePharmacy> {
-        //Co 2 nguon chinh la don thuoc bac si trong khu vuc va don thuoc cua chinh kho y
         return satellitePharmacyRepository.getPendingSatellitePharmacy(search.apply {
-            storageId = requestUtils.getStorageId()!!
+            storageId =
+                requestUtils.getStorageId() ?: throw StockDocumentException(
+                    "storageIdIsNull",
+                    "Không có kho nào được chọn"
+                )
             siteId = requestUtils.getSiteId()
             purposeIds = getPurposeIdsByCodes(
                 stockDocPurposeCodeBL, stockDocPurposeCodeBNNT
@@ -76,12 +71,20 @@ class SatellitePharmacyService(
     }
 
     @Transactional
-    fun createByPres(presCode: String, allowInsufficientStock: Boolean = true): Boolean {
+    fun createByPres(presCode: String, allowInsufficientStock: Boolean = true): StockDocument {
         val pres = outpatientClient.getDetailByCode(presCode).takeIf {
             it.status == HttpStatus.OK.value()
-        }?.data ?: throw FeignException("cannotRetrievePresDetail", "Không thể lấy được thông tin đơn thuốc")
+        }?.data ?: throw FeignException("cannotRetrievePresDetail", "Không thể lấy được thông tin đơn thuốc.")
+
+        val patient = pres.exam?.patientId?.let { outpatientClient.getById(it) }.takeIf {
+            it?.status == HttpStatus.OK.value()
+        }?.data ?: throw FeignException("cannotRetrievePatientDetail", "Không thể lấy được thông tin bệnh nhân.")
+
         //Ktra xem co book duoc khong
-        if (pres.details.isNullOrEmpty()) return false
+        if (pres.details.isNullOrEmpty()) throw StockDocumentPresException(
+            "detailEmpty",
+            "Đơn thuốc không có thuốc, không thể tạo chứng từ."
+        )
         if (!allowInsufficientStock) {
             pres.details!!.map {
                 CanBookRequest(
@@ -109,8 +112,18 @@ class SatellitePharmacyService(
                 purposeId = getPurposeIdByCode(stockDocPurposeCodeBNNT),
                 storageOutId = requestUtils.getStorageId()!!,
                 isReceived = true,
-
-                )
+                patientId = pres.exam?.patientId,
+                registerId = pres.exam?.registerId,
+                customerId = patient.id,
+                customerDob = patient.dateOfBirth,
+                customerCode = patient.code,
+                customerName = patient.fullName,
+                customerPhone = patient.phoneNumber,
+                customerGender = patient.gender,
+                customerFulladd = patient.fullAddress,
+                customerAddId = patient.addressId,
+                customerAddText = patient.address,
+            )
         )
         stockDocumentPresRepository.save(
             StockDocumentPres(
@@ -142,7 +155,11 @@ class SatellitePharmacyService(
                     bookingValue = it.quantity!!,
                 )
                 val psdDetail =
-                    stockDocumentDetailRepository.save(it.toStockDocumentDetail(stockDocument.id!!, presDetail.id))
+                    stockDocumentDetailRepository.save(
+                        it.toStockDocumentDetail(stockDocument.id!!, presDetail.id).apply {
+                            totalPurchaseValue = presDetail.priceSell?.mulMC(BigDecimal.valueOf(quantity ?: 0.0))
+                            totalPayment = presDetail.priceSell?.mulMC(BigDecimal.valueOf(quantity ?: 0.0))
+                        })
                 stockDocumentPatientService.create(
                     psdDetail.toStockDocumentPatient().apply {
                         psdDetailId = psdDetail.id
@@ -159,13 +176,14 @@ class SatellitePharmacyService(
                         eveningQtyPerDosage = presDetail.eveningQtyPerDosage?.toDouble()
                         routeId = presDetail.routeId
                         totalPayment = presDetail.priceSell?.mulMC(BigDecimal.valueOf(quantity ?: 0.0))
+
                     })
 
                 stockPresService.updateTotalPaymentStockDocument(stockDocument.id!!)
             }
         }
 
-        return true
+        return stockDocument
     }
 
 }

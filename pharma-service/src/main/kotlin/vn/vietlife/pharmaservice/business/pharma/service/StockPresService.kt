@@ -131,6 +131,9 @@ class StockPresService(
                     stockDocPurposeCodeBNNT
                 )
             )
+            siteId = requestUtils.getSiteId()
+            storageId = requestUtils.getStorageId()
+
         }, pageable = pageable)
     }
 
@@ -164,9 +167,11 @@ class StockPresService(
                     stockDocPurposeCodeBNNT
                 )
             )
+            siteId = requestUtils.getSiteId()
+            storageId = requestUtils.getStorageId()
+
         }, pageable)
     }
-
     fun searchDeclined(
         search: SearchStockDocumentPresDTO,
         pageable: Pageable,
@@ -178,9 +183,10 @@ class StockPresService(
                     stockDocPurposeCodeBNNT
                 )
             )
+            siteId = requestUtils.getSiteId()
+            storageId = requestUtils.getStorageId()
         }, pageable)
     }
-
 
     fun declined(body: DispensePresRequestDTO): StockDocument {
         return getById(body.psdId).run {
@@ -968,9 +974,9 @@ class StockPresService(
 
             if (request.vatRate != null) {
                 val pVatRate = request.vatRate ?: 0.0
-                val pVatValue = priceSell?.mulPercentMC(request.vatRate!!) ?: BigDecimal.ZERO
+                val pVatValue = totalPurchaseValue?.mulPercentMC(request.vatRate!!) ?: BigDecimal.ZERO
                 vatRate = pVatRate
-                vatValue = pVatValue?.mulMC(pQuantity) ?: BigDecimal.ZERO
+                vatValue = pVatValue ?: BigDecimal.ZERO
                 totalPayment =
                     priceSell?.mulMC(pQuantity)
                         ?.plusMC(pVatValue)

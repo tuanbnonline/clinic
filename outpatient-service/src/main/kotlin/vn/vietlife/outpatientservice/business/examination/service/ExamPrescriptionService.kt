@@ -12,9 +12,11 @@ import vn.vietlife.outpatientservice.business.examination.entity.ExamPrescriptio
 import vn.vietlife.outpatientservice.business.examination.exception.ExamPrescriptionException
 import vn.vietlife.outpatientservice.business.examination.repository.ExamPrescriptionDetailRepository
 import vn.vietlife.outpatientservice.business.examination.repository.ExamPrescriptionRepository
+import vn.vietlife.outpatientservice.business.examination.repository.ExamRepository
 import vn.vietlife.utils.feign.dto.request.outpatient.ExamPrescriptionFeignRequest
 import java.time.LocalDateTime
 import java.util.*
+import kotlin.jvm.optionals.getOrNull
 
 @Service
 @Transactional
@@ -23,6 +25,7 @@ class ExamPrescriptionService(
     private val examPrescriptionDetailRepository: ExamPrescriptionDetailRepository,
     private val examConclusionService: ExamConclusionService,
     private val modelMapper: ModelMapper,
+    private val examRepository: ExamRepository,
 ) {
 
     fun searchDetail(patientId: UUID, storageId: UUID): ExamPrescriptionResponse {
@@ -114,7 +117,9 @@ class ExamPrescriptionService(
         val details = examPrescriptionDetailRepository.findPrescriptionConclusions(
             pres.id!!
         )
+        val exam = examRepository.findById(pres.examId!!).getOrNull()
         modelMapper.map(pres, rs)
+        exam?.let { modelMapper.map(it, rs.exam) }
         rs.details = details
         return rs
     }
