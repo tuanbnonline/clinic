@@ -7,6 +7,7 @@ import vn.vietlife.exporter.ExcelExporter
 import vn.vietlife.reportservice.customerlookup.servicepackage.dto.request.ServicePackageSearchRequest
 import vn.vietlife.reportservice.customerlookup.servicepackage.dto.response.ServicePackageProjection
 import vn.vietlife.reportservice.customerlookup.servicepackage.repository.ServicePackageRepository
+import vn.vietlife.reportservice.utils.DateRangeUtils
 
 @Service
 class ServicePackageService(
@@ -17,7 +18,12 @@ class ServicePackageService(
         searchModel: ServicePackageSearchRequest,
         pageable: Pageable,
     ): Page<ServicePackageProjection> {
-        return servicePackageRepository.servicePackageSearch(searchModel, pageable)
+        val (registerDateStart, registerDateEnd) =
+            DateRangeUtils.toDateTimeRange(
+                searchModel.registerDateStart,
+                searchModel.registerDateEnd
+            )
+        return servicePackageRepository.servicePackageSearch(registerDateStart, registerDateEnd, searchModel, pageable)
     }
 
     fun servicePackageExport(search: ServicePackageSearchRequest): ByteArray {

@@ -60,12 +60,13 @@ class RoutineServiceTestResultController(
         @RequestPart(name = "resultHeaderAttachFile", required = false) resultHeaderAttachFiles: List<MultipartFile>?,
         @RequestPart(required = true) metadata: RoutineTestResultRequest
     ): Any {
+        routineServiceTestResultService.saveTestResult(
+            resultHeaderId,
+            metadata,
+            resultHeaderAttachFiles
+        )
         return BaseResponse(
-            routineServiceTestResultService.saveTestResult(
-                resultHeaderId,
-                metadata,
-                resultHeaderAttachFiles
-            )
+            routineServiceTestResultService.getAllTestResultByResultHeaderId(resultHeaderId),
         )
     }
 
@@ -87,7 +88,6 @@ class RoutineServiceTestResultController(
     }
 
 
-
     @GetMapping("/{resultHeaderId}/ref-parameter/{labAnalyzerId}")
     fun getAllRefParameterByResultHeaderIdAndLabAnalyzerId(
         @PathVariable resultHeaderId: UUID,
@@ -95,10 +95,11 @@ class RoutineServiceTestResultController(
     ): Any {
         return BaseResponse(
             routineServiceTestResultService.getAllRefParameterByResultHeaderIdAndLabAnalyzerId(
-                resultHeaderId,labAnalyzerId
+                resultHeaderId, labAnalyzerId
             )
         )
     }
+
     @GetMapping("/{resultHeaderId}/test-result")
     fun getAllTestResultByResultHeaderId(
         @PathVariable resultHeaderId: UUID,
@@ -109,6 +110,7 @@ class RoutineServiceTestResultController(
             )
         )
     }
+
     //Confirm  & unConfirm & Cancel chi tieu xet ngiem
     @PutMapping("/{resultHeaderId}/test-result")
     fun updateStatusTestResult(

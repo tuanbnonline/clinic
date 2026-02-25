@@ -12,6 +12,8 @@ import net.sf.jasperreports.export.SimpleXlsxReportConfiguration
 import net.sf.jasperreports.pdf.JRPdfExporter
 import org.apache.commons.lang3.StringUtils
 import org.springframework.beans.factory.annotation.Value
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.core.constant.payment.FeeCashOtherType
 import vn.vietlife.core.constant.payment.FeeStatus
@@ -1140,6 +1142,62 @@ class PaymentService(
 
     private fun getEmployee(): MutableMap<String, Any?> {
         return categoryReportService.findEmployeeById()
+    }
+
+    fun searchReportPromotionProgram(
+        promotionProgramId: UUID,
+        pageable: Pageable
+    ): Page<ReportPromotionProgramDataModel> {
+        return paymentRepository.searchReportPromotionProgram(promotionProgramId, pageable)
+    }
+
+    fun searchPaymentReport(
+        siteId: UUID?, fromDate: LocalDate?, toDate: LocalDate?,
+        pageable: Pageable
+    ): Page<BC014ChiTietPhieuChiRes> {
+        return paymentRepository.searchPaymentReport(siteId, fromDate, toDate, pageable)
+    }
+
+    fun searchTotalRevenue(
+        siteId: UUID?, fromDate: LocalDate?, toDate: LocalDate?,
+        pageable: Pageable
+    ): Page<BC011TongThuRes> {
+        return paymentRepository.searchTotalRevenue(siteId, fromDate, toDate, pageable)
+    }
+
+    fun searchUnearnedRevenue(
+        siteId: UUID?, fromDate: LocalDate?, toDate: LocalDate?,
+        pageable: Pageable
+    ): Page<BC023DTChuaThucHienRes> {
+        return paymentRepository.searchUnearnedRevenue(siteId, fromDate, toDate, pageable)
+    }
+
+    fun searchTotalExpense(
+        siteId: UUID?, fromDate: LocalDate?, toDate: LocalDate?,
+        pageable: Pageable
+    ): Page<BC013TongChiRes> {
+        return paymentRepository.searchTotalExpense(siteId, fromDate, toDate, pageable)
+    }
+
+    fun searchRevenueExpenseSummary(
+        siteId: UUID?, fromDate: LocalDate?, toDate: LocalDate?,
+        pageable: Pageable
+    ): Page<BC01TongHopThuChiRes> {
+        return paymentRepository.searchRevenueExpenseSummary(siteId, fromDate, toDate, pageable)
+    }
+
+    fun searchReceiptDetails(
+        siteId: UUID?, fromDate: LocalDate?, toDate: LocalDate?,
+        pageable: Pageable
+    ): Page<BC012ChiTietPhieuThuRes> {
+        return paymentRepository.searchReceiptDetails(siteId, fromDate, toDate, pageable)
+    }
+
+    fun searchServiceRevenueDetails(
+        siteId: UUID?, fromDate: LocalDate?, toDate: LocalDate?,
+        pageable: Pageable
+    ): Page<BCDoanhThuDVChiTietRes> {
+        return paymentRepository.searchServiceRevenueDetails(siteId, fromDate, toDate, pageable)
     }
 
 }

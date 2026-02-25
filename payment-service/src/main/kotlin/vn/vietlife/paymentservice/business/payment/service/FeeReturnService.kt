@@ -73,7 +73,8 @@ class FeeReturnService(
     }
 
     fun search(search: FeeReturnSearchModel, pageable: Pageable): Page<FeeReturnSearchDataModel> {
-        return feeReturnRepository.search(search, pageable)
+        val siteId = requestUtils.getSiteId()
+        return feeReturnRepository.search(search, siteId, pageable)
     }
 
     fun delete(id: UUID): HmsFeeReturn? {

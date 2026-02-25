@@ -7,6 +7,7 @@ import vn.vietlife.exporter.ExcelExporter
 import vn.vietlife.reportservice.customerlookup.purchasemedicine.dto.request.PurchaseMedicineSearchRequest
 import vn.vietlife.reportservice.customerlookup.purchasemedicine.dto.response.PurchaseMedicineProjection
 import vn.vietlife.reportservice.customerlookup.purchasemedicine.repository.PurchaseMedicineRepository
+import vn.vietlife.reportservice.utils.DateRangeUtils
 
 @Service("customerLookupPurchaseMedicineService")
 class PurchaseMedicineService(
@@ -17,7 +18,12 @@ class PurchaseMedicineService(
         searchModel: PurchaseMedicineSearchRequest,
         pageable: Pageable,
     ): Page<PurchaseMedicineProjection> {
-        return purchaseMedicineRepository.purchaseMedicineSearch(searchModel, pageable)
+        val (registerDateStart, registerDateEnd) =
+            DateRangeUtils.toDateTimeRange(
+                searchModel.registerDateStart,
+                searchModel.registerDateEnd
+            )
+        return purchaseMedicineRepository.purchaseMedicineSearch(registerDateStart, registerDateEnd, searchModel, pageable)
     }
 
     fun purchaseMedicineExport(search: PurchaseMedicineSearchRequest): ByteArray {
