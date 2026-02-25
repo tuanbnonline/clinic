@@ -197,6 +197,148 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
 
     @Query(
         """
+            SELECT DISTINCT r.id        AS registerId,
+                r.code                  AS registerCode,
+                e.exam_number           AS examNumber,
+                p.id                    AS patientId,
+                p.code                  AS pid,
+                p.full_name             AS fullName,
+                p.gender                AS genderId,
+                gender.name             AS genderName,
+                p.phone_number          AS phoneNumber,
+                p.full_address          AS address,
+                p.date_of_birth         AS dateOfBirth,
+                r.age                   AS age,
+                p.id_num                AS citizenId,
+                r.prioritize            AS priority,
+                r.priority_type         AS priorityId,
+                priority.name           AS priorityName,
+                ec.definitive_diagnosis AS diagnosis,
+                ec.treatment_plan       AS treatmentPlan,
+                e.exam_status           AS examinationStatus,
+                e.service_id            AS serviceId,
+                s.name                  AS serviceName,
+                e.doctor_id             AS doctorId,
+                emp.full_name           AS doctorName,
+                e.created_at            AS createdAt,
+                r.register_type         AS registerType,
+                rs.type_price_id        AS priceType,
+                e.id                    AS examId,
+                r.is_appointment        AS isAppointment,
+                r.resource_visit        AS resourceVisitId,
+                rv.name                 AS resourceVisitName,
+                r.resource_user         AS resourceUserId,
+                emp.full_name           AS resourceUserName,
+                rs.fee_status           AS feeStatus,
+                rs.status               AS serviceStatus,
+                CASE e.exam_status
+                    WHEN 'NEW' THEN 1
+                    WHEN 'IN_PROGRESS' THEN 2
+                    WHEN 'IN_PROGRESS_PARACLINICAL' THEN 3
+                    WHEN 'COMPLETED' THEN 4
+                    WHEN 'CANCELED' THEN 5
+                    ELSE 99
+                END AS examStatusOrder,
+                CASE rs.status
+                    WHEN 'CREATED' THEN 1
+                    WHEN 'PENDING_PAYMENT' THEN 2
+                    WHEN 'PENDING_EXECUTION' THEN 3
+                    WHEN 'EXECUTING' THEN 4
+                    WHEN 'PENDING_CONFIRMATION' THEN 5
+                    WHEN 'PENDING_RESULT' THEN 6
+                    WHEN 'RELEASE_RESULTS' THEN 7
+                    WHEN 'EXECUTED' THEN 8
+                    WHEN 'CANCELED' THEN 9
+                    ELSE 99
+                END AS registerServiceStatusOrder,
+                r.register_date, rs.created_at
+        FROM hms.exam e
+         JOIN hms.register r ON e.register_id = r.id
+         JOIN hms.register_order ro
+                   ON e.id = ro.exam_id AND r.id = ro.register_id AND ro.is_deleted = FALSE AND ro.is_active = TRUE
+         JOIN hms.register_service rs
+                   ON rs.service_id = e.service_id AND ro.id = rs.register_order_id AND
+                      rs.is_active = TRUE AND
+                      rs.is_deleted = FALSE
+         JOIN hms.patient p ON r.patient_id = p.id
+         LEFT JOIN system.sys_category gender ON p.gender = gender.id
+         LEFT JOIN system.sys_category priority ON r.priority_type = priority.id
+         LEFT JOIN system.sys_service s ON e.service_id = s.id
+         LEFT JOIN system.sys_service_group sg ON s.service_group_id = sg.id
+         LEFT JOIN system.sys_category groupType ON sg.type_id = groupType.id
+         LEFT JOIN hms.exam_conclusion ec ON e.id = ec.exam_id
+         LEFT JOIN system.sys_employee emp ON e.doctor_id = emp.id AND emp.is_deleted = false AND emp.is_active = TRUE
+         LEFT JOIN system.sys_category rv ON r.resource_visit = rv.id AND rv.is_deleted = FALSE AND rv.is_active = TRUE
+         LEFT JOIN system.sys_employee re ON r.resource_user = re.id AND re.is_deleted = FALSE AND re.is_active = TRUE
+            WHERE unaccent(p.code) ILIKE unaccent(:#{#examinationSearch.pid})
+              AND unaccent(p.full_name) ILIKE unaccent(:#{#examinationSearch.fullName})
+              AND unaccent(r.code) ILIKE unaccent(:#{#examinationSearch.registerCode})
+              AND (CAST(:#{#examinationSearch.examStatus?.ordinal()} AS int) IS NULL OR e.exam_status = cast(:#{#examinationSearch.examStatus?.name} as hms.examination_status))
+              AND (CAST(:#{#examinationSearch.registerServiceStatus?.ordinal()} AS int) IS NULL OR rs.status = 
+                    cast(:#{#examinationSearch.registerServiceStatus?.name} as hms.register_service_status))
+              AND r.register_date BETWEEN :#{#examinationSearch.registerDateTimeFrom} AND :#{#examinationSearch.registerDateTimeTo}
+              AND (CAST(:#{#examinationSearch.departmentId} AS UUID) IS NULL OR e.dept_id = :#{#examinationSearch.departmentId})
+              AND (CAST(:#{#examinationSearch.registerType} AS UUID) IS NULL OR r.register_type = :#{#examinationSearch.registerType})
+              AND groupType.code = :examinationCode
+              AND CASE
+                      WHEN r.no_fees = TRUE THEN true
+                      ELSE rs.fee_status = cast(:#{#feeStatus?.name } as hms.fee_status)
+                END
+            AND e.is_active = TRUE AND e.is_deleted = FALSE
+            AND rs.is_active = TRUE AND rs.is_deleted = FALSE
+            AND (:hasAllowedIds = FALSE OR e.id IN (:allowedIds))
+        ORDER BY r.register_date DESC, rs.created_at DESC, e.created_at DESC, registerServiceStatusOrder, examStatusOrder
+    """, countQuery = """
+        SELECT DISTINCT COUNT(1)
+        FROM hms.exam e
+         JOIN hms.register r ON e.register_id = r.id
+         JOIN hms.register_order ro
+                   ON e.id = ro.exam_id AND r.id = ro.register_id AND ro.is_deleted = FALSE AND ro.is_active = TRUE
+         JOIN hms.register_service rs
+                   ON rs.service_id = e.service_id AND ro.id = rs.register_order_id AND
+                      rs.is_active = TRUE AND
+                      rs.is_deleted = FALSE
+         JOIN hms.patient p ON r.patient_id = p.id
+         LEFT JOIN system.sys_category gender ON p.gender = gender.id
+         LEFT JOIN system.sys_category priority ON r.priority_type = priority.id
+         LEFT JOIN system.sys_service s ON e.service_id = s.id
+         LEFT JOIN system.sys_service_group sg ON s.service_group_id = sg.id
+         LEFT JOIN system.sys_category groupType ON sg.type_id = groupType.id
+         LEFT JOIN hms.exam_conclusion ec ON e.id = ec.exam_id
+         LEFT JOIN system.sys_employee emp ON e.doctor_id = emp.id AND emp.is_deleted = false AND emp.is_active = TRUE
+         LEFT JOIN system.sys_category rv ON r.resource_visit = rv.id AND rv.is_deleted = FALSE AND rv.is_active = TRUE
+         LEFT JOIN system.sys_employee re ON r.resource_user = re.id AND re.is_deleted = FALSE AND re.is_active = TRUE
+            WHERE unaccent(p.code) ILIKE unaccent(:#{#examinationSearch.pid})
+              AND unaccent(p.full_name) ILIKE unaccent(:#{#examinationSearch.fullName})
+              AND unaccent(r.code) ILIKE unaccent(:#{#examinationSearch.registerCode})
+              AND (CAST(:#{#examinationSearch.examStatus?.ordinal()} AS int) IS NULL OR e.exam_status = cast(:#{#examinationSearch.examStatus?.name} as hms.examination_status))
+              AND (CAST(:#{#examinationSearch.registerServiceStatus?.ordinal()} AS int) IS NULL OR rs.status = 
+                    cast(:#{#examinationSearch.registerServiceStatus?.name} as hms.register_service_status))
+              AND r.register_date BETWEEN :#{#examinationSearch.registerDateTimeFrom} AND :#{#examinationSearch.registerDateTimeTo}
+              AND (CAST(:#{#examinationSearch.departmentId} AS UUID) IS NULL OR e.dept_id = :#{#examinationSearch.departmentId})
+              AND (CAST(:#{#examinationSearch.registerType} AS UUID) IS NULL OR r.register_type = :#{#examinationSearch.registerType})
+              AND groupType.code = :examinationCode
+              AND CASE
+                      WHEN r.no_fees = TRUE THEN true
+                      ELSE rs.fee_status = cast(:#{#feeStatus?.name } as hms.fee_status)
+                END
+            AND e.is_active = TRUE AND e.is_deleted = FALSE
+            AND (:hasAllowedIds = FALSE OR e.id IN (:allowedIds))
+    """, nativeQuery = true
+    )
+    fun searchScope(
+        examinationSearch: ExaminationSearch,
+        examinationCode: String,
+        feeStatus: FeeStatus,
+        departmentId: UUID?,
+        employeeId: UUID?,
+        hasAllowedIds: Boolean,
+        allowedIds: List<UUID>,
+        pageable: Pageable,
+    ): Page<IOutpatientVisit>
+
+    @Query(
+        """
         SELECT r.request_type                 AS medicalTreatmentType,
                c.name                         AS medicalTreatmentName,
                r.site_id                      AS siteId,

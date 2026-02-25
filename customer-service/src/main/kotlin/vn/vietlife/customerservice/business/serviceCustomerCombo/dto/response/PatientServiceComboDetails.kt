@@ -1,7 +1,7 @@
-package vn.vietlife.customerservice.business.servicecustomercombo.dto.response
+package vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response
 
-import vn.vietlife.customerservice.business.servicecustomercombo.dto.response.projection.ServiceCustomerComboDetailProjection
-import vn.vietlife.customerservice.business.servicecustomercombo.dto.response.projection.ServiceCustomerComboProjection
+import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.projection.ServiceCustomerComboDetailProjection
+import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.projection.ServiceCustomerComboProjection
 
 data class PatientServiceComboDetails(
     var id: String? = null,

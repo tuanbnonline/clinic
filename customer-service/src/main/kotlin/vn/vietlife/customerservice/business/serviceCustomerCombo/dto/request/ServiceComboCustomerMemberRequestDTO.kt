@@ -1,6 +1,6 @@
-package vn.vietlife.customerservice.business.servicecustomercombo.dto.request
+package vn.vietlife.customerservice.business.serviceCustomerCombo.dto.request
 
-import java.util.UUID
+import java.util.*
 
 data class ServiceComboCustomerMemberRequestDTO(
     var id: UUID? = null,

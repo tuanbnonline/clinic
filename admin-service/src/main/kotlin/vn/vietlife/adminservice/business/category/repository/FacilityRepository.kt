@@ -58,7 +58,7 @@ interface FacilityRepository : ICategoryHasCodeRepository<Facility> {
     @Query(
         """
         SELECT f FROM Facility f
-        WHERE unaccent(f.name) ILIKE :keyword AND f.isDeleted = FALSE AND f.isActive = TRUE
+        WHERE unaccent(f.name) ILIKE unaccent(:keyword) AND f.isDeleted = FALSE AND f.isActive = TRUE
     """
     )
     fun search(keyword: String): List<Facility>
