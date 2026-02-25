@@ -26,16 +26,18 @@ interface SpecimenRepository : JpaRepository<Specimen, UUID> {
     @Query(
         """
         SELECT
+            hro.id AS registerOrderId,
+            hro.register_order_number AS registerOrderNumber,
+            hro.is_out_service AS outService,
             hrs.id AS registerServiceId,
             hrs.service_id AS serviceId,
+            hrs.status AS registerServiceStatus,
             ss.code AS serviceCode,
             ss.name AS serviceName,
             ss.is_lis AS lis,
+            ss.separate_print AS separatePrint,
             hrs.service_group_id,
             ssg.code AS serviceGroupCode,
-            hro.id AS registerOrderId,
-            hro.register_order_number AS registerOrderNumber,
-            ss.separate_print AS separatePrint,
             hrs.extra_register_order_id AS extraRegisterOrderId,
             hcp.sid AS sid
         FROM hms.register_service hrs

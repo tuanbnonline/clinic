@@ -74,7 +74,7 @@ class RoutineServiceTestResultService(
         val param = objectMapper.readValue(event.json, Lab2LisRoutineResult::class.java)
         //1 barcode co nhieu test, nhieu test service lai in rieng nhieu phieu ket qua
         val resultHeaderMap =
-            labServiceResultHeaderService.findAllResultHeaderIdByBarcode(param.barcode).associateBy { it.id!! }
+            serviceResultHeaderService.findAllResultHeaderIdByBarcode(param.barcode).associateBy { it.id!! }
         val resultHeaderIds = resultHeaderMap.keys
         val serviceTestResults = routineServiceTestResultRepository.findAllByResultHeaderIdIn(resultHeaderIds)
         val paramMap = param.testResults!!.associateBy { it.parameterId }
@@ -140,7 +140,7 @@ class RoutineServiceTestResultService(
     fun onRoutinePrescribedServiceDeletedEvent(event: RoutineServiceDeletedEvent) {
         val resultHeaderIds = event.prescribedServices.map { it.resultHeaderId!! }
         routineServiceTestResultRepository.softDeleteByResultHeaderIdIn(resultHeaderIds)
-        labServiceResultHeaderService.softDeleteAllByResultHeaderIdIn(resultHeaderIds)
+        serviceResultHeaderService.softDeleteAllByResultHeaderIdIn(resultHeaderIds)
     }
 
     @Transactional
@@ -214,7 +214,7 @@ class RoutineServiceTestResultService(
         val testResults = param.testResults!!
 
         val patient =
-            labServiceResultHeaderService.findPatientDTOByRegisterOrderId(serviceResultHeader.registerOrderId!!)
+            serviceResultHeaderService.findPatientDTOByRegisterOrderId(serviceResultHeader.registerOrderId!!)
 
         val refRanges = lisClient.getRefRangeServiceParameter(
             PatientTestResultFeignRequest().apply {
@@ -316,7 +316,7 @@ class RoutineServiceTestResultService(
     ): List<RoutineTestResultProjection> {
         val serviceResultHeader = getServiceResultHeaderByResultHeaderId(resultHeaderId)
         val patient =
-            labServiceResultHeaderService.findPatientDTOByRegisterOrderId(serviceResultHeader.registerOrderId!!)
+            serviceResultHeaderService.findPatientDTOByRegisterOrderId(serviceResultHeader.registerOrderId!!)
         val testResults = routineServiceTestResultRepository.findAllByResultHeaderId(resultHeaderId)
         val serviceIds = testResults.map { it.serviceId!! }.toSet()
         val serviceMap = adminClient.findAllServiceDetailByIdIn(serviceIds).run {

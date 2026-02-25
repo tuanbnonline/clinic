@@ -273,6 +273,7 @@ class RegisterOrderService(
         newRO = registerOrderRepository.save(newRO)
         registerServices.forEach {
             it.extraRegisterOrderId = newRO.id
+            it.status = RegisterServiceStatus.EXECUTING
         }
         registerServiceRepository.saveAll(registerServices)
 

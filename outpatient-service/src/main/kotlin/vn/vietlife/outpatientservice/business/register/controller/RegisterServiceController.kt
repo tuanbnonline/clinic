@@ -100,6 +100,10 @@ class RegisterServiceController(
     fun getByRegisterOrder(registerOrderId: UUID) =
         BaseResponse(registerServiceService.getByRegisterOrder(registerOrderId))
 
+    @GetMapping("{registerOrderId}/prescribed-service")
+    fun getAllPrescribedServiceByRegisterOrderId(@PathVariable registerOrderId: UUID) =
+        BaseResponse(registerServiceService.getAllPrescribedServiceByRegisterOrderId(registerOrderId))
+
     @PutMapping("update-execute-parachlinical")
     fun updateRegisterServiceWhenExecuteParaclinical(
         registerServiceId: UUID, registerServiceStatus: RegisterServiceStatus,

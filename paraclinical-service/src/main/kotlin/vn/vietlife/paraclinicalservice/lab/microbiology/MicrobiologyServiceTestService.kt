@@ -136,7 +136,7 @@ class MicrobiologyServiceTestService(
         microObservationServiceTestResultRepository.softDeleteAllByResultHeaderIdIn(resultHeaderIds)
         antibiogramServiceTestResultRepository.softDeleteAllByResultHeaderIdIn(resultHeaderIds)
 
-        labServiceResultHeaderService.softDeleteAllByResultHeaderIdIn(resultHeaderIds)
+        serviceResultHeaderService.softDeleteAllByResultHeaderIdIn(resultHeaderIds)
     }
 
     fun getMicroscopyStainByResultHeaderId(resultHeaderId: UUID): MicroscopyStainServiceTestResult {

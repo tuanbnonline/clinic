@@ -15,6 +15,7 @@ import vn.vietlife.utils.feign.dto.request.outpatient.RegisterPoliciesRequestDTO
 import vn.vietlife.utils.feign.dto.response.*
 import vn.vietlife.utils.feign.dto.response.feign.RegisterPolicyFeignResponse
 import vn.vietlife.utils.feign.dto.response.feign.RegisterServiceFeignResponse
+import vn.vietlife.utils.feign.dto.response.register.PrescribedServiceFeignResponse
 import vn.vietlife.utils.feign.dto.response.register.RegisterOrderFeignResponse
 import vn.vietlife.utils.payload.FeignResponse
 import java.time.LocalDateTime
@@ -96,6 +97,9 @@ interface OutpatientClient {
         @RequestParam startTime: LocalDateTime? = null,
         @RequestParam setStartTime: Boolean = false,
     ): FeignResponse<RegisterServiceFeignResponse>
+
+    @GetMapping("/api/v1/register-service/{registerOrderId}/prescribed-service")
+    fun getAllPrescribedServiceByRegisterOrderId(@PathVariable registerOrderId: UUID): FeignResponse<List<PrescribedServiceFeignResponse>>
 
     @PutMapping("/api/v1/register-service/{id}/patch-value")
     fun patchValueRegisterService(

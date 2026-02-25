@@ -103,6 +103,9 @@ class LabServiceResultHeaderService(
     fun findAllByRegisterOrderId(registerOrderId: UUID): List<ServiceResultHeader> {
         return serviceResultHeaderRepository.findAllByRegisterOrderId(registerOrderId)
     }
+    fun getAllByRegisterServiceIdIn(registerServiceIds: Collection<UUID>): List<ServiceResultHeader> {
+        return serviceResultHeaderRepository.findAllByRegisterServiceIdIn(registerServiceIds)
+    }
 
     fun findFirstByRegisterOrderId(registerOrderId: UUID): ServiceResultHeader {
         return serviceResultHeaderRepository.findFirstByRegisterOrderId(registerOrderId).orElseThrow {

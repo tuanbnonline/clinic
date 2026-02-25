@@ -60,7 +60,7 @@ class PathologyServiceTestResultService(
     fun onPathologyPrescribedServiceDeletedEvent(event: PathologyServiceDeletedEvent) {
         val resultHeaderIds = event.prescribedServices.map { it.resultHeaderId!! }
         serviceTestResultRepository.softDeleteByResultHeaderIdIn(resultHeaderIds)
-        labServiceResultHeaderService.softDeleteAllByResultHeaderIdIn(resultHeaderIds)
+        serviceResultHeaderService.softDeleteAllByResultHeaderIdIn(resultHeaderIds)
     }
 
 
