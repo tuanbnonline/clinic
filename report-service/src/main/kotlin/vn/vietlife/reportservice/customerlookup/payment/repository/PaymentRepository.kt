@@ -4,10 +4,12 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
+import org.springframework.data.repository.query.Param
 import org.springframework.stereotype.Repository
 import vn.vietlife.reportservice.customerlookup.payment.dto.request.PaymentSearchRequest
 import vn.vietlife.reportservice.customerlookup.payment.dto.response.PaymentProjection
 import vn.vietlife.reportservice.form.entity.PrintReportEntity
+import java.time.LocalDateTime
 import java.util.UUID
 
 @Repository("customerLookupPaymentRepository")
@@ -57,8 +59,8 @@ interface PaymentRepository: JpaRepository<PrintReportEntity, UUID> {
               AND (coalesce(:#{#searchParam.customerDob},null) is null or p.date_of_birth = :#{#searchParam.customerDob})
               AND (coalesce(:#{#searchParam.customerPhone},null) is null or p.phone_number ILIKE CONCAT('%', lower(:#{#searchParam.customerPhone}), '%'))
               AND (coalesce(:#{#searchParam.customerAddress},null) is null or reg.address_detail ILIKE CONCAT('%', lower(:#{#searchParam.customerAddress}), '%'))
-              AND (coalesce(:#{#searchParam.registerDateStart},null) is null or reg.register_date >= :#{#searchParam.registerDateStart})
-              AND (coalesce(:#{#searchParam.registerDateEnd},null) is null or reg.register_date <= :#{#searchParam.registerDateEnd})
+              AND (coalesce(:#{#searchParam.registerDateStart},null) is null or reg.register_date >= :registerDateStart)
+              AND (coalesce(:#{#searchParam.registerDateEnd},null) is null or reg.register_date <= :registerDateEnd)
                 ORDER BY
                   reg.code DESC,
                   rs.id,
@@ -105,13 +107,15 @@ interface PaymentRepository: JpaRepository<PrintReportEntity, UUID> {
                   AND (coalesce(:#{#searchParam.customerDob},null) is null or p.date_of_birth = :#{#searchParam.customerDob})
                   AND (coalesce(:#{#searchParam.customerPhone},null) is null or p.phone_number ILIKE CONCAT('%', lower(:#{#searchParam.customerPhone}), '%'))
                   AND (coalesce(:#{#searchParam.customerAddress},null) is null or reg.address_detail ILIKE CONCAT('%', lower(:#{#searchParam.customerAddress}), '%'))
-                  AND (coalesce(:#{#searchParam.registerDateStart},null) is null or reg.register_date >= :#{#searchParam.registerDateStart})
-                  AND (coalesce(:#{#searchParam.registerDateEnd},null) is null or reg.register_date <= :#{#searchParam.registerDateEnd})
+                  AND (coalesce(:#{#searchParam.registerDateStart},null) is null or reg.register_date >= :registerDateStart)
+                  AND (coalesce(:#{#searchParam.registerDateEnd},null) is null or reg.register_date <= :registerDateEnd)
             ) t
     """,
         nativeQuery = true
     )
     fun paymentSearch(
+        @Param("registerDateStart") registerDateStart: LocalDateTime?,
+        @Param("registerDateEnd") registerDateEnd: LocalDateTime?,
         searchParam: PaymentSearchRequest,
         pageable: Pageable
     ): Page<PaymentProjection>
