@@ -1,8 +1,8 @@
 package vn.vietlife.easyimporter
 
 interface ExcelImportErrorFileWriter<T> {
-    fun write(
-        originalData: List<T>,
+    fun writeError(
+        successList: List<T>,
         errors: List<ExcelImportCellError>,
     ): ByteArray
 }

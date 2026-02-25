@@ -2,13 +2,13 @@ package vn.vietlife.easyimporter
 
 import com.alibaba.excel.annotation.ExcelProperty
 import com.alibaba.excel.context.AnalysisContext
+import com.alibaba.excel.metadata.data.ReadCellData
+import jakarta.validation.Validation
 import jakarta.validation.Validator
-import org.springframework.stereotype.Component
 
-@Component
 class AnnotationRowValidator<T : Any>(
-    private val validator: Validator,
 ) : ExcelImportRowValidator<T> {
+    private val validator: Validator = Validation.buildDefaultValidatorFactory().validator
 
     override fun validate(row: T, rowIndex: Int, context: AnalysisContext): List<ExcelImportCellError> {
 
@@ -19,17 +19,23 @@ class AnnotationRowValidator<T : Any>(
         val errors = mutableListOf<ExcelImportCellError>()
 
         val fieldMap = buildFieldColumnIndexMap(row::class.java, context)
-
+        // raw row từ EasyExcel
+        val readRowHolder = context.readRowHolder()
+        val cellMap = (readRowHolder?.cellMap ?: emptyMap()) as Map<Int, ReadCellData<T>>
+        val rowRawData = cellMap.map { getCellRawValue(it.value) }
         for (violation in violations) {
 
             val fieldName = violation.propertyPath.toString()
             val columnIndex = fieldMap[fieldName] ?: 0
 
+
             errors.add(
                 ExcelImportCellError(
                     rowIndex = rowIndex,
                     columnIndex = columnIndex,
-                    message = violation.message
+                    message = violation.message,
+                    cellRawData = getCellRawValue(cellMap[columnIndex]),
+                    rowRawData = rowRawData
                 )
             )
         }

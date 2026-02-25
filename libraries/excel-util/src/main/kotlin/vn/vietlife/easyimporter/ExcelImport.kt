@@ -3,31 +3,54 @@ package vn.vietlife.easyimporter
 import com.alibaba.excel.EasyExcel
 import com.alibaba.excel.context.AnalysisContext
 import com.alibaba.excel.event.AnalysisEventListener
+import com.alibaba.excel.exception.ExcelDataConvertException
+import com.alibaba.excel.metadata.data.ReadCellData
+import org.slf4j.LoggerFactory
+import java.io.InputStream
 
 
 class ExcelImport<T : Any>(
     private val clazz: Class<T>,
-    private val validator: ExcelImportRowValidator<T>,
+    private val validator: ExcelImportRowValidator<T> = AnnotationRowValidator(),
     private val successHandler: ExcelImportSuccessHandler<T>,
-    private val errorWriter: ExcelImportErrorFileWriter<T>,
+    private val errorWriter: ExcelImportErrorFileWriter<T> = DefaultExcelImportErrorFileWriter(clazz),
 ) : ExcelImportService<T> {
+
+    private val logger = LoggerFactory.getLogger(ExcelImport::class.java)
+
+
     override fun import(
         file: ByteArray,
         sheetName: String,
     ): ExcelImportResult<out T> {
-        return importBase(file, sheetName = sheetName)
+        return importBase(file.inputStream(), sheetName = sheetName)
     }
 
     override fun import(
         file: ByteArray,
         sheetIdx: Int,
     ): ExcelImportResult<out T> {
-        return importBase(file, sheetIdx = sheetIdx)
+        return importBase(file.inputStream(), sheetIdx = sheetIdx)
 
     }
 
+    override fun import(
+        inputStream: InputStream,
+        sheetName: String,
+    ): ExcelImportResult<out T> {
+        return importBase(inputStream, sheetName = sheetName)
+
+    }
+
+    override fun import(
+        inputStream: InputStream,
+        sheetIdx: Int,
+    ): ExcelImportResult<out T> {
+        return importBase(inputStream, sheetIdx = sheetIdx)
+    }
+
     private fun importBase(
-        file: ByteArray,
+        file: InputStream,
         sheetName: String? = null,
         sheetIdx: Int? = null,
     ): ExcelImportResult<out T> {
@@ -52,24 +75,34 @@ class ExcelImport<T : Any>(
                 exception: Exception,
                 context: AnalysisContext,
             ) {
+                val readRowHolder = context.readRowHolder()
+                val cellMap = (readRowHolder?.cellMap ?: emptyMap()) as Map<Int, ReadCellData<T>>
+                val rowRawData = cellMap.map { getCellRawValue(it.value) }
+                if (exception is ExcelDataConvertException) {
+                    val rowIndex = exception.rowIndex ?: return
+                    val columnIndex = exception.columnIndex ?: return
 
-                val rowIndex = context.readRowHolder()?.rowIndex ?: return
-                val columnIndex =
-                    context.readRowHolder()?.cellMap?.keys?.firstOrNull() ?: 0
-
-                errors.add(
-                    ExcelImportCellError(
-                        rowIndex,
-                        columnIndex,
-                        exception.message ?: "Format error"
+                    errors.add(
+                        ExcelImportCellError(
+                            rowIndex,
+                            columnIndex,
+                            exception.message ?: "ExcelDataConvertException",
+                            cellRawData = getCellRawValue(cellMap[columnIndex]),
+                            rowRawData = rowRawData
+                        )
                     )
-                )
+
+                    logger.error(
+                        "Error at row {}, column {}: {}", exception.rowIndex, exception.columnIndex,
+                        exception.cellData.data
+                    )
+                }
             }
 
             override fun doAfterAllAnalysed(context: AnalysisContext) {}
         }
 
-        EasyExcel.read(file.inputStream(), clazz, listener)
+        EasyExcel.read(file, clazz, listener)
             .run {
                 if (sheetIdx != null) {
                     this.sheet(sheetIdx)
@@ -80,7 +113,7 @@ class ExcelImport<T : Any>(
             .doRead()
 
         val errorFile = if (errors.isNotEmpty()) {
-            errorWriter.write(successList, errors)
+            errorWriter.writeError(successList, errors)
         } else null
 
         if (errors.isEmpty()) {
