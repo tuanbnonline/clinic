@@ -30,6 +30,7 @@ import vn.vietlife.outpatientservice.business.register.exception.RegisterNotFoun
 import vn.vietlife.outpatientservice.business.register.repository.RegisterOrderRepository
 import vn.vietlife.outpatientservice.business.register.repository.RegisterRepository
 import vn.vietlife.outpatientservice.business.register.repository.RegisterServiceRepository
+import vn.vietlife.outpatientservice.business.register.service.RegisterOrderService
 import vn.vietlife.sercurity.abac.AllowedIdsHelper
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.abac.AbacDataScopeHelper
