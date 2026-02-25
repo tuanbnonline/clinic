@@ -1,15 +1,11 @@
 package vn.vietlife.easyimporter
 
-import com.alibaba.excel.EasyExcel
-import com.alibaba.excel.write.handler.CellWriteHandler
-import com.alibaba.excel.write.handler.context.CellWriteHandlerContext
-import org.apache.poi.ss.usermodel.DateUtil
 import org.apache.poi.ss.usermodel.FillPatternType
 import org.apache.poi.ss.usermodel.IndexedColors
+import org.apache.poi.xssf.streaming.SXSSFWorkbook
 import org.slf4j.LoggerFactory
-import org.springframework.core.Ordered
-import vn.vietlife.easyimporter.converters.DateCellValueConverter
 import java.io.ByteArrayOutputStream
+import java.io.InputStream
 
 open class DefaultExcelImportErrorFileWriter<T : Any>(
     private val clazz: Class<T>,
@@ -18,96 +14,69 @@ open class DefaultExcelImportErrorFileWriter<T : Any>(
     private val logger = LoggerFactory.getLogger(this.javaClass)
 
     override fun writeError(
-        successList: List<T>,
+        successList: MutableList<T>,
         errors: List<ExcelImportCellError>,
+        importFile: InputStream,
     ): ByteArray {
-
         val outputStream = ByteArrayOutputStream()
-
         val sortedErrors = errors.sortedBy { it.rowIndex }
-
         val rowErrors = sortedErrors.groupBy { it.rowIndex }
-        val data = mutableListOf<MutableList<Any?>>()
-        rowErrors.forEach { (row, errors) ->
-            val cellErrors = errors.groupBy { it.columnIndex }
-            val rowErrorData: MutableList<Any?> = errors.first().rowRawData.toMutableList()
-            cellErrors.forEach { (column, error) ->
 
-                rowErrorData[column] = error.joinToString("; \n") { it.message }
-            }
-            data.add(rowErrorData)
+        // Đọc header từ annotation @ExcelProperty
+        val headers = clazz.declaredFields
+            .mapNotNull { it.getAnnotation(com.alibaba.excel.annotation.ExcelProperty::class.java) }
+            .flatMap { it.value.toList() }
+
+        val workbook = SXSSFWorkbook()
+        val sheet = workbook.createSheet("Import Result")
+
+        // Ghi header
+        val headerRow = sheet.createRow(0)
+        headers.forEachIndexed { i, title ->
+            headerRow.createCell(i).setCellValue(title)
         }
 
-        EasyExcel.write(outputStream, clazz)
-            .registerConverter(DateCellValueConverter())
-            .registerWriteHandler(ErrorCellStyleHandler(errors))
-            .inMemory(true)
-            .sheet("Import Result")
-            .doWrite(data)
+        val errorStyle = workbook.createCellStyle().apply {
+            fillForegroundColor = IndexedColors.RED.index
+            fillPattern = FillPatternType.SOLID_FOREGROUND
+        }
 
+        val dateFormat = workbook.createDataFormat()
+
+        // Ghi data
+        rowErrors.values.forEachIndexed { idx, rowErrList ->
+            val cellErrors = rowErrList.groupBy { it.columnIndex }
+            val rowRawData = rowErrList.first().rowRawData
+            val row = sheet.createRow(idx + 1)
+
+            rowRawData.forEachIndexed { colIdx, value ->
+                val cell = row.createCell(colIdx)
+                val isError = cellErrors.containsKey(colIdx)
+
+                if (isError) {
+                    cell.cellStyle = errorStyle
+                    cell.setCellValue(cellErrors[colIdx]!!.joinToString("; \n") { it.message })
+                } else {
+                    when (value) {
+                        is DateCellValue -> {
+                            val style = workbook.createCellStyle()
+                            style.dataFormat = dateFormat.getFormat(value.format)
+                            cell.cellStyle = style
+                            cell.setCellValue(value.date)
+                        }
+
+                        is Number -> cell.setCellValue(value.toDouble())
+                        is Boolean -> cell.setCellValue(value)
+                        is String -> cell.setCellValue(value)
+                        null -> cell.setBlank()
+                        else -> cell.setCellValue(value.toString())
+                    }
+                }
+            }
+        }
+
+        workbook.write(outputStream)
+        workbook.close()
         return outputStream.toByteArray()
     }
-}
-
-class ErrorCellStyleHandler(
-    private val errors: List<ExcelImportCellError>,
-) : CellWriteHandler, Ordered {
-    private val logger = LoggerFactory.getLogger(this.javaClass)
-
-
-    override fun afterCellDispose(context: CellWriteHandlerContext) {
-        if (context.head ?: false) return
-        val rowIndex = context.rowIndex
-        val columnIndex = context.columnIndex
-
-        val hasError = errors.any {
-            it.rowIndex == rowIndex &&
-                    it.columnIndex == columnIndex
-        }
-        val cellData = context.firstCellData
-        val writeCellStyle = cellData.getOrCreateStyle()
-
-
-        val originalValue = context.originalValue
-        if (originalValue is DateCellValue) {
-            val cell = context.cell
-            val workbook = context.writeSheetHolder.sheet.workbook
-
-            logger.info(
-                "afterCellDispose col={} cellType={} originalValue={}",
-                context.columnIndex,
-                cell.cellType,
-                originalValue?.javaClass?.name
-            )
-            val existingStyle = cell.cellStyle
-            val newStyle = workbook.createCellStyle()
-            newStyle.cloneStyleFrom(existingStyle)
-            newStyle.dataFormat = workbook.createDataFormat().getFormat(originalValue.format)
-            cell.cellStyle = newStyle
-//            // Lấy style từ cellData (KHÔNG new WriteCellStyle mới)
-//            val dataFormatData = DataFormatData().apply {
-//                index = originalValue.formatIndex
-//                format = originalValue.format
-//            }
-//            writeCellStyle.dataFormatData = dataFormatData
-            logger.info(
-                "numericValue={} date={}",
-                cell.numericCellValue,
-                DateUtil.getJavaDate(cell.numericCellValue)
-            )
-        }
-
-        if (hasError) {
-
-            writeCellStyle.fillForegroundColor = IndexedColors.RED.index
-            writeCellStyle.fillPatternType = FillPatternType.SOLID_FOREGROUND
-
-        }
-
-    }
-
-    override fun getOrder(): Int {
-        return Ordered.LOWEST_PRECEDENCE
-    }
-
 }

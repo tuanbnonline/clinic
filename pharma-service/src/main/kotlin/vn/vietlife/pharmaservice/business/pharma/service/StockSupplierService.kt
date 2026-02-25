@@ -73,6 +73,7 @@ class StockSupplierService(
         }
         return stockDocumentRepository.searchStockSupplier(search.apply {
             this.purposeIds = purposeIds
+            this.storageId = requestUtils.getStorageId()
         }, pageable)
     }
 

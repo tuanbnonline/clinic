@@ -164,7 +164,8 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
         left join system.sys_service service on service.id = rs.service_id and service.is_deleted = false
         left join system.sys_department dept on rs.dept_service = dept.id and dept.is_deleted = false
         left join system.sys_employee emp on rs.user_service = emp.id and emp.is_deleted = false
-        left join hms.exam ex on ex.id = rs.exam_id and ex.is_deleted = false
+        left join hms.register_order ro on rs.register_order_id = ro.id and ro.is_deleted = false 
+        left join hms.exam ex on ex.id = ro.exam_id and ex.is_deleted = false
         left join system.sys_department deptType on deptType.id = rs.dept_type and deptType.is_deleted = false
         where rs.register_id = :registerId
         and rs.is_deleted = false

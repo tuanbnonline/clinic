@@ -113,7 +113,7 @@ class ExcelImport<T : Any>(
             .doRead()
 
         val errorFile = if (errors.isNotEmpty()) {
-            errorWriter.writeError(successList, errors)
+            errorWriter.writeError(successList, errors, file)
         } else null
 
         if (errors.isEmpty()) {
