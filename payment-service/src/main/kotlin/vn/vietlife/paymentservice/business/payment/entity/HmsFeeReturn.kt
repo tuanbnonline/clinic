@@ -18,6 +18,7 @@ class HmsFeeReturn(
     var typeReturn: UUID? = null,
     var feeReturn: BigDecimal? = null,
     var feeReturnReason: UUID? = null,
+    var feeReturnMethod: UUID? = null,
     var feeReturnRef: UUID? = null,
     var feeReturnNo: String? = null,
     var employeeId: UUID? = null,

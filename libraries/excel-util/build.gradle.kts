@@ -20,7 +20,7 @@ java {
 }
 dependencies {
     implementation("org.springframework.boot:spring-boot-starter-web")
-
+    implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.jxls:jxls-reader:2.1.0")
     implementation("org.jxls:jxls-poi:3.0.0")
     implementation("org.springframework.boot:spring-boot-starter-validation")

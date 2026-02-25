@@ -4,7 +4,6 @@ import jakarta.validation.constraints.DecimalMin
 import jakarta.validation.constraints.Min
 import org.jetbrains.annotations.NotNull
 import vn.vietlife.core.constant.ForecastType
-import vn.vietlife.core.constant.pharma.StockForecastStatus
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -19,11 +18,11 @@ data class StockForecastingRequest(
 //    var time: LocalTime? = null,
     var purposeId: UUID? = null,
     var storageOrder: UUID? = null,
+    @field:NotNull
     var storageRequested: UUID? = null,
     @field:NotNull
     var employeeOrder: UUID? = null,
     var pharmaType: UUID? = null,
-    var status: StockForecastStatus? = StockForecastStatus.DRAFT,
     var suggestionDate: LocalDate? = null,
     var approveId: UUID? = null,
     var approveName: String? = null,

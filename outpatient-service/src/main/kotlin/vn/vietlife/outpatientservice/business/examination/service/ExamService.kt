@@ -54,8 +54,10 @@ class ExamService(
     private val examProtocolGuidelineRepository: ExamProtocolGuidelineRepository,
     private val registerServiceRepository: RegisterServiceRepository,
     private val registerOrderRepository: RegisterOrderRepository,
-    private val examPrescriptionRepository: ExamPrescriptionRepository
-) {
+    private val examPrescriptionRepository: ExamPrescriptionRepository,
+    private val registerOrderService: RegisterOrderService,
+
+    ) {
 
     @Autowired(required = false)
     private var abacDataScopeHelper: AbacDataScopeHelper? = null
@@ -211,6 +213,12 @@ class ExamService(
             }
         }
         registerServiceRepository.saveAll(registerServices)
+
+        registerServices.mapTo(mutableSetOf()) { it.registerOrderId!! }.forEach {
+            registerOrderService.updateRegisterOrderStatus(
+                it
+            )
+        }
 
         val register =
             registerRepository.findById(exam.registerId!!)
@@ -510,6 +518,10 @@ class ExamService(
             it.status = RegisterOrderStatus.CANCELED
 
             registerOrderRepository.save(it)
+            //Cf nghiệp vụ
+            registerOrderService.updateRegisterOrderStatus(
+                currentRegisterOrder.id
+            )
         }
 
         return examRepository.save(exam)

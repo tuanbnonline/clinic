@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.adminservice.business.category.dto.AdministrativeDivisionSearchModel
-import vn.vietlife.adminservice.business.category.service.AdministrativeDivisionService
+import vn.vietlife.adminservice.business.category.service.impl.AdministrativeDivisionService
 import vn.vietlife.utils.payload.BaseResponse
 import java.util.*
 

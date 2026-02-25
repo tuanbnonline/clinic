@@ -9,16 +9,16 @@ import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.StockDocPurpose
 import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.core.constant.pharma.StockDocumentType
-import vn.vietlife.pharmaservice.business.pharma.dto.request.stockissue.CalculateStockWastageRequest
-import vn.vietlife.pharmaservice.business.pharma.dto.request.stockissue.GetDetailPatientStockWastageRequest
-import vn.vietlife.pharmaservice.business.pharma.dto.request.stockissue.SearchStockIssueRequest
-import vn.vietlife.pharmaservice.business.pharma.dto.request.stockissue.StockIssueRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.DistributedBatchPharma
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockissue.*
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.LackPharmaProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocPurposeProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockIssueDetailItemProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.stockissue.*
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetail
+import vn.vietlife.pharmaservice.business.pharma.exception.StockDocumentException
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentDetailRepository
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentRepository
 import vn.vietlife.utils.RequestUtils
@@ -42,6 +42,7 @@ class StockIssueService(
     stockDocumentDetailService: StockDocumentDetailService,
     requestUtils: RequestUtils,
     jpaUtils: JpaUtils,
+    private val storageStockQuantityService: StorageStockQuantityService,
 ) : StockDocumentService(
     i18n = i18n,
     modelMapper = modelMapper,
@@ -53,12 +54,11 @@ class StockIssueService(
 
     ) {
     fun searchStockIssue(search: SearchStockIssueRequest, pageable: Pageable): Page<StockDocumentProjection> {
-        val purposeIds =
-            if (search.purposeId == null) {
-                getPurposeOptions().mapNotNull { it.getId() }
-            } else {
-                listOf(search.purposeId!!)
-            }
+        val purposeIds = if (search.purposeId == null) {
+            getPurposeOptions().mapNotNull { it.getId() }
+        } else {
+            listOf(search.purposeId!!)
+        }
 
         return stockDocumentRepository.searchStockIssue(search, purposeIds, pageable)
     }
@@ -69,6 +69,7 @@ class StockIssueService(
             num = generateNum()
             date = request.date ?: LocalDate.now()
             type = StockDocumentType.PL
+            status = StockDocumentStatus.CREATED
         }
         super.save(stockDocument)
         saveAllStockIssueItems(stockDocument.id!!, request)
@@ -83,7 +84,7 @@ class StockIssueService(
             storageInId = request.storageInId
             pharmaTypeId = request.pharmaTypeId
             note = request.note
-            status = request.status
+            status = StockDocumentStatus.CREATED
             empCreateId = request.empCreateId
             empCreateName = request.empCreateName
         }
@@ -121,7 +122,6 @@ class StockIssueService(
         return "STOCK_ISSUE_NUM_" + Random.nextUInt()
     }
 
-    //Lưu vào booking
     private fun saveAllStockIssueItems(psdId: UUID, request: StockIssueRequest) {
         return request.stockIssueDetails.map {
             val detail = modelMapper.map(it, StockDocumentDetail::class.java).apply {
@@ -217,20 +217,110 @@ class StockIssueService(
         return stockDocumentRepository.getDetailPatientByPharmaIdAndStockWastageIds(request)
     }
 
-    fun transfer(id: UUID): Boolean {
-        return true
+    fun transfer(id: UUID): StockDocument {
+        val stockDocument = getById(id).apply {
+            if (status != StockDocumentStatus.CREATED) {
+                throw StockDocumentException("statusNotValid", "Trạng thái không hợp lệ, không thể chuyển phiếu")
+            }
+            status = StockDocumentStatus.WAITING_CONFIRM
+        }
+        super.save(stockDocument)
+        return stockDocument
     }
 
-    fun approve(id: UUID): Boolean {
-        return true
+    fun approve(id: UUID, request: ApproveStockIssueRequest): StockDocument {
+        val stockDocument = getById(id).apply {
+            if (status != StockDocumentStatus.WAITING_CONFIRM) {
+                throw StockDocumentException("statusNotValid", "Trạng thái không hợp lệ, không thể duyệt")
+            }
+
+            //Lưu phê duyệt
+            request.items.forEach {
+                val detail = stockDocumentDetailService.getById(it.psdDetailId)
+                detail.approvedQuantity = it.approvedQuantity
+                //Phân lô
+                val distributed = bookByApproveItem(this, detail, it.approvedQuantity)
+                //Chiếm tồn
+                storageStockBookingService.bookingPharmaDistributed(
+                    distributed
+                )
+
+                val newDetails = distributed.map { item ->
+                    detail.clone().apply {
+                        this.pharmaId = item.pharmaId
+                        this.batchNumber = item.batchNumber
+                        this.pricePurchase = item.pricePurchase
+                        this.priceCost = item.priceCost
+                        this.priceSell = item.priceSell
+                        this.docRef = item.docRef
+                        this.quantity = item.quantity
+                        this.expireDate = item.expireDate
+                        this.approvedQuantity = it.approvedQuantity
+                    }
+
+                }
+
+                stockDocumentDetailService.saveAll(newDetails)
+            }
+
+            status = StockDocumentStatus.WAITING_EXPORT
+        }
+        super.save(stockDocument)
+        return stockDocument
     }
 
-    fun updateTemp(id: UUID): Boolean {
-        return true
+    private fun bookByApproveItem(
+        stockDocument: StockDocument,
+        item: StockDocumentDetail,
+        approvedQuantity: Double
+    ): List<DistributedBatchPharma> {
+        val distributed = storageStockBookingService.distributeBatchByPharmaIdAndStorageId(
+            pharmaId = item.pharmaId!!,
+            storageId = stockDocument.storageOutId!!,
+            quantity = approvedQuantity,
+            allowInsufficientStock = true
+        )
+
+        return distributed
     }
 
-    fun createTemp(id: UUID): Boolean {
-        return true
+    fun updateTemp(id: UUID, request: StockIssueRequest): StockDocument {
+        val stockDocument = getById(id).apply {
+            date = request.date
+            purposeId = request.purposeId
+            storageOutId = request.storageOutId
+            storageInId = request.storageInId
+            pharmaTypeId = request.pharmaTypeId
+            note = request.note
+            status = request.status
+            empCreateId = request.empCreateId
+            empCreateName = request.empCreateName
+            status = StockDocumentStatus.DRAFT
+        }
+        super.save(stockDocument)
+        saveAllStockIssueItems(id, request)
+        return stockDocument
+    }
+
+    fun createTemp(request: StockIssueRequest): StockDocument {
+        val stockDocument = request.toStockDocument().apply {
+            code = generateCode()
+            num = generateNum()
+            date = request.date ?: LocalDate.now()
+            type = StockDocumentType.PL
+            status = StockDocumentStatus.DRAFT
+        }
+        super.save(stockDocument)
+        saveAllStockIssueItems(stockDocument.id!!, request)
+        return stockDocument
+    }
+
+    fun reject(id: UUID): StockDocument {
+        return getById(id)
+    }
+
+    fun getLackTransferPharma(issueId: UUID): List<LackPharmaProjection> {
+        return stockDocumentRepository.getIssueLackTransferPharma(issueId)
     }
 
 

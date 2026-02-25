@@ -47,4 +47,5 @@ data class StockIssueDetailRequest(
     var requestQuantity: Double? = null,
     @field:Min(0)
     var stockAmount: Int? = null,
-)
+
+    )

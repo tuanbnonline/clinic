@@ -9,6 +9,7 @@ import java.util.*
  * DTO for {@link vn.vietlife.adminservice.business.category.entity.Pharma}
  */
 data class PharmaDTO(
+    var index: Int? = 0,
     var id: UUID? = null,
     var code: String? = null,
     var name: String? = null,

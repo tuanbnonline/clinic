@@ -436,6 +436,16 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, U
     fun getStockRemainByPharmaIdAndStorageIdAndBatchNumber(pharmaId: UUID, storageId: UUID, batchNumber: String): Double
 
     @Query(
+        """
+       select coalesce(sum(coalesce(ssq.quantity,0)),0)
+        from StorageStockQuantity ssq
+        where ssq.pharmaId = :pharmaId
+        and ssq.storageId = :storageId
+    """
+    )
+    fun getStockRemainByPharmaIdAndStorageId(pharmaId: UUID, storageId: UUID): Double
+
+    @Query(
         value = """
         SELECT 
             COALESCE((

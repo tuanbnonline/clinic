@@ -45,6 +45,16 @@ class StorageStockQuantityService(
         )
     }
 
+    fun getStorageQuantityByPharmaIdAndStorageId(
+        pharmaId: UUID,
+        storageId: UUID,
+    ): Double {
+        return storageStockQuantityRepository.getStockRemainByPharmaIdAndStorageId(
+            pharmaId,
+            storageId,
+        )
+    }
+
     fun getStorageQuantityMinusBookingByPharmaIdAndStorageIdAndBatchNumber(
         pharmaId: UUID,
         storageId: UUID,

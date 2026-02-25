@@ -8,6 +8,7 @@ import java.util.*
 //Chi tiết phiếu điều chuyển
 data class StockIssueDetailResponse(
     var id: UUID? = null,
+    var code: String? = null,
     var storageOutId: UUID? = null,
     var storageOutName: String? = null,
     var storageInId: UUID? = null,

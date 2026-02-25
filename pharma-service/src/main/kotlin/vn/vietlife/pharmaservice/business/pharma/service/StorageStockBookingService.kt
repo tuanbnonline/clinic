@@ -6,12 +6,16 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.validation.annotation.Validated
 import vn.vietlife.pharmaservice.business.pharma.dto.DistributedBatchPharma
+import vn.vietlife.pharmaservice.business.pharma.dto.request.CanBookRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.response.CanBookResponse
+import vn.vietlife.pharmaservice.business.pharma.dto.response.PharmaAllocation
 import vn.vietlife.pharmaservice.business.pharma.entity.StorageStockBooking
 import vn.vietlife.pharmaservice.business.pharma.entity.StorageStockQuantity
 import vn.vietlife.pharmaservice.business.pharma.exception.*
 import vn.vietlife.pharmaservice.business.pharma.repository.StorageStockBookingRepository
 import vn.vietlife.pharmaservice.business.pharma.repository.StorageStockQuantityRepository
 import java.util.*
+import kotlin.math.max
 
 @Service
 @Transactional
@@ -31,7 +35,35 @@ class StorageStockBookingService(
         )
     }
 
-    //Dùng để chiếm tồn của 1 dược trong kho, cộng thẳng trực tiếp
+    /**
+     * Thực hiện chiếm tồn (booking) thuốc theo lô trong một kho.
+     *
+     * Hàm này dùng để:
+     * - Ghi nhận số lượng thuốc đã được chiếm tồn cho một lô cụ thể
+     * - Cộng dồn booking nếu lô đã tồn tại booking trước đó
+     * - Tạo mới booking nếu chưa có
+     *
+     * Thường được sử dụng trong các nghiệp vụ:
+     * - Giữ tồn cho phiếu lĩnh / điều chuyển
+     * - Đặt trước thuốc cho đơn hoặc quy trình xử lý sau
+     *
+     * Lưu ý:
+     * - Hàm này **persist trực tiếp** dữ liệu booking vào database
+     * - Không thực hiện xuất kho thực tế, chỉ ghi nhận chiếm tồn
+     *
+     * @param storageId ID kho thực hiện chiếm tồn
+     * @param pharmaId ID thuốc cần chiếm tồn
+     * @param batchNumber Số lô thuốc
+     * @param bookingValue Số lượng cần chiếm tồn
+     * @param throwException
+     *  Nếu `true`, kiểm tra tồn kho khả dụng trước khi chiếm tồn.
+     *  Nếu `false`, bỏ qua kiểm tra và cộng thẳng booking.
+     *
+     * @return Bản ghi `StorageStockBooking` sau khi đã được cập nhật hoặc tạo mới
+     *
+     * @throws InsufficientStockException
+     *  Khi số lượng tồn kho không đủ và `throwException = true`
+     */
     fun booking(
         storageId: UUID,
         pharmaId: UUID,
@@ -176,13 +208,39 @@ class StorageStockBookingService(
         }
     }
 
-    //Hàm này ok
+    /**
+     * Phân bổ (phân lô) thuốc theo `pharmaId` trong một kho cụ thể.
+     *
+     * Hàm này thực hiện:
+     * - Phân bổ số lượng yêu cầu theo các lô còn tồn trong kho
+     * - Ưu tiên các lô có hạn dùng gần nhất (FEFO – First Expired First Out)
+     * - Trả về danh sách các lô đã được phân bổ cùng số lượng tương ứng
+     *
+     * Lưu ý:
+     * - Không trực tiếp persist dữ liệu, chỉ thực hiện tính toán và phân bổ
+     * - Kết quả dùng cho các nghiệp vụ xuất kho / lĩnh thuốc / điều chuyển
+     *
+     * @param pharmaId ID của thuốc cần phân lô
+     * @param storageId ID kho thực hiện phân lô
+     * @param quantity Số lượng cần phân bổ
+     * @param ignoreBooking
+     *  Nếu `true`, bỏ qua kiểm tra số lượng khả dụng trong kho.
+     *  Sử dụng trong trường hợp thuốc đã được chiếm tồn (booking) trước đó. Mặc định: `false`
+     * @param allowInsufficientStock
+     *  Nếu `true`, phân bổ tối đa số lượng hiện có trong kho
+     *  (kể cả khi không đủ `quantity` yêu cầu). Mặc định: `false`
+     *
+     * @return Danh sách các lô thuốc đã được phân bổ kèm số lượng tương ứng
+     */
     fun distributeBatchByPharmaIdAndStorageId(
         pharmaId: UUID,
         storageId: UUID,
         quantity: Double,
         //Dùng để phân lô trong trường hợp dược đó đã chiếm tồn rồi, nghĩa là dược đó đã chiếm tồn trong kho nên không phải kiểm tra trong kho có đủ hay không nữa, phân lô luôn
         ignoreBooking: Boolean = false,
+        //Book tối đa số lượng có thể
+        allowInsufficientStock: Boolean = false,
+        allowEmptyBatch: Boolean = false, // cho phép không có batch
     ): List<DistributedBatchPharma> {
         if (quantity <= 0) {
             return emptyList()
@@ -196,7 +254,14 @@ class StorageStockBookingService(
             )
         )
         if (batches.isEmpty()) {
-            throw StorageStockBookingException("noBatchSatisfied", "Không tồn tại lô nào của dược được chọn")
+            return if (allowEmptyBatch) {
+                emptyList()
+            } else {
+                throw StorageStockBookingException(
+                    "noBatchSatisfied",
+                    "Không tồn tại lô nào của dược được chọn"
+                )
+            }
         }
 
         var remainToDistribute = quantity
@@ -246,7 +311,7 @@ class StorageStockBookingService(
             if (remainToDistribute <= 0) break
         }
         // ===== Bước 6: Kiểm tra đủ hàng không =====
-        if (remainToDistribute > 0) {
+        if (remainToDistribute > 0 && !allowInsufficientStock) {
             throw StorageStockQuantityNotEnoughException("notEnough", "Không đủ số lượng thuốc trong kho")
         }
         return result
@@ -319,6 +384,89 @@ class StorageStockBookingService(
 
     fun getBookedQuantityForBatch(storageId: UUID, pharmaId: UUID, batchNumber: String): Double {
         return getByPharmaIdAndStorageIdAndBatchNumber(pharmaId, storageId, batchNumber)?.bookingValue ?: 0.0
+    }
+
+    private fun getRemainingQuantity(
+        pharmaId: UUID,
+        storageId: UUID
+    ): Double =
+        storageStockQuantityRepository
+            .getStorageQuantityMinusBookingByPharmaIdAndStorageId(
+                pharmaId = pharmaId,
+                storageId = storageId
+            )
+
+    private fun calculateLackQuantity(
+        required: Double,
+        remaining: Double
+    ): Double = max(required - remaining, 0.0)
+
+
+    fun canBook(pharmaId: UUID, storageId: UUID, quantity: Double): Boolean {
+        return getRemainingQuantity(pharmaId, storageId) >= quantity
+    }
+
+    fun canBookMany(pharmas: List<CanBookRequest>, storageId: UUID): Boolean {
+        return pharmas.all { canBook(it.pharmaId, storageId, it.quantity) }
+    }
+
+    fun canBookManyDetail(
+        pharmas: List<CanBookRequest>,
+        storageId: UUID
+    ): List<CanBookResponse> {
+
+        val remainMap = storageStockQuantityRepository
+            .getRemainByPharmaIdsRaw(
+                pharmas.map { it.pharmaId },
+                storageId
+            ).associate { it.getPharmaId() to it.getRemain() }
+
+        return pharmas.mapNotNull { request ->
+            val remaining = remainMap[request.pharmaId] ?: 0.0
+            val lack = calculateLackQuantity(request.quantity, remaining)
+
+            if (lack == 0.0) null
+            else CanBookResponse(
+                pharmaId = request.pharmaId,
+                quantity = request.quantity,
+                lackQuantity = lack
+            )
+        }
+    }
+
+    fun distributeBatchByManyPharmaIdAndStorageId(
+        pharmas: List<CanBookRequest>,
+        storageId: UUID,
+        //Dùng để phân lô trong trường hợp dược đó đã chiếm tồn rồi, nghĩa là dược đó đã chiếm tồn trong kho nên không phải kiểm tra trong kho có đủ hay không nữa, phân lô luôn
+        ignoreBooking: Boolean = false,
+        //Book tối đa số lượng có thể
+        bookMaxAvailable: Boolean = false
+    ): List<PharmaAllocation> {
+        val lacks = if (!ignoreBooking) {
+            canBookManyDetail(pharmas, storageId)
+        } else emptyList()
+
+        if (lacks.isNotEmpty() && !bookMaxAvailable) {
+            throw StorageStockBookingException(
+                "",
+                message = "Không thể chiếm tồn ảo",
+                data = lacks
+            )
+        }
+
+
+        return pharmas.map { request ->
+            PharmaAllocation(
+                pharmaId = request.pharmaId,
+                allocations = distributeBatchByPharmaIdAndStorageId(
+                    pharmaId = request.pharmaId,
+                    storageId = storageId,
+                    quantity = request.quantity,
+                    ignoreBooking = ignoreBooking,
+                    allowInsufficientStock = bookMaxAvailable
+                )
+            )
+        }
     }
 
 
