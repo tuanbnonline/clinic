@@ -236,7 +236,6 @@ class RegisterServiceService(
 
         //Màn tiếp nhận chưa có phiếu khám thì phiếu tiếp nhận chỉ tồn tại 1 dịch vụ
 
-
         val oldRegisterService =
             registerServiceRepository.findAllByRegisterIdAndIsDeletedFalseAndIsActiveTrue(register.id!!).firstOrNull()
         if (oldRegisterService != null && oldRegisterService.serviceId == newRegisterServiceEntity.serviceId) {
@@ -508,10 +507,10 @@ class RegisterServiceService(
 
             val deletedPacCodes = pacRegisterServices.filter { it.id in deletedRegisterIds }.mapNotNull { it.pacsCode }
             val updatedRegisterServices =
-            pacRegisterServices.filter { it.id in updatedRegisterIds && it.pacsCode != null }
+                pacRegisterServices.filter { it.id in updatedRegisterIds && it.pacsCode != null }
             val newRegisterServiceIds = registerServiceIdSet - deletedRegisterIds - updatedRegisterIds
             val newRegisterServices =
-            pacRegisterServices.filter { it.id in newRegisterServiceIds && it.pacsCode != null }
+                pacRegisterServices.filter { it.id in newRegisterServiceIds && it.pacsCode != null }
 
             deletedPacCodes.forEach {
                 deletedOrderInPacs(it)
@@ -600,6 +599,19 @@ class RegisterServiceService(
     }
 
     fun getPrescribedServices(registerId: UUID, examId: UUID?): PrescribedServiceResponse {
+        val executeStatuses = listOf(
+            RegisterServiceStatus.PENDING_PAYMENT,
+            RegisterServiceStatus.EXECUTING,
+            RegisterServiceStatus.PENDING_CONFIRMATION,
+            RegisterServiceStatus.PENDING_RESULT,
+            RegisterServiceStatus.RELEASE_RESULTS,
+            RegisterServiceStatus.CANCELED,
+            RegisterServiceStatus.EXECUTED
+        ).stream()
+            .map(Enum<RegisterServiceStatus>::name).collect(
+                Collectors.joining(",")
+            )
+
         val registerTotalPrice =
             registerServiceRepository.calculateRegisterPrice(registerId, RegisterServiceStatus.EXECUTED)
         val defaultPriceType = registerRepository.findDefaultRegisterType(registerId)
@@ -609,18 +621,7 @@ class RegisterServiceService(
                 requestUtils.getSiteId()!!,
                 registerId,
                 examId,
-                listOf(
-                    RegisterServiceStatus.PENDING_PAYMENT,
-                    RegisterServiceStatus.EXECUTING,
-                    RegisterServiceStatus.PENDING_CONFIRMATION,
-                    RegisterServiceStatus.PENDING_RESULT,
-                    RegisterServiceStatus.RELEASE_RESULTS,
-                    RegisterServiceStatus.CANCELED,
-                    RegisterServiceStatus.EXECUTED
-                ).stream()
-                    .map(Enum<RegisterServiceStatus>::name).collect(
-                        Collectors.joining(",")
-                    ),
+                executeStatuses,
                 RegisterServiceStatus.PENDING_EXECUTION.name,
                 FeeStatus.PAID.name,
                 requestUtils.getEmployeeId()!!
@@ -629,18 +630,7 @@ class RegisterServiceService(
             prescribedServices = registerServiceRepository.findAllPrescribedServiceByRegisterId(
                 requestUtils.getSiteId()!!,
                 registerId,
-                listOf(
-                    RegisterServiceStatus.PENDING_PAYMENT,
-                    RegisterServiceStatus.EXECUTING,
-                    RegisterServiceStatus.PENDING_CONFIRMATION,
-                    RegisterServiceStatus.PENDING_RESULT,
-                    RegisterServiceStatus.RELEASE_RESULTS,
-                    RegisterServiceStatus.CANCELED,
-                    RegisterServiceStatus.EXECUTED
-                ).stream()
-                    .map(Enum<RegisterServiceStatus>::name).collect(
-                        Collectors.joining(",")
-                    ),
+                executeStatuses,
                 RegisterServiceStatus.PENDING_EXECUTION.name,
                 FeeStatus.PAID.name,
                 requestUtils.getEmployeeId()!!
@@ -703,7 +693,6 @@ class RegisterServiceService(
                 order
             }
             registerOrderRepository.saveAll(updatedOrders)
-
 
             // sau khi thanh toán check dịch vụ nào làm pacs thì đẩy sang pacs
             // Gửi log bất đồng bộ trong executor riêng để không block luồng chính
@@ -877,7 +866,6 @@ class RegisterServiceService(
             )
         }
 
-
         // TAO PHIEU CHI DINH & TACH PHIEU KHI CO DICH VU GUI NGOAI
 
         //  ServiceGroupCode | Service Name | isOutService  |
@@ -921,7 +909,6 @@ class RegisterServiceService(
             }.flatMap { it }
 
         registerOrders = registerOrderService.saveAll(registerOrders)
-
 
         // MAP registerOrderId cho RegisterServices & SAVE RegisterServices
         val registerOrderByServiceGroupMap =
@@ -1030,7 +1017,6 @@ class RegisterServiceService(
 
             null -> registerServiceRepository.search(search, pageable)
         }
-
 
     }
 
@@ -1404,7 +1390,6 @@ class RegisterServiceService(
         )
     }
 
-
     fun createRegisterOrder(
         registerServiceInfo: RegisterServiceInformation,
         registerEntity: RegisterEntity,
@@ -1519,7 +1504,6 @@ class RegisterServiceService(
     fun deleteAllRegisterOrderByRegisterId(registerId: UUID) {
         return registerOrderService.deleteAllByRegisterId(registerId)
     }
-
 
     fun updateRegisterService(
         registerServiceInfo: RegisterServiceInformation,
@@ -1754,7 +1738,6 @@ class RegisterServiceService(
                     feeStatus = FeeStatus.UNPAID
                 }
 
-
             }
 
             //thanh toán xong thì đẩy dịch vụ làm pacs sang pacs
@@ -1819,7 +1802,6 @@ class RegisterServiceService(
         }
         registerService.status = status
     }
-
 
     fun changeStatusRegisterService(
         id: UUID,
