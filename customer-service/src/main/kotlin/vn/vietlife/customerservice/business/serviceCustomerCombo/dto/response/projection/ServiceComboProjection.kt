@@ -1,4 +1,4 @@
-package vn.vietlife.customerservice.business.servicecustomercombo.dto.response.projection
+package vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.projection
 
 import com.fasterxml.jackson.annotation.JsonInclude
 import java.time.LocalDate

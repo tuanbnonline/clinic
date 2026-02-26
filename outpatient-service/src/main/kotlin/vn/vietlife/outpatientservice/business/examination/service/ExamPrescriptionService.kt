@@ -1,8 +1,10 @@
 package vn.vietlife.outpatientservice.business.examination.service
 
+import org.modelmapper.ModelMapper
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.ExamPrescriptionStatus
+import vn.vietlife.outpatientservice.business.examination.dto.response.ConclusionPrescriptionResponse
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamPrescriptionResponse
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamPrescriptionsDetailResponse
 import vn.vietlife.outpatientservice.business.examination.entity.ExamPrescriptionDetailEntity
@@ -10,9 +12,11 @@ import vn.vietlife.outpatientservice.business.examination.entity.ExamPrescriptio
 import vn.vietlife.outpatientservice.business.examination.exception.ExamPrescriptionException
 import vn.vietlife.outpatientservice.business.examination.repository.ExamPrescriptionDetailRepository
 import vn.vietlife.outpatientservice.business.examination.repository.ExamPrescriptionRepository
+import vn.vietlife.outpatientservice.business.examination.repository.ExamRepository
 import vn.vietlife.utils.feign.dto.request.outpatient.ExamPrescriptionFeignRequest
 import java.time.LocalDateTime
 import java.util.*
+import kotlin.jvm.optionals.getOrNull
 
 @Service
 @Transactional
@@ -20,6 +24,8 @@ class ExamPrescriptionService(
     private val examPrescriptionRepository: ExamPrescriptionRepository,
     private val examPrescriptionDetailRepository: ExamPrescriptionDetailRepository,
     private val examConclusionService: ExamConclusionService,
+    private val modelMapper: ModelMapper,
+    private val examRepository: ExamRepository,
 ) {
 
     fun searchDetail(patientId: UUID, storageId: UUID): ExamPrescriptionResponse {
@@ -94,5 +100,27 @@ class ExamPrescriptionService(
         }
 
         return examPrescriptionRepository.saveAll(examPrescriptions)
+    }
+
+    fun getDetailByCode(presCode: String): ConclusionPrescriptionResponse {
+        val rs = ConclusionPrescriptionResponse()
+        val pres = examPrescriptionRepository.findByCode(presCode).let {
+            when (it.size) {
+                1 -> it.first()
+                0 -> throw ExamPrescriptionException("notFound", "Không tìm thấy đơn thuốc có mã $presCode")
+                else -> throw ExamPrescriptionException(
+                    "oneMorePresSameCode",
+                    "Có nhiều hơn 1 đơn thuốc với mã $presCode"
+                )
+            }
+        }
+        val details = examPrescriptionDetailRepository.findPrescriptionConclusions(
+            pres.id!!
+        )
+        val exam = examRepository.findById(pres.examId!!).getOrNull()
+        modelMapper.map(pres, rs)
+        exam?.let { modelMapper.map(it, rs.exam) }
+        rs.details = details
+        return rs
     }
 }

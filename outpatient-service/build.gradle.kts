@@ -52,6 +52,8 @@ dependencies {
 
     implementation("com.github.gavlyukovskiy:datasource-proxy-spring-boot-starter:1.12.0")
     implementation("org.jxls:jxls-poi:3.0.0")
+    implementation("com.alibaba:easyexcel:4.0.3")
+
 }
 dependencyManagement {
     imports {

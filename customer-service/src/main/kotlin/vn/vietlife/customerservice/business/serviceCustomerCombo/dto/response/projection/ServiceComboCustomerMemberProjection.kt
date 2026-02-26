@@ -1,9 +1,8 @@
-package vn.vietlife.customerservice.business.servicecustomercombo.dto.response.projection
+package vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.projection
 
 import java.math.BigDecimal
 import java.time.LocalDateTime
-import java.util.Date
-import java.util.UUID
+import java.util.*
 
 interface ServiceComboCustomerMemberProjection {
     fun getServiceComboCustomerMemberId(): UUID?

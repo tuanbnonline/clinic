@@ -1,4 +1,4 @@
-package vn.vietlife.customerservice.business.servicecustomercombo.dto.response
+package vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response
 
 import java.util.*
 

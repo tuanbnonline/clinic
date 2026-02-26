@@ -56,7 +56,7 @@ class ExamConclusionService(
             )
         )
         if (prescription?.id != null) {
-            prescriptionResponse.prescription?.detail =
+            prescriptionResponse.prescription?.details =
                 examPrescriptionDetailRepository.findPrescriptionConclusions(prescription.id!!)
         }
 
@@ -88,7 +88,7 @@ class ExamConclusionService(
         if (prescription != null) {
             conclusionPrescription =
                 objectMapper.convertValue(prescription, ConclusionPrescriptionResponse::class.java)
-            conclusionPrescription.detail =
+            conclusionPrescription.details =
                 examPrescriptionDetailRepository.findPrescriptionConclusions(conclusionPrescription.id!!)
         }
         return conclusionPrescription

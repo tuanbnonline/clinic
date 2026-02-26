@@ -2,10 +2,12 @@ package vn.vietlife.outpatientservice.business.examination.service
 
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
+import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import vn.vietlife.core.config.Action
 import vn.vietlife.core.constant.ExamPrescriptionStatus
 import vn.vietlife.core.constant.FixedCategoryCode
 import vn.vietlife.core.constant.outpatient.*
@@ -29,7 +31,9 @@ import vn.vietlife.outpatientservice.business.register.repository.RegisterOrderR
 import vn.vietlife.outpatientservice.business.register.repository.RegisterRepository
 import vn.vietlife.outpatientservice.business.register.repository.RegisterServiceRepository
 import vn.vietlife.outpatientservice.business.register.service.RegisterOrderService
+import vn.vietlife.sercurity.abac.AllowedIdsHelper
 import vn.vietlife.utils.RequestUtils
+import vn.vietlife.utils.abac.AbacDataScopeHelper
 import vn.vietlife.utils.jpa.JpaUtils
 import vn.vietlife.utils.jpa.dto.EmpJpaResponse
 import vn.vietlife.utils.string.StringFormat
@@ -55,6 +59,12 @@ class ExamService(
     private val registerOrderService: RegisterOrderService,
 
     ) {
+
+    @Autowired(required = false)
+    private var abacDataScopeHelper: AbacDataScopeHelper? = null
+
+    @Autowired(required = false)
+    private var allowedIdsHelper: AllowedIdsHelper? = null
     val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
     fun findById(id: UUID): ExamEntity {
@@ -85,12 +95,17 @@ class ExamService(
                 59
             )
 
-        return examRepository.search(
+        val scopeGroups = abacDataScopeHelper?.getDataScope("EXAMINATION", Action.VIEW)
+        val allowedRegisterIds = allowedIdsHelper?.getAllowedIds("EXAMINATION", scopeGroups)
+
+        return examRepository.searchScope(
             examinationSearch,
             FixedCategoryCode.EXAMINATION_CODE.code,
             FeeStatus.PAID,
             requestUtils.getDepartmentId(),
             requestUtils.getEmployeeId(),
+            allowedRegisterIds != null,
+            allowedRegisterIds ?: emptyList(),
             pageable
         )
     }

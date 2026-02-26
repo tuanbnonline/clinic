@@ -7,6 +7,7 @@ import vn.vietlife.exporter.ExcelExporter
 import vn.vietlife.reportservice.customerlookup.payment.dto.request.PaymentSearchRequest
 import vn.vietlife.reportservice.customerlookup.payment.dto.response.PaymentProjection
 import vn.vietlife.reportservice.customerlookup.payment.repository.PaymentRepository
+import vn.vietlife.reportservice.utils.DateRangeUtils
 
 @Service("customerLookupPaymentService")
 class PaymentService(
@@ -17,7 +18,12 @@ class PaymentService(
         searchModel: PaymentSearchRequest,
         pageable: Pageable,
     ): Page<PaymentProjection> {
-        return paymentRepository.paymentSearch(searchModel, pageable)
+        val (registerDateStart, registerDateEnd) =
+            DateRangeUtils.toDateTimeRange(
+                searchModel.registerDateStart,
+                searchModel.registerDateEnd
+            )
+        return paymentRepository.paymentSearch(registerDateStart, registerDateEnd, searchModel, pageable)
     }
 
     fun paymentExport(search: PaymentSearchRequest): ByteArray {

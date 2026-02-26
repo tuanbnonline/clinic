@@ -48,14 +48,15 @@ class StockClearanceService(
     private val fileClient: FileClient,
     private val pharmaConversionRateHelper: PharmaConversionRateHelper,
     private val storageStockQuantityService: StorageStockQuantityService,
+
 ) : StockDocumentService(
-    i18n = i18n,
+    stockDocumentRepository = stockDocumentRepository,
     modelMapper = modelMapper,
     outpatientClient = outpatientClient,
-    stockDocumentRepository = stockDocumentRepository,
     requestUtils = requestUtils,
     jpaUtils = jpaUtils,
     stockDocumentDetailService = stockDocumentDetailService,
+    i18n = i18n,
 ) {
     private final val stockDocPurposeCode = StockDocPurpose.XTL
 

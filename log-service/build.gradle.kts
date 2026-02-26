@@ -47,6 +47,7 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.1")
 
     implementation("com.github.gavlyukovskiy:datasource-proxy-spring-boot-starter:1.12.0")
+    implementation("org.springframework.cloud:spring-cloud-starter-netflix-eureka-client")
 }
 java {
     toolchain {

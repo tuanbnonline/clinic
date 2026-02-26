@@ -30,10 +30,10 @@ import java.util.*
 open class StockDocumentService(
     protected val stockDocumentRepository: StockDocumentRepository,
     protected val modelMapper: ModelMapper,
-    protected val i18n: I18n,
     protected val outpatientClient: OutpatientClient,
     protected val requestUtils: RequestUtils,
     protected val jpaUtils: JpaUtils,
+    protected val i18n: I18n,
     protected val stockDocumentDetailService: StockDocumentDetailService,
 ) {
 
@@ -102,6 +102,10 @@ open class StockDocumentService(
 
     fun getPurposeIdsByCodes(purposeCodes: List<StockDocPurpose>): List<UUID> {
         return getPurposeOptionsByCodes(purposeCodes).mapNotNull { it.getId() }
+    }
+
+    fun getPurposeIdsByCodes(vararg purposeCodes: StockDocPurpose): List<UUID> {
+        return getPurposeOptionsByCodes(listOf(*purposeCodes)).mapNotNull { it.getId() }
     }
 
     fun getPurposeOptionsByCodes(purposes: List<StockDocPurpose>): List<StockDocPurposeProjection> {

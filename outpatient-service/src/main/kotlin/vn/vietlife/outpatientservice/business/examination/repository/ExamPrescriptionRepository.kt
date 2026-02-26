@@ -147,4 +147,6 @@ interface ExamPrescriptionRepository : JpaRepository<ExamPrescriptionEntity, UUI
         status: String = ExamPrescriptionStatus.PENDING.name,
     ): List<PrescriptionHistoryProjection>
 
+    fun findByCode(code: String): MutableList<ExamPrescriptionEntity>
+
 }

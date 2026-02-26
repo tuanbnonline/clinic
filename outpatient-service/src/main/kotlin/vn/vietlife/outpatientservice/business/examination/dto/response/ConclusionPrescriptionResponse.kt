@@ -2,6 +2,7 @@ package vn.vietlife.outpatientservice.business.examination.dto.response
 
 import vn.vietlife.core.constant.ExamPrescriptionStatus
 import vn.vietlife.outpatientservice.business.examination.dto.response.projection.ConclusionPrescriptionDetailProjection
+import vn.vietlife.utils.feign.dto.response.ExamResponse
 import java.util.*
 
 data class ConclusionPrescriptionResponse(
@@ -11,6 +12,7 @@ data class ConclusionPrescriptionResponse(
     var storageId: UUID? = null,
     var note: String? = null,
     var status: ExamPrescriptionStatus? = null,
-    var detail: List<ConclusionPrescriptionDetailProjection>? = ArrayList(),
+    var details: List<ConclusionPrescriptionDetailProjection>? = ArrayList(),
+    var exam: ExamResponse = ExamResponse(),
 )
 

@@ -24,6 +24,7 @@ class RegisterEntity(
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     var id: UUID? = null,
+    @AbacAttribute(name = "siteId", description = "Cơ sở")
     override var siteId: UUID? = null,
     var index: Long? = null,
     @AbacAttribute("Mã hồ sơ")

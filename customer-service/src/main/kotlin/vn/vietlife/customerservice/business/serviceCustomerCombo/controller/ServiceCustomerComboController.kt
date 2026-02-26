@@ -1,10 +1,10 @@
-package vn.vietlife.customerservice.business.servicecustomercombo.controller
+package vn.vietlife.customerservice.business.serviceCustomerCombo.controller
 
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.*
-import vn.vietlife.customerservice.business.servicecustomercombo.dto.request.SearchServiceCustomerComboRequestDTO
-import vn.vietlife.customerservice.business.servicecustomercombo.dto.request.ServiceCustomerComboRequestDTO
-import vn.vietlife.customerservice.business.servicecustomercombo.service.ServiceCustomerComboService
+import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.request.SearchServiceCustomerComboRequestDTO
+import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.request.ServiceCustomerComboRequestDTO
+import vn.vietlife.customerservice.business.serviceCustomerCombo.service.ServiceCustomerComboService
 import vn.vietlife.customerservice.constant.ENDPOINT_PREFIX
 import vn.vietlife.utils.payload.BaseResponse
 import java.util.*

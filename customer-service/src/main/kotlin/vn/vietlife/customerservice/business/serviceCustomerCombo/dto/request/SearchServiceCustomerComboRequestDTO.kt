@@ -1,4 +1,4 @@
-package vn.vietlife.customerservice.business.servicecustomercombo.dto.request
+package vn.vietlife.customerservice.business.serviceCustomerCombo.dto.request
 
 import vn.vietlife.core.constant.customer.ServiceCustomerComboStatus
 import java.time.LocalDate

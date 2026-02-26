@@ -7,6 +7,7 @@ import vn.vietlife.exporter.ExcelExporter
 import vn.vietlife.reportservice.customerlookup.makeappointment.dto.request.MakeAppointmentSearchRequest
 import vn.vietlife.reportservice.customerlookup.makeappointment.dto.response.MakeAppointmentProjection
 import vn.vietlife.reportservice.customerlookup.makeappointment.repository.MakeAppointmentRepository
+import vn.vietlife.reportservice.utils.DateRangeUtils
 
 @Service
 class MakeAppointmentService(
@@ -17,7 +18,12 @@ class MakeAppointmentService(
         searchModel: MakeAppointmentSearchRequest,
         pageable: Pageable,
     ): Page<MakeAppointmentProjection> {
-        return makeAppointmentRepository.makeAppointmentSearch(searchModel, pageable)
+        val (registerDateStart, registerDateEnd) =
+            DateRangeUtils.toDateTimeRange(
+                searchModel.registerDateStart,
+                searchModel.registerDateEnd
+            )
+        return makeAppointmentRepository.makeAppointmentSearch(registerDateStart, registerDateEnd, searchModel, pageable)
     }
 
     fun makeAppointmentExport(search: MakeAppointmentSearchRequest): ByteArray {

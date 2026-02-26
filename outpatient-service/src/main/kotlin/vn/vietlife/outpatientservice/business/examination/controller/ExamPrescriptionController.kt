@@ -23,4 +23,9 @@ class ExamPrescriptionController(
     @PostMapping("cancel")
     fun cancelExamPrescriptions(@RequestBody examPrescriptionIds: List<UUID>) =
         BaseResponse(examPrescriptionService.cancelExamPrescription(examPrescriptionIds))
+
+    @GetMapping("/by-code/details")
+    fun getDetailByCode(presCode:String) = BaseResponse(
+        examPrescriptionService.getDetailByCode(presCode)
+    )
 }
