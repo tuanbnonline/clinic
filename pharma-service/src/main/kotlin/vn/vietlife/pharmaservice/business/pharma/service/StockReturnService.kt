@@ -43,13 +43,13 @@ class StockReturnService(
     jpaUtils: JpaUtils,
     private val pharmaTransactionLogService: PharmaTransactionLogService,
 ) : StockDocumentService(
-    i18n = i18n,
+    stockDocumentRepository = stockDocumentRepository,
     modelMapper = modelMapper,
     outpatientClient = outpatientClient,
-    stockDocumentRepository = stockDocumentRepository,
     requestUtils = requestUtils,
     jpaUtils = jpaUtils,
     stockDocumentDetailService = stockDocumentDetailService,
+    i18n = i18n
 
     ) {
     private final val stockDocPurposeCode = StockDocPurpose.LNTTT

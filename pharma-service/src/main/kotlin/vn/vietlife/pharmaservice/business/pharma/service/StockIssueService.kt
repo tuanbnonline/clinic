@@ -44,13 +44,13 @@ class StockIssueService(
     jpaUtils: JpaUtils,
     private val storageStockQuantityService: StorageStockQuantityService,
 ) : StockDocumentService(
-    i18n = i18n,
+    stockDocumentRepository = stockDocumentRepository,
     modelMapper = modelMapper,
     outpatientClient = outpatientClient,
-    stockDocumentRepository = stockDocumentRepository,
     requestUtils = requestUtils,
     jpaUtils = jpaUtils,
     stockDocumentDetailService = stockDocumentDetailService,
+    i18n = i18n
 
     ) {
     fun searchStockIssue(search: SearchStockIssueRequest, pageable: Pageable): Page<StockDocumentProjection> {

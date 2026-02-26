@@ -52,13 +52,14 @@ class StockSupplierService(
     stockDocumentDetailService: StockDocumentDetailService,
     private val pharmaConversionRateHelper: PharmaConversionRateHelper,
 ) : StockDocumentService(
-    i18n = i18n,
+    stockDocumentRepository = stockDocumentRepository,
     modelMapper = modelMapper,
     outpatientClient = outpatientClient,
-    stockDocumentRepository = stockDocumentRepository,
     requestUtils = requestUtils,
     jpaUtils = jpaUtils,
     stockDocumentDetailService = stockDocumentDetailService,
+    i18n = i18n
+
 ) {
     //Nhap nha cung cap
     private final val stockDocPurposeNMNCCCode = StockDocPurpose.NMNCC
@@ -72,6 +73,7 @@ class StockSupplierService(
         }
         return stockDocumentRepository.searchStockSupplier(search.apply {
             this.purposeIds = purposeIds
+            this.storageId = requestUtils.getStorageId()
         }, pageable)
     }
 

@@ -52,13 +52,14 @@ class StockDrugDisposalService(
     private val fileClient: FileClient,
     private val pharmaConversionRateHelper: PharmaConversionRateHelper,
 ) : StockDocumentService(
-    i18n = i18n,
+    stockDocumentRepository = stockDocumentRepository,
     modelMapper = modelMapper,
     outpatientClient = outpatientClient,
-    stockDocumentRepository = stockDocumentRepository,
     requestUtils = requestUtils,
     jpaUtils = jpaUtils,
-    stockDocumentDetailService = stockDocumentDetailService
+    stockDocumentDetailService = stockDocumentDetailService,
+    i18n = i18n
+
 ) {
     private final val stockDocPurposeCode = StockDocPurpose.XH
 

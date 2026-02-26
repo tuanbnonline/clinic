@@ -19,4 +19,5 @@ data class SearchStockDocumentPresDTO(
     var storageId: UUID? = null,
     var phoneNumber: String? = null,
     var address: String? = null,
+    var siteId: UUID? = null,
 )

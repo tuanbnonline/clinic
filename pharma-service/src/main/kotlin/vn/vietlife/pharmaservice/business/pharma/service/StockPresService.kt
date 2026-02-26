@@ -77,13 +77,14 @@ class StockPresService(
     private val invoiceHelper: InvoiceHelper,
     private val nationalPrescriptionService: NationalPrescriptionService
 ) : StockDocumentService(
-    i18n = i18n,
-    modelMapper = modelMapper,
     stockDocumentRepository = stockDocumentRepository,
+    modelMapper = modelMapper,
     outpatientClient = outPatientClient,
-    jpaUtils = jpaUtils,
     requestUtils = requestUtils,
+    jpaUtils = jpaUtils,
     stockDocumentDetailService = stockDocumentDetailService,
+    i18n = i18n
+
 ) {
     private final val logger = LoggerFactory.getLogger(this::class.java)
 
@@ -130,6 +131,9 @@ class StockPresService(
                     stockDocPurposeCodeBNNT
                 )
             )
+            siteId = requestUtils.getSiteId()
+            storageId = requestUtils.getStorageId()
+
         }, pageable = pageable)
     }
 
@@ -163,9 +167,11 @@ class StockPresService(
                     stockDocPurposeCodeBNNT
                 )
             )
+            siteId = requestUtils.getSiteId()
+            storageId = requestUtils.getStorageId()
+
         }, pageable)
     }
-
     fun searchDeclined(
         search: SearchStockDocumentPresDTO,
         pageable: Pageable,
@@ -177,9 +183,10 @@ class StockPresService(
                     stockDocPurposeCodeBNNT
                 )
             )
+            siteId = requestUtils.getSiteId()
+            storageId = requestUtils.getStorageId()
         }, pageable)
     }
-
 
     fun declined(body: DispensePresRequestDTO): StockDocument {
         return getById(body.psdId).run {
@@ -341,7 +348,7 @@ class StockPresService(
 
     }
 
-    private fun updateTotalPaymentStockDocument(psdId: UUID): StockDocument {
+    fun updateTotalPaymentStockDocument(psdId: UUID): StockDocument {
         return stockDocumentService.getById(psdId).apply {
             paymentValue = stockDocumentDetailService.getAllByPsdId(psdId).fold(BigDecimal.ZERO) { acc, projection ->
                 acc.plusMC(projection.getTotalPayment() ?: BigDecimal.ZERO)
@@ -967,9 +974,9 @@ class StockPresService(
 
             if (request.vatRate != null) {
                 val pVatRate = request.vatRate ?: 0.0
-                val pVatValue = priceSell?.mulPercentMC(request.vatRate!!) ?: BigDecimal.ZERO
+                val pVatValue = totalPurchaseValue?.mulPercentMC(request.vatRate!!) ?: BigDecimal.ZERO
                 vatRate = pVatRate
-                vatValue = pVatValue?.mulMC(pQuantity) ?: BigDecimal.ZERO
+                vatValue = pVatValue ?: BigDecimal.ZERO
                 totalPayment =
                     priceSell?.mulMC(pQuantity)
                         ?.plusMC(pVatValue)

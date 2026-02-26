@@ -10,4 +10,6 @@ data class SearchStockSupplierRequest(
     var isActive: Boolean? = null,
     @JsonIgnore
     var purposeIds: List<UUID>? = null,
+    @JsonIgnore
+    var storageId: UUID? = null,
 )

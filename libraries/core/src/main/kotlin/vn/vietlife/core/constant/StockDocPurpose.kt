@@ -5,7 +5,7 @@ enum class StockDocPurpose(
     val generateFixCode: String? = null,
 ) {
     //Xuất bán lẻ nhà thuốc
-    XBLNT("X02"),
+    XBLNT("X02","XBL"),
 
     //Nhập mua nhà cung cấp
     NMNCC("N01"),
@@ -32,7 +32,7 @@ enum class StockDocPurpose(
     XTH("X10", "XTH"),
 
     //Xuất bán bệnh nhân ngoại trú
-    XBBNNT("X01"),
+    XBBNNT("X01","XBL"),
     X03("X03"),
 
     //Xuất sử dụng

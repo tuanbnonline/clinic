@@ -379,6 +379,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
             )
         and  (coalesce(:#{#search.status},null) is null or sd.status = cast(:#{#search.status?.name} as hms.stock_document_status ))
         and  (coalesce(:#{#search.isActive},null) is null or sd.is_active = :#{#search.isActive} )
+        and  (coalesce(:#{#search.storageId},null) is null or sd.storage_in_id = :#{#search.storageId} )
         and sd.is_deleted = false
         
     """, nativeQuery = true
@@ -462,6 +463,8 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         and (coalesce(:#{#search.toDate},null) is null or date(psd.created_at) <= :#{#search.toDate})
         and (coalesce(:#{#search.phoneNumber},null) is null or unaccent(lower(p.phone_number)) like concat('%',unaccent(lower(:#{#search.phoneNumber})),'%'))
         and (coalesce(:#{#search.address},null) is null or unaccent(lower(p.full_address)) like concat('%',unaccent(lower(:#{#search.address})),'%'))
+        and (coalesce(:#{#search.siteId},null) is null or psd.site_id = :#{#search.siteId})
+        and (coalesce(:#{#search.storageId},null) is null or psd.storage_out_id = :#{#search.storageId})
         and fpsd.id is null
         and psd.is_received = true
     """, nativeQuery = true
@@ -512,6 +515,9 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         and (coalesce(:#{#search.toDate},null) is null or date(psd.created_at) <= :#{#search.toDate})
         and (coalesce(:#{#search.phoneNumber},null) is null or unaccent(lower(p.phone_number)) like concat('%',unaccent(lower(:#{#search.phoneNumber})),'%'))
         and (coalesce(:#{#search.address},null) is null or unaccent(lower(p.full_address)) like concat('%',unaccent(lower(:#{#search.address})),'%'))
+        and (coalesce(:#{#search.siteId},null) is null or psd.site_id = :#{#search.siteId})
+        and (coalesce(:#{#search.storageId},null) is null or psd.storage_out_id = :#{#search.storageId})
+        
         and fpsd.id is not null
     """, nativeQuery = true
     )
@@ -559,6 +565,9 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         and (coalesce(:#{#search.toDate},null) is null or date(psd.created_at) <= :#{#search.toDate})
         and (coalesce(:#{#search.phoneNumber},null) is null or unaccent(lower(p.phone_number)) like concat('%',unaccent(lower(:#{#search.phoneNumber})),'%'))
         and (coalesce(:#{#search.address},null) is null or unaccent(lower(p.full_address)) like concat('%',unaccent(lower(:#{#search.address})),'%'))
+        and (coalesce(:#{#search.siteId},null) is null or psd.site_id = :#{#search.siteId})
+        and (coalesce(:#{#search.storageId},null) is null or psd.storage_out_id = :#{#search.storageId})
+        
         and psd.is_received = false
     """, nativeQuery = true
     )
