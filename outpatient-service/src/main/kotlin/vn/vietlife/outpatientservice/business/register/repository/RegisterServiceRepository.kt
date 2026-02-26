@@ -15,6 +15,7 @@ import vn.vietlife.outpatientservice.business.register.dto.PatientInfoToPacs
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.*
 import vn.vietlife.outpatientservice.business.register.dto.response.PatientWaitingServiceProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.SysServiceProjection
+import vn.vietlife.outpatientservice.business.register.dto.response.projection.PrescribedServiceProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.UnregisteredConsumableRegisterServices
 import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.*
 import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
@@ -164,7 +165,8 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
         left join system.sys_service service on service.id = rs.service_id and service.is_deleted = false
         left join system.sys_department dept on rs.dept_service = dept.id and dept.is_deleted = false
         left join system.sys_employee emp on rs.user_service = emp.id and emp.is_deleted = false
-        left join hms.exam ex on ex.id = rs.exam_id and ex.is_deleted = false
+        left join hms.register_order ro on rs.register_order_id = ro.id and ro.is_deleted = false 
+        left join hms.exam ex on ex.id = ro.exam_id and ex.is_deleted = false
         left join system.sys_department deptType on deptType.id = rs.dept_type and deptType.is_deleted = false
         where rs.register_id = :registerId
         and rs.is_deleted = false
@@ -930,6 +932,20 @@ where rs.id = :registerServiceId
         nativeQuery = true
     )
     fun getLstRegisterServiceIsPacs(lstServiceId: List<UUID>): List<RegisterServiceEntity>
+
+    @Query("""
+        SELECT rs.id AS registerServiceId,
+        rs.register_order_id,
+        rs.register_order_number,
+        rs.service_id,
+        rs.service_group_id,
+        rs.dept_service,
+        s.separate_print
+        FROM hms.register_service rs
+        LEFT JOIN system.sys_service s ON s.id = rs.service_id AND s.is_deleted = FALSE AND s.is_active = TRUE
+        WHERE rs.register_order_id = :registerOrderId AND rs.is_deleted = FALSE AND rs.is_active = TRUE
+    """, nativeQuery = true)
+    fun findAllPrescribedServiceByRegisterOrderId(registerOrderId: UUID): List<PrescribedServiceProjection>
 
     fun getAllByIdInAndIsDeletedFalse(ids: List<UUID>): MutableList<RegisterServiceEntity>
 }

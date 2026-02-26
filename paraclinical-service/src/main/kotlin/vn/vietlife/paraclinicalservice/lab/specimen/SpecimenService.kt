@@ -12,6 +12,7 @@ import vn.vietlife.core.constant.outpatient.SpecimenStatus
 import vn.vietlife.paraclinicalservice.business.service.LabServiceResultHeaderService
 import vn.vietlife.paraclinicalservice.lab.entity.Specimen
 import vn.vietlife.paraclinicalservice.lab.entity.SpecimenBarcode
+import vn.vietlife.paraclinicalservice.lab.event.LabServiceCancelExecuteEvent
 import vn.vietlife.paraclinicalservice.lab.event.LabServiceExecuteEvent
 import vn.vietlife.paraclinicalservice.lab.event.PrescribedService
 import vn.vietlife.utils.RequestUtils
@@ -29,7 +30,6 @@ import java.util.*
 
 @Service
 class SpecimenService(
-    private val labServiceResultHeaderService: LabServiceResultHeaderService,
     private val specimenRepository: SpecimenRepository,
     private val specimenTestRepository: SpecimenTestRepository,
     private val specimenBarCodeRepository: SpecimenBarCodeRepository,
@@ -112,32 +112,6 @@ class SpecimenService(
             specimen.estimateAt = now.plusMinutes(it.toLong())
         }
 
-//        val isOutService =
-//            specimenJDBCClient.findIsOutServiceByRegisterOrderId(specimen.registerOrderId!!).orElseThrow {
-//                NotFoundException("registerOrder.notFound", "Không tìm thấy phiếu chỉ dịnh")
-//            }
-
-//        val status =
-//            if (isOutService) ClsServiceResultHeaderStatus.RECEIVED else ClsServiceResultHeaderStatus.PROCESSING
-//        val serviceResultHeaders = labServiceResultHeaderService.findAllByRegisterOrderId(specimen.registerOrderId!!)
-//        serviceResultHeaders.forEach {
-//            it.status = status
-//        }
-
-//        eventPublisher.publishEvent(Lab2LisEvent(sid))
-//
-//        serviceResultHeaders.map { it.registerOrderId!! }.takeIf {
-//            it.isNotEmpty()
-//        }?.let {
-//            outpatientClient.updateRegisterOrderStatus(it, RegisterOrderStatus.EXECUTING)
-//        }
-
-//        serviceResultHeaders.mapNotNull { it.registerServiceId }
-//            .takeIf {
-//                it.isNotEmpty()
-//            }?.forEach { registerServiceId ->
-//                outpatientClient.updateRegisterServiceStatus(registerServiceId, RegisterServiceStatus.EXECUTING)
-//            }
     }
 
     fun findAllBarcodeBySid(sid: String, registerServiceId: UUID, pageable: Pageable): Page<String> {
@@ -184,6 +158,21 @@ class SpecimenService(
         }.takeIf { it.isNotEmpty() }
             ?.let {
                 eventPublisher.publishEvent(LabServiceExecuteEvent(param.labAnalyzerId, it))
+            }
+    }
+    @Transactional
+    fun cancelExecuteService(sid: String, param: ExecutionServiceRequest) {
+        val registerServices =
+            specimenRepository.findAllRegisterServiceBySidAndServiceIdIn(sid, param.registerServiceIds!!)
+
+        registerServices.map {
+            modelMapper.map(it, PrescribedService::class.java).apply {
+                isSentOut = it.outService
+                isLis = it.lis
+            }
+        }.takeIf { it.isNotEmpty() }
+            ?.let {
+                eventPublisher.publishEvent(LabServiceCancelExecuteEvent(param.labAnalyzerId, it))
             }
     }
 

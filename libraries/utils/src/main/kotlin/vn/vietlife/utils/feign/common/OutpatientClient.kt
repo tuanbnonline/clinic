@@ -15,7 +15,9 @@ import vn.vietlife.utils.feign.dto.request.outpatient.RegisterPoliciesRequestDTO
 import vn.vietlife.utils.feign.dto.response.*
 import vn.vietlife.utils.feign.dto.response.feign.RegisterPolicyFeignResponse
 import vn.vietlife.utils.feign.dto.response.feign.RegisterServiceFeignResponse
-import vn.vietlife.utils.feign.dto.response.register.RegisterOrderFeignResponse
+import vn.vietlife.utils.feign.dto.response.register.PrescribedServiceFeignResponse
+import vn.vietlife.utils.feign.dto.response.outpatient.ConclusionPrescriptionFeignResponse
+import vn.vietlife.utils.feign.dto.response.outpatient.RegisterOrderFeignResponse
 import vn.vietlife.utils.payload.FeignResponse
 import java.time.LocalDateTime
 import java.util.*
@@ -97,6 +99,9 @@ interface OutpatientClient {
         @RequestParam setStartTime: Boolean = false,
     ): FeignResponse<RegisterServiceFeignResponse>
 
+    @GetMapping("/api/v1/register-service/{registerOrderId}/prescribed-service")
+    fun getAllPrescribedServiceByRegisterOrderId(@PathVariable registerOrderId: UUID): FeignResponse<List<PrescribedServiceFeignResponse>>
+
     @PutMapping("/api/v1/register-service/{id}/patch-value")
     fun patchValueRegisterService(
         @PathVariable id: UUID,
@@ -123,4 +128,7 @@ interface OutpatientClient {
     @PostMapping("/api/v1/register-order/split")
     fun splitRegisterOrder(registerServiceIds: List<UUID>?): FeignResponse<RegisterOrderFeignResponse>
 
+
+    @GetMapping("/api/v1/exam-prescription/by-code/details")
+    fun getDetailByCode(@RequestParam presCode:String): FeignResponse<ConclusionPrescriptionFeignResponse>
 }

@@ -75,6 +75,23 @@ class LabTestResultService(
     }
 
     @EventListener
+    fun onLabCancelExecuteServiceEvent(event: LabServiceCancelExecuteEvent) {
+        val prescribedServices = event.prescribedServices
+        val registerServiceIds = prescribedServices.map { it.registerServiceId!! }
+        serviceResultHeaderService.getAllByRegisterServiceIdIn(registerServiceIds).forEach {
+            it.status = ClsServiceResultHeaderStatus.RECEIVED
+        }
+        prescribedServices.forEach {
+            outpatientClient.updateRegisterServiceStatus(
+                it.registerServiceId!!,
+                RegisterServiceStatus.PENDING_EXECUTION
+            )
+        }
+
+
+    }
+
+    @EventListener
     fun onLabExecuteServiceEvent(event: LabServiceExecuteEvent) {
         val prescribedServices = event.prescribedServices
         val labAnalyzerId = event.labAnalyzerId

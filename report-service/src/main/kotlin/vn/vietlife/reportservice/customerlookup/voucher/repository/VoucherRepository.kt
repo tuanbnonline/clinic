@@ -4,9 +4,11 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
+import org.springframework.data.repository.query.Param
 import vn.vietlife.reportservice.customerlookup.voucher.dto.request.VoucherSearchRequest
 import vn.vietlife.reportservice.customerlookup.voucher.dto.response.VoucherProjection
 import vn.vietlife.reportservice.form.entity.PrintReportEntity
+import java.time.LocalDateTime
 import java.util.UUID
 
 interface VoucherRepository: JpaRepository<PrintReportEntity, UUID> {
@@ -37,8 +39,8 @@ interface VoucherRepository: JpaRepository<PrintReportEntity, UUID> {
               AND (coalesce(:#{#searchParam.customerDob},null) is null or p.date_of_birth = :#{#searchParam.customerDob})
               AND (coalesce(:#{#searchParam.customerPhone},null) is null or p.phone_number ILIKE CONCAT('%', lower(:#{#searchParam.customerPhone}), '%'))
               AND (coalesce(:#{#searchParam.customerAddress},null) is null or reg.address_detail ILIKE CONCAT('%', lower(:#{#searchParam.customerAddress}), '%'))
-              AND (coalesce(:#{#searchParam.registerDateStart},null) is null or reg.register_date >= :#{#searchParam.registerDateStart})
-              AND (coalesce(:#{#searchParam.registerDateEnd},null) is null or reg.register_date <= :#{#searchParam.registerDateEnd})
+              AND (coalesce(:#{#searchParam.registerDateStart},null) is null or reg.register_date >= :registerDateStart)
+              AND (coalesce(:#{#searchParam.registerDateEnd},null) is null or reg.register_date <= :registerDateEnd)
             ORDER BY vh.date DESC
     """,
         countQuery = """
@@ -58,12 +60,14 @@ interface VoucherRepository: JpaRepository<PrintReportEntity, UUID> {
           AND (coalesce(:#{#searchParam.customerDob},null) is null or p.date_of_birth = :#{#searchParam.customerDob})
           AND (coalesce(:#{#searchParam.customerPhone},null) is null or p.phone_number ILIKE CONCAT('%', lower(:#{#searchParam.customerPhone}), '%'))
           AND (coalesce(:#{#searchParam.customerAddress},null) is null or reg.address_detail ILIKE CONCAT('%', lower(:#{#searchParam.customerAddress}), '%'))
-          AND (coalesce(:#{#searchParam.registerDateStart},null) is null or reg.register_date >= :#{#searchParam.registerDateStart})
-          AND (coalesce(:#{#searchParam.registerDateEnd},null) is null or reg.register_date <= :#{#searchParam.registerDateEnd})
+          AND (coalesce(:#{#searchParam.registerDateStart},null) is null or reg.register_date >= :registerDateStart)
+          AND (coalesce(:#{#searchParam.registerDateEnd},null) is null or reg.register_date <= :registerDateEnd)
     """,
         nativeQuery = true
     )
     fun voucherSearch(
+        @Param("registerDateStart") registerDateStart: LocalDateTime?,
+        @Param("registerDateEnd") registerDateEnd: LocalDateTime?,
         searchParam: VoucherSearchRequest,
         pageable: Pageable
     ): Page<VoucherProjection>

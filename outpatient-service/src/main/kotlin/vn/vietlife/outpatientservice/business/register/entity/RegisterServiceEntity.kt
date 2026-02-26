@@ -53,7 +53,7 @@ class RegisterServiceEntity(
     var isCombo: Boolean? = null,
     var comboId: UUID? = null,
     var comboPrice: BigDecimal? = null,
-    var isCancel: Boolean? = null,
+    var isCancel: Boolean? = false,
     var isVnIns: Boolean? = null,
     var vnInsRate: Double? = null,
     var vnInsPay: BigDecimal? = null,

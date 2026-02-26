@@ -28,7 +28,7 @@ import java.util.*
 
 abstract class AbstractServiceTestResultService(
     open val eventPublisher: ApplicationEventPublisher,
-    open val labServiceResultHeaderService: LabServiceResultHeaderService,
+    open val serviceResultHeaderService: LabServiceResultHeaderService,
     open val specimenService: SpecimenService,
     open val modelMapper: ModelMapper,
     open val attachmentService: AttachmentService,
@@ -52,7 +52,7 @@ abstract class AbstractServiceTestResultService(
 
     //Service RESULT HEADER
     fun getServiceResultHeaderByResultHeaderId(resultHeaderId: UUID): ServiceResultHeader {
-        return labServiceResultHeaderService.findById(resultHeaderId)
+        return serviceResultHeaderService.findById(resultHeaderId)
     }
 
 
@@ -168,7 +168,7 @@ abstract class AbstractServiceTestResultService(
             lastUpdatedAt = null
         }
         newServiceResultHeader =
-            labServiceResultHeaderService.createServiceResultHeader(newServiceResultHeader, ServiceType.XN)
+            serviceResultHeaderService.createServiceResultHeader(newServiceResultHeader, ServiceType.XN)
         saveResultHeader(newServiceResultHeader.id!!, param, attachFiles)
 
         newServiceResultHeader.signedAt = LocalDateTime.now()

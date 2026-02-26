@@ -7,6 +7,7 @@ import vn.vietlife.exporter.ExcelExporter
 import vn.vietlife.reportservice.customerlookup.history.dto.request.CustomerRegisterHistorySearchRequest
 import vn.vietlife.reportservice.customerlookup.history.dto.response.CustomerRegisterHistoryProjection
 import vn.vietlife.reportservice.customerlookup.history.repository.CustomerRegisterHistoryRepository
+import vn.vietlife.reportservice.utils.DateRangeUtils
 
 @Service
 class CustomerRegisterHistoryService(
@@ -17,7 +18,12 @@ class CustomerRegisterHistoryService(
         searchModel: CustomerRegisterHistorySearchRequest,
         pageable: Pageable,
     ): Page<CustomerRegisterHistoryProjection> {
-        return customerRegisterHistoryRepository.customerRegisterHistorySearch(searchModel, pageable)
+        val (registerDateStart, registerDateEnd) =
+            DateRangeUtils.toDateTimeRange(
+                searchModel.registerDateStart,
+                searchModel.registerDateEnd
+            )
+        return customerRegisterHistoryRepository.customerRegisterHistorySearch(registerDateStart, registerDateEnd, searchModel, pageable)
     }
 
     fun exportCustomerRegisterHistory(search: CustomerRegisterHistorySearchRequest): ByteArray {

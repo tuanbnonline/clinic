@@ -58,4 +58,9 @@ class SpecimenController(
     fun executeService(
         @PathVariable sid: String, @RequestBody param: ExecutionServiceRequest
     ) = BaseResponse(specimenService.executeService(sid, param))
+
+    @PostMapping("/{sid}/cancel-execute")
+    fun cancelExecuteService(
+        @PathVariable sid: String, @RequestBody param: ExecutionServiceRequest
+    ) = BaseResponse(specimenService.cancelExecuteService(sid, param))
 }

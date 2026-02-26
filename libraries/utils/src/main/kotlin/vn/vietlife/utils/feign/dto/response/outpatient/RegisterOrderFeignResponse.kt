@@ -1,4 +1,4 @@
-package vn.vietlife.utils.feign.dto.response.register
+package vn.vietlife.utils.feign.dto.response.outpatient
 
 import vn.vietlife.core.constant.outpatient.RegisterOrderPaymentStatus
 import vn.vietlife.core.constant.outpatient.RegisterOrderStatus
