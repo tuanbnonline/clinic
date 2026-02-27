@@ -21,7 +21,7 @@ class MBQrClient(
     private val props: MBProperties,
 ) : BankQrClient {
     //Active duration theo đơn vị phút, quy định MB
-    private val activeDuration = 2
+    private val activeDuration = 2L
 
     private val terminalId = "VIETLIFE19"
 
@@ -58,6 +58,7 @@ class MBQrClient(
             accountQR = response.data?.accountQR,
             qrCode = response.data?.qrcode!!,
             activeDuration = activeDuration * 60,
+            expireAt = request.referenceLabelTime?.plusMinutes(activeDuration),
             referenceLabelCode = request.referenceLabelCode!!
         )
     }

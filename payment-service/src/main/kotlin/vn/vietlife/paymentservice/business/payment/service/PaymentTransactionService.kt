@@ -1,16 +1,18 @@
-package vn.vietlife.paymentservice.business.merchant.service
+package vn.vietlife.paymentservice.business.payment.service
 
 import com.fasterxml.jackson.databind.JsonNode
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.payment.PaymentTransactionStatus
 import vn.vietlife.core.constant.payment.PaymentTransactionType
-import vn.vietlife.paymentservice.business.merchant.entity.PaymentTransaction
 import vn.vietlife.paymentservice.business.merchant.exception.PaymentTransactionException
 import vn.vietlife.paymentservice.business.merchant.exception.PaymentTransactionNotFoundException
-import vn.vietlife.paymentservice.business.merchant.repository.PaymentTransactionRepository
+import vn.vietlife.paymentservice.business.payment.dto.request.paymenttransaction.PaymentTransactionRequest
+import vn.vietlife.paymentservice.business.payment.entity.PaymentTransaction
+import vn.vietlife.paymentservice.business.payment.repository.PaymentTransactionRepository
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.jpa.JpaUtils
+import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -20,6 +22,7 @@ import java.util.*
 @Transactional
 class PaymentTransactionService(
     private val paymentTransactionRepository: PaymentTransactionRepository,
+    private val paymentTransactionMethodService: PaymentTransactionMethodService,
     private val requestUtils: RequestUtils,
     private val jpaUtils: JpaUtils,
 ) {
@@ -58,9 +61,9 @@ class PaymentTransactionService(
             val created = paymentTransactionRepository.save(
                 PaymentTransaction(
                     code = code,
-                    refId = refId,
+                    stockDocumentId = refId,
                     type = type,
-                    status = PaymentTransactionStatus.CREATED,
+                    status = PaymentTransactionStatus.PENDING,
                     time = time,
                     data = data,
                 )
@@ -84,7 +87,6 @@ class PaymentTransactionService(
     }
 
 
-
     fun findByCodeOrRefId(code: String, refId: UUID): PaymentTransaction? {
         return paymentTransactionRepository.findByCodeOrRefId(code, refId)
     }
@@ -105,6 +107,67 @@ class PaymentTransactionService(
         return "${fixCode}${dateCode}${seq}".also {
             jpaUtils.increaseSeqByTableName(tableName)
         }
+    }
+
+
+    //Phân payment transaction mới
+    fun createPharmaTransaction(
+        stockDocumentId: UUID?,
+        totalAmount: BigDecimal?,
+        data: JsonNode?,
+    ): PaymentTransaction {
+        //Save payment transaction chính
+        return this.paymentTransactionRepository.save(
+            PaymentTransaction(
+                code = generateCode(PaymentTransactionType.PHARMA),
+                type = PaymentTransactionType.PHARMA,
+                stockDocumentId = stockDocumentId,
+                status = PaymentTransactionStatus.PENDING,
+                time = LocalDateTime.now(),
+                totalAmount = totalAmount,
+                data = data
+            )
+        )
+        //Save detail
+    }
+
+    fun createPharmaTransaction(
+        paymentTransaction: PaymentTransactionRequest,
+    ): PaymentTransaction {
+        return createPharmaTransaction(
+            stockDocumentId = paymentTransaction.stockDocumentId,
+            totalAmount = paymentTransaction.totalAmount,
+            data = paymentTransaction.data
+        )
+    }
+
+    //Phân payment transaction mới
+    fun createServiceTransaction(
+        totalAmount: BigDecimal?,
+        data: JsonNode?,
+    ): PaymentTransaction {
+        //Save payment transaction chính
+        return this.paymentTransactionRepository.save(
+            PaymentTransaction(
+                code = generateCode(PaymentTransactionType.PHARMA),
+                type = PaymentTransactionType.PHARMA,
+                status = PaymentTransactionStatus.PENDING,
+                time = LocalDateTime.now(),
+                totalAmount = totalAmount,
+                data = data
+            )
+        )
+        //Save detail
+
+    }
+
+    fun createServiceTransaction(
+        paymentTransaction: PaymentTransactionRequest,
+    ): PaymentTransaction {
+        return createServiceTransaction(
+            totalAmount = paymentTransaction.totalAmount,
+            data = paymentTransaction.data
+        )
     }
 
 

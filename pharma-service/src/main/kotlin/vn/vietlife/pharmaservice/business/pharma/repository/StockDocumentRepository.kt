@@ -103,6 +103,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         and  (coalesce(:#{#search.fromDate},null) is null or sd.date >= :#{#search.fromDate} )
         and  (coalesce(:#{#search.toDate},null) is null or sd.date <= :#{#search.toDate} )
         and  (coalesce(:#{#search.code},null) is null or lower(sd.code) like concat('%',lower(:#{#search.code}),'%' ))
+        and  (coalesce(:#{#search.siteId},null) is null or sd.site_id = :#{#search.siteId} )
         and sd.is_deleted = false
         and sd.purpose_id = :#{#search.purposeId}
     """, countQuery = """
@@ -121,6 +122,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         and  (coalesce(:#{#search.fromDate},null) is null or sd.date >= :#{#search.fromDate} )
         and  (coalesce(:#{#search.toDate},null) is null or sd.date <= :#{#search.toDate} )
         and  (coalesce(:#{#search.code},null) is null or lower(sd.code) like concat('%',lower(:#{#search.code}),'%' ))
+        and  (coalesce(:#{#search.siteId},null) is null or sd.site_id = :#{#search.siteId} )
         and sd.is_deleted = false
         and sd.purpose_id = :#{#search.purposeId}
     """, nativeQuery = true
