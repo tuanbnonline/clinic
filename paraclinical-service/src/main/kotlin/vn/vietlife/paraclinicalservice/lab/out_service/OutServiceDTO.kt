@@ -104,6 +104,7 @@ open class SignedOutServiceRequest {
 class SplitRegisterService {
     var registerServiceId: UUID? = null
     var registerOrderId: UUID? = null
+    var serviceGroupId: UUID? = null
     var separatePrint: Boolean? = null
 }
 
