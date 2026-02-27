@@ -1,0 +1,233 @@
+package vn.vietlife.paymentservice.business.workingshiftcash.service
+
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
+import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
+import vn.vietlife.core.constant.payment.WorkingShiftCashStatus
+import vn.vietlife.paymentservice.business.workingshiftcash.constant.CategoryConstants
+import vn.vietlife.paymentservice.business.workingshiftcash.dto.request.CloseWorkingShiftCashRequest
+import vn.vietlife.paymentservice.business.workingshiftcash.dto.request.OpenWorkingShiftCashRequest
+import vn.vietlife.paymentservice.business.workingshiftcash.dto.request.SearchWorkingShiftCashRequest
+import vn.vietlife.paymentservice.business.workingshiftcash.dto.response.DetailCloseWorkingShiftCashResponseDTO
+import vn.vietlife.paymentservice.business.workingshiftcash.dto.response.DetailWorkingShiftCashResponseDTO
+import vn.vietlife.paymentservice.business.workingshiftcash.dto.response.SearchWorkingShiftCashResponseDTO
+import vn.vietlife.paymentservice.business.workingshiftcash.repository.WorkingShiftCashRepository
+import vn.vietlife.paymentservice.business.workingshiftcash.ultil.WorkingShiftCashMapper
+import vn.vietlife.utils.datetime.DateTimeUtils
+import vn.vietlife.paymentservice.business.workingshiftcash.entity.WorkingShiftCash
+import vn.vietlife.paymentservice.business.workingshiftcash.entity.WorkingShiftCashLog
+import vn.vietlife.paymentservice.business.workingshiftcash.exception.WorkingShiftCashIsClosedException
+import vn.vietlife.paymentservice.business.workingshiftcash.exception.WorkingShiftCashNotFoundException
+import vn.vietlife.paymentservice.business.workingshiftcash.repository.WorkingShiftCashLogRepository
+import vn.vietlife.utils.RequestUtils
+import vn.vietlife.utils.feign.common.AdminClient
+import vn.vietlife.utils.feign.dto.response.CategoryFeignResponseDTO
+import vn.vietlife.utils.mapper.JsonUtil
+import vn.vietlife.utils.payload.FeignResponse
+import java.math.BigDecimal
+import java.time.LocalDateTime
+import java.util.UUID
+
+@Service
+@Transactional
+class WorkingShiftCashService(
+    private val workingShiftCashRepository: WorkingShiftCashRepository,
+    private val workingShiftCashLogRepository: WorkingShiftCashLogRepository,
+    val requestUtils: RequestUtils,
+    private val adminClient: AdminClient,
+) {
+
+    fun getWorkingShiftCategory(groupCode: String = CategoryConstants.GroupCode.WORKING_SHIFT,
+    ): FeignResponse<List<CategoryFeignResponseDTO>> {
+
+        return adminClient.getListByGroupCode(groupCode)
+    }
+
+    fun detail(
+        id: UUID,
+    ): DetailWorkingShiftCashResponseDTO {
+
+        val workingShiftCashExisted = workingShiftCashRepository.findDetailByWorkingShiftCashId(id)
+            ?: throw WorkingShiftCashNotFoundException(id)
+
+        return WorkingShiftCashMapper.mapToDTODetail(workingShiftCashExisted)
+    }
+
+    fun detailClose(
+        id: UUID,
+    ): DetailCloseWorkingShiftCashResponseDTO {
+
+        val workingShiftCashExisted = workingShiftCashRepository.findDetailByWorkingShiftCashId(id)
+            ?: throw WorkingShiftCashNotFoundException(id)
+
+        return WorkingShiftCashMapper.mapToDetailCloseWorkingShiftCashResponseDTO(workingShiftCashExisted)
+    }
+
+    fun search(
+        searchModel: SearchWorkingShiftCashRequest,
+        pageable: Pageable,
+    ): Page<SearchWorkingShiftCashResponseDTO> {
+
+        val (staffCloseShiftFrom, staffCloseShiftTo) =
+            DateTimeUtils.toDateTimeRange(
+                searchModel.staffCloseShiftFrom,
+                searchModel.staffCloseShiftTo
+            )
+        val pageResult =
+            workingShiftCashRepository.search(staffCloseShiftFrom, staffCloseShiftTo, searchModel, pageable)
+
+        return WorkingShiftCashMapper.mapToPageDTO(
+            pageResult,
+            pageable
+        )
+    }
+
+    @Transactional
+    fun openWorkingShiftCash(openWorkingShiftCashRequest: OpenWorkingShiftCashRequest) {
+
+        validateOpenRequest(openWorkingShiftCashRequest)
+
+        val workingShiftCash = WorkingShiftCash(
+            workingShiftId = openWorkingShiftCashRequest.workingShiftId,
+            openingCash = openWorkingShiftCashRequest.openingCash,
+            handedOverBy = openWorkingShiftCashRequest.handedOverBy,
+            openedBy = openWorkingShiftCashRequest.openedBy,
+            openingNote = openWorkingShiftCashRequest.openingNote,
+            status = WorkingShiftCashStatus.OPEN,
+            openedAt = LocalDateTime.now(),
+            isActive = true,
+            isDeleted = false
+        )
+        val saved = workingShiftCashRepository.save(workingShiftCash)
+
+        val id = requireNotNull(saved.id) { "Ca làm việc mới mở không có id" }
+
+        saveOpenWorkingShiftCashLog(id, openWorkingShiftCashRequest, saved)
+    }
+
+    private fun validateOpenRequest(req: OpenWorkingShiftCashRequest) {
+
+        requireNotNull(req.workingShiftId) {
+            "Ca làm việc không được để trống"
+        }
+
+        val openingCash = requireNotNull(req.openingCash) {
+            "Tiền quỹ đầu ca không được để trống"
+        }
+
+        require(openingCash >= BigDecimal.ZERO) {
+            "Số tiền đầu ca phải lớn hơn hoặc bằng 0"
+        }
+
+        requireNotNull(req.openedBy) {
+            "Người nhận không được để trống"
+        }
+    }
+
+    fun saveOpenWorkingShiftCashLog(id: UUID,
+                                    openWorkingShiftCashRequest: OpenWorkingShiftCashRequest,
+                                    saved: WorkingShiftCash) {
+
+        val workingShiftCashLog = WorkingShiftCashLog(
+            workingShiftCashId = id,
+            actionBy = requestUtils.getUserId(),
+            actionAt = LocalDateTime.now(),
+            newData = JsonUtil.toJson(saved),
+            oldData = null,
+            ipAddress = requestUtils.ipAddress,
+            deviceInfo = requestUtils.userAgent,
+            isActive = true,
+            isDeleted = false
+        )
+        workingShiftCashLogRepository.save(workingShiftCashLog)
+    }
+
+    @Transactional
+    fun closeWorkingShiftCash(id: UUID, closeWorkingShiftCashRequest: CloseWorkingShiftCashRequest) {
+
+        val workingShiftCashExisted = workingShiftCashRepository.findByWorkingShiftCashId(id)
+
+        validateCloseRequest(id, workingShiftCashExisted, closeWorkingShiftCashRequest)
+
+        val oldData = workingShiftCashExisted?.let { JsonUtil.toJson(it) }
+
+        workingShiftCashExisted?.apply {
+            status = WorkingShiftCashStatus.CLOSED
+            closedAt = LocalDateTime.now()
+            closedBy = requestUtils.getUserId()
+            actualCash = closeWorkingShiftCashRequest.actualCash
+            officialCash = closeWorkingShiftCashRequest.officialCash
+            withdrawnCash = closeWorkingShiftCashRequest.withdrawnCash
+            remainingCash = closeWorkingShiftCashRequest.remainingCash
+            closingNote = closeWorkingShiftCashRequest.closingNote
+        }
+
+        workingShiftCashExisted?.let { workingShiftCashRepository.save(it) }
+
+        if (workingShiftCashExisted != null) {
+            saveCloseWorkingShiftCashLog(id, closeWorkingShiftCashRequest, workingShiftCashExisted, oldData)
+        }
+    }
+
+    fun saveCloseWorkingShiftCashLog(id: UUID,
+                                     closeWorkingShiftCashRequest: CloseWorkingShiftCashRequest,
+                                     workingShiftCashExisted: WorkingShiftCash,
+                                     oldData: String?
+    ) {
+
+        val workingShiftCashLog = WorkingShiftCashLog(
+            workingShiftCashId = id,
+            actionBy = requestUtils.getUserId(),
+            actionAt = LocalDateTime.now(),
+            newData = JsonUtil.toJson(workingShiftCashExisted),
+            oldData = oldData,
+            ipAddress = requestUtils.ipAddress,
+            deviceInfo = requestUtils.userAgent,
+            isActive = true,
+            isDeleted = false
+        )
+        workingShiftCashLogRepository.save(workingShiftCashLog)
+    }
+
+    private fun validateCloseRequest(id: UUID, workingShiftCash: WorkingShiftCash?, req: CloseWorkingShiftCashRequest) {
+
+        if (workingShiftCash == null) {
+            throw WorkingShiftCashNotFoundException(id)
+        }
+
+        if(workingShiftCash.status == WorkingShiftCashStatus.CLOSED) {
+            throw WorkingShiftCashIsClosedException(id)
+        }
+
+        val actualCash = req.actualCash
+        val officialCash = req.officialCash
+        val remainingCash = req.remainingCash
+        val withdrawnCash = req.withdrawnCash
+
+        if (actualCash != null) {
+            require(actualCash >= BigDecimal.ZERO) {
+                "Tiền thực tế cuối ca phải lớn hơn hoặc bằng 0"
+            }
+        }
+
+        if (officialCash != null) {
+            require(officialCash >= BigDecimal.ZERO) {
+                "Tiền chốt phải lớn hơn hoặc bằng 0"
+            }
+        }
+
+        if (remainingCash != null) {
+            require(remainingCash >= BigDecimal.ZERO) {
+                "Tiền còn lại chốt ca phải lớn hơn hoặc bằng 0"
+            }
+        }
+
+        if (withdrawnCash != null) {
+            require(withdrawnCash >= BigDecimal.ZERO) {
+                "Tiền rút ra phải lớn hơn hoặc bằng 0"
+            }
+        }
+    }
+
+}

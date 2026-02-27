@@ -34,6 +34,7 @@ dependencies {
     implementation("io.github.openfeign:feign-core:10.12")
     implementation("io.github.openfeign.form:feign-form:3.8.0")
     implementation("io.github.openfeign.form:feign-form-spring:3.8.0")
+    implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
 
     testImplementation(kotlin("test"))
 }
