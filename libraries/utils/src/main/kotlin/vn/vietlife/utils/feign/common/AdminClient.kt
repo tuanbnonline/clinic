@@ -193,4 +193,9 @@ interface AdminClient {
     fun checkServiceToPacs(
         @RequestParam("serviceId") serviceId: UUID
     ): FeignResponse<Boolean>
+
+    @GetMapping("/api/v1/category/group-code/{groupCode}")
+    fun getListByGroupCode(
+        @PathVariable groupCode: String
+    ): FeignResponse<List<CategoryFeignResponseDTO>>
 }
