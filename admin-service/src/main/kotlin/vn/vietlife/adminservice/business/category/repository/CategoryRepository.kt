@@ -119,4 +119,6 @@ interface CategoryRepository : ICategoryHasCodeRepository<Category> {
     """
     )
     fun findByNameAndParentId(groupCode: String, parentId: UUID): List<BaseCategory>
+
+    fun findByGroupCodeAndIsDeletedFalseAndIsActiveTrue(groupCode: String): List<Category>
 }

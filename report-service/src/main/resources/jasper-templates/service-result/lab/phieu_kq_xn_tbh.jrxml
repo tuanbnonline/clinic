@@ -96,307 +96,307 @@
                 )
             ]]></expression>
 		</element>
-		<element kind="textField" uuid="2db40cd8-9dc8-4c91-b0d4-3189fa091a02" stretchType="NoStretch" x="0" y="145" width="120" height="10" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
+		<element kind="textField" uuid="2db40cd8-9dc8-4c91-b0d4-3189fa091a02" stretchType="NoStretch" x="0" y="145" width="120" height="10" fontName="Times New Roman" fontSize="7.0" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
 			<expression><![CDATA["MÃ KH: " + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{CUSTOMER_CODE})]]></expression>
 			<property name="com.jaspersoft.studio.unit.height" value="px"/>
 		</element>
-		<element kind="textField" uuid="1fd01654-d6b0-4b8c-aba3-ec8f5eefef21" stretchType="NoStretch" x="259" y="185" width="121" height="10" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
+		<element kind="textField" uuid="1fd01654-d6b0-4b8c-aba3-ec8f5eefef21" stretchType="NoStretch" x="259" y="185" width="121" height="10" fontName="Times New Roman" fontSize="7.0" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
 			<expression><![CDATA["Thời gian chỉ đinh: " + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{ORDER_AT})]]></expression>
 			<property name="com.jaspersoft.studio.unit.height" value="px"/>
 		</element>
-		<element kind="textField" uuid="543b09c9-9505-41dd-814f-a606f7566e36" stretchType="NoStretch" x="120" y="145" width="135" height="10" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="base">
+		<element kind="textField" uuid="543b09c9-9505-41dd-814f-a606f7566e36" stretchType="NoStretch" x="120" y="145" width="135" height="10" fontName="Times New Roman" fontSize="7.0" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="base">
 			<expression><![CDATA["Mã hồ sơ: " + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{REGISTER_CODE})]]></expression>
 			<property name="com.jaspersoft.studio.unit.height" value="px"/>
 		</element>
-		<element kind="textField" uuid="111c3fe3-9f78-42f9-af99-818effbd866e" stretchType="NoStretch" x="0" y="155" width="120" height="10" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
+		<element kind="textField" uuid="111c3fe3-9f78-42f9-af99-818effbd866e" stretchType="NoStretch" x="0" y="155" width="120" height="10" fontName="Times New Roman" fontSize="7.0" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
 			<expression><![CDATA["Họ tên: " + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{PATIENT_FULL_NAME})]]></expression>
 			<property name="com.jaspersoft.studio.unit.height" value="px"/>
 		</element>
-		<element kind="textField" uuid="15888776-9b63-4483-8880-d3744290ec0b" stretchType="NoStretch" x="120" y="155" width="135" height="10" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="base">
+		<element kind="textField" uuid="15888776-9b63-4483-8880-d3744290ec0b" stretchType="NoStretch" x="120" y="155" width="135" height="10" fontName="Times New Roman" fontSize="7.0" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="base">
 			<expression><![CDATA["Ngày sinh: " + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{PATIENT_DATE_OF_BIRTH})]]></expression>
 			<property name="com.jaspersoft.studio.unit.height" value="px"/>
 		</element>
-		<element kind="textField" uuid="f522e76c-ed8e-434d-8a56-57108577d99b" stretchType="NoStretch" x="0" y="165" width="380" height="10" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
+		<element kind="textField" uuid="f522e76c-ed8e-434d-8a56-57108577d99b" stretchType="NoStretch" x="0" y="165" width="380" height="10" fontName="Times New Roman" fontSize="7.0" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
 			<expression><![CDATA["Địa chỉ: " + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{PATIENT_ADDRESS})]]></expression>
 			<property name="com.jaspersoft.studio.unit.height" value="px"/>
 		</element>
-		<element kind="textField" uuid="c0d1d5bf-6152-4662-a28c-4f7876826ce2" stretchType="NoStretch" x="0" y="175" width="380" height="10" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
+		<element kind="textField" uuid="c0d1d5bf-6152-4662-a28c-4f7876826ce2" stretchType="NoStretch" x="0" y="175" width="380" height="10" fontName="Times New Roman" fontSize="7.0" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
 			<expression><![CDATA["Chẩn đoán: " + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{DIAGNOSIS})]]></expression>
 			<property name="com.jaspersoft.studio.unit.height" value="px"/>
 		</element>
-		<element kind="textField" uuid="b0a9ae35-2c8f-49ef-92ad-7cd9ec5c4380" stretchType="NoStretch" x="0" y="185" width="120" height="10" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
+		<element kind="textField" uuid="b0a9ae35-2c8f-49ef-92ad-7cd9ec5c4380" stretchType="NoStretch" x="0" y="185" width="120" height="10" fontName="Times New Roman" fontSize="7.0" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
 			<expression><![CDATA["Bác sỹ chỉ định: " + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{USER_ORDER_NAME})]]></expression>
 			<property name="com.jaspersoft.studio.unit.height" value="px"/>
 		</element>
-		<element kind="textField" uuid="f05624d0-1117-48d9-a773-30ba253603ef" stretchType="NoStretch" x="120" y="185" width="135" height="10" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
+		<element kind="textField" uuid="f05624d0-1117-48d9-a773-30ba253603ef" stretchType="NoStretch" x="120" y="185" width="135" height="10" fontName="Times New Roman" fontSize="7.0" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
 			<expression><![CDATA["Mã phiếu CD: " + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{REGISTER_ORDER_NUMBER})]]></expression>
 			<property name="com.jaspersoft.studio.unit.height" value="px"/>
 		</element>
-		<element kind="textField" uuid="58e3379e-5f98-4933-ad5d-4f097515f4c7" stretchType="NoStretch" x="0" y="195" width="120" height="10" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
+		<element kind="textField" uuid="58e3379e-5f98-4933-ad5d-4f097515f4c7" stretchType="NoStretch" x="0" y="195" width="120" height="10" fontName="Times New Roman" fontSize="7.0" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
 			<expression><![CDATA["Người lấy mẫu: " + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{COLLECTED_BY_NAME})]]></expression>
 			<property name="com.jaspersoft.studio.unit.height" value="px"/>
 		</element>
-		<element kind="textField" uuid="b58eba4b-4c43-4e23-8024-57914dd8ba2a" stretchType="NoStretch" x="0" y="205" width="120" height="10" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
+		<element kind="textField" uuid="b58eba4b-4c43-4e23-8024-57914dd8ba2a" stretchType="NoStretch" x="0" y="205" width="120" height="10" fontName="Times New Roman" fontSize="7.0" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
 			<expression><![CDATA["Người nhận mẫu: "]]></expression>
 			<property name="com.jaspersoft.studio.unit.height" value="px"/>
 		</element>
-		<element kind="textField" uuid="2734cbe0-9484-4281-8d74-7847e74372b9" stretchType="NoStretch" x="0" y="215" width="120" height="10" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
+		<element kind="textField" uuid="2734cbe0-9484-4281-8d74-7847e74372b9" stretchType="NoStretch" x="0" y="215" width="120" height="10" fontName="Times New Roman" fontSize="7.0" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
 			<expression><![CDATA["Thời gian trả KQ: " + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{SIGNED_AT})]]></expression>
 			<property name="com.jaspersoft.studio.unit.height" value="px"/>
 		</element>
-		<element kind="textField" uuid="e3ea5416-29f3-4824-88dc-31e2627191ac" stretchType="NoStretch" x="120" y="195" width="135" height="10" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
+		<element kind="textField" uuid="e3ea5416-29f3-4824-88dc-31e2627191ac" stretchType="NoStretch" x="120" y="195" width="135" height="10" fontName="Times New Roman" fontSize="7.0" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
 			<expression><![CDATA["Thời gian lấy mẫu: " +  vn.vietlife.reportservice.utils.ReportUtils.safeText($P{COLLECTED_AT})]]></expression>
 			<property name="com.jaspersoft.studio.unit.height" value="px"/>
 		</element>
-		<element kind="textField" uuid="e1e29528-4093-4a82-ad86-e7eda04092d8" stretchType="NoStretch" x="120" y="205" width="135" height="10" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
+		<element kind="textField" uuid="e1e29528-4093-4a82-ad86-e7eda04092d8" stretchType="NoStretch" x="120" y="205" width="135" height="10" fontName="Times New Roman" fontSize="7.0" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
 			<expression><![CDATA["Thời gian nhận mẫu: "]]></expression>
 			<property name="com.jaspersoft.studio.unit.height" value="px"/>
 		</element>
-		<element kind="textField" uuid="adad2fd7-fbbd-4484-885b-f495ec9fb626" stretchType="NoStretch" x="120" y="215" width="135" height="10" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
+		<element kind="textField" uuid="adad2fd7-fbbd-4484-885b-f495ec9fb626" stretchType="NoStretch" x="120" y="215" width="135" height="10" fontName="Times New Roman" fontSize="7.0" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
 			<expression><![CDATA["Thời gian xác nhận:"]]></expression>
 			<property name="com.jaspersoft.studio.unit.height" value="px"/>
 		</element>
-		<element kind="textField" uuid="95a32ba6-53b5-499a-ac4a-cacd8cb810e8" stretchType="NoStretch" x="259" y="195" width="121" height="10" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
+		<element kind="textField" uuid="95a32ba6-53b5-499a-ac4a-cacd8cb810e8" stretchType="NoStretch" x="259" y="195" width="121" height="10" fontName="Times New Roman" fontSize="7.0" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
 			<expression><![CDATA["Tình trạng mẫu: "]]></expression>
 			<property name="com.jaspersoft.studio.unit.height" value="px"/>
 		</element>
-		<element kind="textField" uuid="a0116924-73f8-4dad-b137-71fc994713dc" stretchType="NoStretch" x="259" y="145" width="120" height="10" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="base">
+		<element kind="textField" uuid="a0116924-73f8-4dad-b137-71fc994713dc" stretchType="NoStretch" x="259" y="145" width="120" height="10" fontName="Times New Roman" fontSize="7.0" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="base">
 			<expression><![CDATA["Giới tính: " + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{PATIENT_GENDER})]]></expression>
 			<property name="com.jaspersoft.studio.unit.height" value="px"/>
 		</element>
 		<element kind="staticText" uuid="6c848ed8-ea23-45d4-8800-ba42ee0a61ff" x="100" y="226" width="180" height="17" fontName="Times New Roman" fontSize="12.0" hTextAlign="Center" vTextAlign="Middle" style="bold">
 			<text><![CDATA[PHẦN KHÁM XÉT NGHIỆM LÂM SÀNG]]></text>
 		</element>
-		<element kind="staticText" uuid="c5fcf1e0-c4c4-4c0b-97b6-63ef3524ed00" x="0" y="244" width="120" height="14" fontName="Times New Roman" hTextAlign="Left" vTextAlign="Middle" style="small">
+		<element kind="staticText" uuid="c5fcf1e0-c4c4-4c0b-97b6-63ef3524ed00" x="0" y="244" width="120" height="14" fontName="Times New Roman" fontSize="7.0" hTextAlign="Left" vTextAlign="Middle" style="small">
 			<text><![CDATA[Khí hư]]></text>
 			<box leftPadding="5" style="small">
 				<pen lineWidth="0.5"/>
 			</box>
 		</element>
-		<element kind="staticText" uuid="dc9a288b-dbd1-4e9b-be5a-a4c0bb8d0dbd" x="0" y="258" width="120" height="14" fontName="Times New Roman" hTextAlign="Left" vTextAlign="Middle" style="small">
+		<element kind="staticText" uuid="dc9a288b-dbd1-4e9b-be5a-a4c0bb8d0dbd" x="0" y="258" width="120" height="14" fontName="Times New Roman" fontSize="7.0" hTextAlign="Left" vTextAlign="Middle" style="small">
 			<text><![CDATA[Lộ tuyến]]></text>
 			<box leftPadding="5" style="small">
 				<pen lineWidth="0.5"/>
 			</box>
 		</element>
-		<element kind="staticText" uuid="07cc206a-cc16-4106-963e-966afe0534e9" x="0" y="272" width="120" height="15" fontName="Times New Roman" hTextAlign="Left" vTextAlign="Middle" style="small">
+		<element kind="staticText" uuid="07cc206a-cc16-4106-963e-966afe0534e9" x="0" y="272" width="120" height="15" fontName="Times New Roman" fontSize="7.0" hTextAlign="Left" vTextAlign="Middle" style="small">
 			<text><![CDATA[Tổn thương u]]></text>
 			<box topPadding="0" leftPadding="5" style="small">
 				<pen lineWidth="0.5"/>
 			</box>
 		</element>
-		<element kind="textField" uuid="33a90b86-468f-49ad-abff-e49c7901062e" x="120" y="258" width="20" height="14" blankWhenNull="false" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
+		<element kind="textField" uuid="33a90b86-468f-49ad-abff-e49c7901062e" x="120" y="258" width="20" height="14" fontSize="7.0" blankWhenNull="false" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
 			<expression><![CDATA[$P{LO_TUYEN} ? "☑" : "☐"]]></expression>
 			<box style="checkbox">
 				<pen lineWidth="0.5"/>
 			</box>
 		</element>
-		<element kind="textField" uuid="1a3950c7-5ad2-4cb9-86a5-679af0be20fa" x="120" y="244" width="20" height="14" blankWhenNull="false" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
+		<element kind="textField" uuid="1a3950c7-5ad2-4cb9-86a5-679af0be20fa" x="120" y="244" width="20" height="14" fontSize="7.0" blankWhenNull="false" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
 			<expression><![CDATA[$P{KHI_HU} ? "☑" : "☐"]]></expression>
 			<box style="checkbox">
 				<pen lineWidth="0.5"/>
 			</box>
 		</element>
-		<element kind="textField" uuid="9b753fc1-1978-4ffb-abab-a0441d228ec9" x="120" y="272" width="20" height="15" blankWhenNull="false" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
+		<element kind="textField" uuid="9b753fc1-1978-4ffb-abab-a0441d228ec9" x="120" y="272" width="20" height="15" fontSize="7.0" blankWhenNull="false" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
 			<expression><![CDATA[$P{TON_THUONG_U} ? "☑" : "☐"]]></expression>
 			<box style="checkbox">
 				<pen lineWidth="0.5"/>
 			</box>
 		</element>
-		<element kind="staticText" uuid="664ca92e-96b6-46a6-b2ea-c704dfd94016" x="140" y="258" width="110" height="14" fontName="Times New Roman" hTextAlign="Left" vTextAlign="Middle" style="small">
+		<element kind="staticText" uuid="664ca92e-96b6-46a6-b2ea-c704dfd94016" x="140" y="258" width="110" height="14" fontName="Times New Roman" fontSize="7.0" hTextAlign="Left" vTextAlign="Middle" style="small">
 			<text><![CDATA[Polype]]></text>
 			<box leftPadding="5" style="small">
 				<pen lineWidth="0.5"/>
 			</box>
 		</element>
-		<element kind="staticText" uuid="2a9a75a2-016c-4e60-868d-19251249ff47" x="140" y="244" width="110" height="14" fontName="Times New Roman" hTextAlign="Left" vTextAlign="Middle" style="small">
+		<element kind="staticText" uuid="2a9a75a2-016c-4e60-868d-19251249ff47" x="140" y="244" width="110" height="14" fontName="Times New Roman" fontSize="7.0" hTextAlign="Left" vTextAlign="Middle" style="small">
 			<text><![CDATA[Loét]]></text>
 			<box leftPadding="5" style="small">
 				<pen lineWidth="0.5"/>
 			</box>
 		</element>
-		<element kind="staticText" uuid="faf6d938-2ea6-4c33-81ef-41dbe93db533" x="140" y="272" width="110" height="15" fontName="Times New Roman" hTextAlign="Left" vTextAlign="Middle" style="small">
+		<element kind="staticText" uuid="faf6d938-2ea6-4c33-81ef-41dbe93db533" x="140" y="272" width="110" height="15" fontName="Times New Roman" fontSize="7.0" hTextAlign="Left" vTextAlign="Middle" style="small">
 			<text><![CDATA[Chảy máu]]></text>
 			<box topPadding="0" leftPadding="5" style="small">
 				<pen lineWidth="0.5"/>
 			</box>
 		</element>
-		<element kind="staticText" uuid="1f53d702-4d0e-4222-80c4-9116c3ef1992" x="270" y="258" width="90" height="14" fontName="Times New Roman" hTextAlign="Left" vTextAlign="Middle" style="small">
+		<element kind="staticText" uuid="1f53d702-4d0e-4222-80c4-9116c3ef1992" x="270" y="258" width="90" height="14" fontName="Times New Roman" fontSize="7.0" hTextAlign="Left" vTextAlign="Middle" style="small">
 			<text><![CDATA[Viêm âm đạo]]></text>
 			<box leftPadding="5" style="small">
 				<pen lineWidth="0.5"/>
 			</box>
 		</element>
-		<element kind="staticText" uuid="7753f7ed-b7e8-4dc9-a594-5f734a1ed498" x="270" y="244" width="90" height="14" fontName="Times New Roman" hTextAlign="Left" vTextAlign="Middle" style="small">
+		<element kind="staticText" uuid="7753f7ed-b7e8-4dc9-a594-5f734a1ed498" x="270" y="244" width="90" height="14" fontName="Times New Roman" fontSize="7.0" hTextAlign="Left" vTextAlign="Middle" style="small">
 			<text><![CDATA[Viêm cổ tử cung]]></text>
 			<box leftPadding="5" style="small">
 				<pen lineWidth="0.5"/>
 			</box>
 		</element>
-		<element kind="staticText" uuid="0eed8159-d231-4baf-a497-1bd69bac37dc" x="270" y="272" width="90" height="15" fontName="Times New Roman" hTextAlign="Left" vTextAlign="Middle" style="small">
+		<element kind="staticText" uuid="0eed8159-d231-4baf-a497-1bd69bac37dc" x="270" y="272" width="90" height="15" fontName="Times New Roman" fontSize="7.0" hTextAlign="Left" vTextAlign="Middle" style="small">
 			<text><![CDATA[Viêm đặc hiệu]]></text>
 			<box topPadding="0" leftPadding="5" style="small">
 				<pen lineWidth="0.5"/>
 			</box>
 		</element>
-		<element kind="textField" uuid="cdf9d6fe-02bd-46cb-827a-10693206395d" x="250" y="258" width="20" height="14" blankWhenNull="false" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
+		<element kind="textField" uuid="cdf9d6fe-02bd-46cb-827a-10693206395d" x="250" y="258" width="20" height="14" fontSize="7.0" blankWhenNull="false" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
 			<expression><![CDATA[$P{POLYPE} ? "☑" : "☐"]]></expression>
 			<box style="checkbox">
 				<pen lineWidth="0.5"/>
 			</box>
 		</element>
-		<element kind="textField" uuid="b1d66ff7-b48c-4777-8627-cd232aa2863f" x="250" y="272" width="20" height="15" blankWhenNull="false" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
+		<element kind="textField" uuid="b1d66ff7-b48c-4777-8627-cd232aa2863f" x="250" y="272" width="20" height="15" fontSize="7.0" blankWhenNull="false" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
 			<expression><![CDATA[$P{CHAY_MAU} ? "☑" : "☐"]]></expression>
 			<box style="checkbox">
 				<pen lineWidth="0.5"/>
 			</box>
 		</element>
-		<element kind="textField" uuid="f4d485b3-f35c-4516-9448-718994b86d7f" x="250" y="244" width="20" height="14" blankWhenNull="false" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
+		<element kind="textField" uuid="f4d485b3-f35c-4516-9448-718994b86d7f" x="250" y="244" width="20" height="14" fontSize="7.0" blankWhenNull="false" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
 			<expression><![CDATA[$P{LOET} ? "☑" : "☐"]]></expression>
 			<box style="checkbox">
 				<pen lineWidth="0.5"/>
 			</box>
 		</element>
-		<element kind="textField" uuid="364017e3-f3bf-4b2c-9521-7f4a9d44592f" x="360" y="258" width="20" height="14" blankWhenNull="false" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
+		<element kind="textField" uuid="364017e3-f3bf-4b2c-9521-7f4a9d44592f" x="360" y="258" width="20" height="14" fontSize="7.0" blankWhenNull="false" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
 			<expression><![CDATA[$P{VIEM_AM_DAO} ? "☑" : "☐"]]></expression>
 			<box style="checkbox">
 				<pen lineWidth="0.5"/>
 			</box>
 		</element>
-		<element kind="textField" uuid="f5c7372f-3b42-4915-ab25-a91c20c0a547" x="360" y="244" width="20" height="14" blankWhenNull="false" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
+		<element kind="textField" uuid="f5c7372f-3b42-4915-ab25-a91c20c0a547" x="360" y="244" width="20" height="14" fontSize="7.0" blankWhenNull="false" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
 			<expression><![CDATA[$P{VIEM_TU_CUNG} ? "☑" : "☐"]]></expression>
 			<box style="checkbox">
 				<pen lineWidth="0.5"/>
 			</box>
 		</element>
-		<element kind="textField" uuid="5abda2fa-b1d4-4a2d-98e9-2f1bc5bc427a" x="360" y="272" width="20" height="15" blankWhenNull="false" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
+		<element kind="textField" uuid="5abda2fa-b1d4-4a2d-98e9-2f1bc5bc427a" x="360" y="272" width="20" height="15" fontSize="7.0" blankWhenNull="false" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
 			<expression><![CDATA[$P{VIEM_DAC_HIEU} ? "☑" : "☐"]]></expression>
 			<box style="checkbox">
 				<pen lineWidth="0.5"/>
 			</box>
 		</element>
-		<element kind="staticText" uuid="c1dd6818-99b7-4800-a328-3b06daa6b77d" x="0" y="288" width="87" height="13" printInFirstWholeBand="true" italic="true" vTextAlign="Middle" style="bold">
+		<element kind="staticText" uuid="c1dd6818-99b7-4800-a328-3b06daa6b77d" x="0" y="288" width="87" height="13" fontSize="7.0" printInFirstWholeBand="true" italic="true" vTextAlign="Middle" style="bold">
 			<text><![CDATA[Chuẩn đoán lâm sàng:]]></text>
 			<property name="com.jaspersoft.studio.unit.height" value="px"/>
 		</element>
-		<element kind="staticText" uuid="f5829a1b-d873-4d39-a135-d6958dd6e732" x="0" y="327" width="110" height="10" vTextAlign="Middle" style="small">
+		<element kind="staticText" uuid="f5829a1b-d873-4d39-a135-d6958dd6e732" x="0" y="327" width="110" height="10" fontSize="7.0" vTextAlign="Middle" style="small">
 			<text><![CDATA[- Viêm không đặc hiệu mức độ:]]></text>
 		</element>
-		<element kind="staticText" uuid="749cbe91-7265-4531-8e7c-774562be4af7" x="148" y="328" width="15" height="10" style="small">
+		<element kind="staticText" uuid="749cbe91-7265-4531-8e7c-774562be4af7" x="148" y="328" width="15" height="10" fontSize="7.0" style="small">
 			<text><![CDATA[nhẹ:]]></text>
 		</element>
-		<element kind="textField" uuid="388b9ed8-5097-4fc0-881c-e73b84e285ed" x="163" y="326" width="20" height="13" blankWhenNull="false" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
+		<element kind="textField" uuid="388b9ed8-5097-4fc0-881c-e73b84e285ed" x="163" y="326" width="20" height="13" fontSize="7.0" blankWhenNull="false" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
 			<expression><![CDATA[$P{VIEM_KO_DH_NHE} ? "☑" : "☐"]]></expression>
 			<property name="com.jaspersoft.studio.unit.width" value="px"/>
 		</element>
-		<element kind="staticText" uuid="2e1b04a6-e60a-4168-a0a6-576d79aa86cb" x="230" y="328" width="15" height="10" style="small">
+		<element kind="staticText" uuid="2e1b04a6-e60a-4168-a0a6-576d79aa86cb" x="230" y="328" width="15" height="10" fontSize="7.0" style="small">
 			<text><![CDATA[vừa:]]></text>
 		</element>
-		<element kind="textField" uuid="cec0ecb2-c848-45cf-a9af-3e905d79cf65" x="245" y="326" width="20" height="13" blankWhenNull="false" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
+		<element kind="textField" uuid="cec0ecb2-c848-45cf-a9af-3e905d79cf65" x="245" y="326" width="20" height="13" fontSize="7.0" blankWhenNull="false" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
 			<expression><![CDATA[$P{VIEM_KO_DH_VUA} ? "☑" : "☐"]]></expression>
 		</element>
-		<element kind="staticText" uuid="cf125d31-3d10-4540-99e3-19041d7a7d07" x="318" y="328" width="19" height="10" style="small">
+		<element kind="staticText" uuid="cf125d31-3d10-4540-99e3-19041d7a7d07" x="318" y="328" width="19" height="10" fontSize="7.0" style="small">
 			<text><![CDATA[nặng:]]></text>
 		</element>
-		<element kind="textField" uuid="50eaf7ff-f5cf-4859-b059-d70844469e81" x="336" y="326" width="20" height="13" blankWhenNull="false" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
+		<element kind="textField" uuid="50eaf7ff-f5cf-4859-b059-d70844469e81" x="336" y="326" width="20" height="13" fontSize="7.0" blankWhenNull="false" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
 			<expression><![CDATA[$P{VIEM_KO_DH_NANG} ? "☑" : "☐"]]></expression>
 		</element>
-		<element kind="staticText" uuid="aec9802d-417f-4ff2-845b-97ae5e842cf8" x="0" y="337" width="70" height="10" vTextAlign="Middle" style="small">
+		<element kind="staticText" uuid="aec9802d-417f-4ff2-845b-97ae5e842cf8" x="0" y="337" width="70" height="10" fontSize="7.0" vTextAlign="Middle" style="small">
 			<text><![CDATA[- Viêm đặc hiệu do:]]></text>
 			<property name="com.jaspersoft.studio.unit.height" value="px"/>
 		</element>
 		<element kind="staticText" uuid="ff4a5dd8-38f3-4b3d-94f0-b00677c3314a" x="118" y="337" width="45" height="10" style="small">
 			<text><![CDATA[Trichomonas:]]></text>
 		</element>
-		<element kind="textField" uuid="3895fac1-e956-456c-8bd6-11b0630b3eb9" x="163" y="335" width="20" height="13" blankWhenNull="false" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
+		<element kind="textField" uuid="3895fac1-e956-456c-8bd6-11b0630b3eb9" x="163" y="335" width="20" height="13" fontSize="7.0" blankWhenNull="false" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
 			<expression><![CDATA[$P{VDH_TRICHOMONAS} ? "☑" : "☐"]]></expression>
 			<property name="com.jaspersoft.studio.unit.width" value="px"/>
 		</element>
-		<element kind="staticText" uuid="f4815f7d-3e22-45e5-ad2f-2c61c7e4b264" x="227" y="337" width="19" height="10" style="small">
+		<element kind="staticText" uuid="f4815f7d-3e22-45e5-ad2f-2c61c7e4b264" x="227" y="337" width="19" height="10" fontSize="7.0" style="small">
 			<text><![CDATA[Nấm:]]></text>
 		</element>
-		<element kind="textField" uuid="f6bde49e-b84a-4017-96d4-d482f4a6200b" x="245" y="335" width="20" height="13" blankWhenNull="false" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
+		<element kind="textField" uuid="f6bde49e-b84a-4017-96d4-d482f4a6200b" x="245" y="335" width="20" height="13" fontSize="7.0" blankWhenNull="false" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
 			<expression><![CDATA[$P{VDH_NAM} ? "☑" : "☐"]]></expression>
 		</element>
-		<element kind="textField" uuid="f430bd58-2be9-4432-84ac-774509b88e1d" x="336" y="335" width="20" height="13" blankWhenNull="false" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
+		<element kind="textField" uuid="f430bd58-2be9-4432-84ac-774509b88e1d" x="336" y="335" width="20" height="13" fontSize="7.0" blankWhenNull="false" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
 			<expression><![CDATA[$P{VDH_CHLAMYDIA} ? "☑" : "☐"]]></expression>
 		</element>
-		<element kind="staticText" uuid="ba972321-2ad3-4712-8221-266a95d8e201" x="299" y="337" width="38" height="10" style="small">
+		<element kind="staticText" uuid="ba972321-2ad3-4712-8221-266a95d8e201" x="299" y="337" width="38" height="10" fontSize="7.0" style="small">
 			<text><![CDATA[Chlamydia:]]></text>
 		</element>
-		<element kind="staticText" uuid="e8a55d4e-ef5d-4236-b4dc-73a6e5351f3f" x="0" y="347" width="68" height="10" vTextAlign="Middle" style="small">
+		<element kind="staticText" uuid="e8a55d4e-ef5d-4236-b4dc-73a6e5351f3f" x="0" y="347" width="68" height="10" fontSize="7.0" vTextAlign="Middle" style="small">
 			<text><![CDATA[- Viêm do virus:]]></text>
 		</element>
-		<element kind="staticText" uuid="48ae0c16-ed59-40f8-af88-1c5b499dcc2a" x="99" y="347" width="63" height="10" style="small">
+		<element kind="staticText" uuid="48ae0c16-ed59-40f8-af88-1c5b499dcc2a" x="99" y="347" width="63" height="10" fontSize="7.0" style="small">
 			<text><![CDATA[HPV (Condylome):]]></text>
 		</element>
-		<element kind="textField" uuid="322bc3ef-604b-4654-8b51-d6ffe8a1f752" x="163" y="345" width="20" height="13" blankWhenNull="false" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
+		<element kind="textField" uuid="322bc3ef-604b-4654-8b51-d6ffe8a1f752" x="163" y="345" width="20" height="13" fontSize="7.0" blankWhenNull="false" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
 			<expression><![CDATA[$P{VIRUS_HPV} ? "☑" : "☐"]]></expression>
 			<property name="com.jaspersoft.studio.unit.width" value="px"/>
 		</element>
-		<element kind="staticText" uuid="32a35520-4653-43d3-b7b4-6a34e5152074" x="293" y="346" width="43" height="10" style="small">
+		<element kind="staticText" uuid="32a35520-4653-43d3-b7b4-6a34e5152074" x="293" y="346" width="43" height="10" fontSize="7.0" style="small">
 			<text><![CDATA[Herpes virus:]]></text>
 		</element>
-		<element kind="textField" uuid="0213cc6a-eb45-48f3-a4c1-b02967d9b467" x="336" y="344" width="20" height="13" blankWhenNull="false" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
+		<element kind="textField" uuid="0213cc6a-eb45-48f3-a4c1-b02967d9b467" x="336" y="344" width="20" height="13" fontSize="7.0" blankWhenNull="false" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
 			<expression><![CDATA[$P{VIRUS_HERPES} ? "☑" : "☐"]]></expression>
 		</element>
-		<element kind="staticText" uuid="3a76c658-6920-42cd-a791-2829c441c629" x="1" y="357" width="29" height="10" vTextAlign="Middle" style="small">
+		<element kind="staticText" uuid="3a76c658-6920-42cd-a791-2829c441c629" x="1" y="357" width="29" height="10" fontSize="7.0" vTextAlign="Middle" style="small">
 			<text><![CDATA[Dị sản:]]></text>
 		</element>
-		<element kind="textField" uuid="30858d3d-5d69-4f61-8ea5-d34401c9a914" x="30" y="356" width="20" height="13" blankWhenNull="false" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
+		<element kind="textField" uuid="30858d3d-5d69-4f61-8ea5-d34401c9a914" x="30" y="356" width="20" height="13" fontSize="7.0" blankWhenNull="false" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
 			<expression><![CDATA[$P{DI_SAN} ? "☑" : "☐"]]></expression>
 			<property name="com.jaspersoft.studio.unit.width" value="px"/>
 		</element>
-		<element kind="staticText" uuid="dd8f72f8-b4e0-49b3-84eb-2c0cf355cbc1" x="139" y="357" width="199" height="10" vTextAlign="Middle" style="small">
+		<element kind="staticText" uuid="dd8f72f8-b4e0-49b3-84eb-2c0cf355cbc1" x="139" y="357" width="199" height="10" fontSize="7.0" vTextAlign="Middle" style="small">
 			<text><![CDATA[ASCUS (Tế bào vẩy không điển hình ý nghĩa chưa xác định):]]></text>
 		</element>
-		<element kind="textField" uuid="f18be244-c9ff-403d-9555-7dae63c2790f" x="336" y="355" width="20" height="13" blankWhenNull="false" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
+		<element kind="textField" uuid="f18be244-c9ff-403d-9555-7dae63c2790f" x="336" y="355" width="20" height="13" fontSize="7.0" blankWhenNull="false" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
 			<expression><![CDATA[$P{AUGS} ? "☑" : "☐"]]></expression>
 		</element>
-		<element kind="staticText" uuid="0f3a2d9d-e2f9-49ce-9ea5-e5669ab6eda7" x="0" y="367" width="240" height="10" vTextAlign="Middle" style="small">
+		<element kind="staticText" uuid="0f3a2d9d-e2f9-49ce-9ea5-e5669ab6eda7" x="0" y="367" width="240" height="10" fontSize="7.0" vTextAlign="Middle" style="small">
 			<text><![CDATA[Tổn thương biểu mô độ thấp (loạn sản nhẹ/CINI):]]></text>
 		</element>
-		<element kind="textField" uuid="8a899e00-bfbf-4b3a-849a-5eb89bb16ffe" x="163" y="366" width="20" height="13" blankWhenNull="false" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
+		<element kind="textField" uuid="8a899e00-bfbf-4b3a-849a-5eb89bb16ffe" x="163" y="366" width="20" height="13" fontSize="7.0" blankWhenNull="false" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
 			<expression><![CDATA[$P{LS_NHE} ? "☑" : "☐"]]></expression>
 			<property name="com.jaspersoft.studio.unit.width" value="px"/>
 		</element>
-		<element kind="staticText" uuid="4ef764f4-cba6-42c3-a26a-d73dc758bc9b" x="0" y="377" width="246" height="10" vTextAlign="Middle" style="small">
+		<element kind="staticText" uuid="4ef764f4-cba6-42c3-a26a-d73dc758bc9b" x="0" y="377" width="246" height="10" fontSize="7.0" vTextAlign="Middle" style="small">
 			<text><![CDATA[Tổn thương NBM độ cao (LS vừa/CIN II; LS nặng,ung thư tại chỗ/CIN III):]]></text>
 		</element>
-		<element kind="textField" uuid="2af891f4-40f4-4f42-aa12-be313b737c05" x="246" y="376" width="20" height="13" blankWhenNull="false" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
+		<element kind="textField" uuid="2af891f4-40f4-4f42-aa12-be313b737c05" x="246" y="376" width="20" height="13" fontSize="7.0" blankWhenNull="false" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
 			<expression><![CDATA[$P{LS_VUA_NANG} ? "☑" : "☐"]]></expression>
 			<property name="com.jaspersoft.studio.unit.width" value="px"/>
 		</element>
-		<element kind="staticText" uuid="ab2e48cd-9132-420d-9574-963886e86302" x="0" y="387" width="180" height="10" vTextAlign="Middle" style="small">
+		<element kind="staticText" uuid="ab2e48cd-9132-420d-9574-963886e86302" x="0" y="387" width="180" height="10" fontSize="7.0" vTextAlign="Middle" style="small">
 			<text><![CDATA[Hình ảnh một ung thư biểu mô dạng biểu bì xâm nhập:]]></text>
 		</element>
-		<element kind="textField" uuid="32529116-5df3-4714-9b9a-4b06c3203c51" x="180" y="386" width="20" height="13" blankWhenNull="false" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
+		<element kind="textField" uuid="32529116-5df3-4714-9b9a-4b06c3203c51" x="180" y="386" width="20" height="13" fontSize="7.0" blankWhenNull="false" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
 			<expression><![CDATA[$P{BIEU_BI_XAM_NHAP} ? "☑" : "☐"]]></expression>
 			<property name="com.jaspersoft.studio.unit.width" value="px"/>
 		</element>
-		<element kind="staticText" uuid="44f5e1eb-fa7d-48da-a1fa-1af6f464aee4" x="0" y="397" width="200" height="10" vTextAlign="Middle" style="small">
+		<element kind="staticText" uuid="44f5e1eb-fa7d-48da-a1fa-1af6f464aee4" x="0" y="397" width="200" height="10" fontSize="7.0" vTextAlign="Middle" style="small">
 			<text><![CDATA[AUGS (Tế bào tuyến không điển hình ý nghĩa chưa xác định): ]]></text>
 		</element>
-		<element kind="textField" uuid="e97471ff-e459-4155-9e9b-ff4a7be4176a" x="200" y="396" width="20" height="13" blankWhenNull="false" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
+		<element kind="textField" uuid="e97471ff-e459-4155-9e9b-ff4a7be4176a" x="200" y="396" width="20" height="13" fontSize="7.0" blankWhenNull="false" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
 			<expression><![CDATA[$P{AUGS} ? "☑" : "☐"]]></expression>
 			<property name="com.jaspersoft.studio.unit.width" value="px"/>
 		</element>
-		<element kind="staticText" uuid="2d5278a2-891f-4c96-9d54-16277441e53f" x="0" y="407" width="124" height="10" vTextAlign="Middle" style="small">
+		<element kind="staticText" uuid="2d5278a2-891f-4c96-9d54-16277441e53f" x="0" y="407" width="124" height="10" fontSize="7.0" vTextAlign="Middle" style="small">
 			<text><![CDATA[Hình ảnh một ung thư biểu mô tuyến:]]></text>
 		</element>
-		<element kind="textField" uuid="a7a6dc2d-2e97-4af7-9780-157a8f2c7a89" x="124" y="406" width="20" height="13" blankWhenNull="false" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
+		<element kind="textField" uuid="a7a6dc2d-2e97-4af7-9780-157a8f2c7a89" x="124" y="406" width="20" height="13" fontSize="7.0" blankWhenNull="false" hTextAlign="Center" vTextAlign="Middle" style="checkbox">
 			<expression><![CDATA[$P{UT_BIEU_MO_TUYEN} ? "☑" : "☐"]]></expression>
 			<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
 			<property name="com.jaspersoft.studio.unit.width" value="px"/>
 		</element>
-		<element kind="staticText" uuid="b8f4ea3b-c76b-4076-93d7-6c54ebf477f9" x="0" y="417" width="124" height="13" style="bold">
+		<element kind="staticText" uuid="b8f4ea3b-c76b-4076-93d7-6c54ebf477f9" x="0" y="417" width="124" height="13" fontSize="7.0" style="bold">
 			<text><![CDATA[Kết luận chẩn đoán tế bào học:]]></text>
 		</element>
-		<element kind="textField" uuid="de229ad6-aa94-4407-9025-d8d6fc3b7b6f" x="87" y="288" width="293" height="13" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="small">
+		<element kind="textField" uuid="de229ad6-aa94-4407-9025-d8d6fc3b7b6f" x="87" y="288" width="293" height="13" fontSize="7.0" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="small">
 			<expression><![CDATA[vn.vietlife.reportservice.utils.ReportUtils.safeText($P{CD_LAM_SANG})]]></expression>
 			<property name="com.jaspersoft.studio.unit.height" value="px"/>
 		</element>
-		<element kind="textField" uuid="f7c14aae-b6ec-4fac-9976-379abc69e3b6" x="0" y="430" width="380" height="13" textAdjust="StretchHeight" blankWhenNull="true" style="bold">
+		<element kind="textField" uuid="f7c14aae-b6ec-4fac-9976-379abc69e3b6" x="0" y="430" width="380" height="13" fontSize="7.0" textAdjust="StretchHeight" blankWhenNull="true" style="bold">
 			<expression><![CDATA[$P{KET_LUAN}]]></expression>
 		</element>
 		<element kind="staticText" uuid="96291ce6-020e-42d9-bab6-3b88be4c9358" x="100" y="311" width="180" height="17" fontName="Times New Roman" fontSize="8.0" hTextAlign="Center" vTextAlign="Middle" style="bold">
@@ -420,29 +420,29 @@
 	<summary height="87">
 		<element kind="frame" uuid="fe1564d5-77f4-4e0e-98bd-5591221b2b50" stretchType="NoStretch" x="0" y="0" width="380" height="87">
 			<property name="com.jaspersoft.studio.unit.height" value="px"/>
-			<element kind="textField" uuid="dc0a5c09-d439-435a-92de-334e4cccdff9" stretchType="ElementGroupBottom" x="0" y="0" width="125" height="13" fontName="Times New Roman" textAdjust="ScaleFont" pattern="HH'h'mm 'ngày' dd 'tháng' MM 'năm' yyyy" hTextAlign="Center" vTextAlign="Middle" style="base">
+			<element kind="textField" uuid="dc0a5c09-d439-435a-92de-334e4cccdff9" stretchType="ElementGroupBottom" x="0" y="0" width="125" height="13" fontName="Times New Roman" fontSize="7.0" textAdjust="ScaleFont" pattern="HH'h'mm 'ngày' dd 'tháng' MM 'năm' yyyy" hTextAlign="Center" vTextAlign="Middle" style="base">
 				<expression><![CDATA[$P{SIGNED_AT_SUMMARY}]]></expression>
 				<property name="com.jaspersoft.studio.unit.height" value="px"/>
 			</element>
-			<element kind="textField" uuid="b7bdf71f-0167-4d17-b81e-445610454b5d" stretchType="ElementGroupBottom" x="244" y="15" width="136" height="13" fontName="Times New Roman" hTextAlign="Center" vTextAlign="Middle" style="base">
+			<element kind="textField" uuid="b7bdf71f-0167-4d17-b81e-445610454b5d" stretchType="ElementGroupBottom" x="244" y="15" width="136" height="13" fontName="Times New Roman" fontSize="7.0" hTextAlign="Center" vTextAlign="Middle" style="base">
 				<expression><![CDATA["KĨ THUẬT VIÊN XÉT NGHIỆM"]]></expression>
 				<property name="com.jaspersoft.studio.unit.y" value="px"/>
 				<property name="com.jaspersoft.studio.unit.height" value="px"/>
 			</element>
-			<element kind="textField" uuid="a562849d-6db8-4b46-80d6-8cf3702de4a9" stretchType="ElementGroupBottom" x="244" y="74" width="136" height="13" fontName="Times New Roman" textAdjust="ScaleFont" hTextAlign="Center" vTextAlign="Middle" style="base">
+			<element kind="textField" uuid="a562849d-6db8-4b46-80d6-8cf3702de4a9" stretchType="ElementGroupBottom" x="244" y="74" width="136" height="13" fontName="Times New Roman" fontSize="7.0" textAdjust="ScaleFont" hTextAlign="Center" vTextAlign="Middle" style="base">
 				<expression><![CDATA[$P{REPORTED_BY_NAME}]]></expression>
 				<property name="com.jaspersoft.studio.unit.height" value="px"/>
 			</element>
-			<element kind="textField" uuid="7d1cd3ef-0e0e-4c1d-85b1-a2a19b27a63c" stretchType="ElementGroupBottom" x="0" y="13" width="125" height="13" fontName="Times New Roman" hTextAlign="Center" vTextAlign="Middle" style="base">
+			<element kind="textField" uuid="7d1cd3ef-0e0e-4c1d-85b1-a2a19b27a63c" stretchType="ElementGroupBottom" x="0" y="13" width="125" height="13" fontName="Times New Roman" fontSize="7.0" hTextAlign="Center" vTextAlign="Middle" style="base">
 				<expression><![CDATA["BÁC SỸ XÉT NGHIỆM"]]></expression>
 				<property name="com.jaspersoft.studio.unit.y" value="px"/>
 				<property name="com.jaspersoft.studio.unit.height" value="px"/>
 			</element>
-			<element kind="textField" uuid="48a97f99-637d-4241-9842-30cdd81f85db" stretchType="ElementGroupBottom" x="0" y="74" width="125" height="13" fontName="Times New Roman" textAdjust="ScaleFont" hTextAlign="Center" vTextAlign="Middle" style="base">
+			<element kind="textField" uuid="48a97f99-637d-4241-9842-30cdd81f85db" stretchType="ElementGroupBottom" x="0" y="74" width="125" height="13" fontName="Times New Roman" fontSize="7.0" textAdjust="ScaleFont" hTextAlign="Center" vTextAlign="Middle" style="base">
 				<expression><![CDATA[$P{SIGNED_BY_NAME}]]></expression>
 				<property name="com.jaspersoft.studio.unit.height" value="px"/>
 			</element>
-			<element kind="textField" uuid="27abc164-694d-4e5e-afc6-aa572f356d76" stretchType="ElementGroupBottom" x="245" y="0" width="125" height="15" fontName="Times New Roman" textAdjust="ScaleFont" pattern="HH'h'mm 'ngày' dd 'tháng' MM 'năm' yyyy" hTextAlign="Center" vTextAlign="Middle" style="base">
+			<element kind="textField" uuid="27abc164-694d-4e5e-afc6-aa572f356d76" stretchType="ElementGroupBottom" x="245" y="0" width="125" height="15" fontName="Times New Roman" fontSize="7.0" textAdjust="ScaleFont" pattern="HH'h'mm 'ngày' dd 'tháng' MM 'năm' yyyy" hTextAlign="Center" vTextAlign="Middle" style="base">
 				<expression><![CDATA[$P{REPORTED_AT_SUMMARY}]]></expression>
 			</element>
 		</element>

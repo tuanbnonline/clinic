@@ -11,7 +11,7 @@ import java.util.*
 
 @NoRepositoryBean
 interface MicrobiologyServiceTestResultRepository<T : AbstractServiceTestResult> : JpaRepository<T, UUID> {
-    fun findAllByResultHeaderId(resultHeaderId: UUID): List<T>
+    fun findAllByResultHeaderIdOrderByCreatedAtAsc(resultHeaderId: UUID): List<T>
     fun findAllByResultHeaderIdIn(resultHeaderIds: List<UUID>): List<T>
     fun findByResultHeaderId(
         resultHeaderId: UUID,
@@ -38,7 +38,7 @@ interface MicroscopyStainServiceTestResultRepository :
 
 @Repository
 interface MicrobiologyTestMethodRepository : JpaRepository<MicrobiologyTestMethod, UUID> {
-    fun findAllByMicroStainId(
+    fun findAllByMicroStainIdOrderByCreatedAtAsc(
         microStainId: UUID
     ): List<MicrobiologyTestMethod>
 
@@ -67,7 +67,7 @@ interface MicroBiochemicalServiceTestResultRepository :
 @Repository
 interface MicroBiochemicalServiceTestResultDetailRepository :
     JpaRepository<MicroBiochemicalServiceTestResultDetail, UUID> {
-    fun findAllByMicroBiochemicalId(
+    fun findAllByMicroBiochemicalIdOrderByCreatedAtAsc(
         microBiochemicalId: UUID
     ): List<MicroBiochemicalServiceTestResultDetail>
 
