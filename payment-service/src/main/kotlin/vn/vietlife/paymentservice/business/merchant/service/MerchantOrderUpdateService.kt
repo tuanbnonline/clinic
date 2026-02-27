@@ -6,9 +6,10 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.payment.PaymentTransactionStatus
 import vn.vietlife.core.constant.payment.PaymentTransactionType
-import vn.vietlife.paymentservice.business.merchant.entity.PaymentTransaction
 import vn.vietlife.paymentservice.business.merchant.exception.PaymentTransactionException
 import vn.vietlife.paymentservice.business.payment.dto.response.MerchantOrderUpdateResponse
+import vn.vietlife.paymentservice.business.payment.entity.PaymentTransaction
+import vn.vietlife.paymentservice.business.payment.service.PaymentTransactionService
 import vn.vietlife.paymentservice.integration.mb.dto.request.MBBankMerchantOrderUpdateRequest
 import vn.vietlife.utils.feign.common.PharmaClient
 import vn.vietlife.utils.feign.dto.request.pharma.PayPresFeignRequest
@@ -52,7 +53,7 @@ class MerchantOrderUpdateService(
 
     fun handlePharmaUpdateOrder(pharmaTransaction: PaymentTransaction): MerchantOrderUpdateResponse {
         //Update feePharma
-        val psdId = pharmaTransaction.refId
+        val psdId = pharmaTransaction.stockDocumentId
         val data = pharmaTransaction.data
         try {
             val request = objectMapper.treeToValue(data, PayPresFeignRequest::class.java)

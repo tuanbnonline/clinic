@@ -166,8 +166,10 @@ class CustomerPaymentStatusEnumType : PostgreSQLEnumType<CustomerPaymentStatus>(
 //Paraclinical
 class ServiceResultHeaderStatusEnumType :
     PostgreSQLEnumType<ClsServiceResultHeaderStatus>(ClsServiceResultHeaderStatus::class)
+
 class ResultSourceEnumType :
     PostgreSQLEnumType<ResultSource>(ResultSource::class)
+
 //LAB
 class DoiTuongXNSoiTrucTiepEnumType : PostgreSQLEnumType<DoiTuongXNSoiTrucTiep>(DoiTuongXNSoiTrucTiep::class)
 class DoiTuongXNViSinhVatEnumType : PostgreSQLEnumType<DoiTuongXNViSinhVat>(DoiTuongXNViSinhVat::class)
@@ -188,6 +190,13 @@ class DiscountReasonCodeEnum : PostgreSQLEnumType<DiscountReasonCode>(DiscountRe
 class EInvoiceStatusEnum : PostgreSQLEnumType<EInvoiceStatus>(EInvoiceStatus::class)
 class PaymentTransactionTypeEnumType : PostgreSQLEnumType<PaymentTransactionType>(PaymentTransactionType::class)
 class PaymentTransactionStatusEnumType : PostgreSQLEnumType<PaymentTransactionStatus>(PaymentTransactionStatus::class)
+class PaymentTransactionMethodStatusEnumType : PostgreSQLEnumType<PaymentTransactionMethodStatus>(
+    PaymentTransactionMethodStatus::class
+)
+
+class PaymentTransactionMethodTypeEnumType : PostgreSQLEnumType<PaymentTransactionMethodType>(
+    PaymentTransactionMethodType::class
+)
 
 //Lis
 class LisTypeDataEnumType : PostgreSQLEnumType<LisTypeData>(LisTypeData::class)
