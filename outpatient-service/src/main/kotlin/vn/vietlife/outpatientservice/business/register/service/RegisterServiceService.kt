@@ -1891,4 +1891,13 @@ class RegisterServiceService(
     fun getAllPrescribedServiceByRegisterOrderId(registerOrderId: UUID): List<PrescribedServiceProjection> {
         return registerServiceRepository.findAllPrescribedServiceByRegisterOrderId(registerOrderId)
     }
+
+    fun getLstRSRequestCancel(
+        request: RegisterServiceRequestCancel, pageable: Pageable,
+    ): List<RegisterServiceRequestCancelRes> {
+        request.apply {
+            siteId = requestUtils.getSiteId()
+        }
+        return registerServiceRepository.getLstRSRequestCancel(request, pageable)
+    }
 }
