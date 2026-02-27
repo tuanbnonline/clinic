@@ -20,5 +20,16 @@ class DateTimeUtils {
             val pattern = DateTimeFormatter.ofPattern(formatType.format)
             return dateTime.format(pattern)
         }
+
+        fun toDateTimeRange(
+            start: LocalDate?,
+            end: LocalDate?
+        ): Pair<LocalDateTime?, LocalDateTime?> {
+
+            val from = start?.atStartOfDay()
+            val to = end?.plusDays(1)?.atStartOfDay()
+
+            return from to to
+        }
     }
 }

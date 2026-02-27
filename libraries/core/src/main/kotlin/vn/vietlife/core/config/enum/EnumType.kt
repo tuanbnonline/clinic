@@ -190,6 +190,7 @@ class DiscountReasonCodeEnum : PostgreSQLEnumType<DiscountReasonCode>(DiscountRe
 class EInvoiceStatusEnum : PostgreSQLEnumType<EInvoiceStatus>(EInvoiceStatus::class)
 class PaymentTransactionTypeEnumType : PostgreSQLEnumType<PaymentTransactionType>(PaymentTransactionType::class)
 class PaymentTransactionStatusEnumType : PostgreSQLEnumType<PaymentTransactionStatus>(PaymentTransactionStatus::class)
+class WorkingShiftCashStatusEnumType : PostgreSQLEnumType<WorkingShiftCashStatus>(WorkingShiftCashStatus::class)
 class PaymentTransactionMethodStatusEnumType : PostgreSQLEnumType<PaymentTransactionMethodStatus>(
     PaymentTransactionMethodStatus::class
 )

@@ -152,11 +152,11 @@ class MicrobiologyServiceTestService(
     }
 
     fun getAllMicroObservationByResultHeaderId(resultHeaderId: UUID): List<MicroObservationServiceTestResult> {
-        return microObservationServiceTestResultRepository.findAllByResultHeaderId(resultHeaderId)
+        return microObservationServiceTestResultRepository.findAllByResultHeaderIdOrderByCreatedAtAsc(resultHeaderId)
     }
 
     fun getAntibiogramByResultHeaderId(resultHeaderId: UUID): List<AntibiogramServiceTestResult> {
-        return antibiogramServiceTestResultRepository.findAllByResultHeaderId(resultHeaderId)
+        return antibiogramServiceTestResultRepository.findAllByResultHeaderIdOrderByCreatedAtAsc(resultHeaderId)
     }
 
 
@@ -168,7 +168,7 @@ class MicrobiologyServiceTestService(
         val microscopyStain = getMicroscopyStainByResultHeaderId(resultHeaderId)
         dto.microscopyStain = modelMapper.map(microscopyStain, MicroscopyStain::class.java)
         dto.microscopyStain!!.microTestMethods =
-            microbiologyTestMethodRepository.findAllByMicroStainId(microscopyStain.id!!).map {
+            microbiologyTestMethodRepository.findAllByMicroStainIdOrderByCreatedAtAsc(microscopyStain.id!!).map {
                 modelMapper.map(it, MicroTestMethod::class.java).apply {
                     objectName = it.objectId?.label
                 }
@@ -177,7 +177,7 @@ class MicrobiologyServiceTestService(
         val microBiochemical = getMicroBiochemicalStainByResultHeaderId(resultHeaderId)
         dto.microBiochemical = modelMapper.map(microBiochemical, MicroBiochemical::class.java)
         dto.microBiochemical!!.details =
-            microBiochemicalServiceTestResultDetailRepository.findAllByMicroBiochemicalId(microBiochemical.id!!).map {
+            microBiochemicalServiceTestResultDetailRepository.findAllByMicroBiochemicalIdOrderByCreatedAtAsc(microBiochemical.id!!).map {
                 modelMapper.map(it, MicroBiochemicalDetail::class.java).apply {
                     objectName = it.objectId?.label
                 }
@@ -368,6 +368,7 @@ class MicrobiologyServiceTestService(
                 id = null
                 this@apply.resultHeaderId = newResultHeaderId
                 this@apply.serviceId = serviceId
+                status = ServiceResultTestStatus.CONFIRM
             }
         }.takeIf {
             it?.isNotEmpty() ?: false
@@ -380,6 +381,7 @@ class MicrobiologyServiceTestService(
                 id = null
                 this@apply.resultHeaderId = newResultHeaderId
                 this@apply.serviceId = serviceId
+                status = ServiceResultTestStatus.CONFIRM
             }
         }.takeIf {
             it?.isNotEmpty() ?: false
