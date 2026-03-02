@@ -9,6 +9,7 @@ import org.springframework.stereotype.Repository
 import vn.vietlife.paymentservice.business.workingshiftcash.dto.request.SearchWorkingShiftCashRequest
 import vn.vietlife.paymentservice.business.workingshiftcash.dto.response.WorkingShiftCashProjection
 import vn.vietlife.paymentservice.business.workingshiftcash.entity.WorkingShiftCash
+import java.math.BigDecimal
 import java.time.LocalDateTime
 import java.util.UUID
 
@@ -99,5 +100,78 @@ interface WorkingShiftCashRepository : JpaRepository<WorkingShiftCash, UUID> {
     fun findByWorkingShiftCashId(
         @Param("id") id: UUID,
     ): WorkingShiftCash?
+
+    @Query(
+        value = """
+            WITH shift AS (
+                SELECT
+                    w.id,
+                    w.opening_cash,
+                    w.opened_at,
+                    COALESCE(w.closed_at, NOW()) AS closed_at
+                FROM hms.working_shift_cash w
+                WHERE w.id = :id
+            ),
+            
+            service_cash AS (
+                SELECT COALESCE(SUM(fm.fee_cash), 0) AS total
+                FROM hms.fee_method fm
+                JOIN shift s ON TRUE
+                LEFT JOIN system.sys_category ON sys_category.id = fm.fee_method_id
+                WHERE sys_category.code = '01'
+                  AND fm.created_at BETWEEN s.opened_at AND s.closed_at
+            ),
+            
+            cash_other AS (
+                SELECT COALESCE(SUM(fco.total), 0) AS total
+                FROM hms.fee_cash_other fco
+                JOIN shift s ON TRUE
+                LEFT JOIN system.sys_category ON sys_category.id = fco.fee_method
+                WHERE sys_category.code = '01'
+                  AND fco.created_at BETWEEN s.opened_at AND s.closed_at
+            ),
+            
+            cash_advance AS (
+                SELECT COALESCE(SUM(fa.fee_advance), 0) AS total
+                FROM hms.fee_advance fa
+                JOIN shift s ON TRUE
+                WHERE fa.created_at BETWEEN s.opened_at AND s.closed_at
+            ),
+            
+            cash_return AS (
+                SELECT COALESCE(SUM(fr.fee_return), 0) AS total
+                FROM hms.fee_return fr
+                JOIN shift s ON TRUE
+                LEFT JOIN system.sys_category ON sys_category.id = fr.fee_return_method
+                WHERE sys_category.code = '01'
+                  AND fr.created_at BETWEEN s.opened_at AND s.closed_at
+            ),
+            
+            cash_expense AS (
+                SELECT COALESCE(SUM(fe.total), 0) AS total
+                FROM hms.fee_expense fe
+                JOIN shift s ON TRUE
+                WHERE fe.created_at BETWEEN s.opened_at AND s.closed_at
+            )
+            
+            SELECT
+                s.opening_cash
+                + sc.total
+                + co.total
+                + ca.total
+                - cr.total
+                - ce.total AS closing_cash
+            FROM shift s
+            CROSS JOIN service_cash sc
+            CROSS JOIN cash_other co
+            CROSS JOIN cash_advance ca
+            CROSS JOIN cash_return cr
+            CROSS JOIN cash_expense ce
+    """,
+        nativeQuery = true
+    )
+    fun getExpectedCash(
+        @Param("id") id: UUID,
+    ): BigDecimal
 
 }

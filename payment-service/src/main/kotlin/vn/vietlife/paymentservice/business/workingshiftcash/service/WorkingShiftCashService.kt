@@ -152,6 +152,10 @@ class WorkingShiftCashService(
 
         val oldData = workingShiftCashExisted?.let { JsonUtil.toJson(it) }
 
+        val expectedCashCal = workingShiftCashRepository.getExpectedCash(id)
+
+        val actualCashCal = closeWorkingShiftCashRequest.actualCash ?: BigDecimal.ZERO
+
         workingShiftCashExisted?.apply {
             status = WorkingShiftCashStatus.CLOSED
             closedAt = LocalDateTime.now()
@@ -161,6 +165,8 @@ class WorkingShiftCashService(
             withdrawnCash = closeWorkingShiftCashRequest.withdrawnCash
             remainingCash = closeWorkingShiftCashRequest.remainingCash
             closingNote = closeWorkingShiftCashRequest.closingNote
+            expectedCash = expectedCashCal
+            difference = expectedCashCal - actualCashCal
         }
 
         workingShiftCashExisted?.let { workingShiftCashRepository.save(it) }
@@ -202,7 +208,7 @@ class WorkingShiftCashService(
 
         val actualCash = req.actualCash
         val officialCash = req.officialCash
-        val remainingCash = req.remainingCash
+//        val remainingCash = req.remainingCash
         val withdrawnCash = req.withdrawnCash
 
         if (actualCash != null) {
@@ -217,11 +223,11 @@ class WorkingShiftCashService(
             }
         }
 
-        if (remainingCash != null) {
-            require(remainingCash >= BigDecimal.ZERO) {
-                "Tiền còn lại chốt ca phải lớn hơn hoặc bằng 0"
-            }
-        }
+//        if (remainingCash != null) {
+//            require(remainingCash >= BigDecimal.ZERO) {
+//                "Tiền còn lại chốt ca phải lớn hơn hoặc bằng 0"
+//            }
+//        }
 
         if (withdrawnCash != null) {
             require(withdrawnCash >= BigDecimal.ZERO) {
