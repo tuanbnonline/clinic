@@ -29,6 +29,7 @@ interface PrescribedServicesProjection {
     var prices: String
     var additionalFees: String
     var execute: Boolean?
+    var maxQuantity: Int?
 }
 
 interface PrescribedServicesPriceProjection {

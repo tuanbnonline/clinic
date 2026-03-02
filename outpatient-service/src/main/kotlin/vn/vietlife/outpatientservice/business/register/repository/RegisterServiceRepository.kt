@@ -56,7 +56,8 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
                                 OR (hrs.status = CAST(:servicePendingStatus AS hms.register_service_status) AND hrs.fee_status = CAST(:feeStatus AS hms.fee_status)))
                              AND hrs.is_deleted = false) OR rs.user_order <> :currentEmployeeId AS execute,
                     jsonb_agg(DISTINCT jsonb_build_object('step', saf.step, 'additionalFee', saf.additional_fee)) 
-                        FILTER (WHERE saf.step IS NOT NULL AND saf.additional_fee IS NOT NULL)  AS additionalFees
+                        FILTER (WHERE saf.step IS NOT NULL AND saf.additional_fee IS NOT NULL)  AS additionalFees,
+                    coalesce(s.max_quantity, 1)                                       AS maxQuantity
             FROM hms.register_service rs
                      LEFT JOIN system.sys_service s ON rs.service_id = s.id AND s.is_active = true AND s.is_deleted = false
                      LEFT JOIN system.sys_department d ON d.id = rs.dept_service AND d.is_active = true AND d.is_deleted = false
@@ -108,7 +109,8 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
                                 OR (hrs.status = CAST(:servicePendingStatus AS hms.register_service_status) AND hrs.fee_status = CAST(:feeStatus AS hms.fee_status)))
                              AND hrs.is_deleted = false) OR rs.user_order <> :currentEmployeeId AS execute,
                     jsonb_agg(DISTINCT jsonb_build_object('step', saf.step, 'additionalFee', saf.additional_fee)) 
-                        FILTER (WHERE saf.step IS NOT NULL AND saf.additional_fee IS NOT NULL) AS additionalFees                             
+                        FILTER (WHERE saf.step IS NOT NULL AND saf.additional_fee IS NOT NULL) AS additionalFees,
+                   coalesce(s.max_quantity, 1)                                       AS maxQuantity
             FROM hms.register_service rs
                      LEFT JOIN system.sys_service s ON rs.service_id = s.id AND s.is_active = true AND s.is_deleted = false
                      LEFT JOIN system.sys_department d ON d.id = rs.dept_service AND d.is_active = true AND d.is_deleted = false
@@ -129,7 +131,6 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
         feeStatus: String,
         currentEmployeeId: UUID
     ): List<PrescribedServicesProjection>
-
 
     fun findAllByRegisterIdAndIsDeletedFalseAndIsActiveTrue(registerId: UUID): List<RegisterServiceEntity>
 
@@ -318,7 +319,6 @@ WHERE rs.is_active = TRUE
     """
     )
     fun softDeleteAllByRegisterId(registerId: UUID)
-
 
     fun findAllByRegisterOrderId(registerOrderId: UUID): List<RegisterServiceEntity>
     fun findAllByRegisterOrderIdAndIsDeletedFalseAndIsActiveTrue(registerOrderId: UUID): List<RegisterServiceEntity>
@@ -732,7 +732,6 @@ where rs.is_active = true
     )
     fun calculateRegisterPrice(registerId: UUID, registerServiceStatus: RegisterServiceStatus): BigDecimal?
 
-
     fun findByServiceIdAndRegisterId(serviceId: UUID, registerId: UUID): RegisterServiceEntity?
 
     @Query(
@@ -801,7 +800,6 @@ where rs.is_active = true
         statusReleaseResults: RegisterServiceStatus = RegisterServiceStatus.RELEASE_RESULTS,
         statusExecuting: RegisterServiceStatus = RegisterServiceStatus.EXECUTING,
     ): Page<UnregisteredConsumableRegisterServices>
-
 
     @Query(
         """
@@ -933,7 +931,8 @@ where rs.id = :registerServiceId
     )
     fun getLstRegisterServiceIsPacs(lstServiceId: List<UUID>): List<RegisterServiceEntity>
 
-    @Query("""
+    @Query(
+        """
         SELECT rs.id AS registerServiceId,
         rs.register_order_id,
         rs.register_order_number,
@@ -944,7 +943,8 @@ where rs.id = :registerServiceId
         FROM hms.register_service rs
         LEFT JOIN system.sys_service s ON s.id = rs.service_id AND s.is_deleted = FALSE AND s.is_active = TRUE
         WHERE rs.register_order_id = :registerOrderId AND rs.is_deleted = FALSE AND rs.is_active = TRUE
-    """, nativeQuery = true)
+    """, nativeQuery = true
+    )
     fun findAllPrescribedServiceByRegisterOrderId(registerOrderId: UUID): List<PrescribedServiceProjection>
 
     fun getAllByIdInAndIsDeletedFalse(ids: List<UUID>): MutableList<RegisterServiceEntity>
