@@ -4,10 +4,13 @@ import org.springframework.stereotype.Service
 import vn.vietlife.core.constant.payment.PaymentTransactionMethodStatus
 import vn.vietlife.core.constant.payment.PaymentTransactionMethodType
 import vn.vietlife.core.constant.payment.PaymentTransactionMethodType.*
+import vn.vietlife.core.constant.payment.PaymentTransactionStatus
 import vn.vietlife.paymentservice.business.merchant.dto.request.CreateQRRequest
 import vn.vietlife.paymentservice.business.merchant.service.QRService
 import vn.vietlife.paymentservice.business.payment.dto.request.paymenttransaction.PaymentTransactionMethodRequest
 import vn.vietlife.paymentservice.business.payment.entity.PaymentTransactionMethod
+import vn.vietlife.paymentservice.business.payment.exception.PaymentTransactionMethodInvalidException
+import vn.vietlife.paymentservice.business.payment.exception.PaymentTransactionMethodNotFoundException
 import vn.vietlife.paymentservice.business.payment.repository.PaymentTransactionMethodRepository
 import vn.vietlife.paymentservice.business.payment.repository.PaymentTransactionRepository
 import vn.vietlife.paymentservice.integration.bank.enum.BankType
@@ -35,7 +38,7 @@ class PaymentTransactionMethodService(
             PaymentTransactionMethod(
                 paymentTransactionId = paymentTransactionId,
                 amount = amount,
-                methodType = PaymentTransactionMethodType.CASH,
+                methodType = CASH,
                 status = PaymentTransactionMethodStatus.CREATED,
 
                 )
@@ -73,13 +76,13 @@ class PaymentTransactionMethodService(
         if (qrCodeMethods.isNotEmpty()) {
             throw RuntimeException("Đã tồn tại phương thức thanh toán này")
         }
-
+        val now = LocalDateTime.now()
         val qrResponse = qrService.createQr(
             bankType = bankType,
             request = CreateQRRequest(
                 transactionAmount = amount,
                 isUpdate = false,
-                referenceLabelTime = LocalDateTime.now(),
+                referenceLabelTime = now,
                 referenceLabelCode = paymentTransaction.code
             )
         )
@@ -88,11 +91,12 @@ class PaymentTransactionMethodService(
             PaymentTransactionMethod(
                 paymentTransactionId = paymentTransactionId,
                 amount = amount,
-                methodType = PaymentTransactionMethodType.QR,
-                status = PaymentTransactionMethodStatus.CREATED,
+                methodType = QR,
+                status = PaymentTransactionMethodStatus.PENDING,
                 qrCode = qrResponse.qrCode,
                 expireAt = qrResponse.expireAt,
                 referenceLabelCode = paymentTransaction.code,
+                referenceLabelTime = now,
                 bankType = bankType
             )
         )
@@ -131,6 +135,14 @@ class PaymentTransactionMethodService(
         paymentTransactionId: UUID,
         amount: BigDecimal,
     ): PaymentTransactionMethod {
+        //Ktra xem có hình thức này chưa
+        if (getByPaymentTransactionIdAndMethodType(paymentTransactionId, methodType).isNotEmpty()) {
+            throw PaymentTransactionMethodInvalidException(
+                "duplicateMethodType",
+                "Đã tồn tại hình thức thanh toán cho giao dịch này"
+            )
+        }
+
         return when (methodType) {
             QR -> createQrMethod(paymentTransactionId, amount, BankType.MB)
             CASH -> createCashMethod(paymentTransactionId, amount)
@@ -150,5 +162,39 @@ class PaymentTransactionMethodService(
 
     fun deleteMethodById(paymentTransactionMethodId: UUID) {
         return paymentTransactionMethodRepository.deleteById(paymentTransactionMethodId)
+    }
+
+    fun completeMethodById(paymentTransactionMethodId: UUID): PaymentTransactionMethod {
+        return paymentTransactionMethodRepository.findById(paymentTransactionMethodId).orElseThrow {
+            RuntimeException("Payment transaction method not found")
+        }.apply {
+            status = PaymentTransactionMethodStatus.SUCCESS
+            save(this)
+        }.also {
+            changePaymentTransactionStatus(it.paymentTransactionId!!)
+        }
+    }
+
+    fun changePaymentTransactionStatus(paymentTransactionId: UUID) {
+        val paymentTransaction = paymentTransactionRepository.findById(paymentTransactionId).get()
+        val totalAmountCal = getAllByPaymentTransactionId(paymentTransactionId)
+            .sumOf { it.amount ?: BigDecimal.ZERO }
+        if (totalAmountCal > BigDecimal.ZERO) {
+            paymentTransaction.status = PaymentTransactionStatus.PARTIAL
+        }
+
+        if ((paymentTransaction.totalAmount ?: BigDecimal.ZERO) <= totalAmountCal) {
+            paymentTransaction.status = PaymentTransactionStatus.SUCCESS
+        }
+        paymentTransactionRepository.save(paymentTransaction)
+    }
+
+    fun getPaymentMethodStatus(paymentTransactionMethodId: UUID): PaymentTransactionMethodStatus {
+        return paymentTransactionMethodRepository.findById(paymentTransactionMethodId).orElseThrow {
+            PaymentTransactionMethodNotFoundException(
+                "notFound",
+                "Không tìm thấy giao dịch "
+            )
+        }.status
     }
 }

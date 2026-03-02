@@ -5,7 +5,6 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.payment.PaymentTransactionStatus
 import vn.vietlife.core.constant.payment.PaymentTransactionType
-import vn.vietlife.paymentservice.business.merchant.exception.PaymentTransactionException
 import vn.vietlife.paymentservice.business.merchant.exception.PaymentTransactionNotFoundException
 import vn.vietlife.paymentservice.business.payment.dto.request.paymenttransaction.PaymentTransactionRequest
 import vn.vietlife.paymentservice.business.payment.entity.PaymentTransaction
@@ -43,52 +42,6 @@ class PaymentTransactionService(
         PaymentTransactionNotFoundException(
             "notFound", "Không tìm thấy giao dịch"
         )
-    }
-
-    //Đã có ràng buộc code duy nhất trong entity
-    fun getOrCreate(
-        code: String,
-        refId: UUID,
-        type: PaymentTransactionType,
-        time: LocalDateTime,
-        data: JsonNode? = null,
-    ): Pair<PaymentTransaction, Boolean> {
-
-        val existing = findByCodeOrRefId(code, refId)
-
-        // 1. Chưa tồn tại → tạo mới
-        if (existing == null) {
-            val created = paymentTransactionRepository.save(
-                PaymentTransaction(
-                    code = code,
-                    stockDocumentId = refId,
-                    type = type,
-                    status = PaymentTransactionStatus.PENDING,
-                    time = time,
-                    data = data,
-                )
-            )
-            return created to true
-        }
-
-        // 2. Đã thành công → không cho phép
-        if (existing.status == PaymentTransactionStatus.SUCCESS) {
-            throw PaymentTransactionException(
-                "alreadySuccess",
-                "Giao dịch đã thành công"
-            )
-        }
-
-        // 3. Đã tồn tại nhưng chưa success → update data
-        existing.data = data
-        val updated = paymentTransactionRepository.save(existing)
-
-        return updated to false
-    }
-
-
-    fun findByCodeOrRefId(code: String, refId: UUID): PaymentTransaction? {
-        return paymentTransactionRepository.findByCodeOrRefId(code, refId)
     }
 
 
@@ -168,6 +121,10 @@ class PaymentTransactionService(
             totalAmount = paymentTransaction.totalAmount,
             data = paymentTransaction.data
         )
+    }
+
+    fun getPaymentTransactionByStockId(stockId: UUID): PaymentTransaction? {
+        return paymentTransactionRepository.findByStockDocumentIdOrderByCreatedAtDesc(stockId)
     }
 
 
