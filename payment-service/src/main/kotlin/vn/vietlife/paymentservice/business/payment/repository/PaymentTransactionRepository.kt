@@ -7,5 +7,4 @@ import java.util.*
 interface PaymentTransactionRepository : JpaRepository<PaymentTransaction, UUID> {
     fun findByCode(code: String): Optional<PaymentTransaction>
 
-    fun findByCodeOrRefId(code: String, refId: UUID): PaymentTransaction?
 }

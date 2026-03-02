@@ -3,12 +3,14 @@ package vn.vietlife.paymentservice.business.payment.service
 import com.fasterxml.jackson.databind.JsonNode
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import vn.vietlife.core.constant.payment.PaymentTransactionMethodType
 import vn.vietlife.core.constant.payment.PaymentTransactionStatus
 import vn.vietlife.core.constant.payment.PaymentTransactionType
-import vn.vietlife.paymentservice.business.merchant.exception.PaymentTransactionException
 import vn.vietlife.paymentservice.business.merchant.exception.PaymentTransactionNotFoundException
 import vn.vietlife.paymentservice.business.payment.dto.request.paymenttransaction.PaymentTransactionRequest
 import vn.vietlife.paymentservice.business.payment.entity.PaymentTransaction
+import vn.vietlife.paymentservice.business.payment.entity.PaymentTransactionDetail
+import vn.vietlife.paymentservice.business.payment.repository.PaymentTransactionDetailRepository
 import vn.vietlife.paymentservice.business.payment.repository.PaymentTransactionRepository
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.jpa.JpaUtils
@@ -22,6 +24,7 @@ import java.util.*
 @Transactional
 class PaymentTransactionService(
     private val paymentTransactionRepository: PaymentTransactionRepository,
+    private val paymentTransactionDetailRepository: PaymentTransactionDetailRepository,
     private val paymentTransactionMethodService: PaymentTransactionMethodService,
     private val requestUtils: RequestUtils,
     private val jpaUtils: JpaUtils,
@@ -44,53 +47,6 @@ class PaymentTransactionService(
             "notFound", "Không tìm thấy giao dịch"
         )
     }
-
-    //Đã có ràng buộc code duy nhất trong entity
-    fun getOrCreate(
-        code: String,
-        refId: UUID,
-        type: PaymentTransactionType,
-        time: LocalDateTime,
-        data: JsonNode? = null,
-    ): Pair<PaymentTransaction, Boolean> {
-
-        val existing = findByCodeOrRefId(code, refId)
-
-        // 1. Chưa tồn tại → tạo mới
-        if (existing == null) {
-            val created = paymentTransactionRepository.save(
-                PaymentTransaction(
-                    code = code,
-                    stockDocumentId = refId,
-                    type = type,
-                    status = PaymentTransactionStatus.PENDING,
-                    time = time,
-                    data = data,
-                )
-            )
-            return created to true
-        }
-
-        // 2. Đã thành công → không cho phép
-        if (existing.status == PaymentTransactionStatus.SUCCESS) {
-            throw PaymentTransactionException(
-                "alreadySuccess",
-                "Giao dịch đã thành công"
-            )
-        }
-
-        // 3. Đã tồn tại nhưng chưa success → update data
-        existing.data = data
-        val updated = paymentTransactionRepository.save(existing)
-
-        return updated to false
-    }
-
-
-    fun findByCodeOrRefId(code: String, refId: UUID): PaymentTransaction? {
-        return paymentTransactionRepository.findByCodeOrRefId(code, refId)
-    }
-
 
     fun generateCode(type: PaymentTransactionType): String {
         val now = LocalDate.now()
@@ -147,21 +103,46 @@ class PaymentTransactionService(
         data: JsonNode?,
     ): PaymentTransaction {
         //Save payment transaction chính
-        return this.paymentTransactionRepository.save(
-            PaymentTransaction(
-                code = generateCode(PaymentTransactionType.PHARMA),
-                type = PaymentTransactionType.PHARMA,
-                status = PaymentTransactionStatus.PENDING,
-                time = LocalDateTime.now(),
-                totalAmount = totalAmount,
-                data = data
-            )
-        )
+        val paymentTransaction = PaymentTransaction().apply {
+            code = generateCode(PaymentTransactionType.SERVICE)
+            type = PaymentTransactionType.SERVICE
+            status = PaymentTransactionStatus.PENDING
+            time = LocalDateTime.now()
+            this.totalAmount = totalAmount
+            this.data = data
+        }
+         paymentTransactionRepository.save(paymentTransaction)
+
         //Save detail
+        data?.get("registerServiceIds")
+            ?.takeIf { it.isArray }
+            ?.map { UUID.fromString(it.asText()) }
+            ?.map { serviceId ->
+                PaymentTransactionDetail().apply {
+                    paymentTransactionId = paymentTransaction.id
+                    this.serviceId = serviceId
+                }
+            }
+            ?.let { paymentTransactionDetailRepository.saveAll(it) }
+
+        //Save method
+        data?.get("lstFeeMethodModel")
+            ?.takeIf { it.isArray }
+            ?.mapNotNull { node ->
+
+                val methodType = PaymentTransactionMethodType.valueOf(node.get("methodType").asText())
+                val amountForMethod = BigDecimal(node.get("amount").asText())
+                paymentTransaction.id?.let {
+                    paymentTransactionMethodService.createTransactionMethod(methodType,
+                        it, amountForMethod)
+                }
+            }
+
+        return paymentTransaction
 
     }
 
-    fun createServiceTransaction(
+    fun createPaymentTransactionByService(
         paymentTransaction: PaymentTransactionRequest,
     ): PaymentTransaction {
         return createServiceTransaction(

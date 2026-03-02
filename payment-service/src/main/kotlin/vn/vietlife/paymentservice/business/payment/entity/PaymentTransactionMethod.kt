@@ -14,7 +14,7 @@ import java.util.*
 
 @Entity
 @Table(
-    schema = "hms", name = "payment_transaction",
+    schema = "hms", name = "payment_transaction_method",
 )
 @EntityListeners(HasSiteIdEntityListener::class)
 class PaymentTransactionMethod(

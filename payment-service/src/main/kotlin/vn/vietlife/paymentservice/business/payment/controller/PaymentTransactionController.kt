@@ -20,7 +20,7 @@ class PaymentTransactionController(
     fun createPaymentTransaction(@RequestBody paymentTransaction: PaymentTransactionRequest): BaseResponse<PaymentTransaction> {
         return BaseResponse(
             when (paymentTransaction.type) {
-                PaymentTransactionType.SERVICE -> paymentTransactionService.createServiceTransaction(
+                PaymentTransactionType.SERVICE -> paymentTransactionService.createPaymentTransactionByService(
                     paymentTransaction
                 )
 
