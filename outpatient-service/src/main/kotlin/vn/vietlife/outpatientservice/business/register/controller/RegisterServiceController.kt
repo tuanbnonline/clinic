@@ -220,4 +220,8 @@ class RegisterServiceController(
     @GetMapping("/request-cancel")
     fun getLstRSRequestCancel(request: RegisterServiceRequestCancel, pageable: Pageable) =
         BaseResponse(registerServiceService.getLstRSRequestCancel(request, pageable))
+
+    @PostMapping("/request-cancel")
+    fun requestCancelRegisterService(request: RegisterServiceRequestCancelRequest) =
+        BaseResponse(registerServiceService.requestCancel(request))
 }

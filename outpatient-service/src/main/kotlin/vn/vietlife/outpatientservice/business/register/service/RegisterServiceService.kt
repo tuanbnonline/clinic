@@ -645,6 +645,21 @@ class RegisterServiceService(
             .orElseThrow { NotFoundException("registerService.notFound", "Không tìm thấy dịch vụ chỉ định: $id") }
     }
 
+    fun requestCancel(cancelRequest: RegisterServiceRequestCancelRequest): RegisterServiceEntity {
+        val registerService = findById(cancelRequest.registerServiceId)
+
+        registerService.apply {
+            requestCancel = true
+            cancelReasonId = cancelRequest.cancelReasonId
+            cancelDescription = cancelRequest.cancelDescription
+            cancelAttachmentId = cancelRequest.cancelAttachmentId
+            cancelUserId = cancelRequest.cancelUserId
+            cancelAt = LocalDateTime.now()
+        }
+
+        return registerServiceRepository.save(registerService)
+    }
+
     //update sau khi thanh toan
     fun updateLstRegisterService(
         lstRegisterService: List<RegisterServiceEntity>,

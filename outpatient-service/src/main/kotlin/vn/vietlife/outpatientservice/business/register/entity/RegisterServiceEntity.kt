@@ -83,6 +83,11 @@ class RegisterServiceEntity(
     var deptType: UUID? = null,
     var pacsCode: String? = null,
     var requestCancel: Boolean? = false,
+    var cancelReasonId: UUID? = null,
+    var cancelDescription: String? = null,
+    var cancelAttachmentId: UUID? = null,
+    var cancelUserId: UUID? = null,
+    var cancelAt: LocalDateTime? = null,
 ) : BaseEntity(), HasSiteIdEntity {
     constructor(
         register: RegisterEntity,
