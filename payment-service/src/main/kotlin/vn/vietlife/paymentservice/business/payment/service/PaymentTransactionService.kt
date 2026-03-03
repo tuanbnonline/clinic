@@ -151,5 +151,9 @@ class PaymentTransactionService(
         )
     }
 
+    fun getPaymentTransactionByStockId(stockId: UUID): PaymentTransaction? {
+        return paymentTransactionRepository.findByStockDocumentIdOrderByCreatedAtDesc(stockId)
+    }
+
 
 }

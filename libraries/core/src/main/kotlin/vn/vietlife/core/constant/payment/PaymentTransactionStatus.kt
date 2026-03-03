@@ -5,4 +5,7 @@ enum class PaymentTransactionStatus {
     SUCCESS,
     FAILED,
     CANCELLED,
+
+    //Thanh toán 1 phần
+    PARTIAL
 }

@@ -1,14 +1,12 @@
 package vn.vietlife.paymentservice.business.payment.controller
 
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.*
 import vn.vietlife.core.constant.payment.PaymentTransactionType
 import vn.vietlife.paymentservice.business.payment.dto.request.paymenttransaction.PaymentTransactionRequest
 import vn.vietlife.paymentservice.business.payment.entity.PaymentTransaction
 import vn.vietlife.paymentservice.business.payment.service.PaymentTransactionService
 import vn.vietlife.utils.payload.BaseResponse
+import java.util.*
 
 @RestController
 @RequestMapping("/api/v1/payment-transaction")
@@ -30,4 +28,12 @@ class PaymentTransactionController(
             }
         )
     }
+
+    @GetMapping("/get-by-stock-id")
+    fun getPaymentTransactionByStockId(stockId: UUID): BaseResponse<PaymentTransaction> {
+        return BaseResponse(
+            paymentTransactionService.getPaymentTransactionByStockId(stockId),
+        )
+    }
+
 }

@@ -1,5 +1,6 @@
 package vn.vietlife.easyimporter
 
+import com.alibaba.excel.annotation.ExcelProperty
 import org.apache.poi.ss.usermodel.FillPatternType
 import org.apache.poi.ss.usermodel.IndexedColors
 import org.apache.poi.xssf.streaming.SXSSFWorkbook
@@ -24,7 +25,7 @@ open class DefaultExcelImportErrorFileWriter<T : Any>(
 
         // Đọc header từ annotation @ExcelProperty
         val headers = clazz.declaredFields
-            .mapNotNull { it.getAnnotation(com.alibaba.excel.annotation.ExcelProperty::class.java) }
+            .mapNotNull { it.getAnnotation(ExcelProperty::class.java) }
             .flatMap { it.value.toList() }
 
         val workbook = SXSSFWorkbook()

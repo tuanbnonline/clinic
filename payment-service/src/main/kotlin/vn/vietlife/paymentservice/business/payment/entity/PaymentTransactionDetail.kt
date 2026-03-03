@@ -14,7 +14,6 @@ class PaymentTransactionDetail(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     var id: UUID? = null,
-
     var paymentTransactionId: UUID? = null,
     var serviceId: UUID? = null,
     var amount: BigDecimal? = null,
