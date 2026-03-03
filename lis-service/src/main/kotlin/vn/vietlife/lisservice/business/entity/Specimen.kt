@@ -1,17 +1,8 @@
 package vn.vietlife.lisservice.business.entity
 
-import com.fasterxml.jackson.annotation.JsonProperty
-import io.hypersistence.utils.hibernate.type.json.JsonType
-import jakarta.persistence.Column
 import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.Table
-import org.hibernate.annotations.Type
-import vn.vietlife.core.config.enum.SpecimenStatusEnumType
-import vn.vietlife.core.constant.outpatient.SpecimenStatus
-import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.audit.SoftDeletableEntity
 import java.time.LocalDateTime
 import java.util.*
@@ -49,11 +40,6 @@ class Specimen(
 
     var receivedBy: UUID? = null, //nguoi nhan mau
     var receivedAt: LocalDateTime? = null,
-
-//    @Column(columnDefinition = "jsonb")
-//    @Type(JsonType::class)
-//    var barcode: MutableList<String>? = mutableListOf(),
-
 
     var status: String? = null,
 

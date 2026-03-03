@@ -1,5 +1,6 @@
 package vn.vietlife.paymentservice.business.workingshiftcash.controller
 
+import jakarta.servlet.http.HttpServletResponse
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.paymentservice.business.payment.constant.ENDPOINT_PREFIX
@@ -39,5 +40,11 @@ class WorkingShiftCashController(
     @GetMapping("/category/{groupCode}")
     fun getWorkingShiftCategory(@PathVariable groupCode: String) =
         BaseResponse(workingShiftCashService.getWorkingShiftCategory(groupCode))
+
+    @GetMapping("/export")
+    fun export(
+        searchModel: SearchWorkingShiftCashRequest,
+        response: HttpServletResponse
+    ) = BaseResponse(workingShiftCashService.exportJdbcStreaming(response, searchModel.normalize()))
 
 }

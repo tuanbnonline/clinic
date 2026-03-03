@@ -39,4 +39,6 @@ data class SearchModel(
     var fromOtherSite: Boolean? = null,
 
     var specialityId: UUID? = null,
+
+    var categoryId: UUID? = null,
 )
