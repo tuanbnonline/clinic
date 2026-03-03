@@ -1,5 +1,6 @@
 package vn.vietlife.lisservice.business.lab_analyzer.clinitek_status
 
+import org.slf4j.LoggerFactory
 import vn.vietlife.lisservice.business.lab_analyzer.LabTestParameterResult
 import vn.vietlife.lisservice.business.lab_analyzer.LabTestResult
 import java.util.*
@@ -12,7 +13,7 @@ class ClinitekStatus(val processTestResult: (LabTestResult) -> Unit) {
     private val testResultRegex = Regex("(\\d{4},\\d{2}-\\d{2}-\\d{4})(.*?)(\\r)")
     private val rawValueRegex = Regex("""([^,]+),([^,]+)(?:,([^,]*))?""")
     private val lock = Any()
-
+    val logger = LoggerFactory.getLogger(this::class.java)
     fun appendText(
         labAnalyzerId: UUID, rawText: String
     ) {
@@ -23,7 +24,11 @@ class ClinitekStatus(val processTestResult: (LabTestResult) -> Unit) {
 
             val matches = testResultRegex.findAll(instrumentBuilder).toList()
             for (match in matches) {
-                process(labAnalyzerId, match.value)
+                try {
+                    process(labAnalyzerId, match.value)
+                } catch (e: Exception) {
+                    logger.error("Error while processing lab analyzer", e)
+                }
             }
 
             if (matches.isNotEmpty()) {

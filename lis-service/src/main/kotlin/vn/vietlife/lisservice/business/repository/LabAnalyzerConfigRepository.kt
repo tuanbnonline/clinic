@@ -12,6 +12,7 @@ import java.util.*
 interface LabAnalyzerConfigProj {
     val id: UUID?
     val labAnalyzerId: UUID?
+    val labAnalyzerCode: String?
     val labAnalyzerName: String?
     val labAnalyzerLisCode: String?
     val typeConnect: LisTypeConnect?
@@ -32,6 +33,7 @@ interface LabAnalyzerConfigRepository : JpaRepository<LabAnalyzerConfig, UUID> {
         """
             SELECT 
                 lac.id AS id,
+                la.code AS labAnalyzerCode,
                 la.name AS labAnalyzerName,
                 la.code_lis AS labAnalyzerLisCode,
                 lac.lab_analyzer_id AS labAnalyzerId,
