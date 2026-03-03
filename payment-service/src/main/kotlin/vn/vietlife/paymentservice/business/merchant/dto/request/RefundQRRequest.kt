@@ -6,10 +6,6 @@ import java.util.*
 
 data class RefundQRRequest(
     var clientMessageId: UUID = UUID.randomUUID(),
-
-
-    var feeId: UUID? = null,
-    var feePharmaId: UUID? = null,
     @field:NotNull
     var transactionAmount: Number? = null,
     //MB

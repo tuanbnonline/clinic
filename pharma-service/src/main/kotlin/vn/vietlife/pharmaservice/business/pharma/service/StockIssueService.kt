@@ -127,13 +127,13 @@ class StockIssueService(
             val detail = modelMapper.map(it, StockDocumentDetail::class.java).apply {
                 this.psdId = psdId
             }
-            if (request.status != StockDocumentStatus.DRAFT) {
-                storageStockBookingService.distributeThenBook(
-                    pharmaId = it.pharmaId!!,
-                    storageId = request.storageOutId!!,
-                    bookingValue = it.requestQuantity!!,
-                )
-            }
+//            if (request.status != StockDocumentStatus.DRAFT) {
+//                storageStockBookingService.distributeThenBook(
+//                    pharmaId = it.pharmaId!!,
+//                    storageId = request.storageOutId!!,
+//                    bookingValue = it.requestQuantity!!,
+//                )
+//            }
             detail
         }.run {
             stockDocumentDetailRepository.saveAll(this)
@@ -222,7 +222,7 @@ class StockIssueService(
             if (status != StockDocumentStatus.CREATED) {
                 throw StockDocumentException("statusNotValid", "Trạng thái không hợp lệ, không thể chuyển phiếu")
             }
-            status = StockDocumentStatus.WAITING_CONFIRM
+            status = StockDocumentStatus.WAITING_APPROVE
         }
         super.save(stockDocument)
         return stockDocument
@@ -230,7 +230,7 @@ class StockIssueService(
 
     fun approve(id: UUID, request: ApproveStockIssueRequest): StockDocument {
         val stockDocument = getById(id).apply {
-            if (status != StockDocumentStatus.WAITING_CONFIRM) {
+            if (status != StockDocumentStatus.WAITING_APPROVE) {
                 throw StockDocumentException("statusNotValid", "Trạng thái không hợp lệ, không thể duyệt")
             }
 

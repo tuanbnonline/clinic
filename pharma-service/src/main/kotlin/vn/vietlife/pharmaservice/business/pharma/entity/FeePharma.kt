@@ -103,7 +103,7 @@ class FeePharma(
                 feePayment = request.feePayment,
                 feePaymentEmp = request.feePaymentEmp,
                 description = request.description,
-                feePaymentMethodId = request.feePaymentMethodId,
+//                feePaymentMethodId = request.feePaymentMethodId,
                 patientLeftover = request.patientLeftover,
                 vatTax = request.buyerTaxCode,
             )

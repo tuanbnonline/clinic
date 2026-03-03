@@ -79,4 +79,8 @@ class StockTransferController(
     @PostMapping("/from-forecast")
     fun createTransferFromForecast(stockForecastId: UUID) =
         BaseResponse(stockTransferService.createTransferFromForecast(stockForecastId))
+
+    @PostMapping("/from-request")
+    fun createTransferFromRequest(stockRequestId: UUID) =
+        BaseResponse(stockTransferService.createTransferFromRequest(stockRequestId))
 }

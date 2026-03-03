@@ -216,4 +216,8 @@ class RegisterServiceController(
     fun previewImagePacsToHis(@PathVariable pacsCode: String) = BaseResponse(
         registerServiceService.previewImage(pacsCode)
     )
+
+    @GetMapping("/request-cancel")
+    fun getLstRSRequestCancel(request: RegisterServiceRequestCancel, pageable: Pageable) =
+        BaseResponse(registerServiceService.getLstRSRequestCancel(request, pageable))
 }

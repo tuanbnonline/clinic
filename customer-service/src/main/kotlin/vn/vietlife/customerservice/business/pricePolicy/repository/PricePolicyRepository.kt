@@ -9,7 +9,7 @@ import vn.vietlife.customerservice.business.pricePolicy.dto.response.PricePolicy
 import vn.vietlife.customerservice.business.pricePolicy.entity.PricePolicy
 import java.util.*
 
-interface PricePolicyRepository : JpaRepository<PricePolicy, UUID> {
+interface PricePolicyRepository : JpaRepository<PricePolicy, UUID>, PricePolicyRepositoryCustom {
     fun findByIdAndIsDeleted(
         id: UUID,
         isDeleted: Boolean = false,
