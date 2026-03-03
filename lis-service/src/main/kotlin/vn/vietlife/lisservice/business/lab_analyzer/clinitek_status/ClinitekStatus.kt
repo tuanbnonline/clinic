@@ -1,7 +1,10 @@
 package vn.vietlife.lisservice.business.lab_analyzer.clinitek_status
 
+import com.sun.jdi.Value
+import org.slf4j.LoggerFactory
 import vn.vietlife.lisservice.business.lab_analyzer.LabTestParameterResult
 import vn.vietlife.lisservice.business.lab_analyzer.LabTestResult
+import vn.vietlife.utils.exception.ValidationException
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
 
@@ -9,10 +12,10 @@ import java.util.concurrent.ConcurrentHashMap
 class ClinitekStatus(val processTestResult: (LabTestResult) -> Unit) {
     private val labTextMap = ConcurrentHashMap<UUID, StringBuilder>()
     private val endSeparate = "\r"
-    private val testResultRegex = Regex("(\\d{4},\\d{2}-\\d{2}-\\d{4})(.*?)(\\r)")
+    private val testResultRegex = Regex("(\\d{4},\\d{2}-\\d{2}-\\d{4})(.*?)(\\r\\n|\\r|\\n)")
     private val rawValueRegex = Regex("""([^,]+),([^,]+)(?:,([^,]*))?""")
     private val lock = Any()
-
+    val logger = LoggerFactory.getLogger(this::class.java)
     fun appendText(
         labAnalyzerId: UUID, rawText: String
     ) {
@@ -23,7 +26,11 @@ class ClinitekStatus(val processTestResult: (LabTestResult) -> Unit) {
 
             val matches = testResultRegex.findAll(instrumentBuilder).toList()
             for (match in matches) {
-                process(labAnalyzerId, match.value)
+                try {
+                    process(labAnalyzerId, match.value)
+                } catch (e: Exception) {
+                    logger.error("Error while processing lab analyzer", e)
+                }
             }
 
             if (matches.isNotEmpty()) {
@@ -45,7 +52,9 @@ class ClinitekStatus(val processTestResult: (LabTestResult) -> Unit) {
     }
 
     fun parse(rawText: String): ClinitekStatusText {
-        val rawValueText = rawText.substring(rawText.indexOf("GLU")).substringBefore("\r")
+        if (!rawText.contains("GLU") && !rawText.contains(endSeparate))
+            throw ValidationException("ClinitekStatus.rawText.Invalid", rawText)
+        val rawValueText = rawText.substring(rawText.indexOf("GLU")).substringBefore(endSeparate)
         val testCodeList = rawValueRegex.findAll(rawValueText).toList().map { match ->
             val result = match.value.split(",")
             //GLU
