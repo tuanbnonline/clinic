@@ -12,6 +12,6 @@ interface SpecimenTestRepository : JpaRepository<SpecimenTest, UUID> {
    @Query( """
         SELECT lst.service_id,lst.parameter_id
         FROM lis.specimen_test lst
-        WHERE lst.is_executed = TRUE AND lst.barcode @> to_jsonb(ARRAY[:barcode])""", nativeQuery = true)
+        WHERE lst.is_executed = TRUE AND jsonb_exists(lst.barcode, :barcode)""", nativeQuery = true)
     fun findAllServiceIdAndParameterIdByBarcode(barcode: String): List<SpecimenTestProjection>
 }

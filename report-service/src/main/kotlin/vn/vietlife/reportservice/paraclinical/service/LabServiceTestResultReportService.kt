@@ -58,7 +58,7 @@ class LabTestResultReportService(
         resultHeaderParams.putAll(categoryReportService.headerParams())
 
 //        val format = DateTimeFormatter.ofPattern("HH'h'mm 'ngày' dd 'tháng' MM 'năm' yyyy")
-        val format = DateTimeFormatter.ofPattern("'ngày' dd 'tháng' MM 'năm' yyyy")
+        val format = DateTimeFormatter.ofPattern("'Ngày' dd 'tháng' MM 'năm' yyyy")
         resultHeaderParams["SIGNED_AT_SUMMARY"] = resultHeaderPrint.signedAt?.format(format)
         resultHeaderParams["REPORTED_AT_SUMMARY"] = resultHeaderPrint.reportedAt?.format(format)
 
