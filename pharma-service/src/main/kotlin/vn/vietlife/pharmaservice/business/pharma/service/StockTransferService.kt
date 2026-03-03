@@ -66,6 +66,7 @@ class StockTransferService(
         val purposeId = getPurposeIdByCode(stockDocPurposeCode)
         return stockDocumentRepository.searchStockTransfer(search.apply {
             this.purposeId = purposeId
+            this.siteId = requestUtils.getSiteId()
         }, pageable)
     }
 
@@ -105,7 +106,6 @@ class StockTransferService(
         return stockDocument
     }
 
-    //TODO:FIX THIS
     private fun updateStatusDocRef(
         stockTransfer: StockDocument,
     ) {
@@ -117,7 +117,26 @@ class StockTransferService(
                     "Chứng từ yêu cầu lĩnh không tồn tại"
                 )
             }
-            // TODO: Update trạng thái phiếu lĩnh
+            val request = stockIssueService.getById(docRef)
+            when (stockTransfer.status) {
+
+                StockDocumentStatus.WAITING_RECEIVE -> {
+                    request.status = StockDocumentStatus.WAITING_RECEIVE
+                }
+
+                StockDocumentStatus.COMPLETED -> {
+                    val lackPharmaSize = getLackPharma(stockTransfer.id!!).size
+                    request.status =
+                        if (lackPharmaSize > 0)
+                            StockDocumentStatus.RECEIVED_PARTIAL
+                        else
+                            StockDocumentStatus.COMPLETED
+                }
+
+                else -> return
+            }
+            stockIssueService.save(request)
+
         }
 
         if (stockTransfer.stockOutForecasts == true) {
@@ -129,13 +148,10 @@ class StockTransferService(
             }
 
             val forecasting = stockForecastingService.getById(docRef)
-
             when (stockTransfer.status) {
-
                 StockDocumentStatus.WAITING_RECEIVE -> {
                     forecasting.status = StockForecastStatus.WAITING_EXPORT
                 }
-
                 StockDocumentStatus.COMPLETED -> {
                     val lackPharmaSize = getLackPharma(stockTransfer.id!!).size
                     forecasting.status =
@@ -144,7 +160,6 @@ class StockTransferService(
                         else
                             StockForecastStatus.COMPLETED
                 }
-
                 else -> return
             }
 
@@ -513,6 +528,51 @@ class StockTransferService(
         deletePharma(id, request.pharmaId)
         addPharma(id, request)
         return true
+    }
+
+    fun createTransferFromRequest(stockIssueId: UUID): StockDocument {
+        val storageId = requestUtils.getStorageId()!!
+        //Cập nhật trạng thái dự trù
+        val stockIssue = stockIssueService.getById(stockIssueId).apply {
+            status = StockDocumentStatus.WAITING_RECEIVE
+            stockIssueService.save(this)
+        }
+        //Tạo điều chuyển
+        val stockTransfer = createStockTransfer(
+            request = StockTransferDetailRequest(
+                storageInId = stockIssue.storageInId!!,
+                pharmaTypeId = stockIssue.pharmaTypeId!!,
+                storageOutId = storageId,
+                stockOutForecasts = true,
+                stockDocumentRef = stockIssue.id,
+                status = StockDocumentStatus.CREATED,
+            )
+        )
+        val detailsIssue = stockDocumentDetailService.getAllDetailByPsdId(stockIssueId)
+
+        //Lưu chi tiết điều chuyển
+        detailsIssue.forEach { detail ->
+            val distributed = storageStockBookingService.distributeBatchByPharmaIdAndStorageId(
+                pharmaId = detail.pharmaId!!,
+                storageId = storageId,
+                quantity = detail.quantity!!,
+                allowInsufficientStock = true,
+                allowEmptyBatch = true
+            )
+
+            //Không có Chiếm tồn vì đã chiếm ở lúc tạo lĩnh
+
+            stockDocumentDetailRepository.saveAll(
+                distributed.map {
+                    it.toStockDocumentDetail(stockTransfer.id!!).apply {
+                        this.unitId = detail.unitId
+                    }
+                }
+            )
+        }
+
+
+        return stockTransfer
     }
 
 

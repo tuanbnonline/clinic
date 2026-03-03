@@ -1,4 +1,4 @@
-package vn.vietlife.paymentservice.business.merchant.entity
+package vn.vietlife.paymentservice.business.payment.entity
 
 import com.fasterxml.jackson.databind.JsonNode
 import jakarta.persistence.*
@@ -9,9 +9,12 @@ import vn.vietlife.core.config.enum.PaymentTransactionStatusEnumType
 import vn.vietlife.core.config.enum.PaymentTransactionTypeEnumType
 import vn.vietlife.core.constant.payment.PaymentTransactionStatus
 import vn.vietlife.core.constant.payment.PaymentTransactionType
+import java.math.BigDecimal
 import java.time.LocalDateTime
 import java.util.*
 
+
+//Lần thanh toán tổng
 @Entity
 @Table(
     schema = "hms", name = "payment_transaction",
@@ -24,12 +27,14 @@ class PaymentTransaction(
     @Column(columnDefinition = "hms.payment_transaction_type")
     @Type(PaymentTransactionTypeEnumType::class)
     var type: PaymentTransactionType = PaymentTransactionType.SERVICE,
-    var refId: UUID? = null,
+    var stockDocumentId: UUID? = null,
     @Column(columnDefinition = "hms.payment_transaction_status")
     @Type(PaymentTransactionStatusEnumType::class)
-    var status: PaymentTransactionStatus = PaymentTransactionStatus.CREATED,
+    var status: PaymentTransactionStatus = PaymentTransactionStatus.PENDING,
 
     var time: LocalDateTime = LocalDateTime.now(),
+    //Tong cac lan thanh toan phai >= số này
+    var totalAmount: BigDecimal? = null,
 
     @Column(columnDefinition = "jsonb")
     @JdbcTypeCode(SqlTypes.JSON)

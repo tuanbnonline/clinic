@@ -15,6 +15,7 @@ interface BankingRepository : ICategoryRepository<Banking> {
         where (coalesce(:#{#searchModel.name},null) is null or lower(c.name) like concat('%',lower(:#{#searchModel.name}),'%'))
         and (coalesce(:#{#searchModel.code},null) is null or lower(c.code) like concat('%',lower(:#{#searchModel.code}),'%'))
         and (coalesce(:#{#searchModel.siteId},null) is null or b.siteId = :#{#searchModel.siteId})
+        and (coalesce(:#{#searchModel.categoryId},null) is null or b.bankId = :#{#searchModel.categoryId})
     """
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<Banking>

@@ -3,8 +3,8 @@ package vn.vietlife.paymentservice.business.merchant.controller
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.paymentservice.business.merchant.dto.request.CreateQRRequest
 import vn.vietlife.paymentservice.business.merchant.dto.request.RefundQRRequest
-import vn.vietlife.paymentservice.business.merchant.service.PaymentTransactionService
 import vn.vietlife.paymentservice.business.merchant.service.QRService
+import vn.vietlife.paymentservice.business.payment.service.PaymentTransactionService
 import vn.vietlife.paymentservice.integration.bank.enum.BankType
 import vn.vietlife.utils.payload.BaseResponse
 

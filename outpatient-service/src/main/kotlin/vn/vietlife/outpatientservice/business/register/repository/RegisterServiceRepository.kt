@@ -948,4 +948,35 @@ where rs.id = :registerServiceId
     fun findAllPrescribedServiceByRegisterOrderId(registerOrderId: UUID): List<PrescribedServiceProjection>
 
     fun getAllByIdInAndIsDeletedFalse(ids: List<UUID>): MutableList<RegisterServiceEntity>
+
+    @Query(
+        """
+       SELECT rs.id              AS registerServiceId,
+       rs.register_id     AS registerId,
+       p.id               AS patientId,
+       s.name             AS serviceName,
+       p.full_name        AS patientName,
+       f.fee_number       AS feeNumber,
+       fc.cancel_no       AS cancelNo,
+       fc.fee_cancel_time AS confirmCancelDate
+FROM hms.register_service rs
+         LEFT JOIN hms.fee f on rs.fee_id = f.id and f.is_deleted = false and f.is_active = true
+         LEFT JOIN hms.fee_cancel fc ON f.id = fc.fee_cancel_ref
+         LEFT JOIN hms.register r ON r.id = rs.register_id AND r.is_active = TRUE AND r.is_deleted = FALSE
+         LEFT JOIN hms.patient p ON rs.patient_id = p.id AND p.is_active = TRUE AND p.is_deleted = FALSE
+         LEFT JOIN system.sys_service s ON rs.service_id = s.id
+WHERE rs.is_active = TRUE
+  AND rs.is_deleted = FALSE
+  
+  AND (coalesce(:#{#request.siteId}, null) IS NULL OR rs.site_id = :#{#request.siteId})
+  AND (coalesce(:#{#request.registerId}, null) IS NULL OR rs.register_id = :#{#request.registerId})
+  AND (coalesce(:#{#request.patientId}, null) IS NULL OR rs.patient_id = :#{#request.patientId})
+  AND (coalesce(:#{#request.requestCancel}, null) IS NULL OR rs.request_cancel = :#{#request.requestCancel})
+  ORDER BY rs.created_at ASC
+    """, nativeQuery = true
+    )
+    fun getLstRSRequestCancel(
+        request: RegisterServiceRequestCancel,
+        pageable: Pageable,
+    ): List<RegisterServiceRequestCancelRes>
 }
