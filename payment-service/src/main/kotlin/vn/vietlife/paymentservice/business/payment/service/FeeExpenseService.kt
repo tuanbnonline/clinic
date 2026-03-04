@@ -11,8 +11,17 @@ import vn.vietlife.paymentservice.business.payment.dto.request.expense.FeeExpens
 import vn.vietlife.paymentservice.business.payment.dto.response.FeeExpenseSearchDataModel
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeExpense
 import vn.vietlife.paymentservice.business.payment.repository.FeeExpenseRepository
-import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.jpa.JpaUtils
+import jakarta.servlet.http.HttpServletResponse
+import org.springframework.data.domain.PageRequest
+import vn.vietlife.constant.MIN_PAGE_SIZE_EXPORT
+import vn.vietlife.constant.MAX_PAGE_SIZE_EXPORT
+import vn.vietlife.core.constant.payment.FeeTypeExpense
+import vn.vietlife.paymentservice.business.payment.dto.response.ExportFeeExpenseResponseDTO
+import vn.vietlife.service.JdbcStreamingService
+import vn.vietlife.utils.*
+import java.sql.ResultSet
+import java.util.*
 
 @Service
 class FeeExpenseService(
@@ -21,7 +30,7 @@ class FeeExpenseService(
     private val modelMapper: ModelMapper,
     private val requestUtils: RequestUtils,
     private val jpaUtils: JpaUtils,
-
+    private val jdbcStreamingService: JdbcStreamingService,
     ) {
 
     val logger = LoggerFactory.getLogger(this::class.java)
@@ -50,5 +59,107 @@ class FeeExpenseService(
 
     fun search(search: FeeExpenseSearchModel, pageable: Pageable): Page<FeeExpenseSearchDataModel> {
         return feeExpenseRepository.search(search, pageable)
+    }
+
+    fun exportJdbcStreaming(
+        response: HttpServletResponse,
+        searchModel: FeeExpenseSearchModel
+    ) {
+
+        EasyExcelUtil.validateAndGetFirstPage(
+            pageSize = MIN_PAGE_SIZE_EXPORT
+        ) { page, size ->
+            feeExpenseRepository.search(
+                searchModel,
+                PageRequest.of(page, size)
+            )
+        }
+
+        HttpResponseUtil.prepareExcelDownloadWithUrlEncoding(
+            response,
+            "payment-expenses-template.xlsx"
+        )
+
+        val templateStream =
+            FileUtils.loadExcelTemplate("/template/export/payment-expenses-template.xlsx")
+
+        templateStream.use { template ->
+
+            val ctx = EasyExcelUtil.openStreamingContextNoMemory(
+                response.outputStream,
+                template,
+                "Sheet1"
+            )
+
+            val params = mutableListOf<Any>()
+
+            val sql = feeExpenseRepository.buildExportSqlFeeExpense(
+                searchModel,
+                params
+            )
+
+            try {
+                jdbcStreamingService.validateAndStream(
+                    sql = sql,
+                    fetchSize = MAX_PAGE_SIZE_EXPORT,
+                    binder = { ps ->
+                        params.forEachIndexed { index, value ->
+                            ps.setObject(index + 1, value)
+                        }
+                    },
+                    mapper = { index, rs -> mapToExportFeeExpenseResponseDTO(index, rs) }
+                ) { dto ->
+                    ctx.fillRows(listOf(dto))
+                }
+            } finally {
+                ctx.finish()
+            }
+        }
+    }
+
+    private fun mapToExportFeeExpenseResponseDTO(
+        index: Int,
+        rs: ResultSet
+    ): ExportFeeExpenseResponseDTO {
+
+        val total = rs.getBigDecimal("total")
+        val date = rs.getDate("date")?.toLocalDate()
+
+        val type = rs.getString("type")?.let {
+            runCatching { FeeTypeExpense.valueOf(it) }.getOrNull()
+        }
+
+        return ExportFeeExpenseResponseDTO(
+
+            index = index,
+
+            id = rs.getObject("id", UUID::class.java),
+            code = rs.getString("code"),
+            receivedName = rs.getString("receivedName"),
+            note = rs.getString("note"),
+
+            total = total,
+            totalString = NumberFormatUtil.formatNumber(total),
+
+            reasonId = rs.getObject("reasonId", UUID::class.java),
+            reasonName = rs.getString("reasonName"),
+
+            type = type,
+            typeString = getFeeTypeDisplayName(type?.name),
+
+            employee = rs.getString("employee"),
+
+            date = date,
+            dateString = DateFormatUtil.formatLocalDate(date)
+        )
+    }
+
+    fun getFeeTypeDisplayName(feeType: String?): String? {
+        return when (feeType) {
+            "PATIENT" -> "Chi cho bệnh nhân"
+            "INTERNAL" -> "Chi cho nội bộ"
+            "OTHER" -> "Khác"
+            else -> "Khác"
+        }
     }
 }

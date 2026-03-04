@@ -28,6 +28,7 @@ configurations.all {
 dependencies {
     implementation(project(":libraries:utils"))
     implementation(project(":libraries:core"))
+    implementation(project(":libraries:audit-util"))
     implementation(project(":libraries:security"))
     implementation(project(":libraries:excel-util"))
     implementation(project(":libraries:cache-redis"))
