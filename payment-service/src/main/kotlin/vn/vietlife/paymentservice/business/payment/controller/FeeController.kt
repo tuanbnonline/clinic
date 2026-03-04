@@ -1,5 +1,6 @@
 package vn.vietlife.paymentservice.business.payment.controller
 
+import jakarta.servlet.http.HttpServletResponse
 import jakarta.validation.Valid
 import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpHeaders
@@ -102,5 +103,11 @@ class FeeController(
     fun publishInvoice(
         @PathVariable invoiceHeaderId: UUID,
     ) = BaseResponse(feeService.publishInvoice(invoiceHeaderId))
+
+    @GetMapping("/export")
+    fun export(
+        search: RegisterCompletePaymentSearchModel?,
+        response: HttpServletResponse
+    ) = BaseResponse(feeService.exportJdbcStreaming(response, search))
 
 }

@@ -114,7 +114,7 @@ interface WorkingShiftCashRepository : JpaRepository<WorkingShiftCash, UUID>, Wo
             ),
             
             service_cash AS (
-                SELECT COALESCE(SUM(fm.fee_cash), 0) AS total
+                SELECT COALESCE(SUM(fm.amount_for_payment_method), 0) AS total
                 FROM hms.fee_method fm
                 JOIN shift s ON TRUE
                 LEFT JOIN system.sys_category ON sys_category.id = fm.fee_method_id

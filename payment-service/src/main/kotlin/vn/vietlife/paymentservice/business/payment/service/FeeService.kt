@@ -1,5 +1,6 @@
 package vn.vietlife.paymentservice.business.payment.service
 
+import jakarta.servlet.http.HttpServletResponse
 import net.sf.jasperreports.engine.JasperCompileManager
 import net.sf.jasperreports.engine.JasperFillManager
 import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource
@@ -8,9 +9,12 @@ import net.sf.jasperreports.export.SimpleOutputStreamExporterOutput
 import net.sf.jasperreports.pdf.JRPdfExporter
 import org.slf4j.LoggerFactory
 import org.springframework.data.domain.Page
+import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import vn.vietlife.constant.MAX_PAGE_SIZE_EXPORT
+import vn.vietlife.constant.MIN_PAGE_SIZE_EXPORT
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.core.constant.payment.*
 import vn.vietlife.paymentservice.business.payment.constant.MEMBERSHIP_CARD
@@ -29,7 +33,8 @@ import vn.vietlife.paymentservice.business.payment.repository.FeeDiscountReposit
 import vn.vietlife.paymentservice.business.payment.repository.FeeMethodRepository
 import vn.vietlife.paymentservice.business.payment.repository.FeeRepository
 import vn.vietlife.paymentservice.config.FeeInvoiceClient
-import vn.vietlife.utils.RequestUtils
+import vn.vietlife.service.JdbcStreamingService
+import vn.vietlife.utils.*
 import vn.vietlife.utils.feign.common.AdminClient
 import vn.vietlife.utils.feign.common.CustomerClient
 import vn.vietlife.utils.feign.common.OutpatientClient
@@ -41,6 +46,7 @@ import vn.vietlife.utils.feign.dto.response.feign.RegisterServiceFeignResponse
 import vn.vietlife.utils.jpa.JpaUtils
 import java.io.ByteArrayOutputStream
 import java.math.BigDecimal
+import java.sql.ResultSet
 import java.text.NumberFormat
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -68,6 +74,7 @@ class FeeService(
     private val invoiceFeeService: InvoiceFeeService,
     private val invoiceLogService: InvoiceLogService,
     private val promotionUsageLogService: PromotionUsageLogService,
+    private val jdbcStreamingService: JdbcStreamingService,
 ) {
 
     val logger = LoggerFactory.getLogger(this::class.java)
@@ -1299,6 +1306,128 @@ class FeeService(
         pageable: Pageable
     ): Page<RegisterServiceResponse> {
         return feeRepository.getMedicalHistoryFee(searchModel, pageable)
+    }
+
+    fun exportJdbcStreaming(
+        response: HttpServletResponse,
+        searchModel: RegisterCompletePaymentSearchModel?
+    ) {
+
+        EasyExcelUtil.validateAndGetFirstPage(
+            pageSize = MIN_PAGE_SIZE_EXPORT
+        ) { page, size ->
+            feeRepository.searchFeeComplete(
+                searchModel,
+                PageRequest.of(page, size)
+            )
+        }
+
+        HttpResponseUtil.prepareExcelDownloadWithUrlEncoding(
+            response,
+            "payment-complete-template.xlsx"
+        )
+
+        val templateStream =
+            FileUtils.loadExcelTemplate("/template/export/payment-complete-template.xlsx")
+
+        templateStream.use { template ->
+
+            val ctx = EasyExcelUtil.openStreamingContextNoMemory(
+                response.outputStream,
+                template,
+                "Sheet1"
+            )
+
+            val params = mutableListOf<Any>()
+
+            val sql = feeRepository.buildExportSqlFeeComplete(
+                searchModel,
+                FeeType.T,
+                params
+            )
+
+            try {
+                jdbcStreamingService.validateAndStream(
+                    sql = sql,
+                    fetchSize = MAX_PAGE_SIZE_EXPORT,
+                    binder = { ps ->
+                        params.forEachIndexed { index, value ->
+                            ps.setObject(index + 1, value)
+                        }
+                    },
+                    mapper = { index, rs -> mapToExportFeeCompleteResponseDTO(index, rs) }
+                ) { dto ->
+                    ctx.fillRows(listOf(dto))
+                }
+            } finally {
+                ctx.finish()
+            }
+        }
+    }
+
+    private fun mapToExportFeeCompleteResponseDTO(
+        index: Int,
+        rs: ResultSet
+    ): ExportFeeCompleteResponseDTO {
+
+        val feeDate = rs.getDate("feeDate")?.toLocalDate()
+        val dateOfBirth = rs.getDate("dateOfBirth")?.toLocalDate()
+        val feePaymentTotal = rs.getBigDecimal("feePaymentTotal")
+
+        val feeType = rs.getString("feeType")?.let {
+            runCatching { FeeType.valueOf(it) }.getOrNull()
+        }
+
+        return ExportFeeCompleteResponseDTO(
+
+            index = index,
+
+            feeId = rs.getObject("feeId", UUID::class.java),
+            registerId = rs.getObject("registerId", UUID::class.java),
+            serviceComboCustomerId = rs.getObject("serviceComboCustomerId", UUID::class.java),
+
+            feeNumber = rs.getString("feeNumber"),
+            registerCode = rs.getString("registerCode"),
+            customerName = rs.getString("customerName"),
+
+            yearOfBirth = rs.getLong("yearOfBirth").takeIf { !rs.wasNull() },
+            dateOfBirth = dateOfBirth,
+            dateOfBirthString = DateFormatUtil.formatLocalDate(dateOfBirth),
+
+            gender = rs.getString("gender"),
+
+            feePaymentTotal = feePaymentTotal,
+            feePaymentTotalString = NumberFormatUtil.formatNumber(feePaymentTotal),
+
+            feeDate = feeDate,
+            feeDateString = DateFormatUtil.formatLocalDate(feeDate),
+
+            feeType = feeType,
+            feeTypeString = getFeeTypeDisplayName(feeType?.name),
+
+            feeStatus = getStatusDisplayName(rs.getString("feeStatus")),
+            feeEmp = rs.getString("feeEmp"),
+
+            vat = rs.getBoolean("vat").takeIf { !rs.wasNull() }
+        )
+    }
+
+    fun getStatusDisplayName(status: String?): String? {
+        return when (status) {
+            "1" -> "Đã xuất hóa đơn"
+            else -> "Chưa xuất hóa đơn"
+        }
+    }
+
+    fun getFeeTypeDisplayName(feeType: String?): String? {
+        return when (feeType) {
+            "T" -> "Thu phí chỉ định"
+            "A" -> "Tạm ứng"
+            "H" -> "Hoàn trả"
+            "G" -> "Thu gói"
+            "P" -> "Thu thuốc"
+            else -> null
+        }
     }
 
 }

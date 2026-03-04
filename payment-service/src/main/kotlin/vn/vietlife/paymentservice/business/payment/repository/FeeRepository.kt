@@ -18,7 +18,7 @@ import java.time.LocalDate
 import java.util.*
 
 @Repository
-interface FeeRepository : JpaRepository<Fee, UUID> {
+interface FeeRepository : JpaRepository<Fee, UUID>, FeeRepositoryCustom {
 
     @Query(
         """
