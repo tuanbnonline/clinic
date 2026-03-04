@@ -20,4 +20,6 @@ enum class ObjectType(
     INVENTORY_CHECK("inventory_check"),
     STOCK_DRUG_DISPOSAL("stock_drug_disposal"),
     STOCK_CLEARANCE("stock_clearance"),
+
+    REGISTER_SERVICE("register_service"),
 }

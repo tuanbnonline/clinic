@@ -61,7 +61,8 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
                                        case 
                      when rs.fee_status = CAST(:feeStatus AS hms.fee_status) 
                      AND rs.status = CAST(:servicePendingStatus AS hms.register_service_status) then true else false
-                    end AS allowCancel
+                    end AS allowCancel,
+                    rs.request_cancel            AS requestCancel
             FROM hms.register_service rs
                      LEFT JOIN system.sys_service s ON rs.service_id = s.id AND s.is_active = true AND s.is_deleted = false
                      LEFT JOIN system.sys_department d ON d.id = rs.dept_service AND d.is_active = true AND d.is_deleted = false
@@ -118,7 +119,8 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
                    case 
                      when rs.fee_status = CAST(:feeStatus AS hms.fee_status) 
                      AND rs.status = CAST(:servicePendingStatus AS hms.register_service_status) then true else false
-                    end AS allowCancel
+                    end AS allowCancel,
+                    rs.request_cancel            AS requestCancel
             FROM hms.register_service rs
                      LEFT JOIN system.sys_service s ON rs.service_id = s.id AND s.is_active = true AND s.is_deleted = false
                      LEFT JOIN system.sys_department d ON d.id = rs.dept_service AND d.is_active = true AND d.is_deleted = false

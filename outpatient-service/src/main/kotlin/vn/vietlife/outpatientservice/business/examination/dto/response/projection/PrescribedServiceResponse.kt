@@ -30,6 +30,7 @@ interface PrescribedServicesProjection {
     var additionalFees: String
     var execute: Boolean?
     var allowCancel: Boolean?
+    var requestCancel: Boolean?
     var maxQuantity: Int?
 }
 
