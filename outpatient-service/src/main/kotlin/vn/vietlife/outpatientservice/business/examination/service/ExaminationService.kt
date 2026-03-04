@@ -5,10 +5,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.ExamPrescriptionType
-import vn.vietlife.core.constant.outpatient.ExaminationDocType
-import vn.vietlife.core.constant.outpatient.ExaminationStatus
-import vn.vietlife.core.constant.outpatient.RegisterOrderStatus
-import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
+import vn.vietlife.core.constant.outpatient.*
 import vn.vietlife.core.constant.user.UserStatus
 import vn.vietlife.outpatientservice.business.examination.dto.ServiceGroupTypePayload
 import vn.vietlife.outpatientservice.business.examination.dto.request.AdditionalSpecialtyRequest
@@ -115,16 +112,24 @@ class ExaminationService(
             idx++
 
             registerServices.add(RegisterServiceEntity().apply {
+                val registerOrder = registerOrders.find { order -> it.serviceGroupId == order.serviceGroupId }
                 it.let {
+                    siteId = requestUtils.getSiteId()
                     serviceId = it.serviceId!!
                     deptService = it.departmentId
                     patientId = register.patientId!!
                     registerId = register.id!!
-                    regNum = register.code!!
-                    typePriceId = register.registerType!!
+                    regNum = register.code
+                    typePriceId = registerRepository.findDefaultRegisterType(register.id!!)
+
                     quantity = 1
                     status = RegisterServiceStatus.PENDING_PAYMENT
-                    registerOrderId = registerOrders.find { order -> it.serviceGroupId == order.serviceGroupId }?.id
+                    registerOrderId = registerOrder?.id
+                    registerOrderNumber = registerOrder?.registerOrderNumber
+                    orderType = RegisterOrderType.BY_REGISTER
+                    serviceTypeId = registerOrder?.serviceTypeId
+                    serviceGroupId = registerOrder?.serviceGroupId
+
 
                     //TODO: price, cost, combo,...
 
