@@ -11,7 +11,7 @@ import vn.vietlife.paymentservice.business.payment.entity.HmsFeeExpense
 import java.util.*
 
 @Repository
-interface FeeExpenseRepository : JpaRepository<HmsFeeExpense, UUID> {
+interface FeeExpenseRepository : JpaRepository<HmsFeeExpense, UUID>, FeeExpenseRepositoryCustom {
 
     @Query(
         value = """
