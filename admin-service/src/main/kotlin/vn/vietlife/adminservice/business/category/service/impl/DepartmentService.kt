@@ -8,10 +8,12 @@ import vn.vietlife.adminservice.business.category.dto.request.SearchDepartmentRe
 import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.entity.Department
 import vn.vietlife.adminservice.business.category.exception.CategoryDuplicateCodeException
+import vn.vietlife.adminservice.business.category.exception.CategoryValidateException
 import vn.vietlife.adminservice.business.category.repository.DepartmentRepository
+import vn.vietlife.adminservice.business.category.repository.EmployeeRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
-import vn.vietlife.utils.RequestUtils
 import vn.vietlife.core.constant.user.DeptType
+import vn.vietlife.utils.RequestUtils
 import java.util.*
 
 @Service
@@ -20,6 +22,7 @@ class DepartmentService(
     objectMapper: ObjectMapper,
     private val departmentRepository: DepartmentRepository,
     private val requestUtils: RequestUtils,
+    private val employeeRepository: EmployeeRepository,
 ) : ACategoryService<Department>(repository, objectMapper) {
     override val categoryType: CategoryType
         get() = CategoryType.DEPARTMENT
@@ -51,5 +54,22 @@ class DepartmentService(
                 it
             )
         }
+    }
+
+    override fun deleteById(id: UUID): UUID {
+        departmentRepository.findByParent(id).run {
+            if (isNotEmpty()) throw CategoryValidateException(
+                "departmentHasChild",
+                "Phòng ban chứa phòng ban con, không thể xóa"
+            )
+        }
+        employeeRepository.existsByDepartmentIdAndIsActiveAndIsDeleted(id).run {
+            if (this) throw CategoryValidateException(
+                "departmentHasEmp",
+                "Phòng ban chứa nhân viên, không thể xóa"
+            )
+        }
+        return super.deleteById(id)
+
     }
 }

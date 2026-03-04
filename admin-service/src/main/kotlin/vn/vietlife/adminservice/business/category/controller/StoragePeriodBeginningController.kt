@@ -34,9 +34,6 @@ class StoragePeriodBeginningController(
     fun notConfirmed(@Valid @RequestBody storagePeriodBeginningRequestDTOList: List<StoragePeriodBeginningRequestDTO>) =
         BaseResponse(storagePeriodBeginningService.notConfirmed(storagePeriodBeginningRequestDTOList))
 
-    @PostMapping("/import-excel/{storageId}/{storagePeriodId}")
-    fun importStoragePeriodBeginningTemplate(@RequestPart file: MultipartFile, @PathVariable storageId: UUID) =
-        BaseResponse(storagePeriodBeginningService.importExcel(file, storageId))
 
     @GetMapping("/storage/{storageId}")
     fun getByStorageId(@PathVariable storageId: UUID) =

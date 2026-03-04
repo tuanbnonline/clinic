@@ -43,5 +43,10 @@ class Service(
     var scope: Scope? = null,
     var separatePrint: Boolean? = true,
     var isPacs: Boolean? = false,
-    var maxQuantity: Int? = 1
+    var maxQuantity: Int? = 1,
+
+    val resultPrintGroup: UUID? = null,
+    val accountingReportGroup: UUID? = null,
+    val clinicalReportGroup: UUID? = null,
+
 ) : ACategory(), ICategoryCanDelete
