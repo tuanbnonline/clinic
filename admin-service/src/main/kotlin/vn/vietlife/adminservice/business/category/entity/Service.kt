@@ -45,8 +45,10 @@ class Service(
     var isPacs: Boolean? = false,
     var maxQuantity: Int? = 1,
 
-    val resultPrintGroup: UUID? = null,
-    val accountingReportGroup: UUID? = null,
-    val clinicalReportGroup: UUID? = null,
 
-) : ACategory(), ICategoryCanDelete
+    var serviceClassId: UUID? = null,
+    var resultPrintGroup: UUID? = null,
+    var accountingReportGroup: UUID? = null,
+    var clinicalReportGroup: UUID? = null,
+
+    ) : ACategory(), ICategoryCanDelete

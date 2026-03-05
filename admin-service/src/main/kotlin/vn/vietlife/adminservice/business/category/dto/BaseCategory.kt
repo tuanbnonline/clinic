@@ -21,6 +21,7 @@ open class BaseCategory(
 
     //Service group
     var typeId: UUID? = null,
+    var speciality: UUID? = null,
 
     //Menu
     var icon: String? = null,
