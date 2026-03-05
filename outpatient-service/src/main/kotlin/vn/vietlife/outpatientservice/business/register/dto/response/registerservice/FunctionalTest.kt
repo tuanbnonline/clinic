@@ -27,4 +27,6 @@ interface RegisterServiceFunctionalTestResponse {
     val feeStatus: FeeStatus
     val film: Boolean?
     val hasMaterialsUsed: Boolean?
+    val allowCancel: Boolean?
+    val requestCancel: Boolean?
 }

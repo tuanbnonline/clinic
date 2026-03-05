@@ -1025,7 +1025,9 @@ class RegisterServiceService(
             RegisterServiceStatus.PENDING_CONFIRMATION.name,
             RegisterServiceStatus.PENDING_RESULT.name
         )
-        return registerServiceRepository.findAllRSParaclinicalTest(serviceTypeCode, request, pageable)
+        return registerServiceRepository.findAllRSParaclinicalTest(
+            serviceTypeCode, request, RegisterServiceStatus.PENDING_EXECUTION.name, pageable
+        )
     }
 
     fun getPrice(registerServiceId: UUID): BigDecimal? {
@@ -1042,6 +1044,7 @@ class RegisterServiceService(
         return when (search.searchSource) {
             SearchRegisterServiceRequest.SearchSource.SURGERY_PROCEDURE -> registerServiceRepository.searchSurgeryProcedure(
                 search,
+                RegisterServiceStatus.PENDING_EXECUTION.name,
                 pageable
             )
 
@@ -1919,7 +1922,7 @@ class RegisterServiceService(
     }
 
     fun getAllPrescribedServiceByRegisterOrderId(registerOrderId: UUID): List<PrescribedServiceProjection> {
-        return registerServiceRepository.findAllPrescribedServiceByRegisterOrderId(registerOrderId)
+        return registerServiceRepository.findAllPrescribedServiceByRegisterOrderId(registerOrderId, RegisterServiceStatus.PENDING_EXECUTION.name)
     }
 
     fun getLstRSRequestCancel(

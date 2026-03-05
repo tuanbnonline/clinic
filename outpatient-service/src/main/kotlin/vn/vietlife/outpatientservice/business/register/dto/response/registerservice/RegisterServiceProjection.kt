@@ -87,4 +87,7 @@ interface RegisterServiceProjection {
     fun getServiceResultSignedAt(): LocalDateTime?
     fun getServiceResultSignedByName(): String?
     fun getExamNumber(): String?
+
+    fun getAllowCancel(): Boolean?
+    fun getRequestCancel(): Boolean?
 }
