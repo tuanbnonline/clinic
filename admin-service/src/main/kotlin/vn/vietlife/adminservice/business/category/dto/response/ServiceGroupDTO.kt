@@ -24,7 +24,7 @@ data class ServiceGroupDTO(
 
     val speciality: UUID? = null,
     val specialityName: String? = null,
-    val resultPrintGroup: UUID? = null,
+    val resultPrintGroup: String? = null,
     val resultPrintGroupName: String? = null,
     val accountingReportGroup: UUID? = null,
     val accountingReportGroupName: String? = null,
@@ -36,7 +36,6 @@ data class ServiceGroupDTO(
         c: Category?,
         st: Category?,
         speciality: Category? = null,
-        resultPrintGroup: Category? = null,
         accountingReportGroup: Category? = null,
         clinicalReportGroup: Category? = null,
     ) : this(
@@ -54,8 +53,8 @@ data class ServiceGroupDTO(
         sampleTypeCode = st?.code,
         speciality = speciality?.id,
         specialityName = speciality?.name,
-        resultPrintGroup = resultPrintGroup?.id,
-        resultPrintGroupName = resultPrintGroup?.name,
+        resultPrintGroup = sg.resultPrintGroup,
+        resultPrintGroupName = sg.resultPrintGroup,
         accountingReportGroup = accountingReportGroup?.id,
         accountingReportGroupName = accountingReportGroup?.name,
         clinicalReportGroup = clinicalReportGroup?.id,

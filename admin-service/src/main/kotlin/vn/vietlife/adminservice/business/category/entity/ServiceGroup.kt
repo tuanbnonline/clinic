@@ -13,7 +13,7 @@ class ServiceGroup(
     var parentId: UUID? = null,
     var sampleTypeId: UUID? = null,
     val speciality: UUID? = null,
-    val resultPrintGroup: UUID? = null,
+    val resultPrintGroup: String? = null,
     val accountingReportGroup: UUID? = null,
     val clinicalReportGroup: UUID? = null,
 ) : ACategory(), ICategoryCanDelete

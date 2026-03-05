@@ -47,7 +47,7 @@ class Service(
 
 
     var serviceClassId: UUID? = null,
-    var resultPrintGroup: UUID? = null,
+    var resultPrintGroup: String? = null,
     var accountingReportGroup: UUID? = null,
     var clinicalReportGroup: UUID? = null,
 

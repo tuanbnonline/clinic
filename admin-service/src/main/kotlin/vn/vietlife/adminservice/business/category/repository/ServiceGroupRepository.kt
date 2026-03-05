@@ -15,7 +15,7 @@ interface ServiceGroupRepository : ICategoryHasCodeRepository<ServiceGroup> {
     @Query(
         """
         select new vn.vietlife.adminservice.business.category.dto.response.ServiceGroupDTO(
-            sg,c1,st,specialty,null,accountingReportGroup,clinicalReportGroup
+            sg,c1,st,specialty,accountingReportGroup,clinicalReportGroup
         ) 
         from ServiceGroup sg
             left join Category c1 on sg.typeId = c1.id and c1.isActive = true and c1.isDeleted = false
