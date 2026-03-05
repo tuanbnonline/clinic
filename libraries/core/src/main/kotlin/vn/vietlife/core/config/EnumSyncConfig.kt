@@ -88,6 +88,8 @@ class EnumSyncConfig(
         "hms.payment_transaction_type" to PaymentTransactionType::class.java,
         "hms.payment_transaction_status" to PaymentTransactionStatus::class.java,
         "hms.working_shift_cash_status" to WorkingShiftCashStatus::class.java,
+        "hms.payment_transaction_method_type" to PaymentTransactionMethodType::class.java,
+        "hms.payment_transaction_method_status" to PaymentTransactionMethodStatus::class.java,
     )
 
 

@@ -1,5 +1,6 @@
 package vn.vietlife.customerservice.business.pricePolicy.controller
 
+import jakarta.servlet.http.HttpServletResponse
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
@@ -42,4 +43,10 @@ class PricePolicyController(
 
     @GetMapping("/{id}/details")
     fun getPricePolicyByIdDetail(@PathVariable id: UUID) = BaseResponse(pricePolicyService.getPricePolicyByIdDetail(id))
+
+    @GetMapping("/export")
+    fun export(
+        searchModel: SearchPricePolicyRequest,
+        response: HttpServletResponse
+    ) = BaseResponse(pricePolicyService.exportJdbcStreaming(response, searchModel))
 }

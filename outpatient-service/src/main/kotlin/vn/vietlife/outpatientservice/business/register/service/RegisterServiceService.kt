@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.Scope
+import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.core.constant.outpatient.*
 import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.exporter.ExcelExporter
@@ -40,6 +41,7 @@ import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.exception.OperationException
 import vn.vietlife.utils.exception.ValidationException
 import vn.vietlife.utils.feign.common.AdminClient
+import vn.vietlife.utils.feign.common.FileClient
 import vn.vietlife.utils.feign.dto.request.pacs.*
 import vn.vietlife.utils.feign.dto.request.pacs.PatientResource
 import vn.vietlife.utils.feign.dto.request.paraclinical.DeletedServiceFeignRequest
@@ -73,6 +75,7 @@ class RegisterServiceService(
     private val pacsFeignClient: PacsFeignClient,
     private val patientRepository: PatientRepository,
     private val pacsRepository: PacsRepository,
+    private val fileClient: FileClient,
     @Value("\${pacs.ris.ip}")
     private val pacsRisIp: String
 ) {
@@ -643,6 +646,33 @@ class RegisterServiceService(
     fun findById(id: UUID): RegisterServiceEntity {
         return registerServiceRepository.findById(id)
             .orElseThrow { NotFoundException("registerService.notFound", "Không tìm thấy dịch vụ chỉ định: $id") }
+    }
+
+    fun requestCancel(cancelRequest: RegisterServiceRequestCancelRequest): RegisterServiceEntity {
+        val registerService = findById(cancelRequest.registerServiceId)
+
+        val uploadedAttachment = cancelRequest.cancelAttachment?.let {
+            fileClient.uploadLocalSingleFile(
+                it,
+                objectId = registerService.id!!,
+                ObjectType.REGISTER_SERVICE
+            )
+        }
+        var canceledAttachmentId = cancelRequest.cancelAttachmentId
+        if (uploadedAttachment?.status !== null && uploadedAttachment.status == 200) {
+            canceledAttachmentId = uploadedAttachment.data!!.id
+        }
+
+        registerService.apply {
+            requestCancel = true
+            cancelReasonId = cancelRequest.cancelReasonId
+            cancelDescription = cancelRequest.cancelDescription
+            cancelAttachmentId = canceledAttachmentId
+            cancelUserId = cancelRequest.cancelUserId
+            cancelAt = LocalDateTime.now()
+        }
+
+        return registerServiceRepository.save(registerService)
     }
 
     //update sau khi thanh toan
@@ -1890,5 +1920,14 @@ class RegisterServiceService(
 
     fun getAllPrescribedServiceByRegisterOrderId(registerOrderId: UUID): List<PrescribedServiceProjection> {
         return registerServiceRepository.findAllPrescribedServiceByRegisterOrderId(registerOrderId)
+    }
+
+    fun getLstRSRequestCancel(
+        request: RegisterServiceRequestCancel, pageable: Pageable,
+    ): List<RegisterServiceRequestCancelRes> {
+        request.apply {
+            siteId = requestUtils.getSiteId()
+        }
+        return registerServiceRepository.getLstRSRequestCancel(request, pageable)
     }
 }

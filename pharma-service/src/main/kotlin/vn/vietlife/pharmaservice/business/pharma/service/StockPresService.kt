@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.StockDocPurpose
+import vn.vietlife.core.constant.payment.PaymentTransactionStatus
 import vn.vietlife.core.constant.pharma.StorageExportStatus
 import vn.vietlife.pharmaservice.business.constant.PresType
 import vn.vietlife.pharmaservice.business.nationalprescription.service.NationalPrescriptionService
@@ -33,6 +34,7 @@ import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentReposit
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.FeignException
 import vn.vietlife.utils.feign.common.OutpatientClient
+import vn.vietlife.utils.feign.common.PaymentClient
 import vn.vietlife.utils.feign.dto.request.ConclusionFeignRequest
 import vn.vietlife.utils.feign.dto.request.CreatePatientDTO
 import vn.vietlife.utils.feign.dto.request.ExamPrescriptionFeignRequest
@@ -75,7 +77,8 @@ class StockPresService(
     jpaUtils: JpaUtils,
     private val pharmaTransactionLogService: PharmaTransactionLogService,
     private val invoiceHelper: InvoiceHelper,
-    private val nationalPrescriptionService: NationalPrescriptionService
+    private val nationalPrescriptionService: NationalPrescriptionService,
+    private val paymentClient: PaymentClient,
 ) : StockDocumentService(
     stockDocumentRepository = stockDocumentRepository,
     modelMapper = modelMapper,
@@ -172,6 +175,7 @@ class StockPresService(
 
         }, pageable)
     }
+
     fun searchDeclined(
         search: SearchStockDocumentPresDTO,
         pageable: Pageable,
@@ -447,6 +451,7 @@ class StockPresService(
     ///Thanh toan
     @Transactional
     fun payPresById(request: PayPresRequest) {
+
         //Save feePharma
         val now = LocalDateTime.now()
 
@@ -459,6 +464,19 @@ class StockPresService(
         feePharmaService.saveFeePharma(fee)
         val details = mutableListOf<FeePharmaDetail>()
         request.psdIds.forEach { it ->
+            val transaction = paymentClient.getPaymentTransactionByStockId(
+                it
+            ).takeIf { it.status == HttpStatus.OK.value() }?.data ?: throw FeignException(
+                "cannotGetPaymentTransaction",
+                "Không lấy được dữ liệu giao dịch"
+            )
+            if (transaction.status != PaymentTransactionStatus.SUCCESS) {
+                throw StockDocumentPresException(
+                    "transactionNotSuccess",
+                    "Giao dịch chưa thành công, không thể hoàn thành thanh toán"
+                )
+            }
+
             val stockDocument = stockDocumentService.findByIdDetail(it)
             //Search detail in psd -> map to feeDetail then save
             //Save feePharmaDetailRepository

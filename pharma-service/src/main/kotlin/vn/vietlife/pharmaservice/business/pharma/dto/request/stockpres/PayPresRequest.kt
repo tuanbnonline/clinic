@@ -24,7 +24,7 @@ data class PayPresRequest(
     var feePayment: BigDecimal? = null,
     var feePaymentEmp: UUID? = null,
     var description: String? = null,
-    var feePaymentMethodId: UUID? = null,
+    var feePaymentMethodId: List<UUID>? = null,
     @field:DecimalMin("0", message = "Số tiền thừa không được âm")
     var patientLeftover: BigDecimal? = null,
 

@@ -4,20 +4,21 @@ import com.fasterxml.jackson.databind.ObjectMapper
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import vn.vietlife.core.constant.payment.PaymentTransactionStatus
+import vn.vietlife.core.constant.payment.PaymentTransactionMethodType
 import vn.vietlife.core.constant.payment.PaymentTransactionType
-import vn.vietlife.paymentservice.business.merchant.entity.PaymentTransaction
 import vn.vietlife.paymentservice.business.merchant.exception.PaymentTransactionException
 import vn.vietlife.paymentservice.business.payment.dto.response.MerchantOrderUpdateResponse
+import vn.vietlife.paymentservice.business.payment.service.PaymentTransactionMethodService
+import vn.vietlife.paymentservice.business.payment.service.PaymentTransactionService
 import vn.vietlife.paymentservice.integration.mb.dto.request.MBBankMerchantOrderUpdateRequest
 import vn.vietlife.utils.feign.common.PharmaClient
-import vn.vietlife.utils.feign.dto.request.pharma.PayPresFeignRequest
 
 @Service
 class MerchantOrderUpdateService(
     private val paymentTransactionService: PaymentTransactionService,
     private val pharmaClient: PharmaClient,
     private val objectMapper: ObjectMapper,
+    private val paymentTransactionMethodService: PaymentTransactionMethodService,
 ) {
     private val logger = LoggerFactory.getLogger(MerchantOrderUpdateService::class.java)
 
@@ -37,30 +38,33 @@ class MerchantOrderUpdateService(
             }
         }
 
-        val paymentTransaction =
-            paymentTransactionService.getPaymentTransactionByCode(request.referenceLabelCode).apply {
-                status = PaymentTransactionStatus.SUCCESS
-                paymentTransactionService.savePaymentTransaction(this)
-            }
-
         return when (type) {
-            PaymentTransactionType.SERVICE -> handleServiceUpdateOrder(paymentTransaction)
-            PaymentTransactionType.PHARMA -> handlePharmaUpdateOrder(paymentTransaction)
+            PaymentTransactionType.SERVICE -> handleServiceUpdateOrder(request)
+            PaymentTransactionType.PHARMA -> handlePharmaUpdateOrder(request)
         }
     }
 
 
-    fun handlePharmaUpdateOrder(pharmaTransaction: PaymentTransaction): MerchantOrderUpdateResponse {
+    fun handlePharmaUpdateOrder(request: MBBankMerchantOrderUpdateRequest): MerchantOrderUpdateResponse {
         //Update feePharma
-        val psdId = pharmaTransaction.refId
-        val data = pharmaTransaction.data
+        val paymentTransaction =
+            paymentTransactionService.getPaymentTransactionByCode(request.referenceLabelCode!!).apply {
+            }
+
         try {
-            val request = objectMapper.treeToValue(data, PayPresFeignRequest::class.java)
-            pharmaClient.payPres(
-                request.apply {
-                    psdIds = listOf(psdId!!)
-                }
+            val methods = paymentTransactionMethodService.getByPaymentTransactionIdAndMethodType(
+                paymentTransaction.id!!,
+                PaymentTransactionMethodType.QR
             )
+            val qrMethod = methods.first()
+            paymentTransactionMethodService.completeMethodById(qrMethod.id!!)
+
+//            val request = objectMapper.treeToValue(data, PayPresFeignRequest::class.java)
+//            pharmaClient.payPres(
+//                request.apply {
+//                    psdIds = listOf(psdId!!)
+//                }
+//            )
         } catch (e: Exception) {
             return MerchantOrderUpdateResponse(
                 resCode = "99",
@@ -73,7 +77,7 @@ class MerchantOrderUpdateService(
         )
     }
 
-    fun handleServiceUpdateOrder(pharmaTransaction: PaymentTransaction): MerchantOrderUpdateResponse {
+    fun handleServiceUpdateOrder(pharmaTransaction: MBBankMerchantOrderUpdateRequest): MerchantOrderUpdateResponse {
         return MerchantOrderUpdateResponse(
             resCode = "00",
             resDesc = "Giao dịch thành công"

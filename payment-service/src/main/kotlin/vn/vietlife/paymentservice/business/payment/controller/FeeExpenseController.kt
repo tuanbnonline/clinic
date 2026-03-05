@@ -1,5 +1,6 @@
 package vn.vietlife.paymentservice.business.payment.controller
 
+import jakarta.servlet.http.HttpServletResponse
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PostMapping
@@ -25,4 +26,10 @@ class FeeExpenseController(
     fun search(
         search: FeeExpenseSearchModel, pageable: Pageable
     ) = BaseResponse(feeExpenseService.search(search, pageable))
+
+    @GetMapping("/export")
+    fun export(
+        searchModel: FeeExpenseSearchModel,
+        response: HttpServletResponse
+    ) = BaseResponse(feeExpenseService.exportJdbcStreaming(response, searchModel))
 }

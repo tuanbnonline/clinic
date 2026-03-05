@@ -1,9 +1,13 @@
 package vn.vietlife.paymentservice.business.workingshiftcash.service
 
+import jakarta.servlet.http.HttpServletResponse
 import org.springframework.data.domain.Page
+import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import vn.vietlife.constant.MAX_PAGE_SIZE_EXPORT
+import vn.vietlife.constant.MIN_PAGE_SIZE_EXPORT
 import vn.vietlife.core.constant.payment.WorkingShiftCashStatus
 import vn.vietlife.paymentservice.business.workingshiftcash.constant.CategoryConstants
 import vn.vietlife.paymentservice.business.workingshiftcash.dto.request.CloseWorkingShiftCashRequest
@@ -11,6 +15,7 @@ import vn.vietlife.paymentservice.business.workingshiftcash.dto.request.OpenWork
 import vn.vietlife.paymentservice.business.workingshiftcash.dto.request.SearchWorkingShiftCashRequest
 import vn.vietlife.paymentservice.business.workingshiftcash.dto.response.DetailCloseWorkingShiftCashResponseDTO
 import vn.vietlife.paymentservice.business.workingshiftcash.dto.response.DetailWorkingShiftCashResponseDTO
+import vn.vietlife.paymentservice.business.workingshiftcash.dto.response.ExportWorkingShiftCashResponseDTO
 import vn.vietlife.paymentservice.business.workingshiftcash.dto.response.SearchWorkingShiftCashResponseDTO
 import vn.vietlife.paymentservice.business.workingshiftcash.repository.WorkingShiftCashRepository
 import vn.vietlife.paymentservice.business.workingshiftcash.ultil.WorkingShiftCashMapper
@@ -20,12 +25,14 @@ import vn.vietlife.paymentservice.business.workingshiftcash.entity.WorkingShiftC
 import vn.vietlife.paymentservice.business.workingshiftcash.exception.WorkingShiftCashIsClosedException
 import vn.vietlife.paymentservice.business.workingshiftcash.exception.WorkingShiftCashNotFoundException
 import vn.vietlife.paymentservice.business.workingshiftcash.repository.WorkingShiftCashLogRepository
-import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.common.AdminClient
 import vn.vietlife.utils.feign.dto.response.CategoryFeignResponseDTO
 import vn.vietlife.utils.mapper.JsonUtil
 import vn.vietlife.utils.payload.FeignResponse
+import vn.vietlife.service.JdbcStreamingService
+import vn.vietlife.utils.*
 import java.math.BigDecimal
+import java.sql.ResultSet
 import java.time.LocalDateTime
 import java.util.UUID
 
@@ -34,6 +41,7 @@ import java.util.UUID
 class WorkingShiftCashService(
     private val workingShiftCashRepository: WorkingShiftCashRepository,
     private val workingShiftCashLogRepository: WorkingShiftCashLogRepository,
+    private val jdbcStreamingService: JdbcStreamingService,
     val requestUtils: RequestUtils,
     private val adminClient: AdminClient,
 ) {
@@ -236,4 +244,122 @@ class WorkingShiftCashService(
         }
     }
 
+    fun exportJdbcStreaming(
+        response: HttpServletResponse,
+        searchModel: SearchWorkingShiftCashRequest
+    ) {
+
+        val (staffCloseShiftFrom, staffCloseShiftTo) =
+            DateTimeUtils.toDateTimeRange(
+                searchModel.staffCloseShiftFrom,
+                searchModel.staffCloseShiftTo
+            )
+
+        EasyExcelUtil.validateAndGetFirstPage(
+            pageSize = MIN_PAGE_SIZE_EXPORT
+        ) { page, size ->
+            workingShiftCashRepository.search(
+                staffCloseShiftFrom,
+                staffCloseShiftTo,
+                searchModel,
+                PageRequest.of(page, size)
+            )
+        }
+
+        HttpResponseUtil.prepareExcelDownloadWithUrlEncoding(
+            response,
+            "working-shift-cash-template.xlsx"
+        )
+
+        val templateStream =
+            FileUtils.loadExcelTemplate("/template/export/working-shift-cash-template.xlsx")
+
+        templateStream.use { template ->
+
+            val ctx = EasyExcelUtil.openStreamingContextNoMemory(
+                response.outputStream,
+                template,
+                "Sheet1"
+            )
+
+            val params = mutableListOf<Any>()
+
+            val sql = workingShiftCashRepository.buildExportSqlWorkingShiftCash(
+                searchModel,
+                staffCloseShiftFrom,
+                staffCloseShiftTo,
+                params
+            )
+
+            try {
+                jdbcStreamingService.validateAndStream(
+                    sql = sql,
+                    fetchSize = MAX_PAGE_SIZE_EXPORT,
+                    binder = { ps ->
+                        params.forEachIndexed { index, value ->
+                            ps.setObject(index + 1, value)
+                        }
+                    },
+                    mapper = { index, rs -> mapToExportWorkingShiftCashResponseDTO(index, rs) }
+                ) { dto ->
+                    ctx.fillRows(listOf(dto))
+                }
+            } finally {
+                ctx.finish()
+            }
+        }
+    }
+
+    private fun mapToExportWorkingShiftCashResponseDTO(index: Int, rs: ResultSet): ExportWorkingShiftCashResponseDTO {
+
+        return ExportWorkingShiftCashResponseDTO(
+
+            index = index,
+
+            id = rs.getObject("id", UUID::class.java),
+
+            status = rs.getString("status")
+                ?.let { value ->
+                    WorkingShiftCashStatus.entries
+                        .find { it.name == value }
+                        ?.displayText
+                },
+
+            shiftCode = rs.getString("shiftCode"),
+
+            openedAt = rs.getTimestamp("openedAt")
+                ?.toLocalDateTime(),
+
+            openedAtString = DateFormatUtil.formatDateTimeString(
+                rs.getTimestamp("openedAt")
+            ),
+
+            openedBy = rs.getString("openedBy"),
+
+            closedAt = rs.getTimestamp("closedAt")
+                ?.toLocalDateTime(),
+
+            closedAtString = DateFormatUtil.formatDateTimeString(
+                rs.getTimestamp("closedAt")
+            ),
+
+            closedBy = rs.getString("closedBy"),
+
+            openingCash = rs.getBigDecimal("openingCash"),
+
+            openingCashString = NumberFormatUtil.formatNumber(rs.getBigDecimal("openingCash")),
+
+            expectedCash = rs.getBigDecimal("expectedCash"),
+
+            expectedCashString = NumberFormatUtil.formatNumber(rs.getBigDecimal("expectedCash")),
+
+            withdrawnCash = rs.getBigDecimal("withdrawnCash"),
+
+            withdrawnCashString = NumberFormatUtil.formatNumber(rs.getBigDecimal("withdrawnCash")),
+
+            remainingCash = rs.getBigDecimal("remainingCash"),
+
+            remainingCashString = NumberFormatUtil.formatNumber(rs.getBigDecimal("remainingCash")),
+        )
+    }
 }

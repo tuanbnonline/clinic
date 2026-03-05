@@ -6,6 +6,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpHeaders
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
+import org.springframework.validation.annotation.Validated
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
@@ -216,4 +217,12 @@ class RegisterServiceController(
     fun previewImagePacsToHis(@PathVariable pacsCode: String) = BaseResponse(
         registerServiceService.previewImage(pacsCode)
     )
+
+    @GetMapping("/request-cancel")
+    fun getLstRSRequestCancel(request: RegisterServiceRequestCancel, pageable: Pageable) =
+        BaseResponse(registerServiceService.getLstRSRequestCancel(request, pageable))
+
+    @PostMapping("/request-cancel")
+    fun requestCancelRegisterService(@Validated @ModelAttribute request: RegisterServiceRequestCancelRequest) =
+        BaseResponse(registerServiceService.requestCancel(request))
 }

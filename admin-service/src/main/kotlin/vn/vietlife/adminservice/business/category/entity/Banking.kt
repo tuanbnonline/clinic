@@ -24,6 +24,8 @@ class Banking(
     //Là terminal dùng tài khoản ngân hàng này, do bên mình tự quản lý
     var terminalId: UUID? = null,
 
+    var isDefault: Boolean? = false,
+
     ) : BaseEntity(), ICategory {
     constructor(b: Banking) : this(
         id = b.id,
