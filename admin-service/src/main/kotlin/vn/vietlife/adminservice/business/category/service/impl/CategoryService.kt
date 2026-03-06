@@ -59,5 +59,5 @@ class CategoryService(
 
     fun findByNameAndParentId(groupCode: String, parentId: UUID) = repository.findByNameAndParentId(groupCode, parentId)
 
-    fun getListByGroupCode(groupCode: String) = repository.findByGroupCodeAndIsDeletedFalseAndIsActiveTrue(groupCode)
+    fun getListByGroupCode(groupCode: String) = repository.findByGroupCode(groupCode)
 }

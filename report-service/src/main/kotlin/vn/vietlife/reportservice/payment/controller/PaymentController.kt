@@ -17,6 +17,10 @@ import vn.vietlife.reportservice.payment.dto.PaymentWaitingRequestDTO
 import vn.vietlife.reportservice.payment.dto.PrintFee
 import vn.vietlife.reportservice.payment.dto.ServiceInsuranceSearchModel
 import vn.vietlife.reportservice.payment.dto.TransactionHistorySearchModel
+import vn.vietlife.reportservice.payment.dto.request.SearchPaymentDetailsRequest
+import vn.vietlife.reportservice.payment.dto.request.SearchReceiptDetailsRequest
+import vn.vietlife.reportservice.payment.dto.request.SearchServiceRevenueDetailsRequest
+import vn.vietlife.reportservice.payment.dto.request.SearchUnearnedRevenueRequest
 import vn.vietlife.reportservice.payment.service.PaymentService
 import vn.vietlife.utils.payload.BaseResponse
 import java.time.LocalDate
@@ -136,9 +140,10 @@ class PaymentController(
     fun exportBC012ChiTietPhieuThu(
         @PathVariable siteId: UUID?,
         @RequestParam fromDate: LocalDate?,
-        @RequestParam toDate: LocalDate?
+        @RequestParam toDate: LocalDate?,
+        search: SearchReceiptDetailsRequest
     ): ResponseEntity<ByteArray> {
-        val excelBytes = paymentService.exportReportBC012ChiTietPhieuThu(siteId, fromDate, toDate)
+        val excelBytes = paymentService.exportReportBC012ChiTietPhieuThu(siteId, fromDate, toDate, search.normalize())
 
         return ResponseEntity.ok()
             .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=chitietphieuthu.xlsx")
@@ -164,9 +169,10 @@ class PaymentController(
     fun exportBC014ChiTietPhieuChi(
         @PathVariable siteId: UUID?,
         @RequestParam fromDate: LocalDate?,
-        @RequestParam toDate: LocalDate?
+        @RequestParam toDate: LocalDate?,
+        search: SearchPaymentDetailsRequest
     ): ResponseEntity<ByteArray> {
-        val excelBytes = paymentService.exportReportBC014ChiTietPhieuChi(siteId, fromDate, toDate)
+        val excelBytes = paymentService.exportReportBC014ChiTietPhieuChi(siteId, fromDate, toDate, search.normalize())
 
         return ResponseEntity.ok()
             .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=chitietphieuchi.xlsx")
@@ -178,9 +184,10 @@ class PaymentController(
     fun exportBCDoanhThuDVChiTiet(
         @PathVariable siteId: UUID?,
         @RequestParam fromDate: LocalDate?,
-        @RequestParam toDate: LocalDate?
+        @RequestParam toDate: LocalDate?,
+        search: SearchServiceRevenueDetailsRequest
     ): ResponseEntity<ByteArray> {
-        val excelBytes = paymentService.exportBCDoanhThuDVChiTiet(siteId, fromDate, toDate)
+        val excelBytes = paymentService.exportBCDoanhThuDVChiTiet(siteId, fromDate, toDate, search.normalize())
 
         return ResponseEntity.ok()
             .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=bcdoanhthudvchitiet.xlsx")
@@ -192,9 +199,10 @@ class PaymentController(
     fun exportBC023DTChuaThucHien(
         @PathVariable siteId: UUID?,
         @RequestParam fromDate: LocalDate?,
-        @RequestParam toDate: LocalDate?
+        @RequestParam toDate: LocalDate?,
+        search: SearchUnearnedRevenueRequest
     ): ResponseEntity<ByteArray> {
-        val excelBytes = paymentService.exportBC023DTChuaThucHien(siteId, fromDate, toDate)
+        val excelBytes = paymentService.exportBC023DTChuaThucHien(siteId, fromDate, toDate, search.normalize())
 
         return ResponseEntity.ok()
             .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=bcdoanhthudvchitiet.xlsx")
@@ -320,11 +328,9 @@ class PaymentController(
         = BaseResponse(paymentService.searchReportPromotionProgram(promotionProgramId, pageable))
 
     @GetMapping("hospital-fee/payment-details")
-    fun searchPaymentReport(@RequestParam siteId: UUID?,
-                                     @RequestParam fromDate: LocalDate?,
-                                     @RequestParam toDate: LocalDate?,
-                                     pageable: Pageable)
-            = BaseResponse(paymentService.searchPaymentReport(siteId, fromDate, toDate, pageable))
+    fun searchPaymentReport(search: SearchPaymentDetailsRequest,
+                            pageable: Pageable)
+            = BaseResponse(paymentService.searchPaymentReport(search.normalize(), pageable))
 
     @GetMapping("hospital-fee/total-revenue")
     fun searchTotalRevenue(@RequestParam siteId: UUID?,
@@ -334,11 +340,9 @@ class PaymentController(
             = BaseResponse(paymentService.searchTotalRevenue(siteId, fromDate, toDate, pageable))
 
     @GetMapping("hospital-fee/unearned-revenue")
-    fun searchUnearnedRevenue(@RequestParam siteId: UUID?,
-                           @RequestParam fromDate: LocalDate?,
-                           @RequestParam toDate: LocalDate?,
+    fun searchUnearnedRevenue(search: SearchUnearnedRevenueRequest,
                            pageable: Pageable)
-            = BaseResponse(paymentService.searchUnearnedRevenue(siteId, fromDate, toDate, pageable))
+            = BaseResponse(paymentService.searchUnearnedRevenue(search.normalize(), pageable))
 
     @GetMapping("hospital-fee/total-expense")
     fun searchTotalExpense(@RequestParam siteId: UUID?,
@@ -355,16 +359,17 @@ class PaymentController(
             = BaseResponse(paymentService.searchRevenueExpenseSummary(siteId, fromDate, toDate, pageable))
 
     @GetMapping("hospital-fee/receipt-details")
-    fun searchReceiptDetails(@RequestParam siteId: UUID?,
-                                    @RequestParam fromDate: LocalDate?,
-                                    @RequestParam toDate: LocalDate?,
-                                    pageable: Pageable)
-            = BaseResponse(paymentService.searchReceiptDetails(siteId, fromDate, toDate, pageable))
+    fun searchReceiptDetails(search: SearchReceiptDetailsRequest,
+                             pageable: Pageable)
+            = BaseResponse(paymentService.searchReceiptDetails(search.normalize(), pageable))
 
     @GetMapping("hospital-fee/service-revenue-details")
-    fun searchServiceRevenueDetails(@RequestParam siteId: UUID?,
-                             @RequestParam fromDate: LocalDate?,
-                             @RequestParam toDate: LocalDate?,
-                             pageable: Pageable)
-            = BaseResponse(paymentService.searchServiceRevenueDetails(siteId, fromDate, toDate, pageable))
+    fun searchServiceRevenueDetails(search: SearchServiceRevenueDetailsRequest,
+                                    pageable: Pageable)
+            = BaseResponse(paymentService.searchServiceRevenueDetails(search.normalize(), pageable))
+
+
+    @GetMapping("hospital-fee/category/{groupCode}")
+    fun getWorkingShiftCategory(@PathVariable groupCode: String) =
+        BaseResponse(paymentService.getListCategoryByGroupCode(groupCode))
 }

@@ -9,6 +9,7 @@ import vn.vietlife.adminservice.business.category.dto.BaseCategory
 import vn.vietlife.adminservice.business.category.dto.CategorySearchModel
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.response.CategoryDTO
+import vn.vietlife.adminservice.business.category.dto.response.CategoryProjection
 import vn.vietlife.adminservice.business.category.entity.Category
 import vn.vietlife.adminservice.business.category.entity.ServicePrice
 import java.util.*
@@ -120,5 +121,36 @@ interface CategoryRepository : ICategoryHasCodeRepository<Category> {
     )
     fun findByNameAndParentId(groupCode: String, parentId: UUID): List<BaseCategory>
 
-    fun findByGroupCodeAndIsDeletedFalseAndIsActiveTrue(groupCode: String): List<Category>
+    //fun findByGroupCodeAndIsDeletedFalseAndIsActiveTrue(groupCode: String): List<Category>
+
+    @Query(
+        """
+            SELECT 
+                c.id as id,
+                c.code as code,
+                c.name as name,
+                c.description as description,
+                c.is_active as isActive,
+                c.order_num as orderNum,
+                c.group_id as groupId,
+                c.group_code as groupCode,
+                sgc.name as groupName,
+                c.is_default as isDefault,
+                c.parent_id as parentId,
+                p.name as parentName
+            FROM system.sys_category c
+            LEFT JOIN system.sys_group_category sgc 
+                ON sgc.id = c.group_id
+            LEFT JOIN system.sys_category p 
+                ON p.id = c.parent_id
+            WHERE (:code IS NULL OR sgc.code = :code)
+              AND c.is_deleted = false
+              AND c.is_active = true
+        """,
+        nativeQuery = true
+    )
+    fun findByGroupCode(
+        @Param("code") code: String?
+    ): List<CategoryProjection>
+
 }

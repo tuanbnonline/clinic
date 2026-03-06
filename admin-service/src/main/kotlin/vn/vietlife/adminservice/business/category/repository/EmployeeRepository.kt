@@ -322,4 +322,11 @@ interface EmployeeRepository : ICategoryHasCodeRepository<Employee> {
     """, nativeQuery = true
     )
     fun getListUserToPacs(): List<UserInfo>
+
+
+    fun existsByDepartmentIdAndIsActiveAndIsDeleted(
+        departmentId: UUID,
+        isActive: Boolean = true,
+        isDeleted: Boolean = false,
+    ): Boolean
 }
