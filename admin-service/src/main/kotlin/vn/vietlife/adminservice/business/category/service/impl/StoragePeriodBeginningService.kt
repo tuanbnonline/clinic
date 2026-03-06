@@ -5,6 +5,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
+import vn.vietlife.adminservice.business.category.dto.import.StoragePeriodBeginningDTO
 import vn.vietlife.adminservice.business.category.dto.request.SearchStoragePeriodBeginningRequestDTO
 import vn.vietlife.adminservice.business.category.dto.request.StoragePeriodBeginningRequestDTO
 import vn.vietlife.adminservice.business.category.dto.response.StoragePeriodBeginningProjection
@@ -18,10 +19,9 @@ import vn.vietlife.adminservice.business.category.repository.StoragePeriodBeginn
 import vn.vietlife.adminservice.business.category.ultil.EasyExcel
 import vn.vietlife.adminservice.business.category.ultil.StoragePeriodBeginningMapper
 import vn.vietlife.core.constant.admin.StoragePeriodBeginningStatus
-import vn.vietlife.importer.jxls.reader.ExcelImporter
+import vn.vietlife.easyimporter.core.ExcelImport
 import vn.vietlife.utils.feign.common.PharmaClient
 import vn.vietlife.utils.feign.dto.request.pharma.StorageStockQuantityFeignRequest
-import java.io.ByteArrayInputStream
 import java.io.FileNotFoundException
 import java.time.LocalDate
 import java.util.*
@@ -47,7 +47,7 @@ class StoragePeriodBeginningService(
     }
 
     fun create(storagePeriodBeginningRequestDTOList: List<StoragePeriodBeginningRequestDTO>) {
-        if(storagePeriodBeginningRequestDTOList.isNotEmpty()) {
+        if (storagePeriodBeginningRequestDTOList.isNotEmpty()) {
             storagePeriodBeginningRequestDTOList.get(0).storageId
                 ?: throw StoragePeriodBeginningException("invalidField", "Chưa chọn kho", null)
             storagePeriodBeginningRequestDTOList.get(0).storagePeriodId
@@ -153,7 +153,7 @@ class StoragePeriodBeginningService(
     }
 
     fun confirmed(storagePeriodBeginningRequestDTOList: List<StoragePeriodBeginningRequestDTO>) {
-        if(storagePeriodBeginningRequestDTOList.isEmpty()) return
+        if (storagePeriodBeginningRequestDTOList.isEmpty()) return
         storagePeriodBeginningRequestDTOList.get(0).storageId
             ?: throw StoragePeriodBeginningException("invalidField", "Chưa chọn kho", null)
         storagePeriodBeginningRequestDTOList.get(0).storagePeriodId
@@ -176,7 +176,7 @@ class StoragePeriodBeginningService(
             )
             storageStockQuantityFeignListRequest.add(storageStockQuantityFeignRequest)
         }
-        if(storageStockQuantityFeignListRequest.isNotEmpty()) {
+        if (storageStockQuantityFeignListRequest.isNotEmpty()) {
             pharmaClient.updateStorageStockQuantity(storageStockQuantityFeignListRequest)
         }
         updateConfirmedStoragePeriodBeginning(storagePeriodBeginningRequestDTOList)
@@ -230,7 +230,7 @@ class StoragePeriodBeginningService(
 
 
     fun notConfirmed(storagePeriodBeginningRequestDTOList: List<StoragePeriodBeginningRequestDTO>) {
-        if(storagePeriodBeginningRequestDTOList.isEmpty()) return
+        if (storagePeriodBeginningRequestDTOList.isEmpty()) return
         storagePeriodBeginningRequestDTOList.get(0).storageId
             ?: throw StoragePeriodBeginningException("invalidField", "Chưa chọn kho", null)
         storagePeriodBeginningRequestDTOList.get(0).storagePeriodId
@@ -289,21 +289,6 @@ class StoragePeriodBeginningService(
         storagePeriodBeginningRepository.saveAll(existingRecords)
     }
 
-    //: MutableList<StoragePeriodBeginning>
-    fun importExcel(file: MultipartFile,storageId:UUID) {
-        val model = mutableMapOf<String, Any?>()
-        val storagePeriodBeginningList: MutableList<StoragePeriodBeginning> = mutableListOf()
-        model["storagePeriodBeginningList"] = storagePeriodBeginningList
-        val inputStream = ByteArrayInputStream(file.bytes)
-        ExcelImporter.importExcel(
-            inputStream,
-            "storage-period-beginning.xml",
-            model,
-            storagePeriodBeginningList
-        )
-//        val pharmaCodes = storagePharmas.mapNotNull { it.pharmaCode }
-//        return saveAllByPharmaCodes(pharmaCodes, storageId)
-    }
 
     fun getByStorageId(storageId: UUID): List<StoragePeriodBeginningStorageProjection> {
         return storagePeriodBeginningRepository.getByStorageId(storageId)
@@ -420,9 +405,11 @@ class StoragePeriodBeginningService(
     }
 
     fun importFromTemplate(file: MultipartFile): List<StoragePeriodBeginningProjection> {
-        val inputStream = ByteArrayInputStream(file.bytes)
-        val dtoList = EasyExcel.readExcelFromTemplate(inputStream)
-        return StoragePeriodBeginningMapper.mapDTOListToProjectionList(dtoList)
+        val response =
+            ExcelImport.builder(StoragePeriodBeginningDTO::class.java)
+                .build()
+                .import(file.inputStream)
+        return StoragePeriodBeginningMapper.mapDTOListToProjectionList(response.successList)
     }
 
 }

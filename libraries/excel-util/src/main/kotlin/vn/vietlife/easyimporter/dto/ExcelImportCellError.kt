@@ -1,4 +1,4 @@
-package vn.vietlife.easyimporter
+package vn.vietlife.easyimporter.dto
 
 data class ExcelImportCellError(
     val rowIndex: Int,

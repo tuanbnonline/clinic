@@ -1,9 +1,9 @@
-package vn.vietlife.easyimporter
+package vn.vietlife.easyimporter.utils
 
 import com.alibaba.excel.enums.CellDataTypeEnum
 import com.alibaba.excel.metadata.data.ReadCellData
 import org.apache.poi.ss.usermodel.DateUtil
-import java.util.*
+import vn.vietlife.easyimporter.dto.DateCellValue
 
 fun getCellRawValue(cell: ReadCellData<*>?): Any? {
     if (cell == null) return null
@@ -32,8 +32,3 @@ fun getCellRawValue(cell: ReadCellData<*>?): Any? {
 }
 
 
-data class DateCellValue(
-    val date: Date,
-    val formatIndex: Short,
-    val format: String,
-)

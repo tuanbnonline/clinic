@@ -9,14 +9,13 @@ import org.springframework.web.bind.annotation.RequestPart
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.easyimporter.ExcelImportSuccessHandler
+import vn.vietlife.easyimporter.core.ExcelImport
 
 @RestController()
 @RequestMapping("import/test")
 class ControllerTest(
-    private val testImport: ExcelImportFactory,
     private val successHandler: ExcelImportSuccessHandler<ImportTestDTO>,
-
-    ) {
+) {
     @PostMapping
     fun importTest(@RequestPart file: MultipartFile): Any? {
         return ResponseEntity.ok()
@@ -30,11 +29,15 @@ class ControllerTest(
                 )
             )
             .body(
-                testImport.create(
-                    clazz = ImportTestDTO::class.java,
-                    successHandler = successHandler,
-
-                    ).import(file.bytes).errorFile
+                ExcelImport.builder(ImportTestDTO::class.java)
+                    .successHandler(successHandler)
+                    .build()
+                    .import(file.bytes).errorFile
+//                testImport.create(
+//                    clazz = ImportTestDTO::class.java,
+//                    successHandler = successHandler,
+//
+//                    ).import(file.bytes).errorFile
             )
     }
 }

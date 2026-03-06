@@ -1,8 +1,9 @@
 package vn.vietlife.easyimporter
 
+import vn.vietlife.easyimporter.dto.ExcelImportCellError
 import java.io.InputStream
 
-interface ExcelImportErrorFileWriter<T> {
+fun interface ExcelImportErrorFileWriter<T> {
     fun writeError(
         successList: MutableList<T>,
         errors: List<ExcelImportCellError>,

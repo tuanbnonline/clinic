@@ -20,9 +20,25 @@ data class ServiceGroupDTO(
     var typeCode: String? = null,
     var sampleTypeId: UUID? = null,
     var sampleTypeName: String? = null,
-    var sampleTypeCode: String? = null
+    var sampleTypeCode: String? = null,
+
+    val speciality: UUID? = null,
+    val specialityName: String? = null,
+    val resultPrintGroup: String? = null,
+    val resultPrintGroupName: String? = null,
+    val accountingReportGroup: UUID? = null,
+    val accountingReportGroupName: String? = null,
+    val clinicalReportGroup: UUID? = null,
+    val clinicalReportGroupName: String? = null,
 ) : Serializable {
-    constructor(sg: ServiceGroup, c: Category?, st: Category?) : this(
+    constructor(
+        sg: ServiceGroup,
+        c: Category?,
+        st: Category?,
+        speciality: Category? = null,
+        accountingReportGroup: Category? = null,
+        clinicalReportGroup: Category? = null,
+    ) : this(
         id = sg.id,
         code = sg.code,
         name = sg.name,
@@ -35,5 +51,13 @@ data class ServiceGroupDTO(
         sampleTypeId = sg.sampleTypeId,
         sampleTypeName = st?.name,
         sampleTypeCode = st?.code,
+        speciality = speciality?.id,
+        specialityName = speciality?.name,
+        resultPrintGroup = sg.resultPrintGroup,
+        resultPrintGroupName = sg.resultPrintGroup,
+        accountingReportGroup = accountingReportGroup?.id,
+        accountingReportGroupName = accountingReportGroup?.name,
+        clinicalReportGroup = clinicalReportGroup?.id,
+        clinicalReportGroupName = clinicalReportGroup?.name,
     )
 }
