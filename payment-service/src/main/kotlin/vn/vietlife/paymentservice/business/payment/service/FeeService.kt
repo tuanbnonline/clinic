@@ -532,7 +532,8 @@ class FeeService(
                     priceId = dto.isCombo
                         .takeIf { it == false }
                         ?.let { dto.priceId },
-                    pacsCode = registerService?.pacsCode
+                    pacsCode = registerService?.pacsCode,
+                    requestCancel = registerService?.requestCancel
                 )
                 lstRegisterService.add(mapped)
 
@@ -1434,6 +1435,10 @@ class FeeService(
             "P" -> "Thu thuốc"
             else -> null
         }
+    }
+
+    fun getFeeByRegisterServiceId(registerServiceId: UUID?): List<FeeResponse> {
+        return feeRepository.findByRegisterServiceId(registerServiceId)
     }
 
 }

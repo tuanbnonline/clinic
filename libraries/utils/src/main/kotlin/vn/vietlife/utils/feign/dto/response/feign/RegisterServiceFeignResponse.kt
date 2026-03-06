@@ -69,6 +69,7 @@ data class RegisterServiceFeignResponse(
     var source: RegisterServiceSource? = null,
     var deptType: UUID? = null,
     var pacsCode: String? = null,
+    var requestCancel: Boolean? = false,
 )
 
 enum class OrderType {
