@@ -14,6 +14,10 @@ import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.core.constant.payment.FeeTypeExpense
 import vn.vietlife.reportservice.form.entity.PrintReportEntity
 import vn.vietlife.reportservice.payment.dto.*
+import vn.vietlife.reportservice.payment.dto.request.SearchPaymentDetailsRequest
+import vn.vietlife.reportservice.payment.dto.request.SearchReceiptDetailsRequest
+import vn.vietlife.reportservice.payment.dto.request.SearchServiceRevenueDetailsRequest
+import vn.vietlife.reportservice.payment.dto.request.SearchUnearnedRevenueRequest
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
@@ -458,16 +462,199 @@ FROM hms.fee f
          LEFT JOIN system.sys_employee se2 ON f.fee_payment_emp = se2.id
          LEFT JOIN system.sys_category sc1 ON r.ins_id = sc1.id
 
-WHERE f.site_id = :siteId
-  AND f.fee_time BETWEEN :#{#fromDate} AND :#{#toDate}
-ORDER BY f.fee_time
+WHERE (coalesce(:#{#search.siteId},null) is null or f.site_id = :#{#search.siteId})
+          AND (coalesce(:#{#search.fromDate},null) is null or f.fee_time >= :#{#search.fromDate})
+          AND (coalesce(:#{#search.toDate},null) is null or f.fee_time <= :#{#search.toDate})
+          
+	    AND (
+            -- null
+            CAST(:#{#search.feePaymentEmp} AS text) IS NULL
+        
+            OR
+        
+            -- = 'all'
+            (
+                CAST(:#{#search.feePaymentEmp} AS text) = 'all'
+                AND EXISTS (
+                    SELECT 1
+                    FROM system.sys_employee se
+                    WHERE se.id = f.fee_payment_emp
+                )
+            )
+        
+            OR
+        
+            -- = uuid
+            (
+                CAST(:#{#search.feePaymentEmp} AS text) <> 'all'
+                AND f.fee_payment_emp =
+                    CAST(CAST(:#{#search.feePaymentEmp} AS text) AS uuid)
+            )
+        )
+        
+        AND (
+            -- null
+            CAST(:#{#search.feeEmp} AS text) IS NULL
+        
+            OR
+        
+            -- = 'all'
+            (
+                CAST(:#{#search.feeEmp} AS text) = 'all'
+                AND EXISTS (
+                    SELECT 1
+                    FROM system.sys_employee se
+                      WHERE se.id = f.fee_emp
+                )
+            )
+        
+            OR
+        
+            -- = uuid
+            (
+                CAST(:#{#search.feeEmp} AS text) <> 'all'
+                AND f.fee_emp =
+                    CAST(CAST(:#{#search.feeEmp} AS text) AS uuid)
+            )
+        )
+        
+        AND (
+            -- null
+            CAST(:#{#search.feePaymentMethod} AS text) IS NULL
+        
+            OR
+        
+            -- = 'all'
+            (
+                CAST(:#{#search.feePaymentMethod} AS text) = 'all'
+                AND EXISTS (
+                        SELECT 1
+                        FROM system.sys_category sc
+                        JOIN system.sys_group_category sgc 
+                            ON sgc.id = sc.group_id
+                        WHERE sc.id = f.fee_payment_method_id
+                          AND sgc.code = 'PAYMENT_METHOD'
+                )
+            )
+        
+            OR
+        
+            -- = uuid
+            (
+                CAST(:#{#search.feePaymentMethod} AS text) <> 'all'
+                AND f.fee_payment_method_id =
+                    CAST(CAST(:#{#search.feePaymentMethod} AS text) AS uuid)
+            )
+        )
+          
+          AND (coalesce(:#{#search.registerCode},null) is null or r.code  ILIKE CONCAT('%', lower(:#{#search.registerCode}), '%'))
+          AND (coalesce(:#{#search.feeNumber},null) is null or f.fee_number  ILIKE CONCAT('%', lower(:#{#search.feeNumber}), '%'))
+          AND (coalesce(:#{#search.patientName},null) is null or p.full_name  ILIKE CONCAT('%', lower(:#{#search.patientName}), '%'))
+  
+  
+    ORDER BY f.fee_time
+    """,
+        countQuery = """
+        SELECT COUNT(*)
+        FROM hms.fee f
+         LEFT JOIN hms.register r ON f.register_id = r.id
+         LEFT JOIN hms.patient p ON f.pid = p.id
+        WHERE (coalesce(:#{#search.siteId},null) is null or f.site_id = :#{#search.siteId})
+          AND (coalesce(:#{#search.fromDate},null) is null or f.fee_time >= :#{#search.fromDate})
+          AND (coalesce(:#{#search.toDate},null) is null or f.fee_time <= :#{#search.toDate})
+          
+          AND (
+            -- null
+            CAST(:#{#search.feePaymentEmp} AS text) IS NULL
+        
+            OR
+        
+            -- = 'all'
+            (
+                CAST(:#{#search.feePaymentEmp} AS text) = 'all'
+                AND EXISTS (
+                    SELECT 1
+                    FROM system.sys_employee se
+                    WHERE se.id = f.fee_payment_emp
+                )
+            )
+        
+            OR
+        
+            -- = uuid
+            (
+                CAST(:#{#search.feePaymentEmp} AS text) <> 'all'
+                AND f.fee_payment_emp =
+                    CAST(CAST(:#{#search.feePaymentEmp} AS text) AS uuid)
+            )
+        )
+        
+        AND (
+            -- null
+            CAST(:#{#search.feeEmp} AS text) IS NULL
+        
+            OR
+        
+            -- = 'all'
+            (
+                CAST(:#{#search.feeEmp} AS text) = 'all'
+                AND EXISTS (
+                    SELECT 1
+                    FROM system.sys_employee se
+                      WHERE se.id = f.fee_emp
+                )
+            )
+        
+            OR
+        
+            -- = uuid
+            (
+                CAST(:#{#search.feeEmp} AS text) <> 'all'
+                AND f.fee_emp =
+                    CAST(CAST(:#{#search.feeEmp} AS text) AS uuid)
+            )
+        )
+        
+        AND (
+            -- null
+            CAST(:#{#search.feePaymentMethod} AS text) IS NULL
+        
+            OR
+        
+            -- = 'all'
+            (
+                CAST(:#{#search.feePaymentMethod} AS text) = 'all'
+                AND EXISTS (
+                        SELECT 1
+                        FROM system.sys_category sc
+                        JOIN system.sys_group_category sgc 
+                            ON sgc.id = sc.group_id
+                        WHERE sc.id = f.fee_payment_method_id
+                          AND sgc.code = 'PAYMENT_METHOD'
+                )
+            )
+        
+            OR
+        
+            -- = uuid
+            (
+                CAST(:#{#search.feePaymentMethod} AS text) <> 'all'
+                AND f.fee_payment_method_id =
+                    CAST(CAST(:#{#search.feePaymentMethod} AS text) AS uuid)
+            )
+        )
+          
+          AND (coalesce(:#{#search.registerCode},null) is null or r.code  ILIKE CONCAT('%', lower(:#{#search.registerCode}), '%'))
+          AND (coalesce(:#{#search.feeNumber},null) is null or f.fee_number  ILIKE CONCAT('%', lower(:#{#search.feeNumber}), '%'))
+          AND (coalesce(:#{#search.patientName},null) is null or p.full_name  ILIKE CONCAT('%', lower(:#{#search.patientName}), '%'))
     """,
         nativeQuery = true
     )
     fun getDataBC012ChiTietPhieuThu(
         siteId: UUID?,
         fromDate: LocalDateTime?,
-        toDate: LocalDateTime?
+        toDate: LocalDateTime?,
+        search: SearchReceiptDetailsRequest,
     ): List<BC012ChiTietPhieuThuRes>
 
     @Query(
@@ -540,8 +727,146 @@ FROM hms.fee_detail fd
          LEFT JOIN hms.service_combo_customer scc ON fd.combo_id = scc.id
          LEFT JOIN system.sys_service_combo combo ON scc.combo_id = combo.id
 WHERE rs.fee_status = cast(:#{#feeStatus.name} as hms.fee_status )
-    AND f.site_id = :#{#siteId}
-  AND f.fee_time BETWEEN :#{#fromDate} AND :#{#toDate}
+
+AND (coalesce(:#{#search.siteId},null) is null or f.site_id = :#{#search.siteId})
+              AND (coalesce(:#{#search.fromDate},null) is null or f.fee_time >= :#{#search.fromDate})
+              AND (coalesce(:#{#search.toDate},null) is null or f.fee_time <= :#{#search.toDate})
+              
+              AND (coalesce(:#{#search.registerCode},null) is null or r.code  ILIKE CONCAT('%', lower(:#{#search.registerCode}), '%'))
+              AND (coalesce(:#{#search.patientName},null) is null or p.full_name  ILIKE CONCAT('%', lower(:#{#search.patientName}), '%'))
+              
+          AND (
+            -- null
+            CAST(:#{#search.serviceGroupName} AS text) IS NULL
+        
+            OR
+        
+            -- = 'all'
+            (
+                CAST(:#{#search.serviceGroupName} AS text) = 'all'
+                 AND sg.id IS NOT NULL
+            )
+        
+            OR
+        
+            -- = uuid
+            (
+                CAST(:#{#search.serviceGroupName} AS text) <> 'all'
+                AND rs.service_group_id =
+                    CAST(CAST(:#{#search.serviceGroupName} AS text) AS uuid)
+            )
+          )
+          
+          AND (
+            -- null
+            CAST(:#{#search.serviceName} AS text) IS NULL
+        
+            OR
+        
+            -- = 'all'
+            (
+                CAST(:#{#search.serviceName} AS text) = 'all'
+                 AND ss.id IS NOT NULL
+            )
+        
+            OR
+        
+            -- = uuid
+            (
+                CAST(:#{#search.serviceName} AS text) <> 'all'
+                AND rs.service_id =
+                    CAST(CAST(:#{#search.serviceName} AS text) AS uuid)
+            )
+          )
+          
+           AND (
+            -- null
+            CAST(:#{#search.resourceVisit} AS text) IS NULL
+        
+            OR
+        
+            -- = 'all'
+            (
+                CAST(:#{#search.resourceVisit} AS text) = 'all'
+                 AND resource_visit.id IS NOT NULL
+            )
+        
+            OR
+        
+            -- = uuid
+            (
+                CAST(:#{#search.resourceVisit} AS text) <> 'all'
+                AND r.resource_visit =
+                    CAST(CAST(:#{#search.resourceVisit} AS text) AS uuid)
+            )
+          )
+          
+          AND (
+            -- null
+            CAST(:#{#search.userOrder} AS text) IS NULL
+        
+            OR
+        
+            -- = 'all'
+            (
+                CAST(:#{#search.userOrder} AS text) = 'all'
+                 AND user_order.id IS NOT NULL
+            )
+        
+            OR
+        
+            -- = uuid
+            (
+                CAST(:#{#search.userOrder} AS text) <> 'all'
+                AND rs.user_order =
+                    CAST(CAST(:#{#search.userOrder} AS text) AS uuid)
+            )
+          )
+          
+          AND (
+            -- null
+            CAST(:#{#search.userAdditional} AS text) IS NULL
+        
+            OR
+        
+            -- = 'all'
+            (
+                CAST(:#{#search.userAdditional} AS text) = 'all'
+                 AND user_additional.id IS NOT NULL
+            )
+        
+            OR
+        
+            -- = uuid
+            (
+                CAST(:#{#search.userAdditional} AS text) <> 'all'
+                AND ro.user_additional =
+                    CAST(CAST(:#{#search.userAdditional} AS text) AS uuid)
+            )
+          )
+          
+          AND (
+            -- null
+            CAST(:#{#search.userService} AS text) IS NULL
+        
+            OR
+        
+            -- = 'all'
+            (
+                CAST(:#{#search.userService} AS text) = 'all'
+                 AND user_service.id IS NOT NULL
+            )
+        
+            OR
+        
+            -- = uuid
+            (
+                CAST(:#{#search.userService} AS text) <> 'all'
+                AND rs.user_service =
+                    CAST(CAST(:#{#search.userService} AS text) AS uuid)
+            )
+          )
+  
 ORDER BY r.register_date
     """,
         nativeQuery = true
@@ -551,6 +876,7 @@ ORDER BY r.register_date
         fromDate: LocalDateTime?,
         toDate: LocalDateTime?,
         feeStatus: FeeStatus = FeeStatus.PAID,
+        search: SearchServiceRevenueDetailsRequest
     ): List<BCDoanhThuDVChiTietRes>
 
     @Query(
@@ -619,7 +945,8 @@ FROM hms.fee_return fr
          LEFT JOIN system.sys_employee se ON fr.employee_id = se.id
          LEFT JOIN system.sys_department sd ON se.department_id = sd.id
          LEFT JOIN system.sys_category sc ON fr.fee_return_reason = sc.id
-WHERE fr.fee_return_time BETWEEN :#{#fromDate} AND :#{#toDate}
+        WHERE (coalesce(:#{#search.fromDate},null) is null or fr.fee_return_time >= :#{#search.fromDate})
+        AND (coalesce(:#{#search.toDate},null) is null or fr.fee_return_time <= :#{#search.toDate})
 
 UNION ALL
 
@@ -640,9 +967,12 @@ FROM hms.fee_expense fe
                    ON fe.type = 'INTERNAL' AND e.id = fe.received_id
          LEFT JOIN system.sys_department d
                    ON fe.type = 'INTERNAL' AND e.department_id = d.id
-WHERE fe.date BETWEEN :#{#fromDate} AND :#{#toDate}
+        WHERE (coalesce(:#{#search.fromDate},null) is null or fe.date >= :#{#search.fromDate})
+        AND (coalesce(:#{#search.toDate},null) is null or fe.date <= :#{#search.toDate})
  ) t
-WHERE siteId = CAST(:#{#siteId} AS uuid)
+        WHERE (coalesce(:#{#search.siteId},null) is null or siteId = :#{#search.siteId})
+        AND (coalesce(:#{#search.code},null) is null or code ILIKE CONCAT('%', lower(:#{#search.code}), '%'))
+        AND (coalesce(:#{#search.patientName},null) is null or customerName ILIKE CONCAT('%', lower(:#{#search.patientName}), '%'))
 
 ORDER BY TO_DATE(createdAt, 'DD/MM/YYYY')
     """,
@@ -651,7 +981,8 @@ ORDER BY TO_DATE(createdAt, 'DD/MM/YYYY')
     fun getDataBC014ChiTietPhieuChi(
         siteId: UUID?,
         fromDate: LocalDateTime?,
-        toDate: LocalDateTime?
+        toDate: LocalDateTime?,
+        search: SearchPaymentDetailsRequest
     ): List<BC014ChiTietPhieuChiRes>
 
     @Query(
@@ -682,8 +1013,58 @@ FROM hms.fee_detail fd
          LEFT JOIN system.sys_service ss ON rs.service_id = ss.id
 WHERE rs.status = cast(:#{#registerServiceStatus.name} as hms.register_service_status )
   and rs.fee_status = cast(:#{#feeStatus.name} as hms.fee_status )
-AND fd.site_id = :#{#siteId}
-AND f.fee_time BETWEEN :#{#fromDate} AND :#{#toDate}
+  
+ AND (coalesce(:#{#search.siteId},null) is null or fd.site_id = :#{#search.siteId})
+          AND (coalesce(:#{#search.fromDate},null) is null or f.fee_time >= :#{#search.fromDate})
+          AND (coalesce(:#{#search.toDate},null) is null or f.fee_time <= :#{#search.toDate})
+          
+          AND (coalesce(:#{#search.registerCode},null) is null or r.code  ILIKE CONCAT('%', lower(:#{#search.registerCode}), '%'))
+          AND (coalesce(:#{#search.patientName},null) is null or p.full_name  ILIKE CONCAT('%', lower(:#{#search.patientName}), '%'))
+          
+          AND (
+            -- null
+            CAST(:#{#search.serviceGroupName} AS text) IS NULL
+        
+            OR
+        
+            -- = 'all'
+            (
+                CAST(:#{#search.serviceGroupName} AS text) = 'all'
+                 AND sg.id IS NOT NULL
+            )
+        
+            OR
+        
+            -- = uuid
+            (
+                CAST(:#{#search.serviceGroupName} AS text) <> 'all'
+                AND rs.service_group_id =
+                    CAST(CAST(:#{#search.serviceGroupName} AS text) AS uuid)
+            )
+          )
+          
+          AND (
+            -- null
+            CAST(:#{#search.serviceName} AS text) IS NULL
+        
+            OR
+        
+            -- = 'all'
+            (
+                CAST(:#{#search.serviceName} AS text) = 'all'
+                 AND ss.id IS NOT NULL
+            )
+        
+            OR
+        
+            -- = uuid
+            (
+                CAST(:#{#search.serviceName} AS text) <> 'all'
+                AND rs.service_id =
+                    CAST(CAST(:#{#search.serviceName} AS text) AS uuid)
+            )
+          )
+
 ORDER BY f.fee_time
     """,
         nativeQuery = true
@@ -693,7 +1074,8 @@ ORDER BY f.fee_time
         fromDate: LocalDateTime?,
         toDate: LocalDateTime?,
         registerServiceStatus: RegisterServiceStatus = RegisterServiceStatus.PENDING_EXECUTION,
-        feeStatus: FeeStatus = FeeStatus.PAID
+        feeStatus: FeeStatus = FeeStatus.PAID,
+        search: SearchUnearnedRevenueRequest
     ): List<BC023DTChuaThucHienRes>
 
     @Query(
@@ -1491,7 +1873,8 @@ where fc.register_id = :registerId
                  LEFT JOIN system.sys_employee se ON fr.employee_id = se.id
                  LEFT JOIN system.sys_department sd ON se.department_id = sd.id
                  LEFT JOIN system.sys_category sc ON fr.fee_return_reason = sc.id
-        WHERE fr.fee_return_time BETWEEN :fromDate AND :toDate
+        WHERE (coalesce(:#{#search.fromDate},null) is null or fr.fee_return_time >= :#{#search.fromDate})
+        AND (coalesce(:#{#search.toDate},null) is null or fr.fee_return_time <= :#{#search.toDate})
         
         UNION ALL
         
@@ -1512,9 +1895,14 @@ where fc.register_id = :registerId
                            ON fe.type = 'INTERNAL' AND e.id = fe.received_id
                  LEFT JOIN system.sys_department d
                            ON fe.type = 'INTERNAL' AND e.department_id = d.id
-        WHERE fe.date BETWEEN :fromDate AND :toDate
+        WHERE (coalesce(:#{#search.fromDate},null) is null or fe.date >= :#{#search.fromDate})
+        AND (coalesce(:#{#search.toDate},null) is null or fe.date <= :#{#search.toDate})
+
          ) t
-        WHERE siteId = :siteId
+         
+        WHERE (coalesce(:#{#search.siteId},null) is null or siteId = :#{#search.siteId})
+        AND (coalesce(:#{#search.code},null) is null or code ILIKE CONCAT('%', lower(:#{#search.code}), '%'))
+        AND (coalesce(:#{#search.patientName},null) is null or customerName ILIKE CONCAT('%', lower(:#{#search.patientName}), '%'))
         
         ORDER BY createdAt 
     """,
@@ -1523,23 +1911,28 @@ where fc.register_id = :registerId
         FROM (
             SELECT fr.site_id
             FROM hms.fee_return fr
-            WHERE fr.fee_return_time BETWEEN :fromDate AND :toDate
-              AND fr.site_id = :siteId
+             LEFT JOIN hms.patient p ON fr.patient_id = p.id
+             WHERE (coalesce(:#{#search.fromDate},null) is null or fr.fee_return_time >= :#{#search.fromDate})
+              AND (coalesce(:#{#search.toDate},null) is null or fr.fee_return_time <= :#{#search.toDate})
+              AND (coalesce(:#{#search.siteId},null) is null or fr.site_id = :#{#search.siteId})
+              AND (coalesce(:#{#search.code},null) is null or fr.return_no ILIKE CONCAT('%', lower(:#{#search.code}), '%'))
+              AND (coalesce(:#{#search.patientName},null) is null or p.full_name ILIKE CONCAT('%', lower(:#{#search.patientName}), '%'))
 
             UNION ALL
 
             SELECT fe.site_id
             FROM hms.fee_expense fe
-            WHERE fe.date BETWEEN :fromDate AND :toDate
-              AND fe.site_id = :siteId
+            WHERE (coalesce(:#{#search.fromDate},null) is null or fe.date >= :#{#search.fromDate})
+              AND (coalesce(:#{#search.toDate},null) is null or fe.date <= :#{#search.toDate})
+              AND (coalesce(:#{#search.siteId},null) is null or fe.site_id = :#{#search.siteId})
+              AND (coalesce(:#{#search.code},null) is null or fe.code ILIKE CONCAT('%', lower(:#{#search.code}), '%'))
+              AND (coalesce(:#{#search.patientName},null) is null or fe.received_name ILIKE CONCAT('%', lower(:#{#search.patientName}), '%'))
         ) c
     """,
     nativeQuery = true
     )
     fun searchPaymentReport(
-        @Param("siteId") siteId: UUID?,
-        @Param("fromDate") fromDate: LocalDate?,
-        @Param("toDate") toDate: LocalDate?,
+        search: SearchPaymentDetailsRequest,
         pageable: Pageable
     ): Page<BC014ChiTietPhieuChiRes>
 
@@ -1620,8 +2013,58 @@ where fc.register_id = :registerId
                  LEFT JOIN system.sys_service ss ON rs.service_id = ss.id
         WHERE rs.status = cast(:#{#registerServiceStatus.name} as hms.register_service_status )
           and rs.fee_status = cast(:#{#feeStatus.name} as hms.fee_status )
-        AND fd.site_id = :siteId
-        AND f.fee_time BETWEEN :fromDate AND :toDate
+          
+          AND (coalesce(:#{#search.siteId},null) is null or fd.site_id = :#{#search.siteId})
+          AND (coalesce(:#{#search.fromDate},null) is null or f.fee_time >= :#{#search.fromDate})
+          AND (coalesce(:#{#search.toDate},null) is null or f.fee_time <= :#{#search.toDate})
+          
+          AND (coalesce(:#{#search.registerCode},null) is null or r.code  ILIKE CONCAT('%', lower(:#{#search.registerCode}), '%'))
+          AND (coalesce(:#{#search.patientName},null) is null or p.full_name  ILIKE CONCAT('%', lower(:#{#search.patientName}), '%'))
+          
+          AND (
+            -- null
+            CAST(:#{#search.serviceGroupName} AS text) IS NULL
+        
+            OR
+        
+            -- = 'all'
+            (
+                CAST(:#{#search.serviceGroupName} AS text) = 'all'
+                 AND sg.id IS NOT NULL
+            )
+        
+            OR
+        
+            -- = uuid
+            (
+                CAST(:#{#search.serviceGroupName} AS text) <> 'all'
+                AND rs.service_group_id =
+                    CAST(CAST(:#{#search.serviceGroupName} AS text) AS uuid)
+            )
+          )
+          
+          AND (
+            -- null
+            CAST(:#{#search.serviceName} AS text) IS NULL
+        
+            OR
+        
+            -- = 'all'
+            (
+                CAST(:#{#search.serviceName} AS text) = 'all'
+                 AND ss.id IS NOT NULL
+            )
+        
+            OR
+        
+            -- = uuid
+            (
+                CAST(:#{#search.serviceName} AS text) <> 'all'
+                AND rs.service_id =
+                    CAST(CAST(:#{#search.serviceName} AS text) AS uuid)
+            )
+          )
+        
         ORDER BY f.fee_time
     """,
     countQuery = """
@@ -1636,15 +2079,62 @@ where fc.register_id = :registerId
                  LEFT JOIN system.sys_service ss ON rs.service_id = ss.id
         WHERE rs.status = CAST(:#{#registerServiceStatus.name} AS hms.register_service_status)
           AND rs.fee_status = CAST(:#{#feeStatus.name} AS hms.fee_status)
-          AND fd.site_id = :siteId
-          AND f.fee_time BETWEEN :fromDate AND :toDate
+          
+          AND (coalesce(:#{#search.siteId},null) is null or fd.site_id = :#{#search.siteId})
+          AND (coalesce(:#{#search.fromDate},null) is null or f.fee_time >= :#{#search.fromDate})
+          AND (coalesce(:#{#search.toDate},null) is null or f.fee_time <= :#{#search.toDate})
+          
+          AND (coalesce(:#{#search.registerCode},null) is null or r.code  ILIKE CONCAT('%', lower(:#{#search.registerCode}), '%'))
+          AND (coalesce(:#{#search.patientName},null) is null or p.full_name  ILIKE CONCAT('%', lower(:#{#search.patientName}), '%'))
+          
+          AND (
+            -- null
+            CAST(:#{#search.serviceGroupName} AS text) IS NULL
+        
+            OR
+        
+            -- = 'all'
+            (
+                CAST(:#{#search.serviceGroupName} AS text) = 'all'
+                 AND sg.id IS NOT NULL
+            )
+        
+            OR
+        
+            -- = uuid
+            (
+                CAST(:#{#search.serviceGroupName} AS text) <> 'all'
+                AND rs.service_group_id =
+                    CAST(CAST(:#{#search.serviceGroupName} AS text) AS uuid)
+            )
+          )
+          
+          AND (
+            -- null
+            CAST(:#{#search.serviceName} AS text) IS NULL
+        
+            OR
+        
+            -- = 'all'
+            (
+                CAST(:#{#search.serviceName} AS text) = 'all'
+                 AND ss.id IS NOT NULL
+            )
+        
+            OR
+        
+            -- = uuid
+            (
+                CAST(:#{#search.serviceName} AS text) <> 'all'
+                AND rs.service_id =
+                    CAST(CAST(:#{#search.serviceName} AS text) AS uuid)
+            )
+          )
     """,
         nativeQuery = true
     )
     fun searchUnearnedRevenue(
-        @Param("siteId") siteId: UUID?,
-        @Param("fromDate") fromDate: LocalDate?,
-        @Param("toDate") toDate: LocalDate?,
+        search: SearchUnearnedRevenueRequest,
         pageable: Pageable,
         registerServiceStatus: RegisterServiceStatus = RegisterServiceStatus.PENDING_EXECUTION,
         feeStatus: FeeStatus = FeeStatus.PAID
@@ -1829,22 +2319,194 @@ where fc.register_id = :registerId
                  LEFT JOIN system.sys_employee se2 ON f.fee_payment_emp = se2.id
                  LEFT JOIN system.sys_category sc1 ON r.ins_id = sc1.id
         
-        WHERE f.site_id = :siteId
-          AND f.fee_time BETWEEN :fromDate AND :toDate
+        WHERE (coalesce(:#{#search.siteId},null) is null or f.site_id = :#{#search.siteId})
+          AND (coalesce(:#{#search.fromDate},null) is null or f.fee_time >= :#{#search.fromDate})
+          AND (coalesce(:#{#search.toDate},null) is null or f.fee_time <= :#{#search.toDate})
+          
+	    AND (
+            -- null
+            CAST(:#{#search.feePaymentEmp} AS text) IS NULL
+        
+            OR
+        
+            -- = 'all'
+            (
+                CAST(:#{#search.feePaymentEmp} AS text) = 'all'
+                AND EXISTS (
+                    SELECT 1
+                    FROM system.sys_employee se
+                    WHERE se.id = f.fee_payment_emp
+                )
+            )
+        
+            OR
+        
+            -- = uuid
+            (
+                CAST(:#{#search.feePaymentEmp} AS text) <> 'all'
+                AND f.fee_payment_emp =
+                    CAST(CAST(:#{#search.feePaymentEmp} AS text) AS uuid)
+            )
+        )
+        
+        AND (
+            -- null
+            CAST(:#{#search.feeEmp} AS text) IS NULL
+        
+            OR
+        
+            -- = 'all'
+            (
+                CAST(:#{#search.feeEmp} AS text) = 'all'
+                AND EXISTS (
+                    SELECT 1
+                    FROM system.sys_employee se
+                      WHERE se.id = f.fee_emp
+                )
+            )
+        
+            OR
+        
+            -- = uuid
+            (
+                CAST(:#{#search.feeEmp} AS text) <> 'all'
+                AND f.fee_emp =
+                    CAST(CAST(:#{#search.feeEmp} AS text) AS uuid)
+            )
+        )
+        
+        AND (
+            -- null
+            CAST(:#{#search.feePaymentMethod} AS text) IS NULL
+        
+            OR
+        
+            -- = 'all'
+            (
+                CAST(:#{#search.feePaymentMethod} AS text) = 'all'
+                AND EXISTS (
+                        SELECT 1
+                        FROM system.sys_category sc
+                        JOIN system.sys_group_category sgc 
+                            ON sgc.id = sc.group_id
+                        WHERE sc.id = f.fee_payment_method_id
+                          AND sgc.code = 'PAYMENT_METHOD'
+                )
+            )
+        
+            OR
+        
+            -- = uuid
+            (
+                CAST(:#{#search.feePaymentMethod} AS text) <> 'all'
+                AND f.fee_payment_method_id =
+                    CAST(CAST(:#{#search.feePaymentMethod} AS text) AS uuid)
+            )
+        )
+          
+          AND (coalesce(:#{#search.registerCode},null) is null or r.code  ILIKE CONCAT('%', lower(:#{#search.registerCode}), '%'))
+          AND (coalesce(:#{#search.feeNumber},null) is null or f.fee_number  ILIKE CONCAT('%', lower(:#{#search.feeNumber}), '%'))
+          AND (coalesce(:#{#search.patientName},null) is null or p.full_name  ILIKE CONCAT('%', lower(:#{#search.patientName}), '%'))
         ORDER BY f.fee_time
     """,
     countQuery = """
         SELECT COUNT(*)
         FROM hms.fee f
-        WHERE f.site_id = :siteId
-          AND f.fee_time BETWEEN :fromDate AND :toDate
+         LEFT JOIN hms.register r ON f.register_id = r.id
+         LEFT JOIN hms.patient p ON f.pid = p.id
+        WHERE (coalesce(:#{#search.siteId},null) is null or f.site_id = :#{#search.siteId})
+          AND (coalesce(:#{#search.fromDate},null) is null or f.fee_time >= :#{#search.fromDate})
+          AND (coalesce(:#{#search.toDate},null) is null or f.fee_time <= :#{#search.toDate})
+          
+          AND (
+            -- null
+            CAST(:#{#search.feePaymentEmp} AS text) IS NULL
+        
+            OR
+        
+            -- = 'all'
+            (
+                CAST(:#{#search.feePaymentEmp} AS text) = 'all'
+                AND EXISTS (
+                    SELECT 1
+                    FROM system.sys_employee se
+                    WHERE se.id = f.fee_payment_emp
+                )
+            )
+        
+            OR
+        
+            -- = uuid
+            (
+                CAST(:#{#search.feePaymentEmp} AS text) <> 'all'
+                AND f.fee_payment_emp =
+                    CAST(CAST(:#{#search.feePaymentEmp} AS text) AS uuid)
+            )
+        )
+        
+        AND (
+            -- null
+            CAST(:#{#search.feeEmp} AS text) IS NULL
+        
+            OR
+        
+            -- = 'all'
+            (
+                CAST(:#{#search.feeEmp} AS text) = 'all'
+                AND EXISTS (
+                    SELECT 1
+                    FROM system.sys_employee se
+                      WHERE se.id = f.fee_emp
+                )
+            )
+        
+            OR
+        
+            -- = uuid
+            (
+                CAST(:#{#search.feeEmp} AS text) <> 'all'
+                AND f.fee_emp =
+                    CAST(CAST(:#{#search.feeEmp} AS text) AS uuid)
+            )
+        )
+        
+        AND (
+            -- null
+            CAST(:#{#search.feePaymentMethod} AS text) IS NULL
+        
+            OR
+        
+            -- = 'all'
+            (
+                CAST(:#{#search.feePaymentMethod} AS text) = 'all'
+                AND EXISTS (
+                        SELECT 1
+                        FROM system.sys_category sc
+                        JOIN system.sys_group_category sgc 
+                            ON sgc.id = sc.group_id
+                        WHERE sc.id = f.fee_payment_method_id
+                          AND sgc.code = 'PAYMENT_METHOD'
+                )
+            )
+        
+            OR
+        
+            -- = uuid
+            (
+                CAST(:#{#search.feePaymentMethod} AS text) <> 'all'
+                AND f.fee_payment_method_id =
+                    CAST(CAST(:#{#search.feePaymentMethod} AS text) AS uuid)
+            )
+        )
+          
+          AND (coalesce(:#{#search.registerCode},null) is null or r.code  ILIKE CONCAT('%', lower(:#{#search.registerCode}), '%'))
+          AND (coalesce(:#{#search.feeNumber},null) is null or f.fee_number  ILIKE CONCAT('%', lower(:#{#search.feeNumber}), '%'))
+          AND (coalesce(:#{#search.patientName},null) is null or p.full_name  ILIKE CONCAT('%', lower(:#{#search.patientName}), '%'))
     """,
         nativeQuery = true
     )
     fun searchReceiptDetails(
-        @Param("siteId") siteId: UUID?,
-        @Param("fromDate") fromDate: LocalDate?,
-        @Param("toDate") toDate: LocalDate?,
+        search: SearchReceiptDetailsRequest,
         pageable: Pageable,
     ): Page<BC012ChiTietPhieuThuRes>
 
@@ -1937,8 +2599,146 @@ where fc.register_id = :registerId
                  LEFT JOIN hms.service_combo_customer scc ON fd.combo_id = scc.id
                  LEFT JOIN system.sys_service_combo combo ON scc.combo_id = combo.id
         WHERE rs.fee_status = cast(:#{#feeStatus.name} as hms.fee_status )
-            AND f.site_id = :siteId
-          AND f.fee_time BETWEEN :fromDate AND :toDate
+          
+          AND (coalesce(:#{#search.siteId},null) is null or f.site_id = :#{#search.siteId})
+          AND (coalesce(:#{#search.fromDate},null) is null or f.fee_time >= :#{#search.fromDate})
+          AND (coalesce(:#{#search.toDate},null) is null or f.fee_time <= :#{#search.toDate})
+          
+          AND (coalesce(:#{#search.registerCode},null) is null or r.code  ILIKE CONCAT('%', lower(:#{#search.registerCode}), '%'))
+          AND (coalesce(:#{#search.patientName},null) is null or p.full_name  ILIKE CONCAT('%', lower(:#{#search.patientName}), '%'))
+          
+          AND (
+            -- null
+            CAST(:#{#search.serviceGroupName} AS text) IS NULL
+        
+            OR
+        
+            -- = 'all'
+            (
+                CAST(:#{#search.serviceGroupName} AS text) = 'all'
+                 AND sg.id IS NOT NULL
+            )
+        
+            OR
+        
+            -- = uuid
+            (
+                CAST(:#{#search.serviceGroupName} AS text) <> 'all'
+                AND rs.service_group_id =
+                    CAST(CAST(:#{#search.serviceGroupName} AS text) AS uuid)
+            )
+          )
+          
+          AND (
+            -- null
+            CAST(:#{#search.serviceName} AS text) IS NULL
+        
+            OR
+        
+            -- = 'all'
+            (
+                CAST(:#{#search.serviceName} AS text) = 'all'
+                 AND ss.id IS NOT NULL
+            )
+        
+            OR
+        
+            -- = uuid
+            (
+                CAST(:#{#search.serviceName} AS text) <> 'all'
+                AND rs.service_id =
+                    CAST(CAST(:#{#search.serviceName} AS text) AS uuid)
+            )
+          )
+          
+           AND (
+            -- null
+            CAST(:#{#search.resourceVisit} AS text) IS NULL
+        
+            OR
+        
+            -- = 'all'
+            (
+                CAST(:#{#search.resourceVisit} AS text) = 'all'
+                 AND resource_visit.id IS NOT NULL
+            )
+        
+            OR
+        
+            -- = uuid
+            (
+                CAST(:#{#search.resourceVisit} AS text) <> 'all'
+                AND r.resource_visit =
+                    CAST(CAST(:#{#search.resourceVisit} AS text) AS uuid)
+            )
+          )
+          
+          AND (
+            -- null
+            CAST(:#{#search.userOrder} AS text) IS NULL
+        
+            OR
+        
+            -- = 'all'
+            (
+                CAST(:#{#search.userOrder} AS text) = 'all'
+                 AND user_order.id IS NOT NULL
+            )
+        
+            OR
+        
+            -- = uuid
+            (
+                CAST(:#{#search.userOrder} AS text) <> 'all'
+                AND rs.user_order =
+                    CAST(CAST(:#{#search.userOrder} AS text) AS uuid)
+            )
+          )
+          
+          AND (
+            -- null
+            CAST(:#{#search.userAdditional} AS text) IS NULL
+        
+            OR
+        
+            -- = 'all'
+            (
+                CAST(:#{#search.userAdditional} AS text) = 'all'
+                 AND user_additional.id IS NOT NULL
+            )
+        
+            OR
+        
+            -- = uuid
+            (
+                CAST(:#{#search.userAdditional} AS text) <> 'all'
+                AND ro.user_additional =
+                    CAST(CAST(:#{#search.userAdditional} AS text) AS uuid)
+            )
+          )
+          
+          AND (
+            -- null
+            CAST(:#{#search.userService} AS text) IS NULL
+        
+            OR
+        
+            -- = 'all'
+            (
+                CAST(:#{#search.userService} AS text) = 'all'
+                 AND user_service.id IS NOT NULL
+            )
+        
+            OR
+        
+            -- = uuid
+            (
+                CAST(:#{#search.userService} AS text) <> 'all'
+                AND rs.user_service =
+                    CAST(CAST(:#{#search.userService} AS text) AS uuid)
+            )
+          )
+          
         ORDER BY r.register_date
     """,
     countQuery = """
@@ -1968,16 +2768,151 @@ where fc.register_id = :registerId
                      LEFT JOIN hms.service_combo_customer scc ON fd.combo_id = scc.id
                      LEFT JOIN system.sys_service_combo combo ON scc.combo_id = combo.id
             WHERE rs.fee_status = CAST(:#{#feeStatus.name} AS hms.fee_status)
-              AND f.site_id = :siteId
-              AND f.fee_time BETWEEN :fromDate AND :toDate
-        ) t
+            
+              AND (coalesce(:#{#search.siteId},null) is null or f.site_id = :#{#search.siteId})
+              AND (coalesce(:#{#search.fromDate},null) is null or f.fee_time >= :#{#search.fromDate})
+              AND (coalesce(:#{#search.toDate},null) is null or f.fee_time <= :#{#search.toDate})
+              
+              AND (coalesce(:#{#search.registerCode},null) is null or r.code  ILIKE CONCAT('%', lower(:#{#search.registerCode}), '%'))
+              AND (coalesce(:#{#search.patientName},null) is null or p.full_name  ILIKE CONCAT('%', lower(:#{#search.patientName}), '%'))
+              
+          AND (
+            -- null
+            CAST(:#{#search.serviceGroupName} AS text) IS NULL
+        
+            OR
+        
+            -- = 'all'
+            (
+                CAST(:#{#search.serviceGroupName} AS text) = 'all'
+                 AND sg.id IS NOT NULL
+            )
+        
+            OR
+        
+            -- = uuid
+            (
+                CAST(:#{#search.serviceGroupName} AS text) <> 'all'
+                AND rs.service_group_id =
+                    CAST(CAST(:#{#search.serviceGroupName} AS text) AS uuid)
+            )
+          )
+          
+          AND (
+            -- null
+            CAST(:#{#search.serviceName} AS text) IS NULL
+        
+            OR
+        
+            -- = 'all'
+            (
+                CAST(:#{#search.serviceName} AS text) = 'all'
+                 AND ss.id IS NOT NULL
+            )
+        
+            OR
+        
+            -- = uuid
+            (
+                CAST(:#{#search.serviceName} AS text) <> 'all'
+                AND rs.service_id =
+                    CAST(CAST(:#{#search.serviceName} AS text) AS uuid)
+            )
+          )
+          
+           AND (
+            -- null
+            CAST(:#{#search.resourceVisit} AS text) IS NULL
+        
+            OR
+        
+            -- = 'all'
+            (
+                CAST(:#{#search.resourceVisit} AS text) = 'all'
+                 AND resource_visit.id IS NOT NULL
+            )
+        
+            OR
+        
+            -- = uuid
+            (
+                CAST(:#{#search.resourceVisit} AS text) <> 'all'
+                AND r.resource_visit =
+                    CAST(CAST(:#{#search.resourceVisit} AS text) AS uuid)
+            )
+          )
+          
+          AND (
+            -- null
+            CAST(:#{#search.userOrder} AS text) IS NULL
+        
+            OR
+        
+            -- = 'all'
+            (
+                CAST(:#{#search.userOrder} AS text) = 'all'
+                 AND user_order.id IS NOT NULL
+            )
+        
+            OR
+        
+            -- = uuid
+            (
+                CAST(:#{#search.userOrder} AS text) <> 'all'
+                AND rs.user_order =
+                    CAST(CAST(:#{#search.userOrder} AS text) AS uuid)
+            )
+          )
+          
+          AND (
+            -- null
+            CAST(:#{#search.userAdditional} AS text) IS NULL
+        
+            OR
+        
+            -- = 'all'
+            (
+                CAST(:#{#search.userAdditional} AS text) = 'all'
+                 AND user_additional.id IS NOT NULL
+            )
+        
+            OR
+        
+            -- = uuid
+            (
+                CAST(:#{#search.userAdditional} AS text) <> 'all'
+                AND ro.user_additional =
+                    CAST(CAST(:#{#search.userAdditional} AS text) AS uuid)
+            )
+          )
+          
+          AND (
+            -- null
+            CAST(:#{#search.userService} AS text) IS NULL
+        
+            OR
+        
+            -- = 'all'
+            (
+                CAST(:#{#search.userService} AS text) = 'all'
+                 AND user_service.id IS NOT NULL
+            )
+        
+            OR
+        
+            -- = uuid
+            (
+                CAST(:#{#search.userService} AS text) <> 'all'
+                AND rs.user_service =
+                    CAST(CAST(:#{#search.userService} AS text) AS uuid)
+            )
+          )
+    ) t
     """,
         nativeQuery = true
     )
     fun searchServiceRevenueDetails(
-        @Param("siteId") siteId: UUID?,
-        @Param("fromDate") fromDate: LocalDate?,
-        @Param("toDate") toDate: LocalDate?,
+        search: SearchServiceRevenueDetailsRequest,
         pageable: Pageable,
         feeStatus: FeeStatus = FeeStatus.PAID,
     ): Page<BCDoanhThuDVChiTietRes>
