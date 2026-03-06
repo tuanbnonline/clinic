@@ -10,6 +10,7 @@ import vn.vietlife.paymentservice.business.merchant.exception.PaymentTransaction
 import vn.vietlife.paymentservice.business.payment.dto.request.paymenttransaction.PaymentTransactionRequest
 import vn.vietlife.paymentservice.business.payment.entity.PaymentTransaction
 import vn.vietlife.paymentservice.business.payment.entity.PaymentTransactionDetail
+import vn.vietlife.paymentservice.business.payment.entity.PaymentTransactionMethod
 import vn.vietlife.paymentservice.business.payment.repository.PaymentTransactionDetailRepository
 import vn.vietlife.paymentservice.business.payment.repository.PaymentTransactionRepository
 import vn.vietlife.utils.RequestUtils
@@ -101,7 +102,7 @@ class PaymentTransactionService(
     fun createServiceTransaction(
         totalAmount: BigDecimal?,
         data: JsonNode?,
-    ): PaymentTransaction {
+    ): List<PaymentTransactionMethod> {
         //Save payment transaction chính
         val paymentTransaction = PaymentTransaction().apply {
             code = generateCode(PaymentTransactionType.SERVICE)
@@ -111,7 +112,7 @@ class PaymentTransactionService(
             this.totalAmount = totalAmount
             this.data = data
         }
-         paymentTransactionRepository.save(paymentTransaction)
+        paymentTransactionRepository.save(paymentTransaction)
 
         //Save detail
         data?.get("registerServiceIds")
@@ -126,25 +127,30 @@ class PaymentTransactionService(
             ?.let { paymentTransactionDetailRepository.saveAll(it) }
 
         //Save method
-        data?.get("lstFeeMethodModel")
+        val methods = data?.get("lstFeeMethodModel")
             ?.takeIf { it.isArray }
             ?.mapNotNull { node ->
 
-                val methodType = PaymentTransactionMethodType.valueOf(node.get("methodType").asText())
+                val methodType =
+                    PaymentTransactionMethodType.valueOf(node.get("methodType").asText())
                 val amountForMethod = BigDecimal(node.get("amount").asText())
-                paymentTransaction.id?.let {
-                    paymentTransactionMethodService.createTransactionMethod(methodType,
-                        it, amountForMethod)
-                }
-            }
 
-        return paymentTransaction
+                paymentTransaction.id?.let {
+                    paymentTransactionMethodService.createTransactionMethod(
+                        methodType,
+                        it,
+                        amountForMethod
+                    )
+                }
+            } ?: emptyList()
+
+        return methods
 
     }
 
     fun createPaymentTransactionByService(
         paymentTransaction: PaymentTransactionRequest,
-    ): PaymentTransaction {
+    ): List<PaymentTransactionMethod> {
         return createServiceTransaction(
             totalAmount = paymentTransaction.totalAmount,
             data = paymentTransaction.data
@@ -155,5 +161,14 @@ class PaymentTransactionService(
         return paymentTransactionRepository.findByStockDocumentIdOrderByCreatedAtDesc(stockId)
     }
 
+    fun handlePaymentTransactionAfterPayment(paymentTransactionId: UUID) {
+        paymentTransactionMethodService.changePaymentTransactionMethodStatus(paymentTransactionId)
+        handlePaymentTransaction(paymentTransactionId)
+    }
 
+    fun handlePaymentTransaction(paymentTransactionId: UUID) {
+        val paymentTransaction = paymentTransactionRepository.getById(paymentTransactionId)
+        paymentTransaction.status = PaymentTransactionStatus.SUCCESS
+        paymentTransactionRepository.save(paymentTransaction)
+    }
 }

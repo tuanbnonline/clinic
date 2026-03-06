@@ -51,6 +51,7 @@ data class FeeModel(
     val buyerCitizenIdNumber: String?,
     val invoiceSeriesSymbol: String?,
     val lstFeeMethodModel: List<FeeMethodModel>?,
+    val paymentTransactionId: UUID?,
 )
 
 data class FeeMethodModel(

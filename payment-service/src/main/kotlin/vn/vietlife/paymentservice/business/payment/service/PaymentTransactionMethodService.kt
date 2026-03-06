@@ -1,6 +1,7 @@
 package vn.vietlife.paymentservice.business.payment.service
 
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.payment.PaymentTransactionMethodStatus
 import vn.vietlife.core.constant.payment.PaymentTransactionMethodType
 import vn.vietlife.core.constant.payment.PaymentTransactionMethodType.*
@@ -112,7 +113,7 @@ class PaymentTransactionMethodService(
             }
         val now = LocalDateTime.now()
         val newQr = qrService.createQr(
-            bankType = qrExist.bankType,
+            bankType = qrExist.bankType!!,
             request = CreateQRRequest(
                 transactionAmount = qrExist.amount,
                 isUpdate = true,
@@ -196,5 +197,17 @@ class PaymentTransactionMethodService(
                 "Không tìm thấy giao dịch "
             )
         }.status
+    }
+
+    @Transactional
+    fun changePaymentTransactionMethodStatus(paymentTransactionId: UUID) {
+        val methods = paymentTransactionMethodRepository
+            .findAllByPaymentTransactionId(paymentTransactionId)
+
+        methods.forEach {
+            it.status = PaymentTransactionMethodStatus.SUCCESS
+        }
+
+        paymentTransactionMethodRepository.saveAll(methods)
     }
 }

@@ -75,6 +75,7 @@ class FeeService(
     private val invoiceLogService: InvoiceLogService,
     private val promotionUsageLogService: PromotionUsageLogService,
     private val jdbcStreamingService: JdbcStreamingService,
+    private val paymentTransactionService: PaymentTransactionService,
 ) {
 
     val logger = LoggerFactory.getLogger(this::class.java)
@@ -370,6 +371,11 @@ class FeeService(
             }
 
             handleDiscountFlow(request, fee, invoiceHeader)
+
+            //update trang thai transaction khi thanh toán qr
+            if(request.feeModel?.paymentTransactionId != null) {
+                paymentTransactionService.handlePaymentTransactionAfterPayment(request.feeModel.paymentTransactionId)
+            }
 
             return fee
         } catch (e: Exception) {

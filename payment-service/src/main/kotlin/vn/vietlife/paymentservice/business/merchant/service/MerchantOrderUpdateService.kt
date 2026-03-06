@@ -77,7 +77,26 @@ class MerchantOrderUpdateService(
         )
     }
 
-    fun handleServiceUpdateOrder(pharmaTransaction: MBBankMerchantOrderUpdateRequest): MerchantOrderUpdateResponse {
+    fun handleServiceUpdateOrder(request: MBBankMerchantOrderUpdateRequest): MerchantOrderUpdateResponse {
+
+        val paymentTransaction =
+            paymentTransactionService.getPaymentTransactionByCode(request.referenceLabelCode!!).apply {
+            }
+
+        try {
+            val methods = paymentTransactionMethodService.getByPaymentTransactionIdAndMethodType(
+                paymentTransaction.id!!,
+                PaymentTransactionMethodType.QR
+            )
+            val qrMethod = methods.first()
+            paymentTransactionMethodService.completeMethodById(qrMethod.id!!)
+
+        } catch (e: Exception) {
+            return MerchantOrderUpdateResponse(
+                resCode = "99",
+                resDesc = "Internal error"
+            )
+        }
         return MerchantOrderUpdateResponse(
             resCode = "00",
             resDesc = "Giao dịch thành công"
