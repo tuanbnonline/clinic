@@ -75,6 +75,7 @@ class FeeService(
     private val invoiceLogService: InvoiceLogService,
     private val promotionUsageLogService: PromotionUsageLogService,
     private val jdbcStreamingService: JdbcStreamingService,
+    private val paymentTransactionService: PaymentTransactionService,
 ) {
 
     val logger = LoggerFactory.getLogger(this::class.java)
@@ -371,6 +372,11 @@ class FeeService(
 
             handleDiscountFlow(request, fee, invoiceHeader)
 
+            //update trang thai transaction khi thanh toán qr
+            if(request.feeModel?.paymentTransactionId != null) {
+                paymentTransactionService.handlePaymentTransactionAfterPayment(request.feeModel.paymentTransactionId)
+            }
+
             return fee
         } catch (e: Exception) {
             logger.error("Lỗi khi tạo phiếu thanh toán theo hình thức dịch vụ: ", e)
@@ -526,7 +532,8 @@ class FeeService(
                     priceId = dto.isCombo
                         .takeIf { it == false }
                         ?.let { dto.priceId },
-                    pacsCode = registerService?.pacsCode
+                    pacsCode = registerService?.pacsCode,
+                    requestCancel = registerService?.requestCancel
                 )
                 lstRegisterService.add(mapped)
 
@@ -1428,6 +1435,10 @@ class FeeService(
             "P" -> "Thu thuốc"
             else -> null
         }
+    }
+
+    fun getFeeByRegisterServiceId(registerServiceId: UUID?): List<FeeResponse> {
+        return feeRepository.findByRegisterServiceId(registerServiceId)
     }
 
 }

@@ -1,9 +1,9 @@
 package vn.vietlife.paymentservice.business.payment.controller
 
 import org.springframework.web.bind.annotation.*
-import vn.vietlife.core.constant.payment.PaymentTransactionType
 import vn.vietlife.paymentservice.business.payment.dto.request.paymenttransaction.PaymentTransactionRequest
 import vn.vietlife.paymentservice.business.payment.entity.PaymentTransaction
+import vn.vietlife.paymentservice.business.payment.entity.PaymentTransactionMethod
 import vn.vietlife.paymentservice.business.payment.service.PaymentTransactionService
 import vn.vietlife.utils.payload.BaseResponse
 import java.util.*
@@ -15,18 +15,17 @@ class PaymentTransactionController(
 ) {
 
     @PostMapping
-    fun createPaymentTransaction(@RequestBody paymentTransaction: PaymentTransactionRequest): BaseResponse<PaymentTransaction> {
+    fun createPaymentTransactionByTypePharma(@RequestBody paymentTransaction: PaymentTransactionRequest): BaseResponse<PaymentTransaction> {
         return BaseResponse(
-            when (paymentTransaction.type) {
-                PaymentTransactionType.SERVICE -> paymentTransactionService.createPaymentTransactionByService(
-                    paymentTransaction
-                )
-
-                PaymentTransactionType.PHARMA -> paymentTransactionService.createPharmaTransaction(
-                    paymentTransaction
-                )
-            }
+            paymentTransactionService.createPharmaTransaction(
+                paymentTransaction
+            )
         )
+    }
+
+    @PostMapping("services")
+    fun createPaymentTransactionByTypeService(@RequestBody paymentTransaction: PaymentTransactionRequest): BaseResponse<List<PaymentTransactionMethod>> {
+        return BaseResponse(paymentTransactionService.createPaymentTransactionByService(paymentTransaction))
     }
 
     @GetMapping("/get-by-stock-id")

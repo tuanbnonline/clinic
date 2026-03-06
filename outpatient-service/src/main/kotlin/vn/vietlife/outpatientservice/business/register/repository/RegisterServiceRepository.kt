@@ -982,21 +982,36 @@ where rs.id = :registerServiceId
        p.full_name        AS patientName,
        f.fee_number       AS feeNumber,
        fc.cancel_no       AS cancelNo,
-       fc.fee_cancel_time AS confirmCancelDate
+       userConfirmRequestCancel.full_name AS userConfirmRequestCancel,
+       TO_CHAR(fc.fee_cancel_time, 'DD-MM-YYYY HH24:MI') AS confirmCancelDate,
+       cancelUser.full_name AS cancelUserName,
+       TO_CHAR(rs.cancel_at, 'DD-MM-YYYY HH24:MI')       AS cancelAt
 FROM hms.register_service rs
          LEFT JOIN hms.fee f on rs.fee_id = f.id and f.is_deleted = false and f.is_active = true
          LEFT JOIN hms.fee_cancel fc ON f.id = fc.fee_cancel_ref
          LEFT JOIN hms.register r ON r.id = rs.register_id AND r.is_active = TRUE AND r.is_deleted = FALSE
          LEFT JOIN hms.patient p ON rs.patient_id = p.id AND p.is_active = TRUE AND p.is_deleted = FALSE
          LEFT JOIN system.sys_service s ON rs.service_id = s.id
+         LEFT JOIN system.sys_employee cancelUser ON rs.cancel_user_id = cancelUser.id
+         LEFT JOIN system.sys_employee userConfirmRequestCancel ON fc.employee_id = userConfirmRequestCancel.id
 WHERE rs.is_active = TRUE
   AND rs.is_deleted = FALSE
   
   AND (coalesce(:#{#request.siteId}, null) IS NULL OR rs.site_id = :#{#request.siteId})
-  AND (coalesce(:#{#request.registerId}, null) IS NULL OR rs.register_id = :#{#request.registerId})
-  AND (coalesce(:#{#request.patientId}, null) IS NULL OR rs.patient_id = :#{#request.patientId})
+  AND (:#{#request.patientName} IS NULL 
+     OR p.full_name ILIKE CONCAT('%', :#{#request.patientName}, '%'))
+     AND (:#{#request.feeNumber} IS NULL 
+     OR f.fee_number ILIKE CONCAT('%', :#{#request.feeNumber}, '%'))
   AND (coalesce(:#{#request.requestCancel}, null) IS NULL OR rs.request_cancel = :#{#request.requestCancel})
-  ORDER BY rs.created_at ASC
+  AND (
+            coalesce(:#{#request.fromDateCancelAt}, null) IS NULL
+            OR rs.cancel_at >= TO_TIMESTAMP(:#{#request.fromDateCancelAt}, 'YYYY-MM-DD')  
+            )
+  AND (
+            coalesce(:#{#request.toDateCancelAt}, null) IS NULL
+            OR rs.cancel_at <= TO_TIMESTAMP(:#{#request.toDateCancelAt}, 'YYYY-MM-DD') + interval '1 day'
+            )
+  ORDER BY rs.cancel_at DESC
     """, nativeQuery = true
     )
     fun getLstRSRequestCancel(

@@ -40,6 +40,7 @@ class PaymentTransactionMethod(
     var expireAt: LocalDateTime? = null,
     var referenceLabelCode: String? = null,
     var referenceLabelTime: LocalDateTime? = null,
-    var bankType: BankType = BankType.MB,
+//    var bankType: BankType = BankType.MB,
+    var bankType: BankType? = null,
 ) : BaseEntity() {
 }

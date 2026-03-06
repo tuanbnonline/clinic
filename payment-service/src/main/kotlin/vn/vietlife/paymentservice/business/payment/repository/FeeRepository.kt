@@ -817,4 +817,21 @@ WHERE hrs.register_id = :#{#searchModel.registerId}
         searchModel: SearchMedicalHistoryFeeRequest,
         pageable: Pageable,
     ): Page<RegisterServiceResponse>
+
+    @Query(
+        """
+SELECT hf.id          AS feeId,
+       hf.fee_number AS feeNumber,
+       hf.register_id AS registerId,
+       hf.service_combo_customer_id AS serviceComboCustomerId,
+       hf.fee_payment_total AS feePaymentTotal
+FROM hms.fee hf
+INNER JOIN hms.register_service rs ON hf.id = rs.fee_id
+WHERE hf.is_deleted = FALSE
+  AND hf.is_active = TRUE
+  AND hf.is_cancel is NULL OR hf.is_cancel = FALSE
+  AND ( :registerServiceId IS NOT NULL AND rs.id = :registerServiceId )
+    """, nativeQuery = true
+    )
+    fun findByRegisterServiceId(registerServiceId: UUID?): List<FeeResponse>
 }

@@ -11,9 +11,11 @@ interface RegisterServiceRequestCancelRes {
     val serviceName: String?
     val feeNumber: String?
     val cancelNo: String?
-    val userRequestCancel: String?
-    val requestCancelDate: LocalDateTime?
+//    val userRequestCancel: String?
+//    val requestCancelDate: LocalDateTime?
     val cancelStatus: String?
     val userConfirmRequestCancel: String?
-    val confirmCancelDate: LocalDateTime?
+    val confirmCancelDate: String?
+    val cancelUserName: String?
+    val cancelAt: String?
 }

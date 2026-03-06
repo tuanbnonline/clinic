@@ -110,4 +110,8 @@ class FeeController(
         response: HttpServletResponse
     ) = BaseResponse(feeService.exportJdbcStreaming(response, search))
 
+    @GetMapping("/register-service")
+    fun getFeeByRegisterServiceId(
+        @RequestParam registerServiceId: UUID?,
+    ) = BaseResponse(feeService.getFeeByRegisterServiceId(registerServiceId))
 }
