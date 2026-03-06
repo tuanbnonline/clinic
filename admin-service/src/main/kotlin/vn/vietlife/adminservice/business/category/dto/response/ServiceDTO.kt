@@ -43,6 +43,14 @@ data class ServiceDTO(
     var serviceTypeCode: String? = null,
     var specialityName: String? = null,
     var maxQuantity: Int? = null,
+
+    var speciality: UUID? = null,
+    var resultPrintGroup: String? = null,
+    var resultPrintGroupName: String? = null,
+    var accountingReportGroup: UUID? = null,
+    var accountingReportGroupName: String? = null,
+    var clinicalReportGroup: UUID? = null,
+    var clinicalReportGroupName: String? = null,
 ) : Serializable {
     constructor(
         s: Service,
@@ -93,4 +101,30 @@ data class ServiceDTO(
         serviceTypeName = serviceType?.name
         serviceTypeCode = serviceType?.code
     }
+
+    constructor(
+        s: Service,
+        serviceGroup: ServiceGroup?,
+        unitName: String?,
+        typeProcedureSurgeryName: String?,
+        specialityName: String?,
+        serviceType: Category? = null,
+        accountingReportGroup: Category?,
+        clinicalReportGroup: Category?,
+    ) : this(
+        s,
+        serviceGroup,
+        unitName,
+        typeProcedureSurgeryName,
+        specialityName,
+        serviceType,
+    ) {
+        this.resultPrintGroup = s.resultPrintGroup
+        this.resultPrintGroupName = s.resultPrintGroup
+        this.accountingReportGroup = accountingReportGroup?.id
+        this.accountingReportGroupName = accountingReportGroup?.name
+        this.clinicalReportGroup = clinicalReportGroup?.id
+        this.clinicalReportGroupName = clinicalReportGroup?.name
+    }
+
 }
