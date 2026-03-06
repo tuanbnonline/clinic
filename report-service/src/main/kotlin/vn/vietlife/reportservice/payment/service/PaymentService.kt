@@ -15,16 +15,25 @@ import org.springframework.beans.factory.annotation.Value
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
+import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.core.constant.payment.FeeCashOtherType
 import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.core.constant.payment.FeeTypeExpense
+import vn.vietlife.reportservice.constant.CategoryConstants
 import vn.vietlife.reportservice.constant.ReportType
 import vn.vietlife.reportservice.form.service.CategoryReportService
 import vn.vietlife.reportservice.payment.dto.*
+import vn.vietlife.reportservice.payment.dto.request.SearchPaymentDetailsRequest
+import vn.vietlife.reportservice.payment.dto.request.SearchReceiptDetailsRequest
+import vn.vietlife.reportservice.payment.dto.request.SearchServiceRevenueDetailsRequest
+import vn.vietlife.reportservice.payment.dto.request.SearchUnearnedRevenueRequest
 import vn.vietlife.reportservice.payment.repository.PaymentRepository
 import vn.vietlife.reportservice.utils.CodeGenerator
 import vn.vietlife.reportservice.utils.ReportUtils
 import vn.vietlife.utils.RequestUtils
+import vn.vietlife.utils.feign.common.AdminClient
+import vn.vietlife.utils.feign.dto.response.CategoryFeignResponseDTO
+import vn.vietlife.utils.payload.FeignResponse
 import java.io.ByteArrayOutputStream
 import java.math.BigDecimal
 import java.text.NumberFormat
@@ -40,6 +49,7 @@ class PaymentService(
     private val categoryReportService: CategoryReportService,
     @param:Value("\${barcode.report.url}")
     private val barcodeReportUrl: String,
+    private val adminClient: AdminClient,
 ) {
 
     fun printDiscount(discountId: UUID): ByteArray {
@@ -498,13 +508,13 @@ class PaymentService(
 //            paymentRepository::getDataBC011TongThu
 //        )
 
-    fun exportReportBC012ChiTietPhieuThu(siteId: UUID?, fromDate: LocalDate?, toDate: LocalDate?) =
+    fun exportReportBC012ChiTietPhieuThu(siteId: UUID?, fromDate: LocalDate?, toDate: LocalDate?, search: SearchReceiptDetailsRequest) =
         exportExcelReport(
             siteId,
             fromDate,
             toDate,
             "/jasper-templates/payment/BC01.2-CHI_TIET_PHIEU_THU.jrxml",
-            paymentRepository::getDataBC012ChiTietPhieuThu,
+            { s, f, t -> paymentRepository.getDataBC012ChiTietPhieuThu(s, f, t, search) },
             freezeRow = 1,
             freezeColumn = "F"
         )
@@ -518,31 +528,31 @@ class PaymentService(
             paymentRepository::getDataBC013TongChi
         )
 
-    fun exportReportBC014ChiTietPhieuChi(siteId: UUID?, fromDate: LocalDate?, toDate: LocalDate?) =
+    fun exportReportBC014ChiTietPhieuChi(siteId: UUID?, fromDate: LocalDate?, toDate: LocalDate?, search: SearchPaymentDetailsRequest) =
         exportExcelReport(
             siteId,
             fromDate,
             toDate,
             "/jasper-templates/payment/BC01.4-CHI_TIET_PHIEU_CHI.jrxml",
-            paymentRepository::getDataBC014ChiTietPhieuChi
+            { s, f, t -> paymentRepository.getDataBC014ChiTietPhieuChi(s, f, t, search) },
         )
 
-    fun exportBCDoanhThuDVChiTiet(siteId: UUID?, fromDate: LocalDate?, toDate: LocalDate?) =
+    fun exportBCDoanhThuDVChiTiet(siteId: UUID?, fromDate: LocalDate?, toDate: LocalDate?, search: SearchServiceRevenueDetailsRequest) =
         exportExcelReport(
             siteId,
             fromDate,
             toDate,
             "/jasper-templates/payment/BC-DOANH_THU_DV_CHI_TIET.jrxml",
-            paymentRepository::getDataBCDoanhThuDVChiTiet
+            { s, f, t -> paymentRepository.getDataBCDoanhThuDVChiTiet(s, f, t, FeeStatus.PAID, search) },
         )
 
-    fun exportBC023DTChuaThucHien(siteId: UUID?, fromDate: LocalDate?, toDate: LocalDate?) =
+    fun exportBC023DTChuaThucHien(siteId: UUID?, fromDate: LocalDate?, toDate: LocalDate?, search: SearchUnearnedRevenueRequest) =
         exportExcelReport(
             siteId,
             fromDate,
             toDate,
             "/jasper-templates/payment/BC02.3-DT_CHUA_THUC_HIEN.jrxml",
-            paymentRepository::getDataBC023DTChuaThucHien
+            { s, f, t -> paymentRepository.getDataBC023DTChuaThucHien(s, f, t, RegisterServiceStatus.PENDING_EXECUTION, FeeStatus.PAID, search) },
         )
 
     fun exportPaymentWaiting(search: PaymentWaitingRequestDTO?): ByteArray {
@@ -1152,10 +1162,10 @@ class PaymentService(
     }
 
     fun searchPaymentReport(
-        siteId: UUID?, fromDate: LocalDate?, toDate: LocalDate?,
+        search: SearchPaymentDetailsRequest,
         pageable: Pageable
     ): Page<BC014ChiTietPhieuChiRes> {
-        return paymentRepository.searchPaymentReport(siteId, fromDate, toDate, pageable)
+        return paymentRepository.searchPaymentReport(search, pageable)
     }
 
     fun searchTotalRevenue(
@@ -1166,10 +1176,10 @@ class PaymentService(
     }
 
     fun searchUnearnedRevenue(
-        siteId: UUID?, fromDate: LocalDate?, toDate: LocalDate?,
+        search: SearchUnearnedRevenueRequest,
         pageable: Pageable
     ): Page<BC023DTChuaThucHienRes> {
-        return paymentRepository.searchUnearnedRevenue(siteId, fromDate, toDate, pageable)
+        return paymentRepository.searchUnearnedRevenue(search, pageable)
     }
 
     fun searchTotalExpense(
@@ -1187,17 +1197,23 @@ class PaymentService(
     }
 
     fun searchReceiptDetails(
-        siteId: UUID?, fromDate: LocalDate?, toDate: LocalDate?,
+        search: SearchReceiptDetailsRequest,
         pageable: Pageable
     ): Page<BC012ChiTietPhieuThuRes> {
-        return paymentRepository.searchReceiptDetails(siteId, fromDate, toDate, pageable)
+        return paymentRepository.searchReceiptDetails(search, pageable)
     }
 
     fun searchServiceRevenueDetails(
-        siteId: UUID?, fromDate: LocalDate?, toDate: LocalDate?,
+        search: SearchServiceRevenueDetailsRequest,
         pageable: Pageable
     ): Page<BCDoanhThuDVChiTietRes> {
-        return paymentRepository.searchServiceRevenueDetails(siteId, fromDate, toDate, pageable)
+        return paymentRepository.searchServiceRevenueDetails(search, pageable)
+    }
+
+    fun getListCategoryByGroupCode(groupCode: String = CategoryConstants.GroupCode.PAYMENT_METHOD,
+    ): FeignResponse<List<CategoryFeignResponseDTO>> {
+
+        return adminClient.getListByGroupCode(groupCode)
     }
 
 }
