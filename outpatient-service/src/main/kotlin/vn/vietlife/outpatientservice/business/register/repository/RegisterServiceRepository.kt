@@ -59,10 +59,9 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
                         FILTER (WHERE saf.step IS NOT NULL AND saf.additional_fee IS NOT NULL)  AS additionalFees,
                     coalesce(s.max_quantity, 1)                                       AS maxQuantity,
                                        case 
-                     when rs.fee_status = CAST(:feeStatus AS hms.fee_status) 
-                     AND rs.status = CAST(:servicePendingStatus AS hms.register_service_status) then true else false
+                     when rs.status = CAST(:servicePendingStatus AS hms.register_service_status) then true else false
                     end AS allowCancel,
-                    rs.request_cancel            AS requestCancel
+                    coalesce(rs.request_cancel, false)            AS requestCancel
             FROM hms.register_service rs
                      LEFT JOIN system.sys_service s ON rs.service_id = s.id AND s.is_active = true AND s.is_deleted = false
                      LEFT JOIN system.sys_department d ON d.id = rs.dept_service AND d.is_active = true AND d.is_deleted = false
@@ -117,10 +116,9 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
                         FILTER (WHERE saf.step IS NOT NULL AND saf.additional_fee IS NOT NULL) AS additionalFees,
                    coalesce(s.max_quantity, 1)                                       AS maxQuantity,
                    case 
-                     when rs.fee_status = CAST(:feeStatus AS hms.fee_status) 
-                     AND rs.status = CAST(:servicePendingStatus AS hms.register_service_status) then true else false
+                     when rs.status = CAST(:servicePendingStatus AS hms.register_service_status) then true else false
                     end AS allowCancel,
-                    rs.request_cancel            AS requestCancel
+                    coalesce(rs.request_cancel, false)            AS requestCancel
             FROM hms.register_service rs
                      LEFT JOIN system.sys_service s ON rs.service_id = s.id AND s.is_active = true AND s.is_deleted = false
                      LEFT JOIN system.sys_department d ON d.id = rs.dept_service AND d.is_active = true AND d.is_deleted = false
@@ -379,7 +377,11 @@ WHERE rs.is_active = TRUE
        (CASE 
            WHEN cmu.register_service_id IS NOT NULL THEN TRUE 
            ELSE FALSE 
-       END)                                  AS hasMaterialsUsed
+       END)                                  AS hasMaterialsUsed,
+               case 
+                     when rs.status = CAST(:servicePendingStatus AS hms.register_service_status) then true else false
+                    end AS allowCancel,
+                    coalesce(rs.request_cancel, false)            AS requestCancel
 
 FROM hms.register_service rs
          LEFT JOIN hms.register r ON r.id = rs.register_id
@@ -439,6 +441,7 @@ ORDER BY rs.created_at DESC
     fun findAllRSParaclinicalTest(
         serviceTypeCode: String?,
         request: RegisterServiceFunctionalTestRequest,
+        servicePendingStatus: String,
         pageable: Pageable,
     ): Page<RegisterServiceFunctionalTestResponse>
 
@@ -513,7 +516,11 @@ ORDER BY rs.created_at DESC
             select 1
             from hms.cls_materials_used mu
             where mu.register_service_id = rs.id
-        ) as unregisteredConsumable
+        ) as unregisteredConsumable,
+        case 
+                     when rs.status = CAST(:servicePendingStatus AS hms.register_service_status) then true else false
+                    end AS allowCancel,
+                    coalesce(rs.request_cancel, false)            AS requestCancel
         from hms.register_service rs
             left join hms.register r on rs.register_id = r.id and r.is_deleted = false and r.is_active = true
             left join hms.patient p on r.patient_id = p.id and p.is_deleted = false and p.is_active = true
@@ -575,6 +582,7 @@ ORDER BY rs.created_at DESC
     )
     fun searchSurgeryProcedure(
         search: SearchRegisterServiceRequest,
+        servicePendingStatus: String,
         pageable: Pageable
     ): Page<RegisterServiceProjection>
 
@@ -949,13 +957,19 @@ where rs.id = :registerServiceId
         rs.service_id,
         rs.service_group_id,
         rs.dept_service,
-        s.separate_print
+        s.separate_print,
+        s.code AS serviceCode,
+        s.name AS serviceName,
+        rs.fee_status,
+        rs.status,
+        rs.request_cancel,
+        case when rs.status = CAST(:servicePendingStatus AS hms.register_service_status) then true else false end AS allowCancel
         FROM hms.register_service rs
         LEFT JOIN system.sys_service s ON s.id = rs.service_id AND s.is_deleted = FALSE AND s.is_active = TRUE
         WHERE rs.register_order_id = :registerOrderId AND rs.is_deleted = FALSE AND rs.is_active = TRUE
     """, nativeQuery = true
     )
-    fun findAllPrescribedServiceByRegisterOrderId(registerOrderId: UUID): List<PrescribedServiceProjection>
+    fun findAllPrescribedServiceByRegisterOrderId(registerOrderId: UUID, servicePendingStatus: String): List<PrescribedServiceProjection>
 
     fun getAllByIdInAndIsDeletedFalse(ids: List<UUID>): MutableList<RegisterServiceEntity>
 

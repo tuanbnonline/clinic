@@ -138,6 +138,8 @@ class AuthenticateService(
         userSessionService.revokedSession(refreshToken)
 
         setCookie(response, "refreshToken", null, httpOnly = true)
+        setCookie(response, "departmentId", null, httpOnly = true)
+        setCookie(response, "storageId", null, httpOnly = true)
     }
 
     @Transactional

@@ -15,11 +15,14 @@ interface ServiceGroupRepository : ICategoryHasCodeRepository<ServiceGroup> {
     @Query(
         """
         select new vn.vietlife.adminservice.business.category.dto.response.ServiceGroupDTO(
-            sg,c1,st
+            sg,c1,st,specialty,accountingReportGroup,clinicalReportGroup
         ) 
         from ServiceGroup sg
             left join Category c1 on sg.typeId = c1.id and c1.isActive = true and c1.isDeleted = false
             left join Category st on sg.sampleTypeId = st.id and st.isActive = true and st.isDeleted = false
+            left join Category specialty on sg.speciality = specialty.id and specialty.isActive = true and specialty.isDeleted = false
+            left join Category accountingReportGroup on sg.accountingReportGroup = accountingReportGroup.id and accountingReportGroup.isActive = true and accountingReportGroup.isDeleted = false
+            left join Category clinicalReportGroup on sg.clinicalReportGroup = clinicalReportGroup.id and clinicalReportGroup.isActive = true and clinicalReportGroup.isDeleted = false
         where
         (coalesce(:#{#searchModel.id},null) is null or sg.id = :#{#searchModel.id})
         and (:#{#searchModel.ids.isEmpty()} = TRUE OR sg.id IN :#{#searchModel.ids})

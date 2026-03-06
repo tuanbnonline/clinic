@@ -43,5 +43,12 @@ class Service(
     var scope: Scope? = null,
     var separatePrint: Boolean? = true,
     var isPacs: Boolean? = false,
-    var maxQuantity: Int? = 1
-) : ACategory(), ICategoryCanDelete
+    var maxQuantity: Int? = 1,
+
+
+    var serviceClassId: UUID? = null,
+    var resultPrintGroup: String? = null,
+    var accountingReportGroup: UUID? = null,
+    var clinicalReportGroup: UUID? = null,
+
+    ) : ACategory(), ICategoryCanDelete
