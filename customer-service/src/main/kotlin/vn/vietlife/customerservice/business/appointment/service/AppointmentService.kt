@@ -103,7 +103,6 @@ class AppointmentService(
             val feignRegisterPolicies = request.registerPoliciesInfo.toFeignRequest()
             outpatientClient.createRegisterPolicies(feignRegisterPolicies, it.id!!)
 
-            assignRegisterToAppointmentAndComplete(it.id!!, null)
         }
     }
 
@@ -116,7 +115,6 @@ class AppointmentService(
             val feignRegisterPolicies = request.registerPoliciesInfo.toFeignRequest()
             outpatientClient.createRegisterPolicies(feignRegisterPolicies, id)
 
-            assignRegisterToAppointmentAndComplete(id, null)
         }
     }
 
