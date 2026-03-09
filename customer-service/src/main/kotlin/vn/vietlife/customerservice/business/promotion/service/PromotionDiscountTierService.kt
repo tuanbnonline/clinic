@@ -85,14 +85,14 @@ class PromotionDiscountTierService(
     private fun validateGroup(tiers: List<PromotionDiscountTierItem>) {
 
         tiers.forEach {
-            if (it.fromItemIndex <= it.toItemIndex) {
+            if (it.fromItemIndex > it.toItemIndex) {
                 throw PromotionProgramException(
                     "notValid",
                     "Từ phải nhỏ hơn hoặc bằng Đến"
                 )
             }
 
-            if (it.discountPercent in 0.0..100.0) {
+            if (it.discountPercent !in 0.0..100.0) {
                 throw PromotionProgramException(
                     "notValid",
                     "Phần trăm giảm phải từ 0 đến 100"
