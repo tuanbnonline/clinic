@@ -17,7 +17,7 @@ data class PricePolicyFeignResponse(
     var registerTypeName: String? = null,
     var priceTypeId: UUID? = null,
     var priceTypeName: String? = null,
-    var scope: Short? = null,
+    var scope: String? = null,
     var maxLimitOutpatient: BigDecimal? = null,
     var maxLimitInpatient: BigDecimal? = null,
     var description: String? = null,
