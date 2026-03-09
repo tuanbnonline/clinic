@@ -538,15 +538,15 @@ class ExamService(
     }
 
     fun updatePrimary(
-        modifiedExamIds: List<UUID>,
-        registerId: UUID
+        primaryId: UUID,
+        registerId: UUID,
     ) {
         val exams = examRepository
             .findAllByRegisterIdAndIsDeletedFalse(registerId)
 
         val updatedExams = exams.mapNotNull { exam ->
             when {
-                exam.id in modifiedExamIds ->
+                exam.id == primaryId ->
                     exam.apply { examDocType = ExaminationDocType.PRIMARY }
 
                 exam.examDocType == ExaminationDocType.PRIMARY ->

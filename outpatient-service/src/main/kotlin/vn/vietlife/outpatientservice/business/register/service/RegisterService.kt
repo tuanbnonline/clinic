@@ -233,7 +233,7 @@ class RegisterService(
         registerId: UUID,
         dto: RegisterRequest,
         patient: PatientEntity,
-        registerEntity: RegisterEntity
+        registerEntity: RegisterEntity,
     ) {
         val registerServices = dto.registerServiceInfo ?: return
         val deletedRegisterService = registerServices.filter { it.isDeleted == true }
@@ -253,8 +253,8 @@ class RegisterService(
         registerOrderService.deleteByCandidateOrderIds(candidateDeleteOrderIds)
 
         //Update
-        val modifiedExamIds = modifyRegisterService.mapNotNull { it.examId }
-        examService.updatePrimary(modifiedExamIds, registerId)
+        val examId = modifyRegisterService.first { it.isPrimaryExamination == true && it.examId != null }.examId!!
+        examService.updatePrimary(examId, registerId)
 
         //Create
         createdRegisterService.forEach {
