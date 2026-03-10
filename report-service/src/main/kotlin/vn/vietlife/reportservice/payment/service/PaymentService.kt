@@ -1216,4 +1216,16 @@ class PaymentService(
         return adminClient.getListByGroupCode(groupCode)
     }
 
+    fun searchDataReportVoucherDetail(
+        pageable: Pageable
+    ): Page<ReportVoucherDetailDataModel> {
+        return paymentRepository.searchDataReportVoucherDetail(pageable)
+    }
+
+    fun searchDataExportReportVoucherAggregate(
+        pageable: Pageable
+    ): Page<ReportVoucherAggregateDataModel> {
+        return paymentRepository.searchDataExportReportVoucherAggregate(pageable)
+    }
+
 }

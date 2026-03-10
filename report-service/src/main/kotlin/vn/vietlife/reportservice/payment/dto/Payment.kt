@@ -510,6 +510,7 @@ interface ReportVoucherDetailDataModel {
     val patientCode: String?
     val patientName: String?
     val phoneNumber: String?
+    val gender: String?
     val yearOfBirth: String?
     val age: String?
     val fullAddress: String?
