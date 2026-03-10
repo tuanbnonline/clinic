@@ -83,6 +83,7 @@ class RegisterServiceEntity(
     var deptType: UUID? = null,
     var pacsCode: String? = null,
     var requestCancel: Boolean? = false,
+    var isContract: Boolean? = false,
     var cancelReasonId: UUID? = null,
     var cancelDescription: String? = null,
     var cancelAttachmentId: UUID? = null,
@@ -133,6 +134,7 @@ class RegisterServiceEntity(
         isDeleted = false,
         pacsCode = pacsCode,
         requestCancel = false,
+        isContract = false,
     )
 
     fun patchValue(value: Map<String, Any?>) {
@@ -183,6 +185,7 @@ class RegisterServiceEntity(
                 "source" -> this.source = v as? RegisterServiceSource
                 "pacsCode" -> this.pacsCode = v as? String
                 "requestCancel" -> this.requestCancel = v as? Boolean
+                "isContract" -> this.isContract = v as? Boolean
             }
         }
     }
