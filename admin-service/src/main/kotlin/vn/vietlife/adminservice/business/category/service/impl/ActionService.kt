@@ -156,6 +156,8 @@ class ActionService(
             ActionEnum.DUPLICATE -> "Sao chép"
             ActionEnum.REVERT -> "Hoàn nguyên"
             ActionEnum.ARCHIVE -> "Lưu trữ"
+
+            ActionEnum.TRANSFER_EXAM -> "Chuyển chuyên khoa"
         }
     }
 }
