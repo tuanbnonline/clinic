@@ -1,5 +1,6 @@
 package vn.vietlife.pharmaservice.business.pharma.controller
 
+import jakarta.servlet.http.HttpServletResponse
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.pharmaservice.business.pharma.dto.request.PharmaTemplateWithDetails
@@ -60,4 +61,11 @@ class PharmaTemplateController(
     @PostMapping("with-details")
     fun savePharmaTemplateWithDetails(@RequestBody pharmaTemplateWithDetails: PharmaTemplateWithDetails) =
         BaseResponse(pharmaTemplateService.savePharmaTemplateWithDetails(pharmaTemplateWithDetails))
+
+    @GetMapping("outpatient-prescriptions/export")
+    fun export(
+        pharmaTemplateName: String,
+        ownerId: UUID?,
+        response: HttpServletResponse
+    ) = pharmaTemplateService.exportJdbcStreaming(response, pharmaTemplateName, ownerId)
 }

@@ -706,12 +706,31 @@ object EasyExcelUtil {
         private val writer: ExcelWriter,
         private val sheet: WriteSheet
     ) {
+
+        private val fillConfigNormal = FillConfig.builder()
+            .forceNewRow(false)
+            .build()
+
+        private val fillConfigForceNewRow = FillConfig.builder()
+            .forceNewRow(true)
+            .build()
+
         fun fillRows(data: List<Any>) {
             if (data.isEmpty()) return
 
             writer.fill(
                 data,
-                FillConfig.builder().forceNewRow(true).build(),
+                fillConfigNormal,
+                sheet
+            )
+        }
+
+        fun fillRowsForceNewRow(data: List<Any>) {
+            if (data.isEmpty()) return
+
+            writer.fill(
+                data,
+                fillConfigForceNewRow,
                 sheet
             )
         }

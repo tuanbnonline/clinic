@@ -14,7 +14,7 @@ import java.time.LocalDateTime
 import java.util.UUID
 
 @Repository
-interface WorkingShiftCashRepository : JpaRepository<WorkingShiftCash, UUID>, WorkingShiftCashRepositoryCustomer {
+interface WorkingShiftCashRepository : JpaRepository<WorkingShiftCash, UUID>, WorkingShiftCashRepositoryCustom {
 
     @Query(
         """

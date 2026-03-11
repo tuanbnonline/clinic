@@ -31,5 +31,16 @@ class DateTimeUtils {
 
             return from to to
         }
+
+        fun toDateTimeRange(
+            start: LocalDateTime?,
+            end: LocalDateTime?
+        ): Pair<LocalDateTime?, LocalDateTime?> {
+
+            val from = start
+            val to = end?.plusSeconds(1)
+
+            return from to to
+        }
     }
 }

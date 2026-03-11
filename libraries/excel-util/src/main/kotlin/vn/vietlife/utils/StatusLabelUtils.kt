@@ -1,0 +1,41 @@
+package vn.vietlife.utils
+
+object StatusLabelUtils {
+
+    private val REGISTER_SERVICE_STATUS_MAP = mapOf(
+        "EXECUTING" to "Đang thực hiện",
+        "PENDING_CONFIRMATION" to "Chờ xác nhận",
+        "PENDING_RESULT" to "Chờ trả kết quả",
+        "RELEASE_RESULTS" to "Đã trả kết quả",
+        "CANCELED" to "Đã hủy",
+        "CREATED" to "Tạo mới",
+        "EXECUTED" to "Đã thực hiện",
+        "PENDING_EXECUTION" to "Chờ thực hiện",
+        "PENDING_PAYMENT" to "Chờ thanh toán"
+    )
+
+    private val EXAMINATION_STATUSES = mapOf(
+        "NEW" to "Tạo mới",
+        "IN_PROGRESS" to "Đang thực hiện",
+        "IN_PROGRESS_PARACLINICAL" to "Đang thực hiện CLS",
+        "COMPLETED" to "Hoàn thành",
+        "CANCELED" to "Bị hủy"
+    )
+
+    private val FEE_STATUSES = mapOf(
+        "UNPAID" to "Chưa thanh toán",
+        "PAID" to "Đã thanh toán"
+    )
+
+    fun getRegisterServiceStatusLabel(status: String?): String {
+        return REGISTER_SERVICE_STATUS_MAP[status] ?: ""
+    }
+
+    fun getExaminationStatusLabel(status: String?): String {
+        return EXAMINATION_STATUSES[status] ?: ""
+    }
+
+    fun getFeeStatusLabel(status: String?): String {
+        return FEE_STATUSES[status] ?: ""
+    }
+}
