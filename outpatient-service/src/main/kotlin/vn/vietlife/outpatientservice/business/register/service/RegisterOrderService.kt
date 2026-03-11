@@ -16,6 +16,7 @@ import vn.vietlife.core.constant.user.UserStatus
 import vn.vietlife.outpatientservice.business.event.MoveRegisterOrderSendOutEvent
 import vn.vietlife.outpatientservice.business.event.RegisterOrderExecutedEvent
 import vn.vietlife.outpatientservice.business.examination.entity.ExamEntity
+import vn.vietlife.outpatientservice.business.examination.repository.ExamRepository
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterServiceInformation
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterOrderResponse
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
@@ -41,6 +42,7 @@ class RegisterOrderService(
     private val adminClient: AdminClient,
     private val registerServiceRepository: RegisterServiceRepository,
     private val modelMapper: ModelMapper,
+    private val examRepository: ExamRepository,
 ) {
     fun findById(registerOrderId: UUID): RegisterOrderEntity {
         return registerOrderRepository.findById(registerOrderId).orElseThrow {
@@ -142,6 +144,11 @@ class RegisterOrderService(
             return registerOrderRepository.save(baseOrder().apply {
                 isOutService = true
             })
+        }
+
+        //Trường hợp dịch vụ loại khám bệnh -> luôn tạo mới
+        if (examRepository.isMedicalExamService(serviceId = service.id)) {
+            return registerOrderRepository.save(baseOrder())
         }
 
         val existingOrder = getRegisterOrderByRegisterIdAndServiceGroupIdAndServiceIdAndDeptService(
@@ -309,7 +316,7 @@ class RegisterOrderService(
 
     fun updateRegisterOrderStatus(
         registerOrderId: UUID? = null,
-        registerOrderNumber: String? = null
+        registerOrderNumber: String? = null,
     ) {
         require(registerOrderId != null || registerOrderNumber != null) {
             "Either registerOrderId or registerOrderNumber must be provided"
@@ -336,7 +343,7 @@ class RegisterOrderService(
     }
 
     private fun calculateRegisterOrderStatus(
-        services: List<RegisterServiceEntity>
+        services: List<RegisterServiceEntity>,
     ): RegisterOrderStatus? {
         return when {
             services.any { it.status == RegisterServiceStatus.EXECUTING } ->

@@ -20,7 +20,7 @@ interface ServiceRepository : ICategoryHasCodeRepository<Service> {
     @Query(
         """
         select new vn.vietlife.adminservice.business.category.dto.response.ServiceDTO(
-        s,sg,c1.name,c2.name,c3.name,st
+        s,sg,c1.name,c2.name,c3.name,st,accGroup,clinicGroup
         )
         from Service s
             left join ServiceGroup sg on sg.id = s.serviceGroupId and sg.isActive = true and sg.isDeleted = false
@@ -28,6 +28,8 @@ interface ServiceRepository : ICategoryHasCodeRepository<Service> {
             left join Category c1 on s.unit = c1.id and c1.isActive = true and c1.isDeleted = false
             left join Category c2 on s.typeProcedureSurgery = c2.id and c2.isActive = true and c2.isDeleted = false
             left join Category c3 on s.speciality = c3.id and c3.isActive = true and c3.isDeleted = false
+            left join Category accGroup on s.accountingReportGroup = accGroup.id and accGroup.isActive = true and accGroup.isDeleted = false
+            left join Category clinicGroup on s.clinicalReportGroup = clinicGroup.id and clinicGroup.isActive = true and clinicGroup.isDeleted = false
         where 
         
          (coalesce(:#{#searchModel.name},null) is null or unaccent(s.name) like concat('%',unaccent(:#{#searchModel.name}),'%'))
