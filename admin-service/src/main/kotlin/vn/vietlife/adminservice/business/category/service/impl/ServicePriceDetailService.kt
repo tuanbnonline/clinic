@@ -1,20 +1,22 @@
 package vn.vietlife.adminservice.business.category.service.impl
 
 import com.fasterxml.jackson.databind.ObjectMapper
+import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import org.springframework.web.bind.annotation.RequestParam
-import vn.vietlife.adminservice.business.category.dto.request.SearchServicePriceDetailRequestDTO
-import vn.vietlife.adminservice.business.category.dto.request.ServicePriceDetailRequestDTO
-import vn.vietlife.adminservice.business.category.dto.request.ServicePriceDetailRequestV2
+import vn.vietlife.adminservice.business.category.dto.request.*
+import vn.vietlife.adminservice.business.category.dto.response.ServicePriceCurrentServiceResponse
+import vn.vietlife.adminservice.business.category.dto.response.ServicePriceCurrentServiceTypeServiceGroupResponse
+import vn.vietlife.adminservice.business.category.dto.response.ServicePriceDetailFullDTO
 import vn.vietlife.adminservice.business.category.dto.response.ServicePriceDetailTempFullProjection
 import vn.vietlife.adminservice.business.category.entity.ServicePriceDetail
 import vn.vietlife.adminservice.business.category.entity.ServicePriceDetailTemp
 import vn.vietlife.adminservice.business.category.exception.ServicePriceNotFoundException
 import vn.vietlife.adminservice.business.category.repository.ServicePriceDetailRepository
 import vn.vietlife.adminservice.business.category.repository.ServicePriceRepository
+import vn.vietlife.core.constant.admin.ServicePriceDetailModifiedStatus
 import vn.vietlife.utils.RequestUtils
 import java.math.BigDecimal
 import java.util.*
@@ -28,6 +30,7 @@ class ServicePriceDetailService(
     private val servicePriceHistoryService: ServicePriceHistoryService,
     private val servicePriceDetailTempService: ServicePriceDetailTempService,
     private val requestUtils: RequestUtils,
+    private val modelMapper: ModelMapper,
 ) {
 
     //Search o bang tam
@@ -67,6 +70,11 @@ class ServicePriceDetailService(
         return servicePriceDetailTempService.saveV2(dto)
     }
 
+    //Chi luu vao bang tam
+    fun saveV3(dto: ServicePriceDetailRequestV3): List<ServicePriceDetailTemp?> {
+        return servicePriceDetailTempService.saveV3(dto)
+    }
+
     //Th chua ap dung
     fun searchV2(
         request: SearchServicePriceDetailRequestDTO,
@@ -77,6 +85,54 @@ class ServicePriceDetailService(
         //Tìm giá hiện tại, trong bảng detail
         //Tìm giá mới trong bang temp_detail
         return servicePriceDetailTempService.searchFullV2(request, pageable)
+    }
+
+    //Th chưa áp dụng
+    fun searchV3(
+        request: SearchServicePriceDetailRequestDTO,
+        pageable: Pageable,
+    ): Page<ServicePriceDetailTempFullProjection> {
+
+        return servicePriceRepository.findById(request.cspId)
+            .orElseThrow { ServicePriceNotFoundException("notFound", "Không tìm thấy bảng giá") }
+            .run {
+                when (servicePriceDetailModifiedStatus) {
+                    //Ktra trạng thái detailModified, nếu là new thì lấy thông tin bảng giá hiện tại của site với loại giá
+
+                    ServicePriceDetailModifiedStatus.NEW -> {
+                        val version =
+                            servicePriceRepository.findCurrentVersionBySiteIdAndPriceTypeAndIsActiveAndIsDeleted(
+                                siteId!!, priceType!!
+                            )
+                        if (version <= 0) {
+                            searchV2(request, pageable)
+                        } else {
+                            val services = searchCurrent(
+                                SearchServicePriceDetailCurrentRequest(
+                                    siteId = this.siteId,
+                                    typePriceId = this.priceType,
+                                    serviceTypeId = request.serviceTypeId,
+                                    serviceGroupId = request.serviceGroupId,
+                                    serviceName = request.serviceName,
+                                ), pageable
+                            )
+                            services.map { modelMapper.map(it, ServicePriceDetailTempFullProjection::class.java) }
+                        }
+                    }
+
+
+                    //Nếu là modified thì làm như hiện tại
+                    //Lọc dịch vụ theo groupServiceId
+                    //Tìm giá hiện tại, trong bảng detail
+                    //Tìm giá mới trong bang temp_detail
+                    ServicePriceDetailModifiedStatus.MODIFIED -> servicePriceDetailTempService.searchFullV3(
+                        request,
+                        pageable
+                    )
+                }
+            }
+
+
     }
 
     fun searchHistoryV2(
@@ -111,4 +167,30 @@ class ServicePriceDetailService(
     }
 
     fun getByService(serviceId: UUID) = repository.findByServiceId(requestUtils.getSiteId()!!, serviceId)
+    fun searchCurrent(
+        searchModel: SearchServicePriceDetailCurrentRequest,
+        pageable: Pageable,
+    ): Page<ServicePriceDetailFullDTO> {
+        return repository.searchCurrent(searchModel, pageable)
+    }
+
+    fun getAllServiceTypeServiceGroupCurrent(searchModel: SearchServicePriceDetailCurrentRequest): List<ServicePriceCurrentServiceTypeServiceGroupResponse> {
+        return repository.getAllServiceTypeServiceGroupCurrent(searchModel)
+    }
+
+    fun getAllServices(searchModel: SearchServicePriceDetailRequestDTO): List<ServicePriceCurrentServiceResponse> {
+        servicePriceRepository.findById(searchModel.cspId)
+            .orElseThrow { ServicePriceNotFoundException("notFound", "Không tìm thấy bảng giá.") }
+            .run {
+                when (servicePriceDetailModifiedStatus) {
+                    //Nghĩa là bảng giá mới tạo, chưa lưu detail, -> Lấy dịch vụ ở bảng giá hiện tại
+                    ServicePriceDetailModifiedStatus.NEW -> TODO()
+                    //Nghĩa là bảng giá đã chỉnh sửa detail -> Lấy dịch vụ ở bảng giá temp
+                    ServicePriceDetailModifiedStatus.MODIFIED -> TODO()
+                }
+
+            }
+
+        return repository.getAllServices(searchModel)
+    }
 }

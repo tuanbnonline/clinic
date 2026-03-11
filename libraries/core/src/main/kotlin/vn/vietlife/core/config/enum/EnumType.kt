@@ -148,6 +148,8 @@ class EmployeePartnerSaleStatusEnumType :
 class MedicineInteractionTypeEnumType : PostgreSQLEnumType<MedicineInteractionType>(MedicineInteractionType::class)
 
 class MedicineInteractionIndexEnumType : PostgreSQLEnumType<MedicineInteractionIndex>(MedicineInteractionIndex::class)
+class ServicePriceDetailModifiedStatusEnumType :
+    PostgreSQLEnumType<ServicePriceDetailModifiedStatus>(ServicePriceDetailModifiedStatus::class)
 
 //Customer
 class AppointmentStatusEnumType : PostgreSQLEnumType<AppointmentStatus>(AppointmentStatus::class)

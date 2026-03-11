@@ -1018,4 +1018,6 @@ WHERE rs.is_active = TRUE
         request: RegisterServiceRequestCancel,
         pageable: Pageable,
     ): List<RegisterServiceRequestCancelRes>
+
+    fun getAllByIdIn(ids: List<UUID>): MutableList<RegisterServiceEntity>
 }
