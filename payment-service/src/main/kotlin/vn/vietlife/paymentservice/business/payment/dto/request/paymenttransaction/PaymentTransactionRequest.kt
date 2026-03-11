@@ -11,6 +11,7 @@ data class PaymentTransactionRequest(
     var code: String? = null,
     var type: PaymentTransactionType = PaymentTransactionType.SERVICE,
     var stockDocumentId: UUID? = null,
+    var registerId: UUID? = null,
     var status: PaymentTransactionStatus = PaymentTransactionStatus.PENDING,
 
     var time: LocalDateTime = LocalDateTime.now(),

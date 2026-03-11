@@ -1,7 +1,10 @@
 package vn.vietlife.paymentservice.business.payment.controller
 
+import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.paymentservice.business.payment.dto.request.paymenttransaction.PaymentTransactionRequest
+import vn.vietlife.paymentservice.business.payment.dto.request.paymenttransaction.PaymentTransactionSearchModel
+import vn.vietlife.paymentservice.business.payment.dto.response.PaymentTransactionResponse
 import vn.vietlife.paymentservice.business.payment.entity.PaymentTransaction
 import vn.vietlife.paymentservice.business.payment.entity.PaymentTransactionMethod
 import vn.vietlife.paymentservice.business.payment.service.PaymentTransactionService
@@ -34,5 +37,9 @@ class PaymentTransactionController(
             paymentTransactionService.getPaymentTransactionByStockId(stockId),
         )
     }
+
+    @GetMapping("/service")
+    fun searchByTypeService(searchModel: PaymentTransactionSearchModel, pageable: Pageable) =
+        BaseResponse(paymentTransactionService.getAllByTypeService(searchModel, pageable))
 
 }

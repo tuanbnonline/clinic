@@ -68,6 +68,7 @@ FROM hms.register_service hrs
 WHERE hrs.register_id = CAST(:registerId AS uuid)
   AND hrs.is_active = TRUE
   AND hrs.is_deleted = FALSE
+  AND hrs.is_contract IS NOT TRUE
   AND (
   (:statusPayment = FALSE AND (hrs.fee_status IS NULL OR hrs.fee_status = cast(:#{#feeStatusUnPaid.name} as hms.fee_status)))
   OR (:statusPayment = TRUE AND (hrs.fee_status IS NULL OR hrs.fee_status = cast(:#{#feeStatusUnPaid.name} as hms.fee_status)

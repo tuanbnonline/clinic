@@ -533,7 +533,8 @@ class FeeService(
                         .takeIf { it == false }
                         ?.let { dto.priceId },
                     pacsCode = registerService?.pacsCode,
-                    requestCancel = registerService?.requestCancel
+                    requestCancel = registerService?.requestCancel,
+                    isContract = registerService?.isContract
                 )
                 lstRegisterService.add(mapped)
 

@@ -19,4 +19,6 @@ interface PaymentTransactionMethodRepository : JpaRepository<PaymentTransactionM
         id: UUID,
         status: PaymentTransactionMethodStatus,
     ): List<PaymentTransactionMethod>
+
+    fun findAllByPaymentTransactionIdIn(transactionIds: List<UUID>): List<PaymentTransactionMethod>
 }
