@@ -28,7 +28,7 @@ class PaymentTransaction(
     @GeneratedValue(strategy = GenerationType.UUID)
     var id: UUID? = null,
     var code: String? = null,
-
+    var registerId: UUID? = null,
     override var siteId: UUID? = null,
 
     @Column(columnDefinition = "hms.payment_transaction_type")
