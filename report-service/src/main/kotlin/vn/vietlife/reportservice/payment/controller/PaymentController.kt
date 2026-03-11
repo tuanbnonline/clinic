@@ -303,7 +303,7 @@ class PaymentController(
             .body(excelBytes)
     }
 
-    @GetMapping("voucher-aggregate")
+    @GetMapping("hospital-fee/voucher-usage-summary/export")
     fun exportReportVoucherAggregate(): ResponseEntity<ByteArray> {
         val excelBytes = paymentService.exportReportVoucherAggregate()
 
@@ -313,7 +313,7 @@ class PaymentController(
             .body(excelBytes)
     }
 
-    @GetMapping("voucher-detail")
+    @GetMapping("hospital-fee/voucher-usage-detail/export")
     fun exportReportVoucherDetail(): ResponseEntity<ByteArray> {
         val excelBytes = paymentService.exportReportVoucherDetail()
 
@@ -372,4 +372,12 @@ class PaymentController(
     @GetMapping("hospital-fee/category/{groupCode}")
     fun getWorkingShiftCategory(@PathVariable groupCode: String) =
         BaseResponse(paymentService.getListCategoryByGroupCode(groupCode))
+
+    @GetMapping("hospital-fee/voucher-usage-detail")
+    fun searchDataReportVoucherDetail(pageable: Pageable)
+            = BaseResponse(paymentService.searchDataReportVoucherDetail(pageable))
+
+    @GetMapping("hospital-fee/voucher-usage-summary")
+    fun searchDataExportReportVoucherAggregate(pageable: Pageable)
+            = BaseResponse(paymentService.searchDataExportReportVoucherAggregate(pageable))
 }
