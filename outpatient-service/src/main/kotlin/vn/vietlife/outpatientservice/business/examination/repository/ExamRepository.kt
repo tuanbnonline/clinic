@@ -113,7 +113,7 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID>, ExamRepositoryCustom
                     WHEN 'CANCELED' THEN 9
                     ELSE 99
                 END AS registerServiceStatusOrder,
-                r.register_date, rs.created_at
+                r.register_date, rs.created_at, r.status AS registerStatus
         FROM hms.exam e
          JOIN hms.register r ON e.register_id = r.id
          JOIN hms.register_order ro
@@ -251,7 +251,7 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID>, ExamRepositoryCustom
                     WHEN 'CANCELED' THEN 9
                     ELSE 99
                 END AS registerServiceStatusOrder,
-                r.register_date, rs.created_at
+                r.register_date, rs.created_at, r.status AS registerStatus
         FROM hms.exam e
          JOIN hms.register r ON e.register_id = r.id
          JOIN hms.register_order ro

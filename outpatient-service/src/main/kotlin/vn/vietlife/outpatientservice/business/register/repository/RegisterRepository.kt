@@ -144,7 +144,8 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
                    r.created_at            AS createdAt,
                    r.register_type         AS registerType,
                    registerType.name       AS registerTypeName,
-                   rs.type_price_id        AS priceType
+                   rs.type_price_id        AS priceType,
+                   r.status                AS registerStatus
             FROM hms.register r
                      LEFT JOIN hms.exam e ON r.id = e.register_id AND e.exam_doc_type = CAST(:#{#examDocType?.name} AS hms.examination_doc_type) 
                         AND e.is_active = true AND e.is_deleted = false
@@ -374,5 +375,5 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
           AND r.id = :registerId
     """, nativeQuery = true
     )
-    fun findDefaultRegisterType(registerId: UUID): UUID?
+    fun findDefaultPriceTyppe(registerId: UUID): UUID?
 }

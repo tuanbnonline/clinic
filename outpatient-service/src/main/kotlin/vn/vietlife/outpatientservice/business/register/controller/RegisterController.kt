@@ -62,4 +62,8 @@ class RegisterController(
 
     @PutMapping("/{registerId}/cancel")
     fun cancelRegister(@PathVariable registerId: UUID) = BaseResponse(registerService.cancelRegisterById(registerId))
+
+    @PutMapping("/{registerId}/finish")
+    fun finishRegister(@PathVariable registerId: UUID) = BaseResponse(registerService.finishRegister(registerId))
+
 }

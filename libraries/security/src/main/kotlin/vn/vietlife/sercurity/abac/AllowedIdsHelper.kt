@@ -2,6 +2,8 @@ package vn.vietlife.sercurity.abac
 
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Component
+import vn.vietlife.utils.string.StringFormat.Companion.camelToSnake
+import vn.vietlife.utils.string.StringFormat.Companion.camelToUpperSnake
 import java.util.*
 
 @Component
@@ -115,12 +117,6 @@ class AllowedIdsHelper(
     /** Safe JDBC param name: scope keys from SUBJECT/ENVIRONMENT may be attribute codes like "EXAMINATION.SITE_ID". */
     private fun safeParamName(groupIndex: Int, key: String): String =
         "g${groupIndex}_${key.replace(".", "_")}"
-
-    private fun camelToUpperSnake(input: String): String =
-        input.replace(Regex("([a-z0-9])([A-Z])"), "$1_$2").uppercase()
-
-    private fun camelToSnake(input: String): String =
-        input.replace(Regex("([a-z0-9])([A-Z])"), "$1_$2").lowercase()
 
     private data class ResourceRow(
         val id: UUID,

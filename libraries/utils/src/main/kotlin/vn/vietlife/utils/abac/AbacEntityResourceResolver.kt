@@ -2,7 +2,6 @@ package vn.vietlife.utils.abac
 
 import org.springframework.stereotype.Component
 import kotlin.reflect.KProperty1
-import kotlin.reflect.full.findAnnotation
 
 @Component
 class AbacEntityResourceResolver {
@@ -15,8 +14,9 @@ class AbacEntityResourceResolver {
         val attributes = resource::class.members
             .filterIsInstance<KProperty1<Any, *>>()
             .mapNotNull { prop ->
-                val attr = prop.findAnnotation<AbacAttribute>() ?: return@mapNotNull null
-                val name = attr.name.ifBlank { prop.name }
+//                val attr = prop.findAnnotation<AbacAttribute>() ?: return@mapNotNull null
+//                val name = attr.name.ifBlank { prop.name }
+                val name = prop.name
                 name to prop.get(resource)
             }
             .filter { it.second != null }

@@ -1,5 +1,6 @@
 package vn.vietlife.utils.mapper
 
+import vn.vietlife.utils.string.StringFormat.Companion.snakeToCamel
 import java.math.BigDecimal
 import java.text.DecimalFormat
 import java.time.LocalDate
@@ -36,3 +37,9 @@ fun BigDecimal.toCurrency(format: String = "#.###"): String {
     val format = DecimalFormat()
     return format.format(this)
 }
+
+
+fun Map<String, Any?>.withCamelCaseKeys(): Map<String, Any?> =
+    this.entries.associate { (k, v) ->
+        snakeToCamel(k) to v
+    }
