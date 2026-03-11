@@ -200,5 +200,5 @@ interface AdminClient {
     ): FeignResponse<List<CategoryFeignResponseDTO>>
 
     @GetMapping("/api/v1/service-price-details/get-price")
-    fun getServicePriceDetail(serviceId: UUID, priceTypeId: UUID) : FeignResponse<Map<String, Any?>>
+    fun getServicePriceDetail(@RequestParam serviceId: UUID, @RequestParam priceTypeId: UUID) : FeignResponse<Map<String, Any?>>
 }
