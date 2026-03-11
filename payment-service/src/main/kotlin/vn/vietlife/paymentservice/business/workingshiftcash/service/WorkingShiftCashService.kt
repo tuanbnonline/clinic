@@ -6,6 +6,7 @@ import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import vn.vietlife.constant.BATCH_SIZE
 import vn.vietlife.constant.MAX_PAGE_SIZE_EXPORT
 import vn.vietlife.constant.MIN_PAGE_SIZE_EXPORT
 import vn.vietlife.core.constant.payment.WorkingShiftCashStatus
@@ -283,6 +284,8 @@ class WorkingShiftCashService(
             )
 
             val params = mutableListOf<Any>()
+            val batchSize = BATCH_SIZE
+            val buffer = mutableListOf<ExportWorkingShiftCashResponseDTO>()
 
             val sql = workingShiftCashRepository.buildExportSqlWorkingShiftCash(
                 searchModel,
@@ -302,7 +305,15 @@ class WorkingShiftCashService(
                     },
                     mapper = { index, rs -> mapToExportWorkingShiftCashResponseDTO(index, rs) }
                 ) { dto ->
-                    ctx.fillRows(listOf(dto))
+                    buffer.add(dto)
+
+                    if (buffer.size >= batchSize) {
+                        ctx.fillRows(buffer)
+                        buffer.clear()
+                    }
+                }
+                if (buffer.isNotEmpty()) {
+                    ctx.fillRows(buffer)
                 }
             } finally {
                 ctx.finish()

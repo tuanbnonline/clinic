@@ -9,7 +9,7 @@ import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.PharmaT
 import vn.vietlife.pharmaservice.business.pharma.entity.PharmaTemplate
 import java.util.*
 
-interface PharmaTemplateRepository : JpaRepository<PharmaTemplate, UUID> {
+interface PharmaTemplateRepository : JpaRepository<PharmaTemplate, UUID>, PharmaTemplateRepositoryCustom {
     @Query(
         """
             SELECT pt.id            AS id,

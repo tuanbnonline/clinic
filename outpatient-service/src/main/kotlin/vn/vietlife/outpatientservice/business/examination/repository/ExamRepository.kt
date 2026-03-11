@@ -18,7 +18,7 @@ import vn.vietlife.outpatientservice.business.register.dto.response.IExamPatient
 import vn.vietlife.outpatientservice.business.register.dto.response.IOutpatientVisit
 import java.util.*
 
-interface ExamRepository : JpaRepository<ExamEntity, UUID> {
+interface ExamRepository : JpaRepository<ExamEntity, UUID>, ExamRepositoryCustom {
     @Query(
         """
             SELECT e.id        AS examId,
