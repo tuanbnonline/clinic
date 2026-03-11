@@ -2,9 +2,11 @@ package vn.vietlife.outpatientservice.business.examination.service
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import org.springframework.stereotype.Service
+import vn.vietlife.core.config.Action
 import vn.vietlife.core.constant.outpatient.ExamIcdType
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamIcdResponse
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamOverviewResponse
+import vn.vietlife.outpatientservice.business.examination.entity.ExamEntity
 import vn.vietlife.outpatientservice.business.examination.entity.ExamIcdEntity
 import vn.vietlife.outpatientservice.business.examination.entity.ExamOverviewEntity
 import vn.vietlife.outpatientservice.business.examination.entity.ExamOverviewReasonEntity
@@ -12,6 +14,7 @@ import vn.vietlife.outpatientservice.business.examination.repository.ExamIcdRepo
 import vn.vietlife.outpatientservice.business.examination.repository.ExamOverviewReasonRepository
 import vn.vietlife.outpatientservice.business.examination.repository.ExamOverviewRepository
 import vn.vietlife.outpatientservice.business.register.service.RegisterService
+import vn.vietlife.utils.abac.AbacCheck
 import vn.vietlife.utils.feign.common.AdminClient
 import java.util.*
 
@@ -43,6 +46,7 @@ class ExamOverviewService(
         return overview
     }
 
+    @AbacCheck(ExamEntity::class, Action.EDIT, idPath = "id")
     fun saveOverview(examId: UUID, examOverviewResponse: ExamOverviewResponse): ExamOverviewEntity {
         val examOverview =
             objectMapper.convertValue(examOverviewResponse, ExamOverviewEntity::class.java) as ExamOverviewEntity

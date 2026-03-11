@@ -418,7 +418,10 @@ WHERE e.exam_number = :examNumber
             AND ro.is_deleted = false AND ro.is_active = true
     """, nativeQuery = true
     )
-    fun findRegisterOrderSummary(@Param("request") request: RegisterOrderPrintRequest): List<RegisterOrderProjection>
+    fun findRegisterOrderSummary(
+        @Param("request")
+        request: RegisterOrderPrintRequest
+    ): List<RegisterOrderProjection>
 
     @Query(
         """
@@ -438,7 +441,10 @@ WHERE e.exam_number = :examNumber
             AND ro.is_deleted = false AND ro.is_active = true
     """, nativeQuery = true
     )
-    fun findRegisterOrderServicesSummary(@Param("request") request: RegisterOrderPrintRequest): List<RegisterOrderServicesProjection>
+    fun findRegisterOrderServicesSummary(
+        @Param("request")
+        request: RegisterOrderPrintRequest
+    ): List<RegisterOrderServicesProjection>
 
     @Query(
         """
@@ -500,4 +506,41 @@ WHERE e.exam_number = :examNumber
     """, nativeQuery = true
     )
     fun findExamNumberByRegisterId(registerId: UUID): List<String>
+
+    @Query(
+        """
+        SELECT e.*
+        FROM hms.exam e
+                 JOIN hms.register r ON e.register_id = r.id
+        WHERE r.code = :registerCode AND e.exam_doc_type = CAST(:examDocType AS hms.examination_doc_type)
+    """, nativeQuery = true
+    )
+    fun findPrimaryExamByRegisterCode(registerCode: String, examDocType: String): List<Map<String, Any?>>
+
+    @Query(
+        """
+        SELECT e.*
+        FROM hms.exam e
+                 JOIN hms.register r ON e.register_id = r.id
+                 JOIN hms.exam_prescription ep ON e.id = ep.exam_id
+        WHERE ep.code = :prescriptionCode AND e.exam_doc_type = CAST(:examDocType AS hms.examination_doc_type)
+    """, nativeQuery = true
+    )
+    fun findPrimaryExamByPrescriptionCode(prescriptionCode: String, examDocType: String): List<Map<String, Any?>>
+
+    @Query(
+        """
+        SELECT e.* FROM hms.exam e
+        WHERE e.id = :examId AND e.exam_doc_type = CAST(:examDocType AS hms.examination_doc_type)
+    """, nativeQuery = true
+    )
+    fun findPrimaryExamById(examId: UUID, examDocType: String): List<Map<String, Any?>>
+
+    @Query(
+        """
+        SELECT e.*, 'EXAMINATION' AS type FROM hms.exam e
+        WHERE e.exam_number = :examNumber AND e.exam_doc_type = CAST(:examDocType AS hms.examination_doc_type)
+    """, nativeQuery = true
+    )
+    fun findPrimaryExamByCode(examNumber: String, examDocType: String): List<Map<String, Any?>>
 }

@@ -198,4 +198,7 @@ interface AdminClient {
     fun getListByGroupCode(
         @PathVariable groupCode: String
     ): FeignResponse<List<CategoryFeignResponseDTO>>
+
+    @GetMapping("/api/v1/service-price-details/get-price")
+    fun getServicePriceDetail(serviceId: UUID, priceTypeId: UUID) : FeignResponse<Map<String, Any?>>
 }

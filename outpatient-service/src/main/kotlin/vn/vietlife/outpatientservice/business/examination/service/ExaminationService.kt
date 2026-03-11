@@ -4,8 +4,10 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import vn.vietlife.core.config.Action
 import vn.vietlife.core.constant.ExamPrescriptionType
 import vn.vietlife.core.constant.outpatient.*
+import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.core.constant.user.UserStatus
 import vn.vietlife.outpatientservice.business.examination.dto.ServiceGroupTypePayload
 import vn.vietlife.outpatientservice.business.examination.dto.request.AdditionalSpecialtyRequest
@@ -15,13 +17,15 @@ import vn.vietlife.outpatientservice.business.examination.entity.ExamEntity
 import vn.vietlife.outpatientservice.business.examination.exception.RegisterNotFoundException
 import vn.vietlife.outpatientservice.business.examination.repository.ExamPrescriptionRepository
 import vn.vietlife.outpatientservice.business.examination.repository.ExamRepository
-import vn.vietlife.outpatientservice.business.examtemplate.service.ExamTemplateService
 import vn.vietlife.outpatientservice.business.register.entity.RegisterOrderEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
 import vn.vietlife.outpatientservice.business.register.repository.RegisterRepository
 import vn.vietlife.outpatientservice.business.register.service.RegisterOrderService
 import vn.vietlife.outpatientservice.business.register.service.RegisterServiceService
 import vn.vietlife.utils.RequestUtils
+import vn.vietlife.utils.abac.AbacGuard
+import vn.vietlife.utils.feign.common.AdminClient
+import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
@@ -33,8 +37,9 @@ class ExaminationService(
     private val registerRepository: RegisterRepository,
     private val registerOrderService: RegisterOrderService,
     private val registerServiceService: RegisterServiceService,
-    private val examTemplateService: ExamTemplateService,
-    private val requestUtils: RequestUtils
+    private val requestUtils: RequestUtils,
+    private val abacGuard: AbacGuard,
+    private val adminClient: AdminClient
 ) {
     fun getPrescriptionHistories(patientId: UUID) = examPrescriptionRepository.getMedicinePrescriptionHistory(
         patientId,
@@ -48,23 +53,26 @@ class ExaminationService(
         examId: UUID,
         additionalSpecialties: List<AdditionalSpecialtyRequest>
     ): List<ExamEntity> {
+
         val register = registerRepository.findById(regId).orElseThrow {
-            RegisterNotFoundException(
-                "registerNotFound",
-                "Không tìm thấy đăng ký"
-            )
+            RegisterNotFoundException("registerNotFound", "Không tìm thấy hồ sơ tiếp nhận")
         }
 
+        val siteId = requestUtils.getSiteId()
+        val deptId = requestUtils.getDepartmentId()
+        val userId = requestUtils.getUserId()
+        val employeeId = requestUtils.getEmployeeId()
+
+        val typePriceId = registerRepository.findDefaultPriceTyppe(register.id!!)
+
         val serviceGroups = additionalSpecialties
-            .filter {
-                it.serviceTypeId != null && it.serviceGroupId != null && it.serviceGroupCode != null
-            }
+            .filter { it.serviceTypeId != null && it.serviceGroupId != null && it.serviceGroupCode != null }
             .map {
                 ServiceGroupTypePayload(
-                    serviceTypeId = it.serviceTypeId!!,
-                    serviceGroupId = it.serviceGroupId!!,
-                    serviceGroupCode = it.serviceGroupCode!!,
-                    departmentId = it.departmentId!!,
+                    it.serviceTypeId!!,
+                    it.serviceGroupId!!,
+                    it.serviceGroupCode!!,
+                    it.departmentId!!
                 )
             }
             .distinct()
@@ -75,90 +83,131 @@ class ExaminationService(
                     regNum = register.code,
                     patientId = register.patientId,
                     registerId = register.id,
-//                    registerOrderNumber = registerOrderService.generateServiceDocNum(
-//                        it.serviceGroupCode ?: "",
-//                        register
-//                    ),
+                    examId = examId,
+                    registerOrderNumber = registerOrderService.generateServiceDocNum(
+                        it.serviceGroupCode ?: "", register
+                    ),
                     serviceTypeId = it.serviceTypeId,
                     serviceGroupId = it.serviceGroupId,
-
-                    deptOrder = requestUtils.getDepartmentId(),
-                    userOrder = requestUtils.getEmployeeId(),
+                    deptOrder = deptId,
+                    userOrder = employeeId,
                     deptService = it.departmentId,
-                    status = RegisterOrderStatus.CREATED
+                    status = RegisterOrderStatus.CREATED,
+                    paymentStatus = RegisterOrderPaymentStatus.UN_PAID
                 )
             }
         )
 
-        val registerServices = ArrayList<RegisterServiceEntity>()
+        val registerServices = mutableListOf<RegisterServiceEntity>()
+
         val countExam = examRepository.countByRegisterId(register.id!!)
         var idx = 1
 
-        additionalSpecialties.sortedBy { it.isPrimary }
-        val exams = additionalSpecialties.map {
-            val exam = ExamEntity().apply {
-                siteId = requestUtils.getSiteId()
-                registerId = register.id!!
-                patientId = register.patientId
-                serviceId = it.serviceId
-                deptId = it.departmentId
-                doctorId = it.doctorId
-                examNumber = register.code + "-" + (countExam + idx)
-                examDocType = if (it.isPrimary == true) ExaminationDocType.PRIMARY else ExaminationDocType.SECONDARY
-                examDate = LocalDate.now()
-                examTime = LocalDateTime.now()
-                examStatus = ExaminationStatus.NEW
-            }
-            idx++
+        val exams = additionalSpecialties
+            .sortedBy { it.isPrimary }
+            .map { specialty ->
 
-            registerServices.add(RegisterServiceEntity().apply {
-                val registerOrder = registerOrders.find { order -> it.serviceGroupId == order.serviceGroupId }
-                it.let {
-                    siteId = requestUtils.getSiteId()
-                    serviceId = it.serviceId!!
-                    deptService = it.departmentId
-                    patientId = register.patientId!!
-                    registerId = register.id!!
-                    regNum = register.code
-                    typePriceId = registerRepository.findDefaultRegisterType(register.id!!)
-
-                    quantity = 1
-                    status = RegisterServiceStatus.PENDING_PAYMENT
-                    registerOrderId = registerOrder?.id
-                    registerOrderNumber = registerOrder?.registerOrderNumber
-                    orderType = RegisterOrderType.BY_REGISTER
-                    serviceTypeId = registerOrder?.serviceTypeId
-                    serviceGroupId = registerOrder?.serviceGroupId
-
-
-                    //TODO: price, cost, combo,...
-
-                    userOrder = requestUtils.getUserId()
-                    deptOrder = requestUtils.getDepartmentId()
+                val exam = ExamEntity().apply {
+                    this.siteId = siteId
+                    this.registerId = register.id!!
+                    this.patientId = register.patientId
+                    this.serviceId = specialty.serviceId
+                    this.deptId = specialty.departmentId
+                    this.doctorId = specialty.doctorId
+                    this.examNumber = "${register.code}-${countExam + idx}"
+                    this.examDocType =
+                        if (specialty.isPrimary == true)
+                            ExaminationDocType.PRIMARY
+                        else
+                            ExaminationDocType.SECONDARY
+                    this.examDate = LocalDate.now()
+                    this.examTime = LocalDateTime.now()
+                    this.examStatus = ExaminationStatus.NEW
                 }
-            })
 
-            exam
-        }
+                idx++
 
-        val hasPrimary = additionalSpecialties.any { it.isPrimary == true }
-        if (hasPrimary) {
-            val primaryExam = examRepository.findPrimaryExamByRegister(register.id!!, ExaminationDocType.PRIMARY)
+                val registerOrder = registerOrders.find {
+                    it.serviceGroupId == specialty.serviceGroupId
+                }
+
+                val priceResponse =
+                    adminClient.getServicePriceDetail(specialty.serviceId!!, typePriceId!!)
+
+                val priceDetail =
+                    if (priceResponse.status == 200) priceResponse.data else emptyMap()
+
+                val registerService = RegisterServiceEntity().apply {
+
+                    this.siteId = siteId
+                    this.regNum = register.code
+                    this.patientId = register.patientId!!
+                    this.registerId = register.id!!
+                    this.examId = exam.id
+
+                    this.registerOrderNumber = registerOrder?.registerOrderNumber
+                    this.registerOrderId = registerOrder?.id
+
+                    this.orderType = RegisterOrderType.BY_REGISTER
+                    this.serviceTypeId = registerOrder?.serviceTypeId
+                    this.serviceGroupId = registerOrder?.serviceGroupId
+                    this.serviceId = specialty.serviceId
+
+                    this.typePriceId = typePriceId
+
+                    this.priceId = priceDetail?.get("cspId") as UUID?
+                    this.price = priceDetail?.get("price") as BigDecimal?
+
+                    this.quantity = 1
+                    this.isPayBefore = !(register.noFees ?: false)
+                    this.isCombo = false
+
+                    this.deptService = specialty.departmentId
+                    this.deptOrder = deptId
+                    this.userOrder = userId
+
+                    this.status = RegisterServiceStatus.PENDING_PAYMENT
+                    this.feeStatus = FeeStatus.UNPAID
+                    this.source = RegisterServiceSource.EXAM
+                }
+
+                registerServices.add(registerService)
+
+                exam
+            }
+
+        if (additionalSpecialties.any { it.isPrimary == true }) {
+
+            val primaryExam =
+                examRepository.findPrimaryExamByRegister(register.id!!, ExaminationDocType.PRIMARY)
+
             if (primaryExam != null) {
+
+                abacGuard.check(
+                    ExamEntity::class,
+                    Action.TRANSFER_EXAM,
+                    "ExamEntity.id",
+                    arrayOf(primaryExam)
+                )
+
                 primaryExam.examDocType = ExaminationDocType.SECONDARY
                 examRepository.save(primaryExam)
             }
         }
-        val hasFinishCurrent = additionalSpecialties.any { it.finishCurrentExamination == true }
-        if (hasFinishCurrent) {
-            val exam = examRepository.findById(examId).orElse(null)
-            if (exam != null) {
-                exam.finishedAt = LocalDateTime.now()
-                exam.examStatus = ExaminationStatus.COMPLETED
-                examRepository.save(exam)
+
+        if (additionalSpecialties.any { it.finishCurrentExamination == true }) {
+
+            examRepository.findById(examId).orElse(null)?.let {
+
+                it.finishedAt = LocalDateTime.now()
+                it.examStatus = ExaminationStatus.COMPLETED
+
+                examRepository.save(it)
             }
         }
+
         registerServiceService.saveAll(registerServices)
+
         return examRepository.saveAll(exams)
     }
 

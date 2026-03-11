@@ -7,6 +7,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import vn.vietlife.core.config.Action
 import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.core.constant.outpatient.PatientResource
 import vn.vietlife.core.constant.outpatient.RegisterIdDocTypeCode
@@ -14,6 +15,7 @@ import vn.vietlife.core.constant.outpatient.RegisterStatus
 import vn.vietlife.core.constant.outpatient.RegisterTypePolicy
 import vn.vietlife.outpatientservice.business.event.RegistrationServiceDeletedEvent
 import vn.vietlife.outpatientservice.business.event.RegistrationServicePendingEvent
+import vn.vietlife.outpatientservice.business.examination.entity.ExamEntity
 import vn.vietlife.outpatientservice.business.examination.service.ExamService
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterSearchModel
@@ -29,6 +31,7 @@ import vn.vietlife.outpatientservice.business.register.entity.*
 import vn.vietlife.outpatientservice.business.register.exception.RegisterNotFoundException
 import vn.vietlife.outpatientservice.business.register.repository.RegisterRepository
 import vn.vietlife.utils.RequestUtils
+import vn.vietlife.utils.abac.AbacGuard
 import vn.vietlife.utils.exception.OperationException
 import vn.vietlife.utils.feign.common.AdminClient
 import vn.vietlife.utils.feign.common.CustomerClient
@@ -42,7 +45,6 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.*
-
 
 @Service
 @Transactional
@@ -63,6 +65,7 @@ class RegisterService(
     private val patientInsuranceService: PatientInsuranceService,
     private val fileClient: FileClient,
     private val registerOrderService: RegisterOrderService,
+    private val abacGuard: AbacGuard
 ) {
 
     //    @AbacCheck(RegisterEntity::class, Action.ADD)
@@ -209,7 +212,6 @@ class RegisterService(
                 patient = patient,
                 registerEntity = registerEntity
             )
-
 
             //tvcu Thanh toán sau sẽ qua CLS
             onRegisterServiceByRegisterIdChanged(id)
@@ -364,7 +366,6 @@ class RegisterService(
     }
 
     private fun getIndex(): SeqGenerateTableEntity = seqGenerateTableService.getByTableRegisterService()
-
 
     fun getByIdDetail(id: UUID): RegisterDetailResponse {
         val rs = RegisterDetailResponse()
@@ -565,7 +566,6 @@ class RegisterService(
         )
     }
 
-
     fun setPersonalDocType(registerEntity: RegisterEntity, dto: RegisterRequest) {
         registerEntity.personalDocType = dto.additionalInfo?.idDocType
         val idDocTypeCode = registerEntity.personalDocType?.let {
@@ -608,10 +608,25 @@ class RegisterService(
         }
     }
 
-    fun getDefaultPriceType(registerId: UUID) = registerRepository.findDefaultRegisterType(registerId)
+    fun getDefaultPriceType(registerId: UUID) = registerRepository.findDefaultPriceTyppe(registerId)
     fun cancelRegisterById(registerId: UUID): RegisterEntity {
         return findById(registerId).apply {
             status = RegisterStatus.CANCELED
+            registerRepository.save(this)
+        }
+    }
+
+    fun finishRegister(registerId: UUID): RegisterEntity {
+
+        val register = findById(registerId)
+        val primaryExam = examService.findPrimaryExamByRegister(registerId)
+
+        if (primaryExam != null) {
+            abacGuard.check(ExamEntity::class, Action.FINISH, "ExamEntity.id", arrayOf(primaryExam))
+        }
+
+        return register.apply {
+            status = RegisterStatus.FINISHED
             registerRepository.save(this)
         }
     }

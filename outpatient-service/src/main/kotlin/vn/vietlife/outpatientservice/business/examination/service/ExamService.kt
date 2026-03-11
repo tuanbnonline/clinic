@@ -110,7 +110,6 @@ class ExamService(
         )
     }
 
-
     fun saveExam(
         registerRequest: RegisterRequest,
         patient: PatientEntity,
@@ -223,7 +222,7 @@ class ExamService(
 
         val register =
             registerRepository.findById(exam.registerId!!)
-                .orElseThrow { RegisterNotFoundException("registerNotFound", "Không tìm thấy đăng ký") }.apply {
+                .orElseThrow { RegisterNotFoundException("registerNotFound", "Không tìm thấy hồ sơ tiếp nhận") }.apply {
                     status = RegisterStatus.IN_EXAMINATION
                 }
         registerRepository.save(register)
@@ -337,7 +336,7 @@ class ExamService(
 
             val examEntities = lstRSServiceTypeKB.map { service ->
                 val registerEntity = registerRepository.findById(service.registerId!!)
-                    .orElseThrow { RuntimeException("Không tìm thấy đăng ký") }
+                    .orElseThrow { RuntimeException("Không tìm thấy hồ sơ tiếp nhận") }
 
                 ExamEntity().apply {
                     siteId = requestUtils.getSiteId()
@@ -558,4 +557,6 @@ class ExamService(
 
         examRepository.saveAll(updatedExams)
     }
+
+    fun findPrimaryExamByRegister(registerId: UUID) = examRepository.findPrimaryExamByRegister(registerId, ExaminationDocType.PRIMARY)
 }

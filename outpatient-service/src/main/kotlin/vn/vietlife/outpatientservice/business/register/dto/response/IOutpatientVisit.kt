@@ -40,4 +40,5 @@ interface IOutpatientVisit {
     val resourceUserName: String?
     val feeStatus: String?
     val serviceStatus: String?
+    val registerStatus: String?
 }
