@@ -1,20 +1,21 @@
 package vn.vietlife.adminservice.business.category.service.impl
 
-import com.fasterxml.jackson.databind.ObjectMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import org.springframework.web.bind.annotation.RequestParam
-import vn.vietlife.adminservice.business.category.dto.request.SearchServicePriceDetailRequestDTO
-import vn.vietlife.adminservice.business.category.dto.request.ServicePriceDetailRequestDTO
-import vn.vietlife.adminservice.business.category.dto.request.ServicePriceDetailRequestV2
-import vn.vietlife.adminservice.business.category.dto.response.ServicePriceDetailTempFullProjection
+import vn.vietlife.adminservice.business.category.dto.request.*
+import vn.vietlife.adminservice.business.category.dto.response.*
 import vn.vietlife.adminservice.business.category.entity.ServicePriceDetail
 import vn.vietlife.adminservice.business.category.entity.ServicePriceDetailTemp
+import vn.vietlife.adminservice.business.category.exception.CategoryNotFoundException
+import vn.vietlife.adminservice.business.category.exception.ServicePriceInvalidException
 import vn.vietlife.adminservice.business.category.exception.ServicePriceNotFoundException
+import vn.vietlife.adminservice.business.category.repository.CategoryRepository
 import vn.vietlife.adminservice.business.category.repository.ServicePriceDetailRepository
 import vn.vietlife.adminservice.business.category.repository.ServicePriceRepository
+import vn.vietlife.core.constant.CategoryGroupCode
+import vn.vietlife.core.constant.admin.ServicePriceDetailModifiedStatus
 import vn.vietlife.utils.RequestUtils
 import java.math.BigDecimal
 import java.util.*
@@ -24,10 +25,11 @@ import java.util.*
 class ServicePriceDetailService(
     private val repository: ServicePriceDetailRepository,
     private val servicePriceRepository: ServicePriceRepository,
-    private val objectMapper: ObjectMapper,
     private val servicePriceHistoryService: ServicePriceHistoryService,
     private val servicePriceDetailTempService: ServicePriceDetailTempService,
     private val requestUtils: RequestUtils,
+    private val servicePriceService: ServicePriceService,
+    private val categoryRepository: CategoryRepository,
 ) {
 
     //Search o bang tam
@@ -67,6 +69,26 @@ class ServicePriceDetailService(
         return servicePriceDetailTempService.saveV2(dto)
     }
 
+    //Chi luu vao bang tam
+    fun saveV3(dto: ServicePriceDetailRequestV3): List<ServicePriceDetailTemp?> {
+        servicePriceRepository.findById(dto.cspId)
+            .orElseThrow { ServicePriceNotFoundException("notFound", "Không tìm thấy bảng giá") }.run {
+                val approveStateId =
+                    categoryRepository.findApproveId(groupCode = CategoryGroupCode.PRICE_STATE.code)
+                        ?: throw CategoryNotFoundException(
+                            "notFound",
+                            "Không tìm thấy trạng thái phê duyệt"
+                        )
+                if (state == approveStateId) throw ServicePriceInvalidException(
+                    "servicePriceIsApproved",
+                    "Bảng giá đã được phê duyệt, không thể lưu"
+                )
+            }
+
+
+        return servicePriceDetailTempService.saveV3(dto)
+    }
+
     //Th chua ap dung
     fun searchV2(
         request: SearchServicePriceDetailRequestDTO,
@@ -77,6 +99,54 @@ class ServicePriceDetailService(
         //Tìm giá hiện tại, trong bảng detail
         //Tìm giá mới trong bang temp_detail
         return servicePriceDetailTempService.searchFullV2(request, pageable)
+    }
+
+    //Th chưa áp dụng
+    fun searchV3(
+        request: SearchServicePriceDetailRequestDTO,
+        pageable: Pageable,
+    ): Page<ServicePriceDetailTempFullProjection> {
+
+        return servicePriceRepository.findById(request.cspId)
+            .orElseThrow { ServicePriceNotFoundException("notFound", "Không tìm thấy bảng giá") }
+            .run {
+                when (servicePriceDetailModifiedStatus) {
+                    //Ktra trạng thái detailModified, nếu là new thì lấy thông tin bảng giá hiện tại của site với loại giá
+
+                    ServicePriceDetailModifiedStatus.NEW -> {
+                        val version =
+                            servicePriceRepository.findCurrentVersionBySiteIdAndPriceTypeAndIsActiveAndIsDeleted(
+                                siteId!!, priceType!!
+                            )
+                        if (version <= 0) {
+                            searchV2(request, pageable)
+                        } else {
+                            val services = searchCurrent(
+                                SearchServicePriceDetailCurrentRequest(
+                                    siteId = this.siteId,
+                                    typePriceId = this.priceType,
+                                    serviceTypeId = request.serviceTypeId,
+                                    serviceGroupId = request.serviceGroupId,
+                                    serviceName = request.serviceName,
+                                ), pageable
+                            )
+                            services.map {
+                                ServicePriceDetailTempFullImpl(it)
+                            }
+                        }
+                    }
+                    //Nếu là modified thì làm như hiện tại
+                    //Lọc dịch vụ theo groupServiceId
+                    //Tìm giá hiện tại, trong bảng detail
+                    //Tìm giá mới trong bang temp_detail
+                    ServicePriceDetailModifiedStatus.MODIFIED -> servicePriceDetailTempService.searchFullV3(
+                        request,
+                        pageable
+                    )
+                }
+            }
+
+
     }
 
     fun searchHistoryV2(
@@ -91,6 +161,21 @@ class ServicePriceDetailService(
         } else {
             //TH chưa áp dụng
             searchV2(request, pageable)
+        }
+    }
+
+    fun searchHistoryV3(
+        request: SearchServicePriceDetailRequestDTO,
+        pageable: Pageable,
+    ): Page<*> {
+        val csp = servicePriceRepository.findById(request.cspId)
+            .orElseThrow { ServicePriceNotFoundException("notFound", "Service price not found") }
+        return if (csp.isActive || csp.version != null) {
+            //TH đã áp dụng và đang áp dụng
+            servicePriceHistoryService.searchFullV3(request, pageable)
+        } else {
+            //TH chưa áp dụng
+            searchV3(request, pageable)
         }
     }
 
@@ -111,4 +196,35 @@ class ServicePriceDetailService(
     }
 
     fun getByService(serviceId: UUID) = repository.findByServiceId(requestUtils.getSiteId()!!, serviceId)
+    fun searchCurrent(
+        searchModel: SearchServicePriceDetailCurrentRequest,
+        pageable: Pageable,
+    ): Page<ServicePriceDetailFullDTO> {
+        return repository.searchCurrent(searchModel, pageable)
+    }
+
+    fun getAllServiceTypeServiceGroupCurrent(searchModel: SearchServicePriceDetailCurrentRequest): List<ServicePriceServiceTypeServiceGroupResponse> {
+        return repository.getAllServiceTypeServiceGroupCurrent(searchModel)
+    }
+
+    fun getAllServices(searchModel: SearchServicePriceDetailRequestDTO): List<ServicePriceServiceResponse> {
+        servicePriceRepository.findById(searchModel.cspId)
+            .orElseThrow { ServicePriceNotFoundException("notFound", "Không tìm thấy bảng giá") }.let {
+                searchModel.priceTypeId = it.priceType
+                searchModel.siteId = it.siteId
+            }
+        return servicePriceRepository.getAllServices(searchModel)
+    }
+
+    fun getAllServiceTypeServiceGroupHistory(searchModel: SearchServicePriceDetailHistoryRequest): List<ServicePriceServiceTypeServiceGroupResponse> {
+        val csp = servicePriceRepository.findById(searchModel.cspId)
+            .orElseThrow { ServicePriceNotFoundException("notFound", "Không tìm thấy bảng giá") }
+        //Đã áp dụng || đang áp dụng -> history
+        //Chưa áp dụng => temp
+        return if (csp.isActive || csp.version != null) {
+            repository.getAllServiceTypeServiceGroupHistory(searchModel)
+        } else {
+            repository.getAllServiceTypeServiceGroupTemp(searchModel)
+        }
+    }
 }

@@ -1942,4 +1942,8 @@ class RegisterServiceService(
         }
         return registerServiceRepository.getLstRSRequestCancel(request, pageable)
     }
+
+    fun getAllByIds(ids: List<UUID>): MutableList<RegisterServiceEntity> {
+        return registerServiceRepository.getAllByIdIn(ids)
+    }
 }

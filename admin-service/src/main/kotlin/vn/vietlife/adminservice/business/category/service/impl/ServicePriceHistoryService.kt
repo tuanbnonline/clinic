@@ -24,4 +24,12 @@ class ServicePriceHistoryService(
 
         return repository.searchFullV2(request, pageable)
     }
+
+    fun searchFullV3(
+        request: SearchServicePriceDetailRequestDTO,
+        pageable: Pageable,
+    ): Page<ServicePriceHistoryProjection> {
+
+        return repository.searchFullV3(request, pageable)
+    }
 }
