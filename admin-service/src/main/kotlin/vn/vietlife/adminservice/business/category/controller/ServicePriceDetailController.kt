@@ -37,6 +37,11 @@ class ServicePriceDetailController(
     fun historyV2(request: SearchServicePriceDetailRequestDTO, pageable: Pageable) =
         BaseResponse(servicePriceDetailService.searchHistoryV2(request, pageable))
 
+    //TH xem sau khi duyet <=> Chưa áp dụng và Đã áp dụng
+    @GetMapping("/history-v3")
+    fun historyV3(request: SearchServicePriceDetailRequestDTO, pageable: Pageable) =
+        BaseResponse(servicePriceDetailService.searchHistoryV3(request, pageable))
+
     @PostMapping("/save-all")
     fun saveAll(
         @Valid @RequestBody dto: ServicePriceDetailRequestDTO,
@@ -72,8 +77,13 @@ class ServicePriceDetailController(
     fun getAllServiceTypeServiceGroupCurrent(searchModel: SearchServicePriceDetailCurrentRequest) =
         BaseResponse(servicePriceDetailService.getAllServiceTypeServiceGroupCurrent(searchModel))
 
-    //Lấy tất cả service của bảng giá theo searchModel
+    //Lấy tất cả service và giá theo SearchModel, dùng để chọn dịch vụ khi popup
     @GetMapping("/services")
     fun getAllServices(searchModel: SearchServicePriceDetailRequestDTO) =
         BaseResponse(servicePriceDetailService.getAllServices(searchModel))
+
+    //Lấy tất cả service type service group của bảng giá hiện tại theo searchModel
+    @GetMapping("/history/service-type-service-group")
+    fun getAllServiceTypeServiceGroupHistory(searchModel: SearchServicePriceDetailHistoryRequest) =
+        BaseResponse(servicePriceDetailService.getAllServiceTypeServiceGroupHistory(searchModel))
 }

@@ -75,6 +75,8 @@ interface ServicePriceDetailTempRepository : JpaRepository<ServicePriceDetailTem
            unit.name as unitName,
            priceType.id as typePriceId,
            priceType.name as typePriceName,
+          sg.id as serviceGroupId,
+           sg.type_id as serviceTypeId,
            sspd.price as price,
            sspdt.price as newPrice
         from system.sys_service sv
@@ -92,6 +94,7 @@ interface ServicePriceDetailTempRepository : JpaRepository<ServicePriceDetailTem
                left join system.sys_category unit on sv.unit = unit.id and unit.is_active = true and unit.is_deleted = false
         where (coalesce(:#{#searchModel.serviceGroupId},null) is null or sv.service_group_id = :#{#searchModel.serviceGroupId})
         and (coalesce(:#{#searchModel.serviceTypeId},null) is null or sg.type_id = :#{#searchModel.serviceTypeId})
+        and sv.is_deleted = false and sv.is_active = true
     """, nativeQuery = true
     )
     fun searchFullV2(
@@ -123,6 +126,8 @@ interface ServicePriceDetailTempRepository : JpaRepository<ServicePriceDetailTem
            sv.id as serviceId,
            sv.code as serviceCode,
            sv.name as serviceName,
+           sg.id as serviceGroupId,
+           sg.type_id as serviceTypeId,
            unit.name as unitName,
            sspd.price as price,
            sspdt.price as newPrice
@@ -146,4 +151,9 @@ interface ServicePriceDetailTempRepository : JpaRepository<ServicePriceDetailTem
     ): Page<ServicePriceDetailTempFullProjection>
 
     fun deleteAllByCspIdAndServiceIdIn(cspId: UUID, serviceIds: Collection<UUID>)
+
+    fun findAllByCspIdAndServiceIdIn(
+        cspId: UUID,
+        serviceIds: List<UUID>,
+    ): List<ServicePriceDetailTemp>
 }

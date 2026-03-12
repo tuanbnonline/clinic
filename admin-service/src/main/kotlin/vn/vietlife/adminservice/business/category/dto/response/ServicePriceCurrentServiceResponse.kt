@@ -5,7 +5,7 @@ import vn.vietlife.adminservice.business.category.entity.Service
 import vn.vietlife.adminservice.business.category.entity.ServiceGroup
 import java.util.*
 
-data class ServicePriceCurrentServiceTypeServiceGroupResponse(
+data class ServicePriceServiceTypeServiceGroupResponse(
     val serviceGroupId: UUID? = null,
     var serviceGroupName: String? = null,
     var serviceTypeId: UUID? = null,

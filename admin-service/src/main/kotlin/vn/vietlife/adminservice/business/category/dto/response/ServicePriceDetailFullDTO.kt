@@ -2,6 +2,7 @@ package vn.vietlife.adminservice.business.category.dto.response
 
 import vn.vietlife.adminservice.business.category.entity.Category
 import vn.vietlife.adminservice.business.category.entity.Service
+import vn.vietlife.adminservice.business.category.entity.ServiceGroup
 import vn.vietlife.adminservice.business.category.entity.ServicePriceDetail
 import java.io.Serializable
 import java.math.BigDecimal
@@ -15,8 +16,11 @@ data class ServicePriceDetailFullDTO(
     var cspId: UUID? = null,
     var cspName: String? = null,
     var serviceId: UUID? = null,
+    var serviceGroupId: UUID? = null,
+    var serviceTypeId: UUID? = null,
     var serviceCode: String? = null,
     var serviceName: String? = null,
+
     var unitName: String? = null,
     var typePriceId: UUID? = null,
     var typePriceName: String? = null,
@@ -25,7 +29,13 @@ data class ServicePriceDetailFullDTO(
 //    var siteName: String? = null,
 //    var version: Long? = null
 ) : Serializable {
-    constructor(priceDetail: ServicePriceDetail, service: Service?, unit: Category?, priceType: Category?) : this(
+    constructor(
+        priceDetail: ServicePriceDetail,
+        service: Service?,
+        unit: Category?,
+        priceType: Category?,
+        serviceGroup: ServiceGroup?,
+    ) : this(
         serviceId = priceDetail.serviceId,
         serviceCode = service?.code,
         serviceName = service?.name,
@@ -33,6 +43,8 @@ data class ServicePriceDetailFullDTO(
         typePriceId = priceDetail.typePriceId,
         typePriceName = priceType?.name,
         price = priceDetail.price,
+        serviceGroupId = service?.serviceGroupId,
+        serviceTypeId = serviceGroup?.typeId
     )
 }
 

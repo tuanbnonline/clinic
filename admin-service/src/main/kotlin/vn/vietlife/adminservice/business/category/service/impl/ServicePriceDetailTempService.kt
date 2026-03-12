@@ -139,14 +139,19 @@ class ServicePriceDetailTempService(
             )
         }
         //Sửa giá
-        val modifiedServicePrices = dto.modifiedServicePrices.map {
-            tempRepository.findByCspIdAndServiceId(
-                dto.cspId, it.serviceId
-            )?.apply {
+        val modifiedServiceIds = dto.modifiedServicePrices.map { it.serviceId }
+
+        val existingMap = if (modifiedServiceIds.isNotEmpty()) tempRepository
+            .findAllByCspIdAndServiceIdIn(dto.cspId, modifiedServiceIds)
+            .associateBy { it.serviceId } else emptyMap()
+
+        val modifiedServicePrices = dto.modifiedServicePrices.mapNotNull {
+            existingMap[it.serviceId]?.apply {
                 price = it.price
                 version = csp.version
             }
         }
+
         return tempRepository.saveAll(newServicePrices + modifiedServicePrices)
     }
 

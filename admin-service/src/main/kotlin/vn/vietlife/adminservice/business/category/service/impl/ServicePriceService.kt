@@ -19,7 +19,6 @@ import vn.vietlife.adminservice.business.category.repository.ServicePriceReposit
 import vn.vietlife.adminservice.business.category.service.ACategoryService
 import vn.vietlife.core.constant.CategoryGroupCode
 import vn.vietlife.core.constant.file.ObjectType
-import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.common.FileClient
 import java.time.LocalDate
 import java.util.*
@@ -33,7 +32,6 @@ class ServicePriceService(
     objectMapper: ObjectMapper,
     private val modelMapper: ModelMapper,
     private val fileClient: FileClient,
-    private val requestUtils: RequestUtils,
 ) : ACategoryService<ServicePrice>(repository, objectMapper) {
     override val categoryType: CategoryType
         get() = CategoryType.SERVICE_PRICE

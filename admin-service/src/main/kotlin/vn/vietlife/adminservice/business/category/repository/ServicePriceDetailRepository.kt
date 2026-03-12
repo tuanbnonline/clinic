@@ -8,11 +8,12 @@ import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.adminservice.business.category.dto.request.SearchPricePresRequestDTO
 import vn.vietlife.adminservice.business.category.dto.request.SearchServicePriceDetailCurrentRequest
+import vn.vietlife.adminservice.business.category.dto.request.SearchServicePriceDetailHistoryRequest
 import vn.vietlife.adminservice.business.category.dto.request.SearchServicePriceDetailRequestDTO
 import vn.vietlife.adminservice.business.category.dto.response.ServicePriceCurrentServiceResponse
-import vn.vietlife.adminservice.business.category.dto.response.ServicePriceCurrentServiceTypeServiceGroupResponse
 import vn.vietlife.adminservice.business.category.dto.response.ServicePriceDetailDTO
 import vn.vietlife.adminservice.business.category.dto.response.ServicePriceDetailFullDTO
+import vn.vietlife.adminservice.business.category.dto.response.ServicePriceServiceTypeServiceGroupResponse
 import vn.vietlife.adminservice.business.category.entity.PharmaPriceDetail
 import vn.vietlife.adminservice.business.category.entity.ServicePriceDetail
 import java.util.*
@@ -121,7 +122,7 @@ where spd.service_id = :serviceId
     @Query(
         """
         select new vn.vietlife.adminservice.business.category.dto.response.ServicePriceDetailFullDTO(
-            spd,s,unit,priceType
+            spd,s,unit,priceType,sg
         )
         from ServicePriceDetail spd
             left join ServicePrice sp on spd.cspId = sp.id and sp.isDeleted = false and sp.isActive = true
@@ -145,7 +146,7 @@ where spd.service_id = :serviceId
 
     @Query(
         """
-        select new vn.vietlife.adminservice.business.category.dto.response.ServicePriceCurrentServiceTypeServiceGroupResponse(
+        select new vn.vietlife.adminservice.business.category.dto.response.ServicePriceServiceTypeServiceGroupResponse(
             sg.id,sg.name,st.id,st.name
         )
         from ServicePriceDetail spd
@@ -164,7 +165,7 @@ where spd.service_id = :serviceId
         order by st.orderNum
     """
     )
-    fun getAllServiceTypeServiceGroupCurrent(search: SearchServicePriceDetailCurrentRequest): List<ServicePriceCurrentServiceTypeServiceGroupResponse>
+    fun getAllServiceTypeServiceGroupCurrent(search: SearchServicePriceDetailCurrentRequest): List<ServicePriceServiceTypeServiceGroupResponse>
 
     @Query(
         """
@@ -189,4 +190,42 @@ where spd.service_id = :serviceId
     """
     )
     fun getAllServices(search: SearchServicePriceDetailRequestDTO): List<ServicePriceCurrentServiceResponse>
+
+    @Query(
+        """
+        select new vn.vietlife.adminservice.business.category.dto.response.ServicePriceServiceTypeServiceGroupResponse(
+            sg.id,sg.name,st.id,st.name
+        )
+        from ServicePriceHistory sph
+            left join ServicePrice sp on sph.cspId = sp.id and sp.isDeleted = false
+            left join Service s on sph.serviceId = s.id and s.isDeleted = false and s.isActive = true
+            left join ServiceGroup sg on s.serviceGroupId = sg.id and sg.isDeleted = false and sg.isActive = true
+            left join Category st on sg.typeId = st.id and st.isDeleted = false and st.isActive = true
+        where (coalesce(:#{#search.cspId},null) is null or sp.id = :#{#search.cspId})
+        and sg.id is not null    
+        and sph.price is not null
+        group by sg.id,st.id,sg.name,st.name
+        order by st.orderNum
+    """
+    )
+    fun getAllServiceTypeServiceGroupHistory(search: SearchServicePriceDetailHistoryRequest): List<ServicePriceServiceTypeServiceGroupResponse>
+
+    @Query(
+        """
+        select new vn.vietlife.adminservice.business.category.dto.response.ServicePriceServiceTypeServiceGroupResponse(
+            sg.id,sg.name,st.id,st.name
+        )
+        from ServicePriceDetailTemp sph
+            left join ServicePrice sp on sph.cspId = sp.id and sp.isDeleted = false
+            left join Service s on sph.serviceId = s.id and s.isDeleted = false and s.isActive = true
+            left join ServiceGroup sg on s.serviceGroupId = sg.id and sg.isDeleted = false and sg.isActive = true
+            left join Category st on sg.typeId = st.id and st.isDeleted = false and st.isActive = true
+        where (coalesce(:#{#search.cspId},null) is null or sp.id = :#{#search.cspId})
+        and sg.id is not null    
+        and sph.price is not null
+        group by sg.id,st.id,sg.name,st.name
+        order by st.orderNum
+    """
+    )
+    fun getAllServiceTypeServiceGroupTemp(search: SearchServicePriceDetailHistoryRequest): List<ServicePriceServiceTypeServiceGroupResponse>
 }
