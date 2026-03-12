@@ -1,6 +1,7 @@
 package vn.vietlife.adminservice.business.category.dto.response
 
 import vn.vietlife.adminservice.business.category.entity.ServicePrice
+import vn.vietlife.core.constant.admin.ServicePriceDetailModifiedStatus
 import java.io.Serializable
 import java.time.LocalDate
 import java.util.*
@@ -26,7 +27,9 @@ data class ServicePriceDTO(
     var attachmentId: UUID? = null,
     var attachmentPath: String? = null,
     var version: Long? = null,
-) : Serializable {
+    var servicePriceDetailModifiedStatus: ServicePriceDetailModifiedStatus? = null,
+
+    ) : Serializable {
     constructor(sp: ServicePrice, siteName: String?, stateName: String?, priceTypeName: String?) : this(
         id = sp.id,
         code = sp.code,
@@ -43,5 +46,6 @@ data class ServicePriceDTO(
         state = sp.state,
         stateName = stateName,
         version = sp.version,
+        servicePriceDetailModifiedStatus = sp.servicePriceDetailModifiedStatus
     )
 }

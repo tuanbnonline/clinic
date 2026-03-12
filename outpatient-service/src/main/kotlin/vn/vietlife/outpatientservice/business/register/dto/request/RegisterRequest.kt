@@ -183,6 +183,8 @@ data class RegisterServiceInformation(
     var examId: UUID? = null,
     var registerOrderId: UUID? = null,
     var isDeleted: Boolean? = false,
+    var allowCancel: Boolean? = false,
+    var requestCancel: Boolean? = false,
 )
 
 data class RegisterPoliciesInformation(

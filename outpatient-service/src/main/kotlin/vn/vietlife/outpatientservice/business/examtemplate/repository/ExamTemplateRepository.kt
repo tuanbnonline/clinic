@@ -9,7 +9,7 @@ import vn.vietlife.outpatientservice.business.examtemplate.dto.response.ExamTemp
 import vn.vietlife.outpatientservice.business.examtemplate.entity.ExamTemplate
 import java.util.*
 
-interface ExamTemplateRepository : JpaRepository<ExamTemplate, UUID> {
+interface ExamTemplateRepository : JpaRepository<ExamTemplate, UUID>, ExamTemplateRepositoryCustom {
     fun findByIdAndIsDeleted(id: UUID, isDeleted: Boolean = false): ExamTemplate?
 
     @Query(

@@ -5,7 +5,9 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.adminservice.business.category.dto.SearchModel
+import vn.vietlife.adminservice.business.category.dto.request.SearchServicePriceDetailRequestDTO
 import vn.vietlife.adminservice.business.category.dto.response.ServicePriceDTO
+import vn.vietlife.adminservice.business.category.dto.response.ServicePriceServiceResponse
 import vn.vietlife.adminservice.business.category.entity.ServicePrice
 import java.util.*
 
@@ -82,6 +84,30 @@ interface ServicePriceRepository : ICategoryHasCodeRepository<ServicePrice> {
         isActive: Boolean = true,
         isDeleted: Boolean = false,
     ): Long
+
+    @Query(
+        """
+        select new vn.vietlife.adminservice.business.category.dto.response.ServicePriceServiceResponse(
+        s,temp.price
+        )
+        from Service s 
+            left join (
+                select spd.serviceId as serviceId,spd.price as price
+                from ServicePriceDetail spd
+                join ServicePrice sp on spd.cspId = sp.id and sp.isActive = true and sp.isDeleted = false and sp.siteId = :#{#search.siteId} and sp.priceType = :#{#search.priceTypeId}
+            ) temp on s.id = temp.serviceId
+        where s.isDeleted = false and s.isActive = true
+        and (coalesce(:#{#search.serviceGroupId},null) is null or s.serviceGroupId = :#{#search.serviceGroupId})
+        and (coalesce(:#{#search.serviceName},null) is null or lower(function('unaccent',s.name)) like  lower(concat('%',function('unaccent',:#{#search.serviceName}),'%') ))
+    """, countQuery = """
+        select count(1)
+        from Service s
+        where s.isDeleted = false and s.isActive = true
+        and (coalesce(:#{#search.serviceGroupId},null) is null or s.serviceGroupId = :#{#search.serviceGroupId})
+        and (coalesce(:#{#search.serviceName},null) is null or lower(function('unaccent',s.name)) like  lower(concat('%',function('unaccent',:#{#search.serviceName}),'%') ))
+        """
+    )
+    fun getAllServices(search: SearchServicePriceDetailRequestDTO): List<ServicePriceServiceResponse>
 
 
 }
