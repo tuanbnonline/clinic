@@ -3,12 +3,14 @@ package vn.vietlife.paymentservice.business.payment.service
 import jakarta.transaction.Transactional
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
+import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 import vn.vietlife.paymentservice.business.payment.dto.request.InsuranceRequest
 import vn.vietlife.paymentservice.business.payment.dto.request.ServiceInsuranceSearchModel
 import vn.vietlife.paymentservice.business.payment.dto.response.ServiceInsuranceSearchDataModel
 import vn.vietlife.paymentservice.business.payment.entity.ServiceInsurance
 import vn.vietlife.paymentservice.business.payment.entity.ServiceInsuranceDetail
+import vn.vietlife.paymentservice.business.payment.repository.ServiceInsuranceDetailRepository
 import vn.vietlife.paymentservice.business.payment.repository.ServiceInsuranceRepository
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.common.OutpatientClient
@@ -18,6 +20,7 @@ import java.util.*
 @Service
 class ServiceInsuranceService(
     val serviceInsuranceRepository: ServiceInsuranceRepository,
+    val serviceInsuranceDetailRepository: ServiceInsuranceDetailRepository,
     val serviceInsuranceDetailService: ServiceInsuranceDetailService,
     val requestUtils: RequestUtils,
     private val outpatientClient: OutpatientClient,
@@ -27,6 +30,10 @@ class ServiceInsuranceService(
     fun create(request: InsuranceRequest): ServiceInsurance {
 
         try {
+            if (request.serviceInsuranceId != null) {
+                serviceInsuranceRepository.deleteById(request.serviceInsuranceId)
+                serviceInsuranceDetailRepository.deleteAllByServiceInsuranceId(request.serviceInsuranceId)
+            }
             val serviceInsurance = ServiceInsurance().apply {
                 id = null
                 patientId = request.patientId
@@ -67,7 +74,7 @@ class ServiceInsuranceService(
         return serviceInsuranceRepository.search(search, siteId, pageable)
     }
 
-    fun getLstDetailsByInsuranceIdAndRegisterId(insuranceId: UUID, registerId: UUID): List<ServiceInsuranceDetail> {
+    fun getLstDetailsByInsuranceIdAndRegisterId(insuranceId: UUID?, registerId: UUID): List<ServiceInsuranceDetail> {
         return serviceInsuranceRepository.getLstDetailsByInsuranceIdAndRegisterId(insuranceId, registerId)
     }
 
@@ -95,6 +102,10 @@ class ServiceInsuranceService(
             return serviceInsurance
         }
         return null
+    }
+
+    fun getDetailById(serviceInsuranceId: UUID): ServiceInsurance? {
+        return serviceInsuranceRepository.findByIdOrNull(serviceInsuranceId)
     }
 
 }

@@ -72,9 +72,10 @@ ORDER BY si.created_at DESC;
        SELECT sid.*
 FROM hms.service_insurance_detail sid
 LEFT JOIN hms.service_insurance si ON sid.service_insurance_id = si.id
-WHERE si.register_id = :registerId AND si.insurance_id = :insuranceId
+WHERE si.register_id = :registerId 
+AND (coalesce(:#{#insuranceId},null) is null or si.insurance_id = :#{#insuranceId})
     """,
         nativeQuery = true
     )
-    fun getLstDetailsByInsuranceIdAndRegisterId(insuranceId: UUID,  registerId: UUID): List<ServiceInsuranceDetail>
+    fun getLstDetailsByInsuranceIdAndRegisterId(insuranceId: UUID?,  registerId: UUID): List<ServiceInsuranceDetail>
 }

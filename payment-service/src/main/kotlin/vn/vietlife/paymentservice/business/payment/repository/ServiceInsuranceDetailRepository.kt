@@ -7,4 +7,6 @@ import java.util.*
 
 @Repository
 interface ServiceInsuranceDetailRepository : JpaRepository<ServiceInsuranceDetail, UUID> {
+
+    fun deleteAllByServiceInsuranceId(serviceInsuranceId: UUID)
 }
