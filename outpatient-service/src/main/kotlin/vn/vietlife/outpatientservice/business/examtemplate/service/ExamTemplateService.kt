@@ -1,22 +1,27 @@
 package vn.vietlife.outpatientservice.business.examtemplate.service
 
+import jakarta.servlet.http.HttpServletResponse
 import jakarta.transaction.Transactional
 import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
+import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
+import vn.vietlife.constant.BATCH_SIZE
+import vn.vietlife.constant.MAX_PAGE_SIZE_EXPORT
+import vn.vietlife.constant.MIN_PAGE_SIZE_EXPORT
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamReasonResponse
 import vn.vietlife.outpatientservice.business.examtemplate.dto.request.ExamTemplateRequest
 import vn.vietlife.outpatientservice.business.examtemplate.dto.request.SearchExamTemplate
-import vn.vietlife.outpatientservice.business.examtemplate.dto.response.ExamIcdTemplateResponse
-import vn.vietlife.outpatientservice.business.examtemplate.dto.response.ExamTemplateProjection
-import vn.vietlife.outpatientservice.business.examtemplate.dto.response.ExamTemplateResponse
-import vn.vietlife.outpatientservice.business.examtemplate.dto.response.ExamTemplateSpecializedItemResponse
+import vn.vietlife.outpatientservice.business.examtemplate.dto.response.*
 import vn.vietlife.outpatientservice.business.examtemplate.entity.ExamTemplate
 import vn.vietlife.outpatientservice.business.examtemplate.exception.ExamTemplateNotFoundException
 import vn.vietlife.outpatientservice.business.examtemplate.repository.ExamTemplateRepository
+import vn.vietlife.service.JdbcStreamingService
+import vn.vietlife.utils.*
 import vn.vietlife.utils.feign.common.AdminClient
 import vn.vietlife.utils.jpa.JpaUtils
+import java.sql.ResultSet
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.*
@@ -32,6 +37,7 @@ class ExamTemplateService(
     private val examOverviewTemplateService: ExamOverviewTemplateService,
     private val adminClient: AdminClient,
     private val examSpecializedTemplateService: ExamSpecializedTemplateService,
+    private val jdbcStreamingService: JdbcStreamingService,
 ) {
     fun search(searchExamTemplate: SearchExamTemplate, pageable: Pageable): Page<ExamTemplateProjection> {
         return examTemplateRepository.search(searchExamTemplate, pageable)
@@ -137,4 +143,102 @@ class ExamTemplateService(
 
     fun getExaminationTemplates(serviceId: UUID, protocolId: UUID) =
         examTemplateRepository.findByServiceIdAndProtocolIdAndIsDeletedFalseAndIsActiveTrue(serviceId, protocolId)
+
+    fun exportJdbcStreaming(
+        searchExamTemplate: SearchExamTemplate,
+        response: HttpServletResponse
+    ) {
+
+        EasyExcelUtil.validateAndGetFirstPage(
+            pageSize = MIN_PAGE_SIZE_EXPORT
+        ) { page, size ->
+            examTemplateRepository.search(searchExamTemplate, PageRequest.of(page, size))
+        }
+
+        HttpResponseUtil.prepareExcelDownloadWithUrlEncoding(
+            response,
+            "exam-templates-template.xlsx"
+        )
+
+        val templateStream =
+            FileUtils.loadExcelTemplate("/template/export/exam-templates-template.xlsx")
+
+        templateStream.use { template ->
+
+            val ctx = EasyExcelUtil.openStreamingContextNoMemory(
+                response.outputStream,
+                template,
+                "Sheet1"
+            )
+
+            val params = mutableListOf<Any>()
+            val batchSize = BATCH_SIZE
+            val buffer = mutableListOf<ExamTemplateResponseDTO>()
+
+            val sql = examTemplateRepository.buildExportSql(
+                searchExamTemplate,
+                params,
+            )
+
+            try {
+                jdbcStreamingService.validateAndStream(
+                    sql = sql,
+                    fetchSize = MAX_PAGE_SIZE_EXPORT,
+                    binder = { ps ->
+                        params.forEachIndexed { index, value ->
+                            ps.setObject(index + 1, value)
+                        }
+                    },
+                    mapper = { index, rs -> mapToExamTemplateResponseDTO(index, rs) }
+                ) { dto ->
+                    buffer.add(dto)
+
+                    if (buffer.size >= batchSize) {
+                        ctx.fillRows(buffer)
+                        buffer.clear()
+                    }
+                }
+                if (buffer.isNotEmpty()) {
+                    ctx.fillRows(buffer)
+                }
+            } finally {
+                ctx.finish()
+            }
+        }
+    }
+
+    private fun mapToExamTemplateResponseDTO(
+        index: Int,
+        rs: ResultSet
+    ): ExamTemplateResponseDTO {
+
+        val createdAt = rs.getTimestamp("createdAt")
+        val isPublic = rs.getBoolean("isPublic")
+
+        return ExamTemplateResponseDTO(
+
+            index = index,
+            id = rs.getObject("id", UUID::class.java),
+            code = rs.getString("code"),
+            name = rs.getString("name"),
+
+            serviceId = rs.getObject("serviceId", UUID::class.java),
+            serviceName = rs.getString("serviceName"),
+
+            owner = rs.getObject("owner", UUID::class.java),
+            ownerName = rs.getString("ownerName"),
+
+            isPublic = isPublic,
+            publicString = if (isPublic) "Có" else "Không",
+            note = rs.getString("note"),
+
+            isActive = rs.getObject("isActive") as? Boolean,
+            isDeleted = rs.getObject("isDeleted") as? Boolean,
+
+            createdAtString = DateFormatUtil.formatDateTimeString(createdAt, "dd/MM/yyyy"),
+
+            createdBy = rs.getObject("createdBy", UUID::class.java),
+            createdByName = rs.getString("createdByName"),
+        )
+    }
 }
