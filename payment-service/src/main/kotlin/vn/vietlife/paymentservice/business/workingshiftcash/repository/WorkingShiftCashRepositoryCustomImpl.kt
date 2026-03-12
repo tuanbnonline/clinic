@@ -6,7 +6,7 @@ import vn.vietlife.paymentservice.business.workingshiftcash.dto.request.SearchWo
 import java.time.LocalDateTime
 
 @Repository
-class WorkingShiftCashRepositoryCustomerImpl: WorkingShiftCashRepositoryCustomer {
+class WorkingShiftCashRepositoryCustomImpl: WorkingShiftCashRepositoryCustom {
 
     override fun buildExportSqlWorkingShiftCash(
         search: SearchWorkingShiftCashRequest,

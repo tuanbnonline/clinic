@@ -4,7 +4,6 @@ import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.MappedSuperclass
-import jakarta.validation.constraints.NotNull
 import org.hibernate.annotations.ColumnDefault
 import vn.vietlife.utils.audit.BaseEntity
 import java.util.*
@@ -14,7 +13,6 @@ abstract class ACategory(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     override var id: UUID? = null,
-    @field:NotNull
     override var code: String? = null,
     open var name: String? = null,
     var description: String? = null,

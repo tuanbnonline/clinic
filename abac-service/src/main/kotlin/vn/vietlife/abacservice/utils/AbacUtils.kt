@@ -14,12 +14,12 @@ class AbacUtils {
         fun evaluateRule(
             rule: AbacResourcePolicyRule,
             subject: Map<String, Any>,
-            resource: Map<String, Any>,
+            resource: Map<String, Any?>,
             environment: Map<String, Any>
         ): Boolean {
 
             val left = resolveLeftValue(rule, subject, resource, environment)
-            val right = resolveRightValue(rule, subject, resource, environment)
+            val right = resolveRightValue(rule, subject, environment)
 
             val operator = rule.operator ?: return false
             return evaluateOperator(operator, left, right)
@@ -29,7 +29,7 @@ class AbacUtils {
             policies: List<AbacResourcePolicy>,
             rulesByPolicy: Map<UUID, List<AbacResourcePolicyRule>>,
             subject: Map<String, Any>,
-            resource: Map<String, Any>,
+            resource: Map<String, Any?>,
             environment: Map<String, Any>
         ): Boolean {
 
@@ -61,7 +61,7 @@ class AbacUtils {
         fun resolveLeftValue(
             rule: AbacResourcePolicyRule,
             subject: Map<String, Any>,
-            resource: Map<String, Any>,
+            resource: Map<String, Any?>,
             env: Map<String, Any>
         ): Any? = when (rule.leftOperandSource) {
             ResourcePolicyOperandSource.SUBJECT -> subject[rule.leftOperandAttribute]
@@ -73,7 +73,7 @@ class AbacUtils {
         fun resolveRightValue(
             rule: AbacResourcePolicyRule,
             subject: Map<String, Any>,
-            resource: Map<String, Any>,
+//            resource: Map<String, Any>,
             env: Map<String, Any>
         ): Any? = when (rule.rightOperandType) {
             ResourcePolicyOperandType.STATIC_VALUE -> parseJson(rule.rightOperandValue)
@@ -83,8 +83,8 @@ class AbacUtils {
             ResourcePolicyOperandType.SUBJECT_ATTRIBUTE ->
                 subject[rule.rightOperandValue!!.asText()]
 
-            ResourcePolicyOperandType.RESOURCE_ATTRIBUTE ->
-                resource[rule.rightOperandValue!!.asText()]
+//            ResourcePolicyOperandType.RESOURCE_ATTRIBUTE ->
+//                resource[rule.rightOperandValue!!.asText()]
 
             ResourcePolicyOperandType.ENVIRONMENT_ATTRIBUTE ->
                 env[rule.rightOperandValue!!.asText()]

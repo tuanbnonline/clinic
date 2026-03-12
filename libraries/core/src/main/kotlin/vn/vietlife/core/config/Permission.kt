@@ -85,7 +85,10 @@ enum class Action {
     /** Hoàn nguyên về trạng thái trước */
     REVERT,
     /** Lưu trữ */
-    ARCHIVE
+    ARCHIVE,
+
+    /** Chuyển chuyên khoa */
+    TRANSFER_EXAM
 }
 
 enum class DataSource {

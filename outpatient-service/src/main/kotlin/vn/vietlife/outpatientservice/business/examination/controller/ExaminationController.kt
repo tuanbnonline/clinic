@@ -1,5 +1,6 @@
 package vn.vietlife.outpatientservice.business.examination.controller
 
+import jakarta.servlet.http.HttpServletResponse
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.outpatientservice.business.examination.dto.request.*
@@ -276,4 +277,9 @@ class ExaminationController(
         @PathVariable examId: UUID,
         cancelReason: String,
     ) = BaseResponse(examService.cancelExam(examId, cancelReason))
+
+    @GetMapping("/export")
+    fun export(examinationSearch: ExaminationSearch,
+               response: HttpServletResponse
+    ) = examService.exportJdbcStreaming(examinationSearch, response)
 }

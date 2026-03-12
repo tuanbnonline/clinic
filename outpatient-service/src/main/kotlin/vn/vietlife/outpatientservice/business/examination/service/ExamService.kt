@@ -1,12 +1,17 @@
 package vn.vietlife.outpatientservice.business.examination.service
 
+import jakarta.servlet.http.HttpServletResponse
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.data.domain.Page
+import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import vn.vietlife.constant.BATCH_SIZE
+import vn.vietlife.constant.MAX_PAGE_SIZE_EXPORT
+import vn.vietlife.constant.MIN_PAGE_SIZE_EXPORT
 import vn.vietlife.core.config.Action
 import vn.vietlife.core.constant.ExamPrescriptionStatus
 import vn.vietlife.core.constant.FixedCategoryCode
@@ -22,6 +27,7 @@ import vn.vietlife.outpatientservice.business.examination.exception.ExamExceptio
 import vn.vietlife.outpatientservice.business.examination.repository.*
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterServiceInformation
+import vn.vietlife.outpatientservice.business.register.dto.response.ExportExaminationResponseDTO
 import vn.vietlife.outpatientservice.business.register.dto.response.IOutpatientVisit
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
@@ -32,11 +38,14 @@ import vn.vietlife.outpatientservice.business.register.repository.RegisterReposi
 import vn.vietlife.outpatientservice.business.register.repository.RegisterServiceRepository
 import vn.vietlife.outpatientservice.business.register.service.RegisterOrderService
 import vn.vietlife.sercurity.abac.AllowedIdsHelper
-import vn.vietlife.utils.RequestUtils
+import vn.vietlife.service.JdbcStreamingService
+import vn.vietlife.utils.*
 import vn.vietlife.utils.abac.AbacDataScopeHelper
+import vn.vietlife.utils.datetime.DateTimeUtils
 import vn.vietlife.utils.jpa.JpaUtils
 import vn.vietlife.utils.jpa.dto.EmpJpaResponse
 import vn.vietlife.utils.string.StringFormat
+import java.sql.ResultSet
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.Month
@@ -57,6 +66,7 @@ class ExamService(
     private val registerOrderRepository: RegisterOrderRepository,
     private val examPrescriptionRepository: ExamPrescriptionRepository,
     private val registerOrderService: RegisterOrderService,
+    private val jdbcStreamingService: JdbcStreamingService,
 
     ) {
 
@@ -109,7 +119,6 @@ class ExamService(
             pageable
         )
     }
-
 
     fun saveExam(
         registerRequest: RegisterRequest,
@@ -223,7 +232,7 @@ class ExamService(
 
         val register =
             registerRepository.findById(exam.registerId!!)
-                .orElseThrow { RegisterNotFoundException("registerNotFound", "Không tìm thấy đăng ký") }.apply {
+                .orElseThrow { RegisterNotFoundException("registerNotFound", "Không tìm thấy hồ sơ tiếp nhận") }.apply {
                     status = RegisterStatus.IN_EXAMINATION
                 }
         registerRepository.save(register)
@@ -337,7 +346,7 @@ class ExamService(
 
             val examEntities = lstRSServiceTypeKB.map { service ->
                 val registerEntity = registerRepository.findById(service.registerId!!)
-                    .orElseThrow { RuntimeException("Không tìm thấy đăng ký") }
+                    .orElseThrow { RuntimeException("Không tìm thấy hồ sơ tiếp nhận") }
 
                 ExamEntity().apply {
                     siteId = requestUtils.getSiteId()
@@ -538,15 +547,15 @@ class ExamService(
     }
 
     fun updatePrimary(
-        modifiedExamIds: List<UUID>,
-        registerId: UUID
+        primaryId: UUID,
+        registerId: UUID,
     ) {
         val exams = examRepository
             .findAllByRegisterIdAndIsDeletedFalse(registerId)
 
         val updatedExams = exams.mapNotNull { exam ->
             when {
-                exam.id in modifiedExamIds ->
+                exam.id == primaryId ->
                     exam.apply { examDocType = ExaminationDocType.PRIMARY }
 
                 exam.examDocType == ExaminationDocType.PRIMARY ->
@@ -558,4 +567,182 @@ class ExamService(
 
         examRepository.saveAll(updatedExams)
     }
+
+    fun findPrimaryExamByRegister(registerId: UUID) = examRepository.findPrimaryExamByRegister(registerId, ExaminationDocType.PRIMARY)
+
+    fun exportJdbcStreaming(
+        examinationSearch: ExaminationSearch,
+        response: HttpServletResponse
+    ) {
+
+        val (registerDateFrom, registerDateTo) =
+            DateTimeUtils.toDateTimeRange(
+                examinationSearch.registerDateFrom,
+                examinationSearch.registerDateTo
+            )
+
+        examinationSearch.pid = StringFormat.addWildcards(examinationSearch.pid)
+        examinationSearch.fullName = StringFormat.addWildcards(examinationSearch.fullName)
+        examinationSearch.registerCode = StringFormat.addWildcards(examinationSearch.registerCode)
+
+        examinationSearch.registerDateTimeFrom =
+            examinationSearch.registerDateFrom?.atStartOfDay() ?: LocalDateTime.of(1, Month.JANUARY, 1, 0, 0, 0)
+        examinationSearch.registerDateTimeTo =
+            examinationSearch.registerDateTo?.plusDays(1)?.atStartOfDay() ?: LocalDateTime.of(
+                9999,
+                Month.DECEMBER,
+                31,
+                23,
+                59,
+                59
+            )
+        val scopeGroups = abacDataScopeHelper?.getDataScope("EXAMINATION", Action.VIEW)
+        val allowedRegisterIds = allowedIdsHelper?.getAllowedIds("EXAMINATION", scopeGroups)
+
+        EasyExcelUtil.validateAndGetFirstPage(
+            pageSize = MIN_PAGE_SIZE_EXPORT
+        ) { page, size ->
+            examRepository.searchScope(
+                examinationSearch,
+                FixedCategoryCode.EXAMINATION_CODE.code,
+                FeeStatus.PAID,
+                requestUtils.getDepartmentId(),
+                requestUtils.getEmployeeId(),
+                allowedRegisterIds != null,
+                allowedRegisterIds ?: emptyList(),
+                PageRequest.of(page, size)
+            )
+        }
+
+        HttpResponseUtil.prepareExcelDownloadWithUrlEncoding(
+            response,
+            "examination-template.xlsx"
+        )
+
+        val templateStream =
+            FileUtils.loadExcelTemplate("/template/export/examination-template.xlsx")
+
+        templateStream.use { template ->
+
+            val ctx = EasyExcelUtil.openStreamingContextNoMemory(
+                response.outputStream,
+                template,
+                "Sheet1"
+            )
+
+            val params = mutableListOf<Any>()
+            val batchSize = BATCH_SIZE
+            val buffer = mutableListOf<ExportExaminationResponseDTO>()
+
+            val sql = examRepository.buildExportSql(
+                examinationSearch,
+                FixedCategoryCode.EXAMINATION_CODE.code,
+                FeeStatus.PAID,
+                requestUtils.getEmployeeId(),
+                allowedRegisterIds != null,
+                allowedRegisterIds ?: emptyList(),
+                registerDateFrom,
+                registerDateTo,
+                params,
+            )
+
+            try {
+                jdbcStreamingService.validateAndStream(
+                    sql = sql,
+                    fetchSize = MAX_PAGE_SIZE_EXPORT,
+                    binder = { ps ->
+                        params.forEachIndexed { index, value ->
+                            ps.setObject(index + 1, value)
+                        }
+                    },
+                    mapper = { index, rs -> mapToExportExaminationResponseDTO(index, rs) }
+                ) { dto ->
+                    buffer.add(dto)
+
+                    if (buffer.size >= batchSize) {
+                        ctx.fillRows(buffer)
+                        buffer.clear()
+                    }
+                }
+                if (buffer.isNotEmpty()) {
+                    ctx.fillRows(buffer)
+                }
+            } finally {
+                ctx.finish()
+            }
+        }
+    }
+
+    private fun mapToExportExaminationResponseDTO(
+        index: Int,
+        rs: ResultSet
+    ): ExportExaminationResponseDTO {
+
+        val dateOfBirth = rs.getTimestamp("dateOfBirth")
+        val createdAt = rs.getTimestamp("createdAt")
+
+        val feeStatus = rs.getString("feeStatus")
+        val serviceStatus = rs.getString("serviceStatus")
+        val examinationStatus = rs.getString("examinationStatus")
+
+        return ExportExaminationResponseDTO(
+
+            index = index,
+
+            registerId = rs.getObject("registerId", UUID::class.java),
+            registerCode = rs.getString("registerCode"),
+            examNumber = rs.getString("examNumber"),
+
+            patientId = rs.getObject("patientId", UUID::class.java),
+            pid = rs.getString("pid"),
+            fullName = rs.getString("fullName"),
+
+            genderId = rs.getObject("genderId", UUID::class.java),
+            genderName = rs.getString("genderName"),
+
+            phoneNumber = rs.getString("phoneNumber"),
+            address = rs.getString("address"),
+
+            dateOfBirthString = DateFormatUtil.formatDateTimeString(dateOfBirth),
+
+            age = rs.getObject("age") as? Int,
+            citizenId = rs.getString("citizenId"),
+
+            priority = rs.getObject("priority") as? Boolean,
+            priorityId = rs.getObject("priorityId", UUID::class.java),
+            priorityName = rs.getString("priorityName"),
+
+            diagnosis = rs.getString("diagnosis"),
+            treatmentPlan = rs.getString("treatmentPlan"),
+
+            examinationStatus = StatusLabelUtils.getExaminationStatusLabel(examinationStatus),
+
+            serviceId = rs.getObject("serviceId", UUID::class.java),
+            serviceName = rs.getString("serviceName"),
+
+            doctorId = rs.getObject("doctorId", UUID::class.java),
+            doctorName = rs.getString("doctorName"),
+
+            createdAtString = DateFormatUtil.formatDateTimeString(createdAt),
+
+            registerType = rs.getObject("registerType", UUID::class.java),
+            registerTypeName = rs.getString("registerTypeName"),
+
+            priceType = rs.getObject("priceType", UUID::class.java),
+
+            examId = rs.getObject("examId", UUID::class.java),
+
+            isAppointment = rs.getObject("isAppointment") as? Boolean,
+
+            resourceVisitId = rs.getObject("resourceVisitId", UUID::class.java),
+            resourceVisitName = rs.getString("resourceVisitName"),
+
+            resourceUserId = rs.getObject("resourceUserId", UUID::class.java),
+            resourceUserName = rs.getString("resourceUserName"),
+
+            feeStatus = StatusLabelUtils.getFeeStatusLabel(feeStatus),
+            serviceStatus = StatusLabelUtils.getRegisterServiceStatusLabel(serviceStatus)
+        )
+    }
+
 }

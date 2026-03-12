@@ -76,6 +76,7 @@ class RegisterServiceService(
     private val patientRepository: PatientRepository,
     private val pacsRepository: PacsRepository,
     private val fileClient: FileClient,
+    private val registerPolicyService: RegisterPolicyService,
     @Value("\${pacs.ris.ip}")
     private val pacsRisIp: String
 ) {
@@ -465,6 +466,8 @@ class RegisterServiceService(
         //Anh Cử xử lý tiếp sinh SID theo newRegisterServices, deletedServices
         creatSID(newRegisterServices, deletedServices)
 
+        createDiscountFromPromotion(register, newRegisterServices)
+
         registerServices.mapTo(mutableSetOf()) { it.registerOrderId }
             .forEach {
                 registerOrderService.updateRegisterOrderStatus(it)
@@ -601,6 +604,12 @@ class RegisterServiceService(
         return registerOrderRepository.saveAll(registerOrders)
     }
 
+    fun createDiscountFromPromotion(register: RegisterEntity, registerServices: List<RegisterServiceEntity>) {
+        val promotions = registerPolicyService.getLstRegisterPolicyByRegisterIdAndTypePolicy(register.patientId, register.id, RegisterTypePolicy
+            .PROMOTION_PROGRAM)
+
+    }
+
     fun getPrescribedServices(registerId: UUID, examId: UUID?): PrescribedServiceResponse {
         val executeStatuses = listOf(
             RegisterServiceStatus.PENDING_PAYMENT,
@@ -617,7 +626,7 @@ class RegisterServiceService(
 
         val registerTotalPrice =
             registerServiceRepository.calculateRegisterPrice(registerId, RegisterServiceStatus.EXECUTED)
-        val defaultPriceType = registerRepository.findDefaultRegisterType(registerId)
+        val defaultPriceType = registerRepository.findDefaultPriceTyppe(registerId)
         val prescribedServices: List<PrescribedServicesProjection>
         if (examId != null) {
             prescribedServices = registerServiceRepository.findByRegisterIdAndExamId(

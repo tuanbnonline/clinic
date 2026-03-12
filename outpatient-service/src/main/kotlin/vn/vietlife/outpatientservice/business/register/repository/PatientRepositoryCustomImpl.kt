@@ -193,7 +193,8 @@ class PatientRepositoryCustomImpl(
         }
 
         @Suppress("SqlNoDataSourceInspection")
-        val queryData = "$sqlData ORDER BY p.created_at DESC NULLS LAST"
+        val orderBy = buildOrderBy(pageable)
+        val queryData = "$sqlData $orderBy"
 
         //query data
         val query = entityManager.createNativeQuery(queryData, Tuple::class.java)
@@ -224,6 +225,19 @@ class PatientRepositoryCustomImpl(
     fun appendJoin(condition: String) {
         sqlData.append(condition)
         sqlCount.append(condition)
+    }
+
+    fun buildOrderBy(pageable: Pageable, alias: String? = null, defaultOrder: String? = null): String {
+        if (pageable.sort.isUnsorted) {
+            return defaultOrder?.let { "ORDER BY $it" } ?: ""
+        }
+
+        val orderClause = pageable.sort.joinToString(", ") { order ->
+            val column = alias?.let { "$it.${order.property}" } ?: order.property
+            "$column ${order.direction.name}"
+        }
+
+        return "ORDER BY $orderClause"
     }
 
 }

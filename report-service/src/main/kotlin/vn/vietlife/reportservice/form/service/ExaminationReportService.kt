@@ -8,6 +8,7 @@ import net.sf.jasperreports.pdf.JRPdfExporter
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import vn.vietlife.core.config.Action
 import vn.vietlife.core.constant.FixedCategoryCode
 import vn.vietlife.core.constant.outpatient.ExaminationDocType
 import vn.vietlife.core.constant.outpatient.TreatmentPlan
@@ -19,14 +20,15 @@ import vn.vietlife.reportservice.printcount.service.PrintCountService
 import vn.vietlife.reportservice.utils.CodeGenerator
 import vn.vietlife.reportservice.utils.ReportUtils
 import vn.vietlife.utils.RequestUtils
+import vn.vietlife.utils.abac.AbacGuard
 import vn.vietlife.utils.jpa.JpaUtils
 import vn.vietlife.utils.mapper.toMapParams
+import vn.vietlife.utils.mapper.withCamelCaseKeys
 import java.io.ByteArrayOutputStream
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.*
-
 
 @Service
 @Transactional
@@ -38,9 +40,15 @@ class ExaminationReportService(
     private val barcodeReportUrl: String,
     private val printCountService: PrintCountService,
     private val requestUtils: RequestUtils,
+    private val abacGuard: AbacGuard
 ) {
     //Đơn thuốc
     fun examPrescription(prescriptionCode: String): ByteArray {
+        val exams = examinationReportRepository.findPrimaryExamByPrescriptionCode(prescriptionCode, ExaminationDocType.PRIMARY.name)
+        if (!exams.isEmpty()) {
+            abacGuard.check(exams[0].withCamelCaseKeys(), Action.PRINT)
+        }
+
         val siteParams = categoryReportService.headerParams()
 
         val prescriptionParams = examinationReportRepository
@@ -83,7 +91,6 @@ class ExaminationReportService(
                     narcoticDrugDataSource
                 )
         }
-
 
         val psychotropicDrugs =
             prescriptionDetail.filter { it.pharmaClassCode == FixedCategoryCode.PHARMA_CLASS_PSYCHOTROPIC_DRUG_CODE.code }
@@ -136,6 +143,11 @@ class ExaminationReportService(
 
     //Gộp Đơn thuốc
     fun registerPrescription(registerCode: String): ByteArray {
+        val exams = examinationReportRepository.findPrimaryExamByRegisterCode(registerCode, ExaminationDocType.PRIMARY.name)
+        if (!exams.isEmpty()) {
+            abacGuard.check(exams[0].withCamelCaseKeys(), Action.PRINT)
+        }
+
         val jasperTemplate = this::class.java.getResourceAsStream("/jasper-templates/register-prescription.jrxml")
         val jasperReport = JasperCompileManager.compileReport(jasperTemplate)
 
@@ -257,6 +269,11 @@ class ExaminationReportService(
 
     //Đơn thuốc kê tay
     fun examPrescriptionManual(examId: UUID): ByteArray {
+        val exams = examinationReportRepository.findPrimaryExamById(examId, ExaminationDocType.PRIMARY.name)
+        if (!exams.isEmpty()) {
+            abacGuard.check(exams[0].withCamelCaseKeys(), Action.PRINT)
+        }
+
         val jasperTemplate = this::class.java.getResourceAsStream("/jasper-templates/exam-prescription-manual.jrxml")
         val jasperReport = JasperCompileManager.compileReport(jasperTemplate)
 
@@ -333,6 +350,11 @@ class ExaminationReportService(
 
     //Đơn thuốc
     fun examPrescriptionForExamination(examCode: String): ByteArray {
+        val exams = examinationReportRepository.findPrimaryExamByCode(examCode, ExaminationDocType.PRIMARY.name)
+        if (!exams.isEmpty()) {
+            abacGuard.check(exams[0].withCamelCaseKeys(), Action.PRINT)
+        }
+
         val siteParams = categoryReportService.headerParams()
 
         val prescriptionParams: MutableMap<String, Any?> =
@@ -558,7 +580,6 @@ class ExaminationReportService(
         val siteParams = categoryReportService.headerParams()
         var mergedPrint: JasperPrint? = null
 
-
         val examNumbers = examinationReportRepository.findExamNumberByRegisterId(registerId)
         examNumbers.forEachIndexed { _, examNumber ->
             val specialistExaminationResult = examinationReportRepository.findSpecialistExaminationResult(examNumber)
@@ -591,7 +612,6 @@ class ExaminationReportService(
         return JasperExportManager.exportReportToPdf(mergedPrint)
     }
 
-
     private fun resolveDiagnosis(params: MutableMap<String, Any?>) {
         val isPrimary = (params["EXAM_DOC_TYPE"] as? ExaminationDocType) == ExaminationDocType.PRIMARY
         params["DIAGNOSIS"] = if (isPrimary) params["PRELIMINARY_DIAGNOSIS"] else ""
@@ -611,17 +631,19 @@ class ExaminationReportService(
         return categoryReportService.findEmployeeById()
     }
 
-    private fun getPrintCount(printTableName: String,
-                              schemaName: String,
-                              tableName: String,
-                              tableId: Any?): Int {
-       return printCountService.increasePrintCount(
-          printTableName,
-          schemaName,
-          tableName,
-          tableId,
-          requestUtils.getUserId()
-       )
+    private fun getPrintCount(
+        printTableName: String,
+        schemaName: String,
+        tableName: String,
+        tableId: Any?
+    ): Int {
+        return printCountService.increasePrintCount(
+            printTableName,
+            schemaName,
+            tableName,
+            tableId,
+            requestUtils.getUserId()
+        )
     }
 
 

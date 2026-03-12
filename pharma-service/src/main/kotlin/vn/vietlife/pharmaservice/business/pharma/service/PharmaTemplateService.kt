@@ -1,11 +1,17 @@
 package vn.vietlife.pharmaservice.business.pharma.service
 
+import jakarta.servlet.http.HttpServletResponse
 import org.springframework.data.domain.Page
+import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
+import vn.vietlife.constant.BATCH_SIZE
+import vn.vietlife.constant.MAX_PAGE_SIZE_EXPORT
+import vn.vietlife.constant.MIN_PAGE_SIZE_EXPORT
 import vn.vietlife.core.constant.pharma.PharmaTemplateType
 import vn.vietlife.core.constant.user.UserStatus
 import vn.vietlife.pharmaservice.business.pharma.dto.request.PharmaTemplateWithDetails
+import vn.vietlife.pharmaservice.business.pharma.dto.response.pharmatemplate.ExportPharmaTemplateResponseDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.PharmaTemplateProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.PharmaTemplate
 import vn.vietlife.pharmaservice.business.pharma.entity.PharmaTemplateDetail
@@ -13,13 +19,17 @@ import vn.vietlife.pharmaservice.business.pharma.exception.PharmaTemplateDetailN
 import vn.vietlife.pharmaservice.business.pharma.exception.PharmaTemplateNotFoundException
 import vn.vietlife.pharmaservice.business.pharma.repository.PharmaTemplateDetailRepository
 import vn.vietlife.pharmaservice.business.pharma.repository.PharmaTemplateRepository
+import vn.vietlife.service.JdbcStreamingService
+import vn.vietlife.utils.*
 import vn.vietlife.utils.string.StringFormat
+import java.sql.ResultSet
 import java.util.*
 
 @Service
 class PharmaTemplateService(
     private val pharmaTemplateRepository: PharmaTemplateRepository,
     private val pharmaTemplateDetailRepository: PharmaTemplateDetailRepository,
+    private val jdbcStreamingService: JdbcStreamingService
 ) {
     fun searchOutpatientPrescriptionTemplate(
         pharmaTemplateName: String,
@@ -95,5 +105,116 @@ class PharmaTemplateService(
         val pharmaTemplateDetails = pharmaTemplateDetailRepository.saveAll(pharmaTemplateWithDetails.details)
 
         return PharmaTemplateWithDetails(pharmaTemplate, pharmaTemplateDetails)
+    }
+
+    fun exportJdbcStreaming(
+        response: HttpServletResponse,
+        pharmaTemplateName: String,
+        ownerId: UUID?,
+    ) {
+
+        EasyExcelUtil.validateAndGetFirstPage(
+            pageSize = MIN_PAGE_SIZE_EXPORT
+        ) { page, size ->
+            pharmaTemplateRepository.searchPharmaTemplate(
+                PharmaTemplateType.OUTPATIENT_PRESCRIPTION,
+                StringFormat.addWildcards(pharmaTemplateName),
+                ownerId,
+                UserStatus.ACTIVE.name,
+                PageRequest.of(page, size)
+            )
+        }
+
+        HttpResponseUtil.prepareExcelDownloadWithUrlEncoding(
+            response,
+            "prescription-template-template.xlsx"
+        )
+
+        val templateStream =
+            FileUtils.loadExcelTemplate("/template/export/prescription-template-template.xlsx")
+
+        templateStream.use { template ->
+
+            val ctx = EasyExcelUtil.openStreamingContextNoMemory(
+                response.outputStream,
+                template,
+                "Sheet1"
+            )
+
+            val params = mutableListOf<Any>()
+            val batchSize = BATCH_SIZE
+            val buffer = mutableListOf<ExportPharmaTemplateResponseDTO>()
+
+            val sql = pharmaTemplateRepository.buildExportSqlPharmaTemplate(
+                PharmaTemplateType.OUTPATIENT_PRESCRIPTION,
+                StringFormat.addWildcards(pharmaTemplateName),
+                ownerId,
+                UserStatus.ACTIVE.name,
+                params
+            )
+
+            try {
+                jdbcStreamingService.validateAndStream(
+                    sql = sql,
+                    fetchSize = MAX_PAGE_SIZE_EXPORT,
+                    binder = { ps ->
+                        params.forEachIndexed { index, value ->
+                            ps.setObject(index + 1, value)
+                        }
+                    },
+                    mapper = { index, rs -> mapToExportPharmaTemplateResponseDTO(index, rs) }
+                ) { dto ->
+                    buffer.add(dto)
+
+                    if (buffer.size >= batchSize) {
+                        ctx.fillRows(buffer)
+                        buffer.clear()
+                    }
+                }
+                if (buffer.isNotEmpty()) {
+                    ctx.fillRows(buffer)
+                }
+            } finally {
+                ctx.finish()
+            }
+        }
+    }
+
+    private fun mapToExportPharmaTemplateResponseDTO(
+        index: Int,
+        rs: ResultSet
+    ): ExportPharmaTemplateResponseDTO {
+
+        val createdAt = rs.getTimestamp("createdAt")
+        val isPrivate = rs.getBoolean("isPrivate")
+
+        return ExportPharmaTemplateResponseDTO(
+
+            index = index,
+
+            code = rs.getString("code"),
+
+            name = rs.getString("name"),
+
+            type = rs.getString("type"),
+
+            pharmaType = rs.getString("pharmaType"),
+
+            isPrivate = isPrivate,
+
+            privateString = if (isPrivate) "Có" else "Không",
+
+            scope = rs.getString("scope"),
+
+            ownerName = rs.getString("ownerName"),
+
+            specialityName = rs.getString("specialityName"),
+
+            note = rs.getString("note"),
+
+            createdBy = rs.getString("createdBy"),
+
+            createdAtString = DateFormatUtil.formatDateTimeString(createdAt)
+        )
     }
 }

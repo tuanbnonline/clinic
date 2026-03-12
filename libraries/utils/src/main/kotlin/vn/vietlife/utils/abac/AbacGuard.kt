@@ -1,6 +1,5 @@
 package vn.vietlife.utils.abac
 
-import org.springframework.boot.autoconfigure.condition.ConditionalOnBean
 import org.springframework.stereotype.Component
 import vn.vietlife.core.config.Action
 import vn.vietlife.core.constant.admin.ResourcePolicyEffect
@@ -12,7 +11,6 @@ import kotlin.reflect.KClass
 import kotlin.reflect.KProperty1
 
 @Component
-@ConditionalOnBean(AbacClient::class)
 class AbacGuard(
     private val abacClient: AbacClient,
     private val subjectExtractor: SubjectExtractor,
@@ -51,6 +49,24 @@ class AbacGuard(
         }
     }
 
+    fun check(
+        resourceMap: Map<String, Any?>,
+        action: Action,
+    ) {
+
+        val permitted = abacClient.check(
+            AbacDecisionRequest(
+                subject = subjectExtractor.extract(),
+                resource = resourceMap,
+                action = action,
+                environment = environmentExtractor.extract()
+            )
+        )
+
+        if (permitted.decision !== ResourcePolicyEffect.PERMIT) {
+            throw ForbiddenException("forbidden", "Không có quyền thực hiện thao tác")
+        }
+    }
 
     fun resolveIdByPath(
         idPath: String,
@@ -89,7 +105,6 @@ class AbacGuard(
 
         return current
     }
-
 
     fun getResourceCode(resourceClass: KClass<*>): String {
         val resourceDef = resourceClass.java

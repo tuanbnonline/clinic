@@ -165,7 +165,8 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
             rs.additional_fee as additionalFee,
             rs.is_film as isFilm,
             rs.dept_type as deptType,
-            deptType.name as deptTypeName
+            deptType.name as deptTypeName,
+            ex.id as examId
             
         from hms.register_service rs
         left join system.sys_category priceType on rs.type_price_id = priceType.id and priceType.is_deleted = false

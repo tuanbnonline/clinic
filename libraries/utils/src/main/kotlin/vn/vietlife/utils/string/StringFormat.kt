@@ -10,5 +10,18 @@ class StringFormat {
                 "%$output%"
             }
         }
+
+        fun camelToUpperSnake(input: String): String =
+            input.replace(Regex("([a-z0-9])([A-Z])"), "$1_$2").uppercase()
+
+        fun camelToSnake(input: String): String =
+            input.replace(Regex("([a-z0-9])([A-Z])"), "$1_$2").lowercase()
+
+        fun snakeToCamel(input: String): String {
+            val parts = input.lowercase().split("_")
+            if (parts.isEmpty()) return input
+            return parts.first() + parts.drop(1).joinToString("") { it.replaceFirstChar(Char::uppercase) }
+        }
+
     }
 }
