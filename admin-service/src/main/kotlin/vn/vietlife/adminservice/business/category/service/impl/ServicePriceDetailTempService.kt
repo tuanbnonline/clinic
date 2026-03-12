@@ -8,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.adminservice.business.category.dto.request.SearchServicePriceDetailRequestDTO
 import vn.vietlife.adminservice.business.category.dto.request.ServicePriceDetailRequestDTO
 import vn.vietlife.adminservice.business.category.dto.request.ServicePriceDetailRequestV2
+import vn.vietlife.adminservice.business.category.dto.request.ServicePriceDetailRequestV3
 import vn.vietlife.adminservice.business.category.dto.response.ServicePriceDetailTempFullDTO
 import vn.vietlife.adminservice.business.category.dto.response.ServicePriceDetailTempFullProjection
 import vn.vietlife.adminservice.business.category.entity.ServicePrice
@@ -18,6 +19,7 @@ import vn.vietlife.adminservice.business.category.repository.ServicePriceDetailR
 import vn.vietlife.adminservice.business.category.repository.ServicePriceDetailTempRepository
 import vn.vietlife.adminservice.business.category.repository.ServicePriceHistoryRepository
 import vn.vietlife.adminservice.business.category.repository.ServicePriceRepository
+import vn.vietlife.core.constant.admin.ServicePriceDetailModifiedStatus
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.FeignException
 import vn.vietlife.utils.feign.common.AdminClient
@@ -45,6 +47,10 @@ class ServicePriceDetailTempService(
     fun saveV2(dto: ServicePriceDetailRequestV2): List<ServicePriceDetailTemp>? {
         val csp = servicePriceRepository.findById(dto.cspId)
             .orElseThrow { ServicePriceNotFoundException("notFound", "Không tìm thấy bảng giá dịch vụ") }
+            .apply {
+                servicePriceDetailModifiedStatus = ServicePriceDetailModifiedStatus.MODIFIED
+                servicePriceRepository.save(this)
+            }
 //        //Xoa het data ma co cspId = cai dang cap nhat
 //        tempRepository.deleteAllByCspId(dto.cspId)
         //Copy bang gia hien tai vao temp neu nhu chua ton tai cspId, de lay nhung gia tu cac bang gia truoc dang duoc ap dung
@@ -110,6 +116,45 @@ class ServicePriceDetailTempService(
         }
     }
 
+    //Phải gửi toàn bộ danh sách dịch vụ xuống, gửi theo page sẽ sai
+    fun saveV3(dto: ServicePriceDetailRequestV3): List<ServicePriceDetailTemp?> {
+        val csp = servicePriceRepository.findById(dto.cspId)
+            .orElseThrow { ServicePriceNotFoundException("notFound", "Không tìm thấy bảng giá dịch vụ") }
+            .apply {
+                servicePriceDetailModifiedStatus = ServicePriceDetailModifiedStatus.MODIFIED
+                servicePriceRepository.save(this)
+            }
+        //Xóa dịch vụ
+        tempRepository.deleteAllByCspIdAndServiceIdIn(csp.id!!, dto.deleteServiceIds)
+
+        //Thêm dịch vụ
+        val newServicePrices = dto.newServicePrices.map {
+            ServicePriceDetailTemp(
+                serviceId = it.serviceId,
+                price = it.price,
+                typePriceId = csp.priceType,
+                cspId = csp.id,
+                siteId = csp.siteId,
+                version = csp.version
+            )
+        }
+        //Sửa giá
+        val modifiedServiceIds = dto.modifiedServicePrices.map { it.serviceId }
+
+        val existingMap = if (modifiedServiceIds.isNotEmpty()) tempRepository
+            .findAllByCspIdAndServiceIdIn(dto.cspId, modifiedServiceIds)
+            .associateBy { it.serviceId } else emptyMap()
+
+        val modifiedServicePrices = dto.modifiedServicePrices.mapNotNull {
+            existingMap[it.serviceId]?.apply {
+                price = it.price
+                version = csp.version
+            }
+        }
+
+        return tempRepository.saveAll(newServicePrices + modifiedServicePrices)
+    }
+
     fun transferToDetailAndHistory(csp: ServicePrice) {
         //B1: Chuyen data tu temp co cspId sang detail
         //B2: Save tu detail vao history
@@ -153,5 +198,13 @@ class ServicePriceDetailTempService(
             })
         }
             ?: throw ServicePriceException("nullPointer", "Mã bảng giá dịch vụ không được để trống")
+    }
+
+    fun searchFullV3(
+        request: SearchServicePriceDetailRequestDTO,
+        pageable: Pageable,
+    ): Page<ServicePriceDetailTempFullProjection> {
+        return tempRepository.searchFullV3(request, pageable)
+
     }
 }

@@ -1,5 +1,6 @@
 package vn.vietlife.outpatientservice.business.examtemplate.controller
 
+import jakarta.servlet.http.HttpServletResponse
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.outpatientservice.business.examtemplate.dto.request.ExamTemplateRequest
@@ -37,4 +38,9 @@ class ExamTemplateController(
     @GetMapping("examination")
     fun getExaminationTemplates(serviceId: UUID, protocolId: UUID) =
         BaseResponse(examTemplateService.getExaminationTemplates(serviceId, protocolId))
+
+    @GetMapping("/export")
+    fun export(searchExamTemplate: SearchExamTemplate,
+               response: HttpServletResponse
+    ) = examTemplateService.exportJdbcStreaming(searchExamTemplate, response)
 }

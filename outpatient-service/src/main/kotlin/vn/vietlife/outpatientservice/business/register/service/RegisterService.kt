@@ -258,6 +258,14 @@ class RegisterService(
         val examId = modifyRegisterService.first { it.isPrimaryExamination == true && it.examId != null }.examId!!
         examService.updatePrimary(examId, registerId)
 
+        val isPayBefore = dto.registerInfo?.isInsurance != true
+
+        val services = registerServiceService
+            .getAllByIds(modifyRegisterService.mapNotNull { it.id })
+            .onEach { it.isPayBefore = isPayBefore }
+
+        registerServiceService.saveAll(services)
+
         //Create
         createdRegisterService.forEach {
             val exam = examService.checkServiceAndSaveExam(dto, patient, registerEntity, it)

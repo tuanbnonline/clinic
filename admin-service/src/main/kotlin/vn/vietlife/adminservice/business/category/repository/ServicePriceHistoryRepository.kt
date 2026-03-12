@@ -102,5 +102,39 @@ interface ServicePriceHistoryRepository : JpaRepository<ServicePriceHistory, UUI
         prevVersion: Long? = null,
     ): Page<ServicePriceHistoryProjection>
 
+    @Query(
+        """
+        select sph.id as id,
+           sv.id as serviceId,
+           sv.code as serviceCode,
+           sv.name as serviceName,
+           sg.id as serviceGroupId,
+           sg.type_id as serviceTypeId,
+           unit.name as unitName,
+           sph2.price as price,
+           sph.price as currPrice
+        from system.sys_service_price ssp 
+         join system.sys_service_price_history sph
+                           on sph.csp_id = ssp.id 
+         join system.sys_service sv on sph.service_id = sv.id and sv.is_deleted = false and sv.is_active = true
+         join system.sys_service_group sg on sv.service_group_id = sg.id and sg.is_deleted = false and sg.is_active = true
+         join system.sys_category priceType on ssp.price_type = priceType.id and priceType.is_active =true and priceType.is_deleted = false
+         left join system.sys_service_price_history sph2
+                       on sph2.service_id = sph.service_id
+                       and sph2.type_price_id = sph.type_price_id
+                       and sph2.version = sph.version - 1
+                       and sph2.site_id = sph.site_id
+        left join system.sys_category unit on sv.unit = unit.id and unit.is_active = true and unit.is_deleted = false
+        where (coalesce(:#{#searchModel.serviceGroupId},null) is null or sv.service_group_id = :#{#searchModel.serviceGroupId})
+        and (coalesce(:#{#searchModel.serviceTypeId},null) is null or sg.type_id = :#{#searchModel.serviceTypeId})
+        and (coalesce(:#{#searchModel.cspId},null) is null or ssp.id = :#{#searchModel.cspId})
+    """, nativeQuery = true
+    )
+    fun searchFullV3(
+        searchModel: SearchServicePriceDetailRequestDTO,
+        pageable: Pageable,
+        prevVersion: Long? = null,
+    ): Page<ServicePriceHistoryProjection>
+
 
 }
