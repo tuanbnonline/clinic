@@ -65,7 +65,7 @@ class RegisterService(
     private val patientInsuranceService: PatientInsuranceService,
     private val fileClient: FileClient,
     private val registerOrderService: RegisterOrderService,
-    private val abacGuard: AbacGuard
+    private val abacGuard: AbacGuard,
 ) {
 
     //    @AbacCheck(RegisterEntity::class, Action.ADD)
@@ -255,8 +255,9 @@ class RegisterService(
         registerOrderService.deleteByCandidateOrderIds(candidateDeleteOrderIds)
 
         //Update
-        val examId = modifyRegisterService.first { it.isPrimaryExamination == true && it.examId != null }.examId!!
-        examService.updatePrimary(examId, registerId)
+        modifyRegisterService.firstOrNull { it.isPrimaryExamination == true && it.examId != null }?.examId?.let {
+            examService.updatePrimary(it, registerId)
+        }
 
         //Create
         createdRegisterService.forEach {

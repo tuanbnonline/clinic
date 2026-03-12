@@ -153,7 +153,8 @@ interface PatientRepository : JpaRepository<PatientEntity, UUID>, PatientReposit
             idDocType.code as idDocTypeCode,
             membership_card.name as membershipCardName,
             city.name as cityName,
-            ward.name as wardName
+            ward.name as wardName,
+            att.storage_path as avatarPath
         from hms.patient p
             left join system.sys_category gender on p.gender = gender.id and gender.is_deleted = false and gender.is_active = true
             left join system.sys_category national on p.national_id = national.id and national.is_deleted = false and national.is_active = true
@@ -166,6 +167,7 @@ interface PatientRepository : JpaRepository<PatientEntity, UUID>, PatientReposit
             left join hms.membership_card on membership_card.id = membership_publish.membership_id and membership_card.is_deleted = false and membership_card.is_active = true
             left join system.sys_administrative_division city on p.province_id = city.id
             left join system.sys_administrative_division ward on p.ward_id = ward.id
+            left join hms.attachment att on att.object_id = p.id and att.is_deleted = false
         where p.id = :id
     """, nativeQuery = true
     )
