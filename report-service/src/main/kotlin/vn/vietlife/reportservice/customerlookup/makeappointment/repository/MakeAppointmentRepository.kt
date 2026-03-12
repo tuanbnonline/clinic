@@ -21,10 +21,10 @@ interface MakeAppointmentRepository: JpaRepository<PrintReportEntity, UUID> {
             a.phone_booking AS phoneBooking,
             makeAppEmpStaff.name AS makeAppEmpStaff,
             CASE
-                WHEN service.name IS NULL AND makeAppEmpDoctor.name IS NULL THEN NULL
+                WHEN service.name IS NULL AND makeAppEmpDoctor.full_name IS NULL THEN NULL
                 ELSE COALESCE(service.name, '') ||
-                     CASE WHEN service.name IS NOT NULL AND makeAppEmpDoctor.name IS NOT NULL THEN ' - ' ELSE '' END ||
-                     COALESCE(makeAppEmpDoctor.name, '')
+                     CASE WHEN service.name IS NOT NULL AND makeAppEmpDoctor.full_name IS NOT NULL THEN ' - ' ELSE '' END ||
+                     COALESCE(makeAppEmpDoctor.full_name, '')
                 END AS serviceName,
             a.time_booking AS timeBooking,
             a.time_appointment AS timeAppointment,
@@ -33,15 +33,13 @@ interface MakeAppointmentRepository: JpaRepository<PrintReportEntity, UUID> {
           FROM hms.appointment_detail ad
             LEFT JOIN hms.appointments a on a.id = ad.appointment_id
             LEFT JOIN hms.patient p on p.id = a.customer_id
-            LEFT JOIN hms.register reg ON  reg.patient_id = p.id
+            LEFT JOIN hms.register reg ON  reg.id = a.register_id
             LEFT JOIN system.sys_category resourceCat on resourceCat.id = a.resource_id
             LEFT JOIN system.sys_employee makeAppEmpStaff on makeAppEmpStaff.id = a.emp_received_id
             LEFT JOIN system.sys_service service ON service.id = ad.service_id
             LEFT JOIN system.sys_employee makeAppEmpDoctor on makeAppEmpDoctor.id = ad.emp_service
             LEFT JOIN system.sys_category gender_cat ON gender_cat.id = p.gender
-         WHERE p.is_deleted = FALSE
-          AND p.is_active = TRUE
-          AND a.is_deleted = FALSE
+         WHERE a.is_deleted = FALSE
           AND a.is_active = TRUE
           AND ad.is_deleted = FALSE
           AND ad.is_active = TRUE
@@ -60,15 +58,13 @@ interface MakeAppointmentRepository: JpaRepository<PrintReportEntity, UUID> {
         FROM hms.appointment_detail ad
             LEFT JOIN hms.appointments a on a.id = ad.appointment_id
             LEFT JOIN hms.patient p on p.id = a.customer_id
-            LEFT JOIN hms.register reg ON  reg.patient_id = p.id
+            LEFT JOIN hms.register reg ON  reg.id = a.register_id
             LEFT JOIN system.sys_category resourceCat on resourceCat.id = a.resource_id
             LEFT JOIN system.sys_employee makeAppEmpStaff on makeAppEmpStaff.id = a.emp_received_id
             LEFT JOIN system.sys_service service ON service.id = ad.service_id
             LEFT JOIN system.sys_employee makeAppEmpDoctor on makeAppEmpDoctor.id = ad.emp_service
             LEFT JOIN system.sys_category gender_cat ON gender_cat.id = p.gender
-         WHERE p.is_deleted = FALSE
-          AND p.is_active = TRUE
-          AND a.is_deleted = FALSE
+         WHERE a.is_deleted = FALSE
           AND a.is_active = TRUE
           AND ad.is_deleted = FALSE
           AND ad.is_active = TRUE

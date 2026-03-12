@@ -37,15 +37,13 @@ interface PaymentRepository: JpaRepository<PrintReportEntity, UUID> {
                 fd.fee_status AS feeStatus
               FROM hms.fee_detail fd
                 LEFT JOIN hms.fee f on f.id = fd.fee_id
-                LEFT JOIN hms.patient p on p.id = f.pid
-                LEFT JOIN hms.register reg ON  reg.patient_id = p.id
+                LEFT JOIN hms.register reg ON reg.id = f.register_id
                 LEFT JOIN hms.register_service rs ON rs.register_id = reg.id
+                LEFT JOIN hms.patient p on p.id = f.pid
                 LEFT JOIN system.sys_service s ON s.id = rs.service_id
                 LEFT JOIN system.sys_category priceType ON priceType.id = fd.fee_item_price_type
                 LEFT JOIN system.sys_category gender_cat ON gender_cat.id = p.gender
-             WHERE p.is_deleted = FALSE
-              AND p.is_active = TRUE
-              AND f.is_deleted = FALSE
+             WHERE f.is_deleted = FALSE
               AND f.is_active = TRUE
               AND f.is_cancel = FALSE
               AND fd.is_deleted = FALSE
@@ -53,6 +51,7 @@ interface PaymentRepository: JpaRepository<PrintReportEntity, UUID> {
               AND rs.is_deleted = FALSE
               AND rs.is_active = TRUE
               AND rs.service_id is not null
+              AND rs.is_cancel = FALSE
               AND (coalesce(:#{#searchParam.customerCode},null) is null or p.code ILIKE CONCAT('%', lower(:#{#searchParam.customerCode}), '%'))
               AND (coalesce(:#{#searchParam.customerName},null) is null or p.full_name ILIKE CONCAT('%', lower(:#{#searchParam.customerName}), '%'))
               AND (coalesce(:#{#searchParam.customerGender},null) is null or gender_cat.id = :#{#searchParam.customerGender})
@@ -85,15 +84,13 @@ interface PaymentRepository: JpaRepository<PrintReportEntity, UUID> {
                     fd.fee_status AS feeStatus
                 FROM hms.fee_detail fd
                 LEFT JOIN hms.fee f on f.id = fd.fee_id
-                LEFT JOIN hms.patient p on p.id = f.pid
-                LEFT JOIN hms.register reg ON reg.patient_id = p.id
+                LEFT JOIN hms.register reg ON reg.id = f.register_id
                 LEFT JOIN hms.register_service rs ON rs.register_id = reg.id
+                LEFT JOIN hms.patient p on p.id = f.pid
                 LEFT JOIN system.sys_service s ON s.id = rs.service_id
                 LEFT JOIN system.sys_category priceType ON priceType.id = fd.fee_item_price_type
                 LEFT JOIN system.sys_category gender_cat ON gender_cat.id = p.gender
-                WHERE p.is_deleted = FALSE
-                  AND p.is_active = TRUE
-                  AND f.is_deleted = FALSE
+                WHERE f.is_deleted = FALSE
                   AND f.is_active = TRUE
                   AND f.is_cancel = FALSE
                   AND fd.is_deleted = FALSE
@@ -101,6 +98,7 @@ interface PaymentRepository: JpaRepository<PrintReportEntity, UUID> {
                   AND rs.is_deleted = FALSE
                   AND rs.is_active = TRUE
                   AND rs.service_id is not null
+                  AND rs.is_cancel = FALSE
                   AND (coalesce(:#{#searchParam.customerCode},null) is null or p.code ILIKE CONCAT('%', lower(:#{#searchParam.customerCode}), '%'))
                   AND (coalesce(:#{#searchParam.customerName},null) is null or p.full_name ILIKE CONCAT('%', lower(:#{#searchParam.customerName}), '%'))
                   AND (coalesce(:#{#searchParam.customerGender},null) is null or gender_cat.id = :#{#searchParam.customerGender})

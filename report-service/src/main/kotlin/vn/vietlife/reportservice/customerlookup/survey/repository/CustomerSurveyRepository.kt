@@ -23,16 +23,12 @@ interface CustomerSurveyRepository: JpaRepository<PrintReportEntity, UUID> {
                     reg.code AS registerCode
                  FROM system.sys_survey_response ssr
                     LEFT JOIN hms.register reg on ssr.register_id = reg.id
-                    LEFT JOIN hms.patient p ON p.id = reg.patient_id
+                    LEFT JOIN hms.patient p ON p.id = ssr.patient_id
                     LEFT JOIN system.sys_survey ss on ss.id = ssr.survey_id
                     LEFT JOIN system.sys_survey_type sst on sst.id = ss.survey_type_id
                     LEFT JOIN system.sys_category gender_cat ON gender_cat.id = p.gender
-                 WHERE p.is_deleted = FALSE
-                  AND p.is_active = TRUE
-                  AND ssr.is_deleted = FALSE
+                 WHERE ssr.is_deleted = FALSE
                   AND ssr.is_active = TRUE
-                  AND ssr.survey_id IS NOT NULL
-                  AND ssr.patient_id IS NOT NULL
                   AND (coalesce(:#{#searchParam.customerCode},null) is null or p.code ILIKE CONCAT('%', lower(:#{#searchParam.customerCode}), '%'))
                   AND (coalesce(:#{#searchParam.customerName},null) is null or p.full_name ILIKE CONCAT('%', lower(:#{#searchParam.customerName}), '%'))
                   AND (coalesce(:#{#searchParam.customerGender},null) is null or gender_cat.id = :#{#searchParam.customerGender})
