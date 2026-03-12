@@ -148,7 +148,7 @@ class PatientRepositoryCustomImpl(
         }
 
         if (!searchModel.fullName.isNullOrBlank()) {
-            appendWhere(" AND lower(unaccent(p.full_name)) LIKE :fullName")
+            appendWhere(" AND lower(unaccent(p.full_name)) LIKE unaccent(:fullName)")
             params["fullName"] = "%${searchModel.fullName!!.lowercase()}%"
         }
 
