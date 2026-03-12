@@ -8,6 +8,7 @@ data class InsuranceRequest(
     val patientId: UUID? = null,
     val registerId: UUID? = null,
     val insuranceId: UUID? = null,
+    val serviceInsuranceId: UUID? = null,
     val lstServiceInsuranceDetailRequest: List<ServiceInsuranceDetailRequest>
 ) {
 }

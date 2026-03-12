@@ -5,11 +5,13 @@ import org.springframework.stereotype.Service
 import vn.vietlife.paymentservice.business.payment.dto.request.ServiceInsuranceDetailRequest
 import vn.vietlife.paymentservice.business.payment.entity.ServiceInsuranceDetail
 import vn.vietlife.paymentservice.business.payment.repository.ServiceInsuranceDetailRepository
+import vn.vietlife.utils.RequestUtils
 import java.util.*
 
 @Service
 class ServiceInsuranceDetailService(
-    private val serviceInsuranceDetailRepository: ServiceInsuranceDetailRepository
+    private val serviceInsuranceDetailRepository: ServiceInsuranceDetailRepository,
+    private val requestUtils: RequestUtils
 ) {
 
     @Transactional
@@ -24,6 +26,7 @@ class ServiceInsuranceDetailService(
                     serviceId = dto.serviceId
                     insuranceRate = dto.insuranceRate
                     insuranceAmount = dto.insuranceAmount
+                    siteId = requestUtils.getSiteId()
                 }
             }
             serviceInsuranceDetailRepository.saveAll(insuranceDetails)

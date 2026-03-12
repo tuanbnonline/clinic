@@ -27,10 +27,14 @@ class ServiceInsuranceController(
 
     @GetMapping("details-by-insurance-and-register")
     fun getLstDetailsByInsuranceIdAndRegisterId(
-        @RequestParam insuranceId: UUID, @RequestParam registerId: UUID
+        @RequestParam insuranceId: UUID?, @RequestParam registerId: UUID
     ) = BaseResponse(serviceInsuranceService.getLstDetailsByInsuranceIdAndRegisterId(insuranceId, registerId))
 
     @PutMapping("payment-confirm/{id}")
     fun paymentConfirmServiceInsurance(@PathVariable id: UUID) =
         BaseResponse(serviceInsuranceService.updateStatus(id))
+
+    @GetMapping("details/{serviceInsuranceId}")
+    fun getById(
+        @PathVariable serviceInsuranceId: UUID) = BaseResponse(serviceInsuranceService.getDetailById(serviceInsuranceId))
 }
