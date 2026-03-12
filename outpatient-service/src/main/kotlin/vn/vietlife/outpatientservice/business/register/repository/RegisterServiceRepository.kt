@@ -166,8 +166,9 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
             rs.is_film as isFilm,
             rs.dept_type as deptType,
             deptType.name as deptTypeName,
-            ex.id as examId
-            
+            ex.id as examId,
+            rs.request_cancel as requestCancel,
+            case when rs.status = CAST(:servicePendingStatus AS hms.register_service_status) then true else false end AS allowCancel
         from hms.register_service rs
         left join system.sys_category priceType on rs.type_price_id = priceType.id and priceType.is_deleted = false
         left join system.sys_category serviceType on serviceType.id = rs.service_type_id and serviceType.is_deleted = false
@@ -186,6 +187,7 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
         registerId: UUID,
         examDocTypePrimary: ExaminationDocType = ExaminationDocType.PRIMARY,
         registerServiceSource: RegisterServiceSource = RegisterServiceSource.REGISTER,
+        servicePendingStatus: String = RegisterServiceStatus.PENDING_EXECUTION.name,
     ): List<RegisterServiceProjection>?
 
     @Query(

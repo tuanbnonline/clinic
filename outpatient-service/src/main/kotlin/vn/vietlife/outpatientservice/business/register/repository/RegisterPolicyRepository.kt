@@ -178,4 +178,25 @@ WHERE rp.register_id = :registerId
     ): MutableList<RegisterPolicyProjection>
 
     fun deleteAllByAppointmentId(appointmentId: UUID)
+
+    @Query("""
+        SELECT ps
+        FROM hms.register_policy rp
+                 JOIN hms.promotion_program pg ON rp.ref_id = pg.id
+                 JOIN hms.promotion_service ps ON pg.id = ps.program_id
+        WHERE rp.register_id = :registerId
+          AND rp.type_policy = cast(:typePolicy as hms.register_type_policy)
+    """, nativeQuery = true)
+    fun registerPromotionServices(registerId: UUID, typePolicy: String): List<RegisterPromotionService>
+
+    @Query("""
+        SELECT pdt
+        FROM hms.register_policy rp
+                 JOIN hms.promotion_program pg ON rp.ref_id = pg.id
+                 JOIN hms.promotion_discount_tier pdt ON pg.id = pdt.promotion_id
+        WHERE rp.register_id = :registerId
+          AND rp.type_policy = cast(:typePolicy as hms.register_type_policy)
+    """, nativeQuery = true)
+    fun registerPromotionTiers(registerId: UUID, typePolicy: String): List<RegisterPromotionTier>
+
 }

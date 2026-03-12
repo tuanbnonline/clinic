@@ -2,6 +2,7 @@ package vn.vietlife.utils.feign.common
 
 import org.springframework.cloud.openfeign.FeignClient
 import org.springframework.web.bind.annotation.*
+import vn.vietlife.utils.feign.dto.request.FeeDiscountRequest
 import vn.vietlife.utils.feign.dto.request.payment.DeleteByRegisterPolicy
 import vn.vietlife.utils.feign.dto.request.payment.InvoiceFeignRequest
 import vn.vietlife.utils.feign.dto.request.payment.feepharma.FeePharmaInvoicerHeaderRequest
@@ -19,4 +20,7 @@ interface PaymentClient {
 
     @GetMapping("/api/v1/payment-transaction/get-by-stock-id")
     fun getPaymentTransactionByStockId(@RequestParam stockId: UUID): FeignResponse<PaymentTransactionFeignResponse>
+
+    @PostMapping("/api/v1/fee-discount/save-fee-discounts")
+    fun saveFeeDiscounts(@RequestBody request: List<FeeDiscountRequest>): FeignResponse<Void>
 }

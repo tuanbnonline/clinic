@@ -158,6 +158,13 @@ class FeeDiscountService(
         }
     }
 
+    @Transactional
+    fun saveFeeDiscounts(feeDiscounts: List<DiscountRequest>) {
+        feeDiscounts.forEach {
+            saveLstFeeDiscount(it)
+        }
+    }
+
     fun getLstRegisterPolicyByRegisterId(registerId: UUID): List<RegisterPolicyResponse> {
         val siteId = requestUtils.getSiteId()
         return feeDiscountRepository.getLstRegisterPolicyByRegisterId(registerId, siteId)
