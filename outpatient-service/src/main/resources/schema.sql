@@ -34,28 +34,28 @@ END' LANGUAGE plpgsql;
 DO
 'BEGIN
 IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = ''exam_prescription_type'') THEN
-    CREATE TYPE exam_prescription_type AS ENUM (''MEDICINE'',''CONSUMABLE'');
+    CREATE TYPE hms.exam_prescription_type AS ENUM (''MEDICINE'',''CONSUMABLE'');
     END IF;
 END' LANGUAGE plpgsql;
 
 DO
 'BEGIN
 IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = ''exam_prescription_status'') THEN
-    CREATE TYPE exam_prescription_status AS ENUM (''PENDING'',''RELEASED'', ''NOT_PURCHASED'');
+    CREATE TYPE hms.exam_prescription_status AS ENUM (''PENDING'',''RELEASED'', ''NOT_PURCHASED'');
     END IF;
 END' LANGUAGE plpgsql;
 
 DO
 'BEGIN
 IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = ''exam_nursing_status'') THEN
-    CREATE TYPE exam_nursing_status AS ENUM (''NOT_CARED'',''IN_PROGRESS'', ''COMPLETED'');
+    CREATE TYPE hms.exam_nursing_status AS ENUM (''NOT_CARED'',''IN_PROGRESS'', ''COMPLETED'');
     END IF;
 END' LANGUAGE plpgsql;
 
 DO
 'BEGIN
 IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = ''register_type_policy'') THEN
-    CREATE TYPE register_type_policy AS ENUM (''PROMOTION_PROGRAM'',''PRICE_POLICY'', ''VOUCHER'', ''MEMBERSHIP_CARD'', ''SERVICE_COMBO'');
+    CREATE TYPE hms.register_type_policy AS ENUM (''PROMOTION_PROGRAM'',''PRICE_POLICY'', ''VOUCHER'', ''MEMBERSHIP_CARD'', ''SERVICE_COMBO'');
     END IF;
 END' LANGUAGE plpgsql;
 
@@ -69,7 +69,7 @@ END' LANGUAGE plpgsql;
 DO
 'BEGIN
 IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = ''patient_resource'') THEN
-    CREATE TYPE patient_resource AS ENUM (''CLINIC_SYSTEM'',''PHARMACY_SYSTEM'');
+    CREATE TYPE hms.patient_resource AS ENUM (''CLINIC_SYSTEM'',''PHARMACY_SYSTEM'');
     END IF;
 END' LANGUAGE plpgsql;
 

@@ -25,7 +25,7 @@ class RegisterPolicyEntity(
     var registerId: UUID? = null,
     var registerDate: LocalDate? = null,
     @Type(RegisterTypePolicyEnumType::class)
-    @Column(columnDefinition = "register_type_policy")
+    @Column(columnDefinition = "hms.register_type_policy")
     var typePolicy: RegisterTypePolicy? = null,
     var refId: UUID? = null,
     var refValue: String? = null,
