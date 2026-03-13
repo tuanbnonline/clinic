@@ -51,4 +51,6 @@ class Service(
     var accountingReportGroup: UUID? = null,
     var clinicalReportGroup: UUID? = null,
 
+    var returnResult: Boolean? = true,
+
     ) : ACategory(), ICategoryCanDelete

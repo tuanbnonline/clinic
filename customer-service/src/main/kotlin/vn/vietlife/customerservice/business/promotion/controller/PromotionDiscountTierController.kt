@@ -15,17 +15,18 @@ import java.util.*
 class PromotionDiscountTierController(
     private val promotionDiscountTierService: PromotionDiscountTierService,
 ) {
-    @GetMapping
-    fun getPromotionDiscountTier(search: SearchPromotionDiscountTierRequest, pageable: Pageable) =
-        BaseResponse(promotionDiscountTierService.getPromotionDiscountTier(search, pageable))
+    @GetMapping("/service")
+    fun getPromotionDiscountTierService(search: SearchPromotionDiscountTierRequest, pageable: Pageable) =
+        BaseResponse(promotionDiscountTierService.getPromotionDiscountTierService(search, pageable))
 
 
-    @PostMapping
-    fun createPromotionDiscountTier(@RequestBody @Validated request: PromotionDiscountTierRequest) = BaseResponse(
-        promotionDiscountTierService.savePromotionDiscountTier(request.promotionId, request.discountTiers)
+    @PostMapping("/service")
+    fun createPromotionDiscountTierService(@RequestBody @Validated request: PromotionDiscountTierRequest) =
+        BaseResponse(
+            promotionDiscountTierService.savePromotionDiscountTierService(request.promotionId, request.discountTiers)
     )
 
-    @GetMapping("/discount")
+    @GetMapping("/service/discount")
     fun getDiscountByServiceGroupIdAndPromotionIdAndIndex(
         @RequestParam serviceGroupId: UUID,
         @RequestParam promotionId: UUID,
@@ -33,6 +34,30 @@ class PromotionDiscountTierController(
     ) = BaseResponse(
         promotionDiscountTierService.getDiscountByServiceGroupIdAndPromotionIdAndIndex(
             serviceGroupId,
+            promotionId,
+            index
+        )
+    )
+
+
+    @GetMapping("/pharma")
+    fun getPromotionDiscountTier(search: SearchPromotionDiscountTierRequest, pageable: Pageable) =
+        BaseResponse(promotionDiscountTierService.getPromotionDiscountTierPharma(search, pageable))
+
+
+    @PostMapping("/pharma")
+    fun createPromotionDiscountTier(@RequestBody @Validated request: PromotionDiscountTierRequest) = BaseResponse(
+        promotionDiscountTierService.savePromotionDiscountTierPharma(request.promotionId, request.discountTiers)
+    )
+
+    @GetMapping("/pharma/discount")
+    fun getDiscountByPharmaGroupIdAndPromotionIdAndIndex(
+        @RequestParam pharmaGroupId: UUID,
+        @RequestParam promotionId: UUID,
+        @RequestParam index: Int,
+    ) = BaseResponse(
+        promotionDiscountTierService.getDiscountByPharmaGroupIdAndPromotionIdAndIndex(
+            pharmaGroupId,
             promotionId,
             index
         )

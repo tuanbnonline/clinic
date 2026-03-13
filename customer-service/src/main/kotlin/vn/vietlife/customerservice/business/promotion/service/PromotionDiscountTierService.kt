@@ -16,20 +16,20 @@ import java.util.*
 class PromotionDiscountTierService(
     private val promotionDiscountTierRepository: PromotionDiscountTierRepository,
 ) {
-    fun getPromotionDiscountTier(
+    fun getPromotionDiscountTierService(
         search: SearchPromotionDiscountTierRequest,
         pageable: Pageable,
     ): Page<PromotionDiscountTierProjection> {
-        return promotionDiscountTierRepository.search(search, pageable)
+        return promotionDiscountTierRepository.searchService(search, pageable)
     }
 
     @Transactional
-    fun savePromotionDiscountTier(
+    fun savePromotionDiscountTierService(
         promotionId: UUID,
         discountTiers: List<PromotionDiscountTierItem>,
     ): List<PromotionDiscountTier> {
         //Validate
-        validateDiscountTiers(discountTiers)
+        validateDiscountTiersService(discountTiers)
 
         val entities = mutableListOf<PromotionDiscountTier>()
 
@@ -69,7 +69,60 @@ class PromotionDiscountTierService(
         )
     }
 
-    private fun validateDiscountTiers(tiers: List<PromotionDiscountTierItem>) {
+    fun getPromotionDiscountTierPharma(
+        search: SearchPromotionDiscountTierRequest,
+        pageable: Pageable,
+    ): Page<PromotionDiscountTierProjection> {
+        return promotionDiscountTierRepository.searchPharma(search, pageable)
+    }
+
+    @Transactional
+    fun savePromotionDiscountTierPharma(
+        promotionId: UUID,
+        discountTiers: List<PromotionDiscountTierItem>,
+    ): List<PromotionDiscountTier> {
+        //Validate
+        validateDiscountTiersPharma(discountTiers)
+
+        val entities = mutableListOf<PromotionDiscountTier>()
+
+        val deleteItems = discountTiers.filter { it.isDeleted }
+        val items = discountTiers.filter { !it.isDeleted }
+
+        promotionDiscountTierRepository.deleteAllById(deleteItems.map { it.id })
+
+        entities.addAll(items.map {
+            PromotionDiscountTier(
+                id = it.id,
+                promotionId = promotionId,
+                discountPercent = it.discountPercent,
+                pharmaGroupId = it.pharmaGroupId,
+                toItemIndex = it.toItemIndex,
+                fromItemIndex = it.fromItemIndex,
+            )
+        })
+        return promotionDiscountTierRepository.saveAll(entities)
+    }
+
+    fun getDiscountByPharmaGroupIdAndPromotionIdAndIndex(
+        pharmaGroupId: UUID,
+        promotionId: UUID,
+        index: Int,
+    ): Double {
+        val discountTiers =
+            promotionDiscountTierRepository.findAllByPromotionIdAndPharmaGroupIdAndFromItemIndexLessThanAndToItemIndexGreaterThan(
+                promotionId = promotionId,
+                pharmaGroupId = pharmaGroupId,
+                fromItemIndexIsLessThan = index,
+                toItemIndexIsGreaterThan = index
+            )
+        return discountTiers.firstOrNull()?.discountPercent ?: throw PromotionProgramException(
+            "notFound",
+            "Không tìm thấy chương trình giảm giá"
+        )
+    }
+
+    private fun validateDiscountTiersService(tiers: List<PromotionDiscountTierItem>) {
 
         val activeTiers = tiers.filter { !it.isDeleted }
 
@@ -77,6 +130,18 @@ class PromotionDiscountTierService(
 
         // group theo serviceGroupId
         activeTiers.groupBy { it.serviceGroupId }
+            .forEach { (_, groupTiers) ->
+                validateGroup(groupTiers)
+            }
+    }
+
+    private fun validateDiscountTiersPharma(tiers: List<PromotionDiscountTierItem>) {
+
+        val activeTiers = tiers.filter { !it.isDeleted }
+
+        if (activeTiers.isEmpty()) return
+
+        activeTiers.groupBy { it.pharmaGroupId }
             .forEach { (_, groupTiers) ->
                 validateGroup(groupTiers)
             }

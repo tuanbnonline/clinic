@@ -58,6 +58,9 @@ class StockDocumentDetail(
 
     //Số lượng được duyệt
     var approvedQuantity: Double? = null,
+
+    var reasonDiscountRef: UUID? = null,
+
 ) : BaseEntity(), Cloneable {
     fun toStockDocumentPatient(
         psdDetailId: UUID? = null,

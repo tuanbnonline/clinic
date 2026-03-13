@@ -14,8 +14,9 @@ data class PromotionDiscountTierRequest(
 
 class PromotionDiscountTierItem(
     var id: UUID? = null,
-    @field:NotNull
-    var serviceGroupId: UUID,
+    var serviceGroupId: UUID? = null,
+
+    var pharmaGroupId: UUID? = null,
     @field:NotNull
     var fromItemIndex: Int = 1,
     @field:NotNull
