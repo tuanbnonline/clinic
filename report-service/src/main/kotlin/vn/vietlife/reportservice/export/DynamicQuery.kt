@@ -31,7 +31,8 @@ class DynamicQuery(
     val groupBy: List<GroupBy>? = emptyList(),
     val havingConditions: MutableMap<String, ConditionQuery>? = mutableMapOf(),
     val page: Int = 0,
-    val size: Int = 10
+    val size: Int = 10,
+    val orderBy: List<OrderRef>? = emptyList(),
 )
 
 open class TableQuery(
@@ -179,3 +180,9 @@ class DistinctOn {
     var tableAlias: String? = null
     var column: String? = null
 }
+
+data class OrderRef(
+    var tableAlias: String,
+    var column: String,
+    var direction: String
+)
