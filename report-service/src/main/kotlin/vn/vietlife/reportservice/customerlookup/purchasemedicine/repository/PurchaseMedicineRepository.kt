@@ -27,7 +27,7 @@ interface PurchaseMedicineRepository: JpaRepository<PrintReportEntity, UUID> {
              FROM hms.fee_pharma_detail fpd
                 LEFT JOIN hms.fee_pharma fp on fp.id = fpd.fee_id
                 LEFT JOIN hms.patient p on p.id = fp.pid
-                LEFT JOIN hms.register reg ON  reg.patient_id = p.id
+                LEFT JOIN hms.register reg ON  reg.id = fp.register_id
                 LEFT JOIN system.sys_pharma sp on sp.id = fpd.pharma_id
                 LEFT JOIN system.sys_category unit ON unit.id = fpd.unit_id
                 LEFT JOIN system.sys_category gender_cat ON gender_cat.id = p.gender
@@ -35,8 +35,6 @@ interface PurchaseMedicineRepository: JpaRepository<PrintReportEntity, UUID> {
               AND fp.is_active = TRUE
               AND fpd.is_deleted = FALSE
               AND fpd.is_active = TRUE
-              AND p.is_deleted = FALSE
-              AND p.is_active = TRUE
               AND (coalesce(:#{#searchParam.customerCode},null) is null or p.code ILIKE CONCAT('%', lower(:#{#searchParam.customerCode}), '%'))
               AND (coalesce(:#{#searchParam.customerName},null) is null or p.full_name ILIKE CONCAT('%', lower(:#{#searchParam.customerName}), '%'))
               AND (coalesce(:#{#searchParam.customerGender},null) is null or gender_cat.id = :#{#searchParam.customerGender})
@@ -45,7 +43,7 @@ interface PurchaseMedicineRepository: JpaRepository<PrintReportEntity, UUID> {
               AND (coalesce(:#{#searchParam.customerAddress},null) is null or reg.address_detail ILIKE CONCAT('%', lower(:#{#searchParam.customerAddress}), '%'))
               AND (coalesce(:#{#searchParam.registerDateStart},null) is null or reg.register_date >= :registerDateStart)
               AND (coalesce(:#{#searchParam.registerDateEnd},null) is null or reg.register_date <= :registerDateEnd)
-            ORDER BY fp.created_at DESC
+            ORDER BY fp.fee_number DESC
     """,
         nativeQuery = true
     )

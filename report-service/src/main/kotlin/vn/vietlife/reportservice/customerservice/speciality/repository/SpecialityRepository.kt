@@ -354,6 +354,7 @@ interface SpecialityRepository: JpaRepository<PrintReportEntity, UUID> {
 
             WHERE exam.is_active = true
             AND exam.is_deleted = false
+            ORDER BY exam.id, exam.created_at DESC
              
         """,
         countQuery = """

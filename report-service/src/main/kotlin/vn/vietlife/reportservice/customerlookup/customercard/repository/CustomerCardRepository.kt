@@ -16,7 +16,6 @@ interface CustomerCardRepository: JpaRepository<PrintReportEntity, UUID> {
     @Query(
         value = """
            SELECT
-                DISTINCT
                 mh.serial AS serial,
                 mc.name AS cardName,
                 reg.code AS registerCode,
@@ -25,12 +24,10 @@ interface CustomerCardRepository: JpaRepository<PrintReportEntity, UUID> {
                 mh.date AS usageDate
              FROM hms.membership_history mh
                 LEFT JOIN hms.patient p on p.id = mh.patient_id
-                LEFT JOIN hms.register reg ON reg.patient_id = p.id
+                LEFT JOIN hms.register reg ON reg.id = mh.register_id
                 LEFT JOIN hms.membership_card mc ON mc.id = mh.membership_card_id
                 LEFT JOIN system.sys_category gender_cat ON gender_cat.id = p.gender
-             WHERE p.is_deleted = FALSE
-              AND p.is_active = TRUE
-              AND mc.is_active = FALSE
+             WHERE mc.is_deleted = FALSE
               AND mc.is_active = TRUE
               AND (coalesce(:#{#searchParam.customerCode},null) is null or p.code ILIKE CONCAT('%', lower(:#{#searchParam.customerCode}), '%'))
               AND (coalesce(:#{#searchParam.customerName},null) is null or p.full_name ILIKE CONCAT('%', lower(:#{#searchParam.customerName}), '%'))
@@ -43,15 +40,13 @@ interface CustomerCardRepository: JpaRepository<PrintReportEntity, UUID> {
             ORDER BY mh.date DESC
     """,
         countQuery = """
-        SELECT COUNT(DISTINCT mh.id)
+        SELECT COUNT(mh.id)
          FROM hms.membership_history mh
             LEFT JOIN hms.patient p on p.id = mh.patient_id
-            LEFT JOIN hms.register reg ON reg.patient_id = p.id
+            LEFT JOIN hms.register reg ON reg.id = mh.register_id
             LEFT JOIN hms.membership_card mc ON mc.id = mh.membership_card_id
             LEFT JOIN system.sys_category gender_cat ON gender_cat.id = p.gender
-         WHERE p.is_deleted = FALSE
-          AND p.is_active = TRUE
-          AND mc.is_active = FALSE
+         WHERE mc.is_deleted = FALSE
           AND mc.is_active = TRUE
           AND (coalesce(:#{#searchParam.customerCode},null) is null or p.code ILIKE CONCAT('%', lower(:#{#searchParam.customerCode}), '%'))
           AND (coalesce(:#{#searchParam.customerName},null) is null or p.full_name ILIKE CONCAT('%', lower(:#{#searchParam.customerName}), '%'))

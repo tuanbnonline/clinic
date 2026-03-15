@@ -366,6 +366,14 @@ class JooqService {
             )
         }
 
+        val orderByFields = buildOrderByFields(dq.orderBy)
+        val finalQuery: Select<Record>
+
+        if (orderByFields.isNotEmpty()) {
+            finalQuery = baseQuery.orderBy(orderByFields)
+            return finalQuery
+        }
+
         if (factSelectFields.isEmpty())
             return baseQuery
 
@@ -508,5 +516,14 @@ class JooqService {
             .map { it }
             .toTypedArray()
 
+
+    private fun buildOrderByFields(list: List<OrderRef>?): List<SortField<*>> {
+        if (list.isNullOrEmpty()) return emptyList()
+
+        return list.map {
+            val f = DSL.field("${it.tableAlias}.${it.column}")
+            if (it.direction.equals("DESC", true)) f.desc() else f.asc()
+        }
+    }
 
 }

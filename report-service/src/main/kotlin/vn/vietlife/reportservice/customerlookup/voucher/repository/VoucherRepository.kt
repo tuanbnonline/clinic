@@ -16,7 +16,7 @@ interface VoucherRepository: JpaRepository<PrintReportEntity, UUID> {
     @Query(
         value = """
             SELECT
-                DISTINCT
+                
                 vh.serial AS serial,
                 v.name AS voucherName,
                 vh.date AS usageDate,
@@ -26,13 +26,10 @@ interface VoucherRepository: JpaRepository<PrintReportEntity, UUID> {
                 reg.code AS registerCode
              FROM hms.voucher_history vh
                 LEFT JOIN hms.patient p on p.id = vh.patient_id
-                LEFT JOIN hms.register reg ON  reg.patient_id = p.id
+                LEFT JOIN hms.register reg ON  reg.id = vh.register_id
                 LEFT JOIN hms.voucher v ON v.id = vh.voucher_id
                 LEFT JOIN system.sys_category gender_cat ON gender_cat.id = p.gender
-             WHERE p.is_deleted = FALSE
-              AND p.is_active = TRUE
-              AND v.is_deleted = FALSE
-              AND v.is_active = TRUE
+              WHERE vh.is_deleted = FALSE
               AND (coalesce(:#{#searchParam.customerCode},null) is null or p.code ILIKE CONCAT('%', lower(:#{#searchParam.customerCode}), '%'))
               AND (coalesce(:#{#searchParam.customerName},null) is null or p.full_name ILIKE CONCAT('%', lower(:#{#searchParam.customerName}), '%'))
               AND (coalesce(:#{#searchParam.customerGender},null) is null or gender_cat.id = :#{#searchParam.customerGender})
@@ -44,16 +41,13 @@ interface VoucherRepository: JpaRepository<PrintReportEntity, UUID> {
             ORDER BY vh.date DESC
     """,
         countQuery = """
-        SELECT COUNT(DISTINCT vh.id)
+        SELECT COUNT(vh.id)
          FROM hms.voucher_history vh
             LEFT JOIN hms.patient p on p.id = vh.patient_id
-            LEFT JOIN hms.register reg ON  reg.patient_id = p.id
+            LEFT JOIN hms.register reg ON  reg.id = vh.register_id
             LEFT JOIN hms.voucher v ON v.id = vh.voucher_id
             LEFT JOIN system.sys_category gender_cat ON gender_cat.id = p.gender
-         WHERE p.is_deleted = FALSE
-          AND p.is_active = TRUE
-          AND v.is_deleted = FALSE
-          AND v.is_active = TRUE
+          WHERE vh.is_deleted = FALSE
           AND (coalesce(:#{#searchParam.customerCode},null) is null or p.code ILIKE CONCAT('%', lower(:#{#searchParam.customerCode}), '%'))
           AND (coalesce(:#{#searchParam.customerName},null) is null or p.full_name ILIKE CONCAT('%', lower(:#{#searchParam.customerName}), '%'))
           AND (coalesce(:#{#searchParam.customerGender},null) is null or gender_cat.id = :#{#searchParam.customerGender})

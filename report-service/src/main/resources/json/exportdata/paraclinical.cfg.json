@@ -17,9 +17,7 @@
             "left": { "tableAlias": "patient", "column": "id" },
             "operator": "=",
             "right": { "tableAlias": "register_service", "column": "patient_id" }
-          },
-          { "left": { "tableAlias": "patient", "column": "is_deleted" }, "operator": "=", "right": false },
-          { "left": { "tableAlias": "patient", "column": "is_active" }, "operator": "=", "right": true }
+          }
         ]
       },
       {
@@ -32,9 +30,7 @@
             "left": { "tableAlias": "register", "column": "id" },
             "operator": "=",
             "right": { "tableAlias": "register_service", "column": "register_id" }
-          },
-          { "left": { "tableAlias": "register", "column": "is_deleted" }, "operator": "=", "right": false },
-          { "left": { "tableAlias": "register", "column": "is_active" }, "operator": "=", "right": true }
+          }
         ]
       },
       {
@@ -47,9 +43,7 @@
             "left": { "tableAlias": "gender_category", "column": "id" },
             "operator": "=",
             "right": { "tableAlias": "patient", "column": "gender" }
-          },
-          { "left": { "tableAlias": "gender_category", "column": "is_deleted" }, "operator": "=", "right": false },
-          { "left": { "tableAlias": "gender_category", "column": "is_active" }, "operator": "=", "right": true }
+          }
         ]
       },
       {
@@ -62,9 +56,7 @@
             "left": { "tableAlias": "service", "column": "id" },
             "operator": "=",
             "right": { "tableAlias": "register_service", "column": "service_id" }
-          },
-          { "left": { "tableAlias": "service", "column": "is_deleted" }, "operator": "=", "right": false },
-          { "left": { "tableAlias": "service", "column": "is_active" }, "operator": "=", "right": true }
+          }
         ]
       },
       {
@@ -77,9 +69,7 @@
             "left": { "tableAlias": "service_group", "column": "id" },
             "operator": "=",
             "right": { "tableAlias": "register_service", "column": "service_group_id" }
-          },
-          { "left": { "tableAlias": "service_group", "column": "is_deleted" }, "operator": "=", "right": false },
-          { "left": { "tableAlias": "service_group", "column": "is_active" }, "operator": "=", "right": true }
+          }
         ]
       },
       {
@@ -92,9 +82,7 @@
             "left": { "tableAlias": "employee", "column": "id" },
             "operator": "=",
             "right": { "tableAlias": "register_service", "column": "user_order" }
-          },
-          { "left": { "tableAlias": "employee", "column": "is_deleted" }, "operator": "=", "right": false },
-          { "left": { "tableAlias": "employee", "column": "is_active" }, "operator": "=", "right": true }
+          }
         ]
       },
       {
@@ -107,9 +95,7 @@
             "left": { "tableAlias": "department", "column": "id" },
             "operator": "=",
             "right": { "tableAlias": "register_service", "column": "dept_service" }
-          },
-          { "left": { "tableAlias": "department", "column": "is_deleted" }, "operator": "=", "right": false },
-          { "left": { "tableAlias": "department", "column": "is_active" }, "operator": "=", "right": true }
+          }
         ]
       },
       {
@@ -122,9 +108,7 @@
             "left": { "tableAlias": "employee_doctor", "column": "id" },
             "operator": "=",
             "right": { "tableAlias": "register_service", "column": "user_service" }
-          },
-          { "left": { "tableAlias": "employee_doctor", "column": "is_deleted" }, "operator": "=", "right": false },
-          { "left": { "tableAlias": "employee_doctor", "column": "is_active" }, "operator": "=", "right": true }
+          }
         ]
       },
       {
@@ -137,9 +121,7 @@
             "left": { "tableAlias": "service_result_header", "column": "register_service_id" },
             "operator": "=",
             "right": { "tableAlias": "register_service", "column": "id" }
-          },
-          { "left": { "tableAlias": "service_result_header", "column": "is_deleted" }, "operator": "=", "right": false },
-          { "left": { "tableAlias": "service_result_header", "column": "is_active" }, "operator": "=", "right": true }
+          }
         ]
       },
       {
