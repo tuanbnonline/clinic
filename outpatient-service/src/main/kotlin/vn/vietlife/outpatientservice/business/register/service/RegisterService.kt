@@ -88,18 +88,20 @@ class RegisterService(
         //Nếu thanh toán sau: tạo exam trạng thái chờ khám
         //Nếu không thanh toán sau: chưa tạo exam, thu phí xong mới tạo exam
 
+        val registerServices = mutableListOf<RegisterServiceEntity>()
+
         dto.registerServiceInfo?.forEach {
             //            if (dto.registerInfo?.noFees == true) {
             val exam = examService.checkServiceAndSaveExam(dto, patient, registerEntity, it)
 //            }
             val registerOrder = registerServiceService.createRegisterOrder(it, registerEntity, exam)
-            val registerServices = registerServiceService.createRegisterService(
+            registerServices.add(registerServiceService.createRegisterService(
                 it,
                 registerEntity,
                 registerOrder,
                 exam,
                 if (dto.registerInfo?.isInsurance == true) true else (dto.registerInfo?.noFees ?: false)
-            )
+            ))
         }
         onRegisterServiceByRegisterIdChanged(registerEntity.id!!)
 
@@ -116,6 +118,9 @@ class RegisterService(
                 id = dto.appointmentId!!
             )
         }
+
+        registerServiceService.createDiscountFromPromotion(registerEntity, registerServices)
+
         return registerEntity
     }
 
@@ -177,6 +182,7 @@ class RegisterService(
         val registerEntity = updateRegisterInfo(id, dto, patient, patientRelative)
         patientInsuranceService.saveFromRegister(dto, registerEntity)
 
+        var registerServiceEntitis = listOf<RegisterServiceEntity>()
         //Sửa exam thì mới được sửa
         if (checkCanUpdateRegisterService(registerEntity)) {
             //tvcu Xoa CLS đối với Thanh toán sau
@@ -206,7 +212,7 @@ class RegisterService(
                         eventPublisher.publishEvent(RegistrationServiceDeletedEvent(it))
                     }
                 }
-            handleExamOrderRegisterService(
+            registerServiceEntitis = handleExamOrderRegisterService(
                 registerId = id,
                 dto = dto,
                 patient = patient,
@@ -228,6 +234,9 @@ class RegisterService(
                 id = dto.appointmentId!!
             )
         }
+
+        registerServiceService.createDiscountFromPromotion(registerEntity, registerServiceEntitis)
+
         return registerEntity
     }
 
@@ -236,8 +245,8 @@ class RegisterService(
         dto: RegisterRequest,
         patient: PatientEntity,
         registerEntity: RegisterEntity,
-    ) {
-        val registerServices = dto.registerServiceInfo ?: return
+    ) : List<RegisterServiceEntity> {
+        val registerServices = dto.registerServiceInfo ?: return emptyList()
         val deletedRegisterService = registerServices.filter { it.isDeleted == true }
         val modifyRegisterService = registerServices.filter { it.id != null }
         val createdRegisterService = registerServices.filter { it.id == null }
@@ -267,19 +276,22 @@ class RegisterService(
 
         registerServiceService.saveAll(services)
 
+        val registerServiceEntitis = mutableListOf<RegisterServiceEntity>()
+
         //Create
         createdRegisterService.forEach {
             val exam = examService.checkServiceAndSaveExam(dto, patient, registerEntity, it)
             val registerOrder = registerServiceService.updateRegisterOrder(it, registerEntity, exam)
-            registerServiceService.updateRegisterService(
+            registerServiceEntitis.add(registerServiceService.updateRegisterService(
                 it,
                 registerEntity,
                 registerOrder,
                 exam,
                 if (dto.registerInfo?.isInsurance == true) true else (dto.registerInfo?.noFees ?: false)
-            )
+            ))
         }
 
+        return registerServiceEntitis
     }
 
     fun onRegisterServiceByRegisterIdChanged(registerId: UUID) {

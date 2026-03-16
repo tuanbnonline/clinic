@@ -613,45 +613,49 @@ class RegisterServiceService(
     }
 
     fun createDiscountFromPromotion(register: RegisterEntity, registerServices: List<RegisterServiceEntity>) {
-        val promotionServices = registerPolicyService.registerPromotionServices(register.id!!)
-        val promotionTiers = registerPolicyService.registerPromotionTiers(register.id!!)
-        val programIds = (promotionServices.mapNotNull { it.programId } + promotionTiers.mapNotNull { it.promotionId }).toSet()
-        if (programIds.isEmpty()) return
+        try {
+            val promotionServices = registerPolicyService.registerPromotionServices(register.id!!)
+            val promotionTiers = registerPolicyService.registerPromotionTiers(register.id!!)
+            val programIds = (promotionServices.mapNotNull { it.programId } + promotionTiers.mapNotNull { it.promotionId }).toSet()
+            if (programIds.isEmpty()) return
 
-        val discountReason = adminClient.getCategoryByCode(DiscountReasonCode.PROMOTION_PROGRAM.name).let {
-            if (it.status == 200) it.data else null
+            val discountReason = adminClient.getCategoryByCode(DiscountReasonCode.PROMOTION_PROGRAM.name).let {
+                if (it.status == 200) it.data else null
+            }
+
+            val discounts = mutableListOf<FeeDiscountRequest>()
+
+            for (programId in programIds) {
+                val services = promotionServices.filter { it.programId == programId }
+                val tiers = promotionTiers.filter { it.promotionId == programId }
+                val (promoItems, usedByPromo) = collectPromotionServiceDiscounts(registerServices, services)
+                val (tierItems, _) = collectTierDiscounts(registerServices, tiers, usedByPromo)
+                val discountServices = promoItems + tierItems
+                if (discountServices.isEmpty()) continue
+
+                val programCode = services.firstOrNull()?.programCode ?: tiers.firstOrNull()?.programCode
+                val totalDiscount = discountServices.fold(BigDecimal.ZERO) { acc, d -> acc.add(d.discountAmount) }
+                val discountRequest = FeeDiscountRequest(
+                    DiscountRequest(
+                        discountReason = discountReason?.id,
+                        discountType = 2,
+                        discountMethod = 1,
+                        discountAmount = totalDiscount,
+                        description = "",
+                        patientId = register.patientId,
+                        registerId = register.id,
+                        discountRef = programId,
+                        discountRefNo = programCode,
+                        discountReasonCode = DiscountReasonCode.PROMOTION_PROGRAM,
+                    ),
+                    discountServices,
+                )
+                discounts.add(discountRequest)
+            }
+            paymentClient.saveFeeDiscounts(discounts)
+        } catch (ex: Exception) {
+            ex.printStackTrace()
         }
-
-        val discounts = mutableListOf<FeeDiscountRequest>()
-
-        for (programId in programIds) {
-            val services = promotionServices.filter { it.programId == programId }
-            val tiers = promotionTiers.filter { it.promotionId == programId }
-            val (promoItems, usedByPromo) = collectPromotionServiceDiscounts(registerServices, services)
-            val (tierItems, _) = collectTierDiscounts(registerServices, tiers, usedByPromo)
-            val discountServices = promoItems + tierItems
-            if (discountServices.isEmpty()) continue
-
-            val programCode = services.firstOrNull()?.programCode ?: tiers.firstOrNull()?.programCode
-            val totalDiscount = discountServices.fold(BigDecimal.ZERO) { acc, d -> acc.add(d.discountAmount) }
-            val discountRequest = FeeDiscountRequest(
-                DiscountRequest(
-                    discountReason = discountReason?.id,
-                    discountType = 2,
-                    discountMethod = 1,
-                    discountAmount = totalDiscount,
-                    description = "",
-                    patientId = register.patientId,
-                    registerId = register.id,
-                    discountRef = programId,
-                    discountRefNo = programCode,
-                    discountReasonCode = DiscountReasonCode.PROMOTION_PROGRAM,
-                ),
-                discountServices,
-            )
-            discounts.add(discountRequest)
-        }
-        paymentClient.saveFeeDiscounts(discounts)
     }
 
     private fun collectPromotionServiceDiscounts(
