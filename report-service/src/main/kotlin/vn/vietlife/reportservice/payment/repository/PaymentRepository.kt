@@ -1202,7 +1202,7 @@ WHERE 1 = 1
   AND (coalesce(:#{#searchModel?.revenueType}, null) IS NULL OR lower(revenueType) = lower(:#{#searchModel?.revenueType}))
   AND (coalesce(:#{#searchModel?.requestType}, null) IS NULL OR requestType = :#{#searchModel?.requestType})
   AND (coalesce(:#{#siteId}, null) IS NULL OR siteId = :#{#siteId})
-ORDER BY receptionDate DESC
+ORDER BY all_data.receptionDate DESC
     """, nativeQuery = true
     )
     fun getDataExportPaymentWaiting(

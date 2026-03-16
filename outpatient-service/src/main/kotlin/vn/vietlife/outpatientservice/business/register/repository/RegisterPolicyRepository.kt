@@ -122,7 +122,7 @@ FROM hms.register_policy rp
 WHERE rp.register_id = :registerId
   AND scc.customer_id = :patientId
   AND (COALESCE(:typePolicy, NULL) IS NULL
-    OR rp.type_policy = cast(:typePolicy as register_type_policy))
+    OR rp.type_policy = cast(:typePolicy as hms.register_type_policy))
   AND scc.active_time <= CURRENT_TIMESTAMP
   AND scc.expire_time >= CURRENT_TIMESTAMP
   AND scc.payment_status = cast(:#{#paymentStatus.name} as hms.customer_payment_status)
