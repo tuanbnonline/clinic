@@ -122,7 +122,6 @@ class StockPresService(
         throw RuntimeException("Không thể thực hiện")
     }
 
-
     fun searchPending(
         search: SearchStockDocumentPresDTO,
         pageable: Pageable,
@@ -139,7 +138,6 @@ class StockPresService(
 
         }, pageable = pageable)
     }
-
 
     fun searchByPatient(search: PresPatientSearchRequestDTO, pageable: Pageable): Page<PresPatientSearchProjection> {
         return stockDocumentPresRepository.searchByPatient(search, pageable = pageable)
@@ -260,7 +258,6 @@ class StockPresService(
         }
     }
 
-
     private fun getPatientInfo(patientId: UUID): PatientFeignResponse? {
         return outpatientClient.getById(patientId).data
     }
@@ -273,7 +270,6 @@ class StockPresService(
             storageOutId = request.storageId,
         )
     }
-
 
     fun addMedicine(item: StockPresDetailItemRequest): List<StockDocumentDetail> {
 
@@ -293,10 +289,8 @@ class StockPresService(
             )
         }
 
-
         //Luu vao detail
         val rs = batches.map {
-
 
             val receiptDetail = stockDocumentDetailService.findDetailByPharmaIdDocReceiptIdAndBatchNumber(
                 pharmaId = it.pharmaId,
@@ -669,7 +663,6 @@ class StockPresService(
 
     }
 
-
     private fun shouldCreateStockDocument(request: AddNewPharmaFromPresRequest): ShouldCreateStockDocumentResult {
         //Ktra neu co chung tu roi thi khong tao lai nua
         //Nếu đã thanh toán hoặc đã hủy thì tạo chứng từ mới
@@ -723,12 +716,18 @@ class StockPresService(
             if (it.quantity <= 0) return@forEach
             //Tim chung tu theo id don thuoc
 
-            storageStockBookingService.booking(
-                pharmaId = it.pharmaId,
-                storageId = it.storageId,
-                batchNumber = it.batchNumber,
-                bookingValue = it.quantity,
-            )
+            try {
+                storageStockBookingService.booking(
+                    pharmaId = it.pharmaId,
+                    storageId = it.storageId,
+                    batchNumber = it.batchNumber,
+                    bookingValue = it.quantity,
+                )
+
+            } catch (ex: StorageStockBookingDetailNotEnoughException) {
+                ex.printStackTrace()
+                return@forEach
+            }
 
             //Luu chung tu chi tiet
             val details = run {
@@ -758,7 +757,6 @@ class StockPresService(
             }
             stockDocumentDetailRepository.save(details)
 
-
 //            val details = stockDocumentDetailService.createAllByDistributed(
 //                distributed, psdId = pres.psdId!!, presDetailId = it.presDetailId
 //            )
@@ -785,7 +783,6 @@ class StockPresService(
             updateTotalPaymentStockDocument(stockDocument.stockDocument.id!!)
         }
     }
-
 
     //Xoa tu don thuoc
     fun deletePharmaFromPres(request: DeletePharmaFromPresRequest) {
@@ -874,7 +871,6 @@ class StockPresService(
         return stockDocumentDetailRepository.getSummaryDetailByPsdId(psdId)
     }
 
-
     fun completePays(psdIds: List<UUID>): Boolean {
         for (psdId in psdIds) {
             completePay(psdId)
@@ -884,7 +880,6 @@ class StockPresService(
     }
 
     fun completePay(psdId: UUID): Boolean {
-
 
         return true
     }
@@ -907,12 +902,10 @@ class StockPresService(
 
         }
 
-
         //Trả về kết quả đã phân lô chiếm tồn rôi
 
         return result
     }
-
 
     private fun savePatient(request: StockPresRequest): UUID? {
         val general = request.general

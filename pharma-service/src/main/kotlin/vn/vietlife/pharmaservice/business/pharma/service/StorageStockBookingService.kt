@@ -61,7 +61,7 @@ class StorageStockBookingService(
      *
      * @return Bản ghi `StorageStockBooking` sau khi đã được cập nhật hoặc tạo mới
      *
-     * @throws InsufficientStockException
+     * @throws StorageStockBookingDetailNotEnoughException
      *  Khi số lượng tồn kho không đủ và `throwException = true`
      */
     fun booking(
