@@ -37,7 +37,7 @@ interface CustomerCardRepository: JpaRepository<PrintReportEntity, UUID> {
               AND (coalesce(:#{#searchParam.customerAddress},null) is null or reg.address_detail ILIKE CONCAT('%', lower(:#{#searchParam.customerAddress}), '%'))
               AND (coalesce(:#{#searchParam.registerDateStart},null) is null or reg.register_date >= :registerDateStart)
               AND (coalesce(:#{#searchParam.registerDateEnd},null) is null or reg.register_date <= :registerDateEnd)
-            ORDER BY mh.date DESC
+            ORDER BY mh.date DESC NULLS LAST, mh.id DESC
     """,
         countQuery = """
         SELECT COUNT(mh.id)

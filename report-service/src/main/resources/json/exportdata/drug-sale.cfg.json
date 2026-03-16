@@ -235,6 +235,14 @@
       "type": "String",
       "castType": "uuid"
     },
+    "storageOutId": {
+      "tableAlias": "pharma_stock_document",
+      "column": "storage_out_id",
+      "operator": "=",
+      "value": null,
+      "type": "String",
+      "castType": "uuid"
+    },
     "fromRegisterDate": {
       "tableAlias": "register",
       "column": "register_date",
