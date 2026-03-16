@@ -15,10 +15,10 @@ interface ServicePackageRepository: JpaRepository<PrintReportEntity, UUID> {
 
     @Query(
         value = """
-        SELECT DISTINCT
+        SELECT DISTINCT ON (scc.id)
             sc.name AS serviceComboName,
             COALESCE(scc.price_sell, 0) AS priceSell,
-            se.name AS employeeName,
+            se.full_name AS employeeName,
             scc.contract_time AS contractTime,
             scc.active_time as activeTime,
             scc.expire_time AS expireTime
@@ -28,9 +28,7 @@ interface ServicePackageRepository: JpaRepository<PrintReportEntity, UUID> {
             LEFT JOIN system.sys_service_combo sc on sc.id = scc.combo_id
             LEFT JOIN system.sys_employee se on se.id = scc.employee_id
             LEFT JOIN system.sys_category gender_cat ON gender_cat.id = p.gender
-        WHERE p.is_deleted = FALSE
-          AND p.is_active = TRUE
-          AND scc.is_deleted = FALSE
+        WHERE scc.is_deleted = FALSE
           AND scc.is_active = TRUE
           AND (coalesce(:#{#searchParam.customerCode},null) is null or p.code ILIKE CONCAT('%', lower(:#{#searchParam.customerCode}), '%'))
           AND (coalesce(:#{#searchParam.customerName},null) is null or p.full_name ILIKE CONCAT('%', lower(:#{#searchParam.customerName}), '%'))
@@ -40,7 +38,7 @@ interface ServicePackageRepository: JpaRepository<PrintReportEntity, UUID> {
           AND (coalesce(:#{#searchParam.customerAddress},null) is null or reg.address_detail ILIKE CONCAT('%', lower(:#{#searchParam.customerAddress}), '%'))
           AND (coalesce(:#{#searchParam.registerDateStart},null) is null or reg.register_date >= :registerDateStart)
           AND (coalesce(:#{#searchParam.registerDateEnd},null) is null or reg.register_date <= :registerDateEnd)
-        ORDER BY scc.contract_time DESC
+        ORDER BY scc.id, scc.contract_time DESC
     """,
         countQuery = """
         SELECT COUNT(DISTINCT scc.id)
@@ -50,9 +48,7 @@ interface ServicePackageRepository: JpaRepository<PrintReportEntity, UUID> {
             LEFT JOIN system.sys_service_combo sc on sc.id = scc.combo_id
             LEFT JOIN system.sys_employee se on se.id = scc.employee_id
             LEFT JOIN system.sys_category gender_cat ON gender_cat.id = p.gender
-        WHERE p.is_deleted = FALSE
-          AND p.is_active = TRUE
-          AND scc.is_deleted = FALSE
+        WHERE scc.is_deleted = FALSE
           AND scc.is_active = TRUE
           AND (coalesce(:#{#searchParam.customerCode},null) is null or p.code ILIKE CONCAT('%', lower(:#{#searchParam.customerCode}), '%'))
           AND (coalesce(:#{#searchParam.customerName},null) is null or p.full_name ILIKE CONCAT('%', lower(:#{#searchParam.customerName}), '%'))

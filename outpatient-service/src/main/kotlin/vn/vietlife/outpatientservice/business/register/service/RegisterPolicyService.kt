@@ -24,7 +24,6 @@ import vn.vietlife.utils.feign.common.PaymentClient
 import vn.vietlife.utils.feign.dto.request.payment.DeleteByRegisterPolicy
 import java.util.*
 
-
 @Service
 @Transactional
 class RegisterPolicyService(
@@ -146,7 +145,6 @@ class RegisterPolicyService(
         }
         //Xoa thong tin lich su su dung
 
-
     }
 
     fun saveRegisterPolicy(registerPoliciesInformation: RegisterPoliciesInformation, appointmentId: UUID) {
@@ -219,9 +217,10 @@ class RegisterPolicyService(
                 appointmentId = appointmentId,
             )
         }
-        if(combos.isEmpty() && voucher.isEmpty()
+        if (combos.isEmpty() && voucher.isEmpty()
             && membershipCard.isEmpty() && promotionProgram.isEmpty()
-            && pricePolicies.isEmpty()) {
+            && pricePolicies.isEmpty()
+        ) {
             return
         }
         saveAll(combos + voucher + membershipCard + promotionProgram + pricePolicies, appointmentId)
@@ -237,4 +236,9 @@ class RegisterPolicyService(
         return repository.findAllByAppointmentId(appointmentId)
     }
 
+    fun registerPromotionServices(registerId: UUID) =
+        repository.registerPromotionServices(registerId, TypePolicy.PROMOTION_PROGRAM)
+
+    fun registerPromotionTiers(registerId: UUID) =
+        repository.registerPromotionTiers(registerId, TypePolicy.PROMOTION_PROGRAM)
 }

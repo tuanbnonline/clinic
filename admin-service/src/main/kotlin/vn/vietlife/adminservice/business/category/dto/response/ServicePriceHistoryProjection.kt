@@ -10,6 +10,8 @@ interface ServicePriceHistoryProjection {
     fun getCspId(): UUID?
     fun getCspName(): String?
     fun getServiceId(): UUID?
+    fun getServiceGroupId(): UUID?
+    fun getServiceTypeId(): UUID?
     fun getServiceCode(): String?
     fun getServiceName(): String?
     fun getUnitName(): String?

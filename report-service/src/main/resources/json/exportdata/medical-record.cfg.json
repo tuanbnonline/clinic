@@ -13,9 +13,7 @@
         "alias": "exam",
         "joinType": "INNER",
         "onConditions": [
-          { "left": { "tableAlias": "register", "column": "id" }, "operator": "=", "right": { "tableAlias": "exam", "column": "register_id" } },
-          { "left": { "tableAlias": "exam", "column": "is_deleted" }, "operator": "=", "right": false },
-          { "left": { "tableAlias": "exam", "column": "is_active" }, "operator": "=", "right": true }
+          { "left": { "tableAlias": "register", "column": "id" }, "operator": "=", "right": { "tableAlias": "exam", "column": "register_id" } }
         ]
       },
       {
@@ -24,9 +22,7 @@
         "alias": "patient",
         "joinType": "INNER",
         "onConditions": [
-          { "left": { "tableAlias": "patient", "column": "id" }, "operator": "=", "right": { "tableAlias": "exam", "column": "patient_id" } },
-          { "left": { "tableAlias": "patient", "column": "is_deleted" }, "operator": "=", "right": false },
-          { "left": { "tableAlias": "patient", "column": "is_active" }, "operator": "=", "right": true }
+          { "left": { "tableAlias": "patient", "column": "id" }, "operator": "=", "right": { "tableAlias": "exam", "column": "patient_id" } }
         ]
       },
       {
@@ -35,9 +31,7 @@
         "alias": "gender_category",
         "joinType": "LEFT",
         "onConditions": [
-          { "left": { "tableAlias": "gender_category", "column": "id" }, "operator": "=", "right": { "tableAlias": "patient", "column": "gender" } },
-          { "left": { "tableAlias": "gender_category", "column": "is_deleted" }, "operator": "=", "right": false },
-          { "left": { "tableAlias": "gender_category", "column": "is_active" }, "operator": "=", "right": true }
+          { "left": { "tableAlias": "gender_category", "column": "id" }, "operator": "=", "right": { "tableAlias": "patient", "column": "gender" } }
         ]
       },
       {
@@ -46,9 +40,7 @@
         "alias": "service",
         "joinType": "LEFT",
         "onConditions": [
-          { "left": { "tableAlias": "service", "column": "id" }, "operator": "=", "right": { "tableAlias": "exam", "column": "service_id" } },
-          { "left": { "tableAlias": "service", "column": "is_deleted" }, "operator": "=", "right": false },
-          { "left": { "tableAlias": "service", "column": "is_active" }, "operator": "=", "right": true }
+          { "left": { "tableAlias": "service", "column": "id" }, "operator": "=", "right": { "tableAlias": "exam", "column": "service_id" } }
         ]
       },
       {
@@ -57,9 +49,7 @@
         "alias": "service_group",
         "joinType": "LEFT",
         "onConditions": [
-          { "left": { "tableAlias": "service_group", "column": "id" }, "operator": "=", "right": { "tableAlias": "service", "column": "service_group_id" } },
-          { "left": { "tableAlias": "service_group", "column": "is_deleted" }, "operator": "=", "right": false },
-          { "left": { "tableAlias": "service_group", "column": "is_active" }, "operator": "=", "right": true }
+          { "left": { "tableAlias": "service_group", "column": "id" }, "operator": "=", "right": { "tableAlias": "service", "column": "service_group_id" } }
         ]
       },
       {
@@ -68,9 +58,7 @@
         "alias": "service_group_category",
         "joinType": "LEFT",
         "onConditions": [
-          { "left": { "tableAlias": "service_group_category", "column": "id" }, "operator": "=", "right": { "tableAlias": "service_group", "column": "type_id" } },
-          { "left": { "tableAlias": "service_group_category", "column": "is_deleted" }, "operator": "=", "right": false },
-          { "left": { "tableAlias": "service_group_category", "column": "is_active" }, "operator": "=", "right": true }
+          { "left": { "tableAlias": "service_group_category", "column": "id" }, "operator": "=", "right": { "tableAlias": "service_group", "column": "type_id" } }
         ]
       },
       {
@@ -79,9 +67,7 @@
         "alias": "employee_doctor",
         "joinType": "LEFT",
         "onConditions": [
-          { "left": { "tableAlias": "employee_doctor", "column": "id" }, "operator": "=", "right": { "tableAlias": "exam", "column": "doctor_id" } },
-          { "left": { "tableAlias": "employee_doctor", "column": "is_deleted" }, "operator": "=", "right": false },
-          { "left": { "tableAlias": "employee_doctor", "column": "is_active" }, "operator": "=", "right": true }
+          { "left": { "tableAlias": "employee_doctor", "column": "id" }, "operator": "=", "right": { "tableAlias": "exam", "column": "doctor_id" } }
         ]
       },
       {
@@ -90,9 +76,7 @@
         "alias": "department",
         "joinType": "LEFT",
         "onConditions": [
-          { "left": { "tableAlias": "department", "column": "id" }, "operator": "=", "right": { "tableAlias": "exam", "column": "dept_id" } },
-          { "left": { "tableAlias": "department", "column": "is_deleted" }, "operator": "=", "right": false },
-          { "left": { "tableAlias": "department", "column": "is_active" }, "operator": "=", "right": true }
+          { "left": { "tableAlias": "department", "column": "id" }, "operator": "=", "right": { "tableAlias": "exam", "column": "dept_id" } }
         ]
       },
       {
@@ -101,9 +85,7 @@
         "alias": "exam_overview",
         "joinType": "LEFT",
         "onConditions": [
-          { "left": { "tableAlias": "exam_overview", "column": "exam_id" }, "operator": "=", "right": { "tableAlias": "exam", "column": "id" } },
-          { "left": { "tableAlias": "exam_overview", "column": "is_deleted" }, "operator": "=", "right": false },
-          { "left": { "tableAlias": "exam_overview", "column": "is_active" }, "operator": "=", "right": true }
+          { "left": { "tableAlias": "exam_overview", "column": "exam_id" }, "operator": "=", "right": { "tableAlias": "exam", "column": "id" } }
         ]
       },
       {
@@ -130,9 +112,7 @@
         "alias": "exam_prescription",
         "joinType": "LEFT",
         "onConditions": [
-          { "left": { "tableAlias": "exam_prescription", "column": "exam_id" }, "operator": "=", "right": { "tableAlias": "exam", "column": "id" } },
-          { "left": { "tableAlias": "exam_prescription", "column": "is_deleted" }, "operator": "=", "right": false },
-          { "left": { "tableAlias": "exam_prescription", "column": "is_active" }, "operator": "=", "right": true }
+          { "left": { "tableAlias": "exam_prescription", "column": "exam_id" }, "operator": "=", "right": { "tableAlias": "exam", "column": "id" } }
         ]
       },
       {
@@ -141,9 +121,7 @@
         "alias": "resource_visit_category",
         "joinType": "LEFT",
         "onConditions": [
-          { "left": { "tableAlias": "resource_visit_category", "column": "id" }, "operator": "=", "right": { "tableAlias": "register", "column": "resource_visit" } },
-          { "left": { "tableAlias": "resource_visit_category", "column": "is_deleted" }, "operator": "=", "right": false },
-          { "left": { "tableAlias": "resource_visit_category", "column": "is_active" }, "operator": "=", "right": true }
+          { "left": { "tableAlias": "resource_visit_category", "column": "id" }, "operator": "=", "right": { "tableAlias": "register", "column": "resource_visit" } }
         ]
       },
       {
@@ -152,9 +130,7 @@
         "alias": "fee",
         "joinType": "LEFT",
         "onConditions": [
-          { "left": { "tableAlias": "fee", "column": "register_id" }, "operator": "=", "right": { "tableAlias": "register", "column": "id" } },
-          { "left": { "tableAlias": "fee", "column": "is_deleted" }, "operator": "=", "right": false },
-          { "left": { "tableAlias": "fee", "column": "is_active" }, "operator": "=", "right": true }
+          { "left": { "tableAlias": "fee", "column": "register_id" }, "operator": "=", "right": { "tableAlias": "register", "column": "id" } }
         ]
       },
       {
@@ -163,9 +139,7 @@
         "alias": "fee_detail",
         "joinType": "LEFT",
         "onConditions": [
-          { "left": { "tableAlias": "fee_detail", "column": "fee_id" }, "operator": "=", "right": { "tableAlias": "fee", "column": "id" } },
-          { "left": { "tableAlias": "fee_detail", "column": "is_deleted" }, "operator": "=", "right": false },
-          { "left": { "tableAlias": "fee_detail", "column": "is_active" }, "operator": "=", "right": true }
+          { "left": { "tableAlias": "fee_detail", "column": "fee_id" }, "operator": "=", "right": { "tableAlias": "fee", "column": "id" } }
         ]
       }
     ],

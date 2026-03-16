@@ -75,6 +75,8 @@ interface ServicePriceDetailTempRepository : JpaRepository<ServicePriceDetailTem
            unit.name as unitName,
            priceType.id as typePriceId,
            priceType.name as typePriceName,
+          sg.id as serviceGroupId,
+           sg.type_id as serviceTypeId,
            sspd.price as price,
            sspdt.price as newPrice
         from system.sys_service sv
@@ -92,6 +94,7 @@ interface ServicePriceDetailTempRepository : JpaRepository<ServicePriceDetailTem
                left join system.sys_category unit on sv.unit = unit.id and unit.is_active = true and unit.is_deleted = false
         where (coalesce(:#{#searchModel.serviceGroupId},null) is null or sv.service_group_id = :#{#searchModel.serviceGroupId})
         and (coalesce(:#{#searchModel.serviceTypeId},null) is null or sg.type_id = :#{#searchModel.serviceTypeId})
+        and sv.is_deleted = false and sv.is_active = true
     """, nativeQuery = true
     )
     fun searchFullV2(
@@ -116,4 +119,41 @@ interface ServicePriceDetailTempRepository : JpaRepository<ServicePriceDetailTem
     """, nativeQuery = true
     )
     fun findAllServiceIdsByCspId(cspId: UUID): List<UUID>
+
+    @Query(
+        """
+        select sspd.id as id,
+           sv.id as serviceId,
+           sv.code as serviceCode,
+           sv.name as serviceName,
+           sg.id as serviceGroupId,
+           sg.type_id as serviceTypeId,
+           unit.name as unitName,
+           sspd.price as price,
+           sspdt.price as newPrice
+        from system.sys_service_price ssp 
+         join system.sys_service_price_detail_temp sspdt
+                           on sspdt.csp_id = ssp.id 
+         join system.sys_service sv on sspdt.service_id = sv.id and sv.is_deleted = false and sv.is_active = true
+         join system.sys_service_group sg on sv.service_group_id = sg.id and sg.is_deleted = false and sg.is_active = true
+         join system.sys_category priceType on ssp.price_type = priceType.id and priceType.is_active =true and priceType.is_deleted = false
+         left join system.sys_service_price_detail sspd
+                           on sspd.service_id = sv.id and sspd.type_price_id = ssp.price_type and sspd.site_id = ssp.site_id
+        left join system.sys_category unit on sv.unit = unit.id and unit.is_active = true and unit.is_deleted = false
+        where (coalesce(:#{#searchModel.serviceGroupId},null) is null or sv.service_group_id = :#{#searchModel.serviceGroupId})
+        and (coalesce(:#{#searchModel.serviceTypeId},null) is null or sg.type_id = :#{#searchModel.serviceTypeId})
+        and (coalesce(:#{#searchModel.cspId},null) is null or ssp.id = :#{#searchModel.cspId})
+    """, nativeQuery = true
+    )
+    fun searchFullV3(
+        searchModel: SearchServicePriceDetailRequestDTO,
+        pageable: Pageable,
+    ): Page<ServicePriceDetailTempFullProjection>
+
+    fun deleteAllByCspIdAndServiceIdIn(cspId: UUID, serviceIds: Collection<UUID>)
+
+    fun findAllByCspIdAndServiceIdIn(
+        cspId: UUID,
+        serviceIds: List<UUID>,
+    ): List<ServicePriceDetailTemp>
 }

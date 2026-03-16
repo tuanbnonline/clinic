@@ -54,4 +54,9 @@ class DiscountController(
     @DeleteMapping("/delete-by-register-policy")
     fun deleteByDiscountRefIdNotAndRegisterId(@RequestBody request: DeleteByRegisterPolicy) =
         BaseResponse(feeDiscountService.deleteByDiscountRefIdNotAndRegisterId(request))
+
+    @PostMapping("/save-fee-discounts")
+    fun saveFeeDiscounts(
+        @RequestBody request: List<DiscountRequest>,
+    ) = BaseResponse(feeDiscountService.saveFeeDiscounts(request))
 }
