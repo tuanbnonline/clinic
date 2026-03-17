@@ -60,6 +60,7 @@ class StockDocumentDetail(
     var approvedQuantity: Double? = null,
 
     var reasonDiscountRef: UUID? = null,
+    var discountTier: Int? = null,
 
 ) : BaseEntity(), Cloneable {
     fun toStockDocumentPatient(

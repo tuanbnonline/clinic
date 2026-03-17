@@ -66,10 +66,21 @@ interface PromotionDiscountTierRepository : JpaRepository<PromotionDiscountTier,
         pageable: Pageable,
     ): Page<PromotionDiscountTierProjection>
 
-    fun findAllByPromotionIdAndPharmaGroupIdAndFromItemIndexLessThanAndToItemIndexGreaterThan(
+
+    @Query(
+        """
+        select pdt
+        from PromotionDiscountTier pdt
+        where pdt.promotionId = :promotionId
+        and pdt.pharmaGroupId = :pharmaGroupId
+        and pdt.fromItemIndex <= :index
+        and :index <= pdt.toItemIndex
+        
+    """
+    )
+    fun findAllByPromotionIdAndPharmaGroupIdAndByIndex(
         promotionId: UUID,
         pharmaGroupId: UUID,
-        fromItemIndexIsLessThan: Int,
-        toItemIndexIsGreaterThan: Int,
+        index: Int,
     ): MutableList<PromotionDiscountTier>
 }

@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.StockDocPurpose
+import vn.vietlife.core.constant.payment.DiscountReasonCode
 import vn.vietlife.core.constant.payment.PaymentTransactionStatus
 import vn.vietlife.core.constant.pharma.StorageExportStatus
 import vn.vietlife.pharmaservice.business.constant.PresType
@@ -33,6 +34,7 @@ import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentPresRep
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentRepository
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.FeignException
+import vn.vietlife.utils.feign.common.CustomerClient
 import vn.vietlife.utils.feign.common.OutpatientClient
 import vn.vietlife.utils.feign.common.PaymentClient
 import vn.vietlife.utils.feign.dto.request.ConclusionFeignRequest
@@ -79,6 +81,7 @@ class StockPresService(
     private val invoiceHelper: InvoiceHelper,
     private val nationalPrescriptionService: NationalPrescriptionService,
     private val paymentClient: PaymentClient,
+    private val customerClient: CustomerClient,
 ) : StockDocumentService(
     stockDocumentRepository = stockDocumentRepository,
     modelMapper = modelMapper,
@@ -305,25 +308,26 @@ class StockPresService(
             )
 
             val pVatRate = receiptDetail.vatRate ?: 0.0
+            val pDiscountRate = item.discountRate ?: 0.0
             val priceSell = it.priceSell ?: BigDecimal.ZERO
             val quantity = BigDecimal.valueOf(it.quantity ?: 0.0)
             val pVatValue = priceSell.mulPercentMC(BigDecimal.valueOf(pVatRate)).mulMC(quantity)
+            val pDiscountValue = priceSell.mulPercentMC(BigDecimal.valueOf(pDiscountRate)).mulMC(quantity)
 
             val detail = it.toStockDocumentDetail(item.psdId).apply {
                 requestQuantity = item.requestQuantity ?: 0.0
 
                 vatRate = pVatRate
-                discountRate = item.discountRate
+                discountRate = pDiscountRate
                 unitId = item.unitId
                 vatValue = pVatValue
 
-                discountValue = item.discountValue
-                    ?: priceSell.mulPercentMC(item.discountRate ?: 0.0).mulMC(quantity)
+                discountValue = pDiscountValue
 
                 totalPayment =
                     priceSell.mulMC(quantity)
                         .plusMC(pVatValue)
-                        .minusMC(discountValue ?: BigDecimal.ZERO)
+                        .minusMC(pDiscountValue)
                         .coerceAtLeast(BigDecimal.ZERO)
                 totalPurchaseValue = priceSell.mulMC(quantity)
             }
@@ -1019,6 +1023,43 @@ class StockPresService(
             stockDocumentPatientService.save(patientDetail)
             stockDocumentDetailService.save(this)
             updateTotalPaymentStockDocument(this.psdId!!)
+        }
+    }
+
+    fun getDiscountPrice(
+        request: PresDiscountPharmaRequest,
+        id: UUID,
+    ): DiscountPriceResponse? {
+        return when (request.reasonDiscountCode) {
+            DiscountReasonCode.PROMOTION_PROGRAM -> {
+                val promotions = customerClient.getPromotionPharmas(
+                    request.reasonDiscountRef!!, pageable = Pageable.ofSize(Int.MAX_VALUE)
+                ).takeIf {
+                    it.status == 200
+                }?.data?.content
+                if (!promotions.isNullOrEmpty()) {
+                    val discount = promotions.find { it?.pharmaId == request.pharmaId }
+                    //Lấy giá trong DB
+                    if (discount != null) {
+                        return DiscountPriceResponse(discount.discountRate ?: 0.0)
+                    }
+                }
+                //Nếu không có theo từng thuốc thì theo bậc giảm giá
+
+                if (request.pharmaGroupId == null) return null
+                val count = stockDocumentDetailService.getAllByPsdId(id)
+                    .count { it.getPharmaGroupId() == request.pharmaGroupId }
+
+                val discountTier = customerClient.getDiscountByPharmaGroupIdAndPromotionIdAndIndex(
+                    request.pharmaGroupId!!, request.reasonDiscountRef!!, count + 1
+                ).takeIf { it.status == HttpStatus.OK.value() }
+                    ?.data ?: 0.0
+                DiscountPriceResponse(discountTier, count + 1)
+            }
+
+            DiscountReasonCode.VOUCHER -> null
+            DiscountReasonCode.MEMBERSHIP_CARD -> null
+            DiscountReasonCode.PRICE_POLICY -> null
         }
     }
 }

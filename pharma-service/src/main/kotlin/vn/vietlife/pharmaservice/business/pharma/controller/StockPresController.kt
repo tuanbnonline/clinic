@@ -143,4 +143,11 @@ class StockPresController(
 
     @PatchMapping("/change-vat")
     fun changeVatDetail(@RequestBody request: ChangeVatDetail) = BaseResponse(stockPresService.changeVatDetail(request))
+
+    @GetMapping("/{id}/discount")
+    fun getDiscountPrice(
+        request: PresDiscountPharmaRequest,
+        @PathVariable id: UUID,
+    ) = BaseResponse(stockPresService.getDiscountPrice(request, id))
+
 }

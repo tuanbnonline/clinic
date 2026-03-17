@@ -110,11 +110,10 @@ class PromotionDiscountTierService(
         index: Int,
     ): Double {
         val discountTiers =
-            promotionDiscountTierRepository.findAllByPromotionIdAndPharmaGroupIdAndFromItemIndexLessThanAndToItemIndexGreaterThan(
+            promotionDiscountTierRepository.findAllByPromotionIdAndPharmaGroupIdAndByIndex(
                 promotionId = promotionId,
                 pharmaGroupId = pharmaGroupId,
-                fromItemIndexIsLessThan = index,
-                toItemIndexIsGreaterThan = index
+                index = index,
             )
         return discountTiers.firstOrNull()?.discountPercent ?: throw PromotionProgramException(
             "notFound",
