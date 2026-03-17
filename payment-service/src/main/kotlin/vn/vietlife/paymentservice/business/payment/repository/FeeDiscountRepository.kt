@@ -114,7 +114,7 @@ WHERE fd.is_active = TRUE
     AND
 (coalesce(:#{#searchModel.discountFromDate}, null) IS NULL OR fd.fee_discount_time >= TO_TIMESTAMP(:#{#searchModel.discountFromDate}, 'YYYY-MM-DD HH24:MI:SS'))
 AND
-(coalesce(:#{#searchModel.discountToDate}, null) IS NULL OR fd.fee_discount_time <= TO_TIMESTAMP(:#{#searchModel.discountToDate}, 'YYYY-MM-DD HH24:MI:SS'))
+(coalesce(:#{#searchModel.discountToDate}, null) IS NULL OR fd.fee_discount_time <= TO_TIMESTAMP(:#{#searchModel.discountToDate}, 'YYYY-MM-DD HH24:MI:SS') + interval '1 day')
   AND
 (coalesce(:#{#searchModel.customerCode}, null) is null or lower(hp.code) like concat('%',lower(:#{#searchModel.customerCode}),'%'))
 AND

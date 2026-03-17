@@ -77,7 +77,9 @@ WHERE fr.patient_id = :patientId
        fr.fee_return_reason AS feeReturnReason,
        fr.type_return       AS typeReturn,
        se.full_name         AS employee,
-       fee_return_method.name   AS feeReturnMethod
+       fee_return_method.name   AS feeReturnMethod,
+       type_return.name   AS typeReturnName,
+       reason_return.name   AS reasonReturnName
 
 FROM hms.fee_return fr
          LEFT JOIN hms.patient hp ON fr.patient_id = hp.id
@@ -85,6 +87,8 @@ FROM hms.fee_return fr
          LEFT JOIN
      system.sys_employee se ON fr.employee_id = se.id
      LEFT JOIN system.sys_category fee_return_method ON fr.fee_return_method = fee_return_method.id
+     LEFT JOIN system.sys_category type_return ON fr.type_return = type_return.id
+     LEFT JOIN system.sys_category reason_return ON fr.fee_return_reason = reason_return.id
 WHERE fr.is_active = TRUE
   AND fr.is_deleted = FALSE
   AND hp.is_deleted = FALSE
