@@ -25,4 +25,6 @@ interface FeeReturnSearchDataModel {
     var typeReturn: UUID?
     var employee: String?
     val feeReturnMethod: String?
+    val typeReturnName: String?
+    val reasonReturnName: String?
 }

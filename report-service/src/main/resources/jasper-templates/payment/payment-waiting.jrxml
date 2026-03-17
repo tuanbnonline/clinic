@@ -78,56 +78,56 @@
                 <pen lineWidth="0.5" lineColor="#000000"/>
             </box>
         </element>
-        <element kind="staticText" uuid="bca50b54-ad52-4595-995e-ab3fba964f95" x="25" y="0" width="75" height="20"
+        <element kind="staticText" uuid="bca50b54-ad52-4595-995e-ab3fba964f95" x="25" y="0" width="125" height="20"
                  hTextAlign="Center" vTextAlign="Middle" style="cell" bold="true">
             <text><![CDATA[PID]]></text>
             <box style="cell">
                 <pen lineWidth="0.5" lineColor="#000000"/>
             </box>
         </element>
-        <element kind="staticText" uuid="9384eab4-5875-4914-b5fc-a852a890c6a8" x="100" y="0" width="100" height="20"
+        <element kind="staticText" uuid="9384eab4-5875-4914-b5fc-a852a890c6a8" x="150" y="0" width="100" height="20"
                  hTextAlign="Center" vTextAlign="Middle" style="cell" bold="true">
             <text><![CDATA[Mã hồ sơ]]></text>
             <box style="cell">
                 <pen lineWidth="0.5" lineColor="#000000"/>
             </box>
         </element>
-        <element kind="staticText" uuid="b1932244-5a8a-499c-8d16-cf48156705ca" x="200" y="0" width="100" height="20"
+        <element kind="staticText" uuid="b1932244-5a8a-499c-8d16-cf48156705ca" x="250" y="0" width="150" height="20"
                  hTextAlign="Center" vTextAlign="Middle" style="cell" bold="true">
             <text><![CDATA[Họ tên]]></text>
             <box style="cell">
                 <pen lineWidth="0.5" lineColor="#000000"/>
             </box>
         </element>
-        <element kind="staticText" uuid="46ddc6ea-6e1a-4de9-9690-a23cdeceec63" x="300" y="0" width="125" height="20"
+        <element kind="staticText" uuid="46ddc6ea-6e1a-4de9-9690-a23cdeceec63" x="400" y="0" width="50" height="20"
                  hTextAlign="Center" vTextAlign="Middle" style="cell" bold="true">
             <text><![CDATA[Năm sinh]]></text>
             <box style="cell">
                 <pen lineWidth="0.5" lineColor="#000000"/>
             </box>
         </element>
-        <element kind="staticText" uuid="b1932244-5a8a-499c-8d16-cf48156705ca" x="425" y="0" width="100" height="20"
+        <element kind="staticText" uuid="b1932244-5a8a-499c-8d16-cf48156705ca" x="450" y="0" width="100" height="20"
                  hTextAlign="Center" vTextAlign="Middle" style="cell" bold="true">
             <text><![CDATA[Loại yêu cầu khám]]></text>
             <box style="cell">
                 <pen lineWidth="0.5" lineColor="#000000"/>
             </box>
         </element>
-        <element kind="staticText" uuid="591f5a09-4b46-4166-9e68-b351296d10e0" x="525" y="0" width="75" height="20"
+        <element kind="staticText" uuid="591f5a09-4b46-4166-9e68-b351296d10e0" x="550" y="0" width="75" height="20"
                  hTextAlign="Center" vTextAlign="Middle" style="cell" bold="true">
             <text><![CDATA[Số tiền chờ thu]]></text>
             <box style="cell">
                 <pen lineWidth="0.5" lineColor="#000000"/>
             </box>
         </element>
-        <element kind="staticText" uuid="9624f7ce-300b-4a94-95b1-58fc3e874fbd" x="600" y="0" width="75" height="20"
+        <element kind="staticText" uuid="9624f7ce-300b-4a94-95b1-58fc3e874fbd" x="625" y="0" width="75" height="20"
                  hTextAlign="Center" vTextAlign="Middle" style="cell" bold="true">
             <text><![CDATA[Ngày tiếp nhận]]></text>
             <box style="cell">
                 <pen lineWidth="0.5" lineColor="#000000"/>
             </box>
         </element>
-        <element kind="staticText" uuid="538bff97-7ef1-4392-88b5-9db16e764d94" x="675" y="0" width="50" height="20"
+        <element kind="staticText" uuid="538bff97-7ef1-4392-88b5-9db16e764d94" x="700" y="0" width="100" height="20"
                  hTextAlign="Center" vTextAlign="Middle" style="cell" bold="true">
             <text><![CDATA[Loại thu]]></text>
             <box style="cell">
@@ -147,15 +147,15 @@
                 </box>
             </element>
 
-            <element kind="textField" uuid="b2c3d4e5-f678-9012-bcde-f12345678901" x="25" y="0" width="75" height="15"
-                     hTextAlign="Center" vTextAlign="Middle" style="cell" blankWhenNull="true">
+            <element kind="textField" uuid="b2c3d4e5-f678-9012-bcde-f12345678901" x="25" y="0" width="125" height="15"
+                     hTextAlign="Left" vTextAlign="Middle" style="cell" blankWhenNull="true">
                 <expression><![CDATA[$F{customerCode} != null ? $F{customerCode} : ""]]></expression>
                 <box style="cell">
                     <pen lineWidth="0.5" lineColor="#000000"/>
                 </box>
             </element>
 
-            <element kind="textField" uuid="c3d4e5f6-7890-1234-cdef-123456789012" x="100" y="0" width="100" height="15"
+            <element kind="textField" uuid="c3d4e5f6-7890-1234-cdef-123456789012" x="150" y="0" width="100" height="15"
                      hTextAlign="Left" vTextAlign="Middle" style="cell" blankWhenNull="true">
                 <expression><![CDATA[$F{registerCode} != null ? $F{registerCode} : ""]]></expression>
                 <box style="cell">
@@ -163,7 +163,7 @@
                 </box>
             </element>
 
-            <element kind="textField" uuid="d4e5f678-9012-3456-def1-234567890123" x="200" y="0" width="100" height="15"
+            <element kind="textField" uuid="d4e5f678-9012-3456-def1-234567890123" x="250" y="0" width="150" height="15"
                      hTextAlign="Left" vTextAlign="Middle" style="cell" blankWhenNull="true">
                 <expression><![CDATA[$F{customerName} != null ? $F{customerName} : ""]]></expression>
                 <box style="cell">
@@ -171,7 +171,7 @@
                 </box>
             </element>
 
-            <element kind="textField" uuid="e5f67890-1234-5678-ef12-345678901234" x="300" y="0" width="125" height="15"
+            <element kind="textField" uuid="e5f67890-1234-5678-ef12-345678901234" x="400" y="0" width="50" height="15"
                      hTextAlign="Left" vTextAlign="Middle" style="cell" blankWhenNull="true">
                 <expression><![CDATA[$F{yearOfBirth} != null ? $F{yearOfBirth} : ""]]></expression>
                 <box style="cell">
@@ -179,7 +179,7 @@
                 </box>
             </element>
 
-            <element kind="textField" uuid="f6789012-3456-7890-f123-456789012345" x="425" y="0" width="100" height="15"
+            <element kind="textField" uuid="f6789012-3456-7890-f123-456789012345" x="450" y="0" width="100" height="15"
                      hTextAlign="Left" vTextAlign="Middle" style="cell" blankWhenNull="true">
                 <expression><![CDATA[$F{requestType} != null ? $F{requestType} : ""]]></expression>
                 <box style="cell">
@@ -187,7 +187,7 @@
                 </box>
             </element>
 
-            <element kind="textField" uuid="67890123-4567-8901-1234-567890123456" x="525" y="0" width="75" height="15"
+            <element kind="textField" uuid="67890123-4567-8901-1234-567890123456" x="550" y="0" width="75" height="15"
                      hTextAlign="Center" vTextAlign="Middle" style="cell" blankWhenNull="true" pattern="#,##0.00">
                 <expression><![CDATA[$F{amountWaiting} != null ? $F{amountWaiting} : ""]]></expression>
                 <box style="cell">
@@ -195,7 +195,7 @@
                 </box>
             </element>
 
-            <element kind="textField" uuid="78901234-5678-9012-2345-678901234567" x="600" y="0" width="75" height="15"
+            <element kind="textField" uuid="78901234-5678-9012-2345-678901234567" x="625" y="0" width="75" height="15"
                      hTextAlign="Center" vTextAlign="Middle" style="cell" blankWhenNull="true">
                 <expression><![CDATA[$F{receptionDate} != null ? $F{receptionDate} : ""]]></expression>
                 <box style="cell">
@@ -203,7 +203,7 @@
                 </box>
             </element>
 
-            <element kind="textField" uuid="89012345-6789-0123-3456-789012345678" x="675" y="0" width="50" height="15"
+            <element kind="textField" uuid="89012345-6789-0123-3456-789012345678" x="700" y="0" width="100" height="15"
                      hTextAlign="Center" vTextAlign="Middle" style="cell" blankWhenNull="true">
                 <expression><![CDATA[$F{revenueType} != null ? $F{revenueType} : ""]]></expression>
                 <box style="cell">
