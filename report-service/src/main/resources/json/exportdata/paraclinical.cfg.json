@@ -126,19 +126,37 @@
       },
       {
         "schema": "",
-        "table": "(SELECT DISTINCT ON (f.pid, fd.fee_item_id) f.pid, fd.fee_item_id, f.fee_number, f.fee_date, COALESCE(f.fee_payment,0) as fee_payment, COALESCE(fd.fee_price_base,0) as fee_price_base FROM hms.fee f JOIN hms.fee_detail fd ON fd.fee_id = f.id WHERE f.is_deleted = false AND f.is_active = true AND fd.is_deleted = false AND fd.is_active = true ORDER BY f.pid, fd.fee_item_id, f.fee_date DESC) as fee",
-        "alias": "fee",
+        "table": "(SELECT fd.fee_item_id, f.pid, SUM(fd.fee_price_base) AS fee_price_base, SUM(f.fee_payment) AS fee_payment FROM hms.fee f JOIN hms.fee_detail fd ON fd.fee_id = f.id WHERE f.is_deleted = false AND f.is_active = true AND fd.is_deleted = false AND fd.is_active = true GROUP BY fd.fee_item_id, f.pid) as fee_sum",
+        "alias": "fee_sum",
         "joinType": "SUB_QUERY",
         "onConditions": [
           {
-            "left": { "tableAlias": "fee", "column": "pid" },
-            "operator": "=",
-            "right": { "tableAlias": "patient", "column": "id" }
-          },
-          {
-            "left": { "tableAlias": "fee", "column": "fee_item_id" },
+            "left": { "tableAlias": "fee_sum", "column": "fee_item_id" },
             "operator": "=",
             "right": { "tableAlias": "register_service", "column": "id" }
+          },
+          {
+            "left": { "tableAlias": "fee_sum", "column": "pid" },
+            "operator": "=",
+            "right": { "tableAlias": "patient", "column": "id" }
+          }
+        ]
+      },
+      {
+        "schema": "",
+        "table": "(SELECT DISTINCT ON (fd.fee_item_id, f.pid) fd.fee_item_id, f.pid, f.fee_number, f.fee_date FROM hms.fee f JOIN hms.fee_detail fd ON fd.fee_id = f.id WHERE f.is_deleted = false AND f.is_active = true AND fd.is_deleted = false AND fd.is_active = true ORDER BY fd.fee_item_id, f.pid, f.fee_date DESC, f.id DESC) as fee_latest",
+        "alias": "fee_latest",
+        "joinType": "SUB_QUERY",
+        "onConditions": [
+          {
+            "left": { "tableAlias": "fee_latest", "column": "fee_item_id" },
+            "operator": "=",
+            "right": { "tableAlias": "register_service", "column": "id" }
+          },
+          {
+            "left": { "tableAlias": "fee_latest", "column": "pid" },
+            "operator": "=",
+            "right": { "tableAlias": "patient", "column": "id" }
           }
         ]
       }
@@ -157,13 +175,13 @@
       { "xslHeader": "Bác sỹ chỉ định", "fieldAlias": "employeeFullName", "tableAlias": "employee", "column": "full_name", "isSelected": true },
       { "xslHeader": "Thời gian chỉ định", "fieldAlias": "registerServiceCreatedAt", "tableAlias": "register_service", "column": "created_at", "isSelected": true },
       { "xslHeader": "Số phiếu chỉ định", "fieldAlias": "registerOrderNumber", "tableAlias": "register_service", "column": "register_order_number", "isSelected": true },
-      { "xslHeader": "Số phiếu thu", "fieldAlias": "feeNumber", "tableAlias": "fee", "column": "fee_number", "isSelected": true },
-      { "xslHeader": "Thời gian thu", "fieldAlias": "feeDate", "tableAlias": "fee", "column": "fee_date", "isSelected": true },
+      { "xslHeader": "Số phiếu thu", "fieldAlias": "feeNumber", "tableAlias": "fee_latest", "column": "fee_number", "isSelected": true },
+      { "xslHeader": "Thời gian thu", "fieldAlias": "feeDate", "tableAlias": "fee_latest", "column": "fee_date", "isSelected": true },
       { "xslHeader": "Đơn giá thu", "fieldAlias": "feePriceBase", "tableAlias": "fee", "column": "fee_price_base", "isSelected": true,
-        "expression": "COALESCE(fee.fee_price_base, 0)"
+        "expression": "COALESCE(fee_sum.fee_price_base, 0)"
       },
       { "xslHeader": "Số tiền thu", "fieldAlias": "feePayment", "tableAlias": "fee", "column": "fee_payment", "isSelected": true,
-        "expression": "COALESCE(fee.fee_payment, 0)"
+        "expression": "COALESCE(fee_sum.fee_payment, 0)"
       },
       { "xslHeader": "Phòng thực hiện", "fieldAlias": "deptServiceName", "tableAlias": "department", "column": "name", "isSelected": true },
       { "xslHeader": "Bác sỹ thực hiện", "fieldAlias": "doctorFullName", "tableAlias": "employee_doctor", "column": "full_name", "isSelected": true },

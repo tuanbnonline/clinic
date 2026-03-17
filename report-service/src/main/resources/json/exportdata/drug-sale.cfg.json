@@ -42,6 +42,19 @@
         ]
       },
       {
+        "schema": "",
+        "table": "(select register_id, sum(fee_paymentvat) as total_fee_paymentvat, sum(fee_discount) as total_fee_discount from hms.fee where is_deleted = false and is_active = true group by register_id) as fee_agg",
+        "alias": "fee_agg",
+        "joinType": "SUB_QUERY",
+        "onConditions": [
+          {
+            "left": { "tableAlias": "fee_agg", "column": "register_id" },
+            "operator": "=",
+            "right": { "tableAlias": "register", "column": "id" }
+          }
+        ]
+      },
+      {
         "schema": "hms",
         "table": "patient",
         "alias": "patient",
@@ -162,19 +175,6 @@
             "right": { "tableAlias": "exam_prescription", "column": "doctor_id" }
           }
         ]
-      },
-      {
-        "schema": "hms",
-        "table": "fee",
-        "alias": "fee",
-        "joinType": "LEFT",
-        "onConditions": [
-          {
-            "left": { "tableAlias": "fee", "column": "register_id" },
-            "operator": "=",
-            "right": { "tableAlias": "register", "column": "id" }
-          }
-        ]
       }
     ],
 
@@ -196,14 +196,14 @@
         "xslHeader": "Số tiền thu",
         "tableAlias": "fee", "column": "fee_payment_total",
         "fieldAlias": "collectedAmount",
-        "expression": "(COALESCE(fee_pharma.fee_payment_total, 0) + COALESCE(fee.fee_paymentvat, 0) - CASE WHEN COALESCE(fee_pharma.fee_payment_total, 0) = 0 AND COALESCE(fee.fee_paymentvat, 0) = 0 THEN 0 ELSE COALESCE(fee.fee_discount, 0) END)",
+        "expression": "(COALESCE(fee_pharma.fee_payment_total, 0) + COALESCE(fee_agg.total_fee_paymentvat, 0) - CASE  WHEN COALESCE(fee_pharma.fee_payment_total, 0) = 0 AND COALESCE(fee_agg.total_fee_paymentvat, 0) = 0 THEN 0 ELSE COALESCE(fee_agg.total_fee_discount, 0) END)",
         "isSelected": true
       },
       {
         "xslHeader": "Số tiền đơn bác sỹ kê",
         "tableAlias": "fee", "column": "fee_payment_total",
         "fieldAlias": "prescriptionAmount",
-        "expression": "(COALESCE(fee_pharma.fee_payment_total, 0) + COALESCE(fee.fee_paymentvat, 0) - CASE WHEN COALESCE(fee_pharma.fee_payment_total, 0) = 0 AND COALESCE(fee.fee_paymentvat, 0) = 0 THEN 0 ELSE COALESCE(fee.fee_discount, 0) END)",
+        "expression": "(COALESCE(fee_pharma.fee_payment_total, 0) + COALESCE(fee_agg.total_fee_paymentvat, 0) - CASE WHEN COALESCE(fee_pharma.fee_payment_total, 0) = 0 AND COALESCE(fee_agg.total_fee_paymentvat, 0) = 0 THEN 0 ELSE COALESCE(fee_agg.total_fee_discount, 0) END)",
         "isSelected": true
       },
       { "xslHeader": "Số tiền dược Nano", "isSelected": true ,"fieldAlias": "nanoPharmaceuticalSalesAmount", "expression": "0" },

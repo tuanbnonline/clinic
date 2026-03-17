@@ -1,16 +1,16 @@
 {
   "base": {
     "schema": "hms",
-    "table": "fee_detail",
-    "alias": "fee_detail"
+    "table": "fee",
+    "alias": "fee"
   },
 
   "dim": {
     "tables": [
       {
         "schema": "hms",
-        "table": "fee",
-        "alias": "fee",
+        "table": "fee_detail",
+        "alias": "fee_detail",
         "joinType": "LEFT",
         "onConditions": [
           { "left": { "tableAlias": "fee", "column": "id" }, "operator": "=", "right": { "tableAlias": "fee_detail", "column": "fee_id" } }
