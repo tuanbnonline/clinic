@@ -70,6 +70,7 @@ class StockDrugDisposalService(
         val purposeId = getPurposeIdByCode(stockDocPurposeCode)
         return stockDocumentRepository.searchStockDrugDisposal(search.apply {
             this.purposeId = purposeId
+            this.storageOutId = requestUtils.getStorageId()
         }, pageable)
     }
 

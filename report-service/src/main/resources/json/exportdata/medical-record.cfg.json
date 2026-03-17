@@ -286,7 +286,7 @@
         "xslHeader": "Tổng chi phí KCB",
         "tableAlias": "fee", "column": "fee_payment_total",
         "fieldAlias": "totalMedicalExamination",
-        "expression": "MAX(COALESCE(fee.fee_payment_total,0)+COALESCE(fee.fee_paymentvat,0)-CASE WHEN COALESCE(fee.fee_payment_total,0)=0 AND COALESCE(fee.fee_paymentvat,0)=0 THEN 0 ELSE COALESCE(fee.fee_discount,0) END)",
+        "expression": "SUM(DISTINCT COALESCE(fee.fee_payment_total,0) + COALESCE(fee.fee_paymentvat,0) - CASE  WHEN COALESCE(fee.fee_payment_total,0)=0 AND COALESCE(fee.fee_paymentvat,0)=0 THEN 0 ELSE COALESCE(fee.fee_discount,0) END)",
         "isSelected": true
       },
       {

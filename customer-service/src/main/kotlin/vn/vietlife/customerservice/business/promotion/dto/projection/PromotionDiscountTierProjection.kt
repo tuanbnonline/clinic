@@ -7,6 +7,9 @@ interface PromotionDiscountTierProjection {
     var promotionId: UUID?
     var serviceGroupId: UUID?
     var serviceGroupName: String?
+
+    var pharmaGroupId: UUID?
+    var pharmaGroupName: String?
     var fromItemIndex: Int?
     var toItemIndex: Int?
     var discountPercent: Double?

@@ -40,7 +40,8 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, U
                p.packaging as packaging,
                p.unit_use_id as pharmaUnitUseId,
                unit.name   as pharmaUnitUseName,
-               p.route_id   as pharmaRouteId
+               p.route_id   as pharmaRouteId,
+                p.pharma_group as pharmaGroup
         from sumQuantity sq
                  left join sumBooking sb on sq.pharmaId = sb.pharmaId
                  left join system.sys_pharma p on sq.pharmaId = p.id and p.is_deleted = false and p.is_active = true

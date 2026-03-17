@@ -85,6 +85,7 @@ open class SelectFieldSpec {
     var column: String? = null
     var case: Case? = null
     var expression: String? = null
+    var isDistinct: Boolean? = false
 
     class Case {
 

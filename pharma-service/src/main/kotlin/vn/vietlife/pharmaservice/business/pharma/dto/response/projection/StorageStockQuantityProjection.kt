@@ -12,4 +12,5 @@ interface StorageStockQuantityProjection {
     fun getPharmaUnitUseId(): UUID?
     fun getPharmaUnitUseName(): String?
     fun getPharmaRouteId(): UUID?
+    fun getPharmaGroup(): UUID?
 }

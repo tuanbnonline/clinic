@@ -5,4 +5,5 @@ import java.util.*
 data class SearchPromotionDiscountTierRequest(
     val promotionId: UUID? = null,
     val serviceGroupId: UUID? = null,
+    val pharmaGroupId: UUID? = null,
 )

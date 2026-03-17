@@ -21,4 +21,8 @@ enum class FixedCategoryCode(
     PHARMA_CLASS_NARCOTIC_DRUG_CODE("GN"),
     PHARMA_CLASS_PSYCHOTROPIC_DRUG_CODE("HT"),
     PRIMARY_DOCTOR("BSC"),
+
+    //Loại chương trình khuyến mại
+    PROMOTION_SERVICE("KMDV"),
+    PROMOTION_PHARMA("KMDP"),
 }

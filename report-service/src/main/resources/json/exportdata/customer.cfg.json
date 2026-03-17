@@ -461,7 +461,7 @@
           },
           {
             "left": {
-              "tableAlias": "hms_register",
+              "tableAlias": "hms_appointments",
               "column": "is_deleted"
             },
             "operator": "=",
@@ -469,7 +469,7 @@
           },
           {
             "left": {
-              "tableAlias": "hms_register",
+              "tableAlias": "hms_appointments",
               "column": "is_active"
             },
             "operator": "=",
@@ -730,7 +730,8 @@
         "isSelected": true,
         "fieldAlias": "soLuotKhamBenh",
         "tableAlias": "hms_register",
-        "column": "patient_id"
+        "column": "patient_id",
+        "isDistinct": true
       },
       {
         "xslHeader": "Số lần đặt hẹn",
@@ -738,7 +739,8 @@
         "isSelected": true,
         "fieldAlias": "soLanDatHen",
         "tableAlias": "hms_appointments",
-        "column": "customer_id"
+        "column": "customer_id",
+        "isDistinct": true
       },
       {
         "xslHeader": "Số lượt mua thuốc",
@@ -765,7 +767,8 @@
           ]
         },
         "tableAlias": null,
-        "column": null
+        "column": null,
+        "isDistinct": true
       },
       {
         "xslHeader": "Số tiền mua thuốc",
