@@ -15,24 +15,24 @@ interface RegisterPolicyRepository : JpaRepository<RegisterPolicyEntity, UUID> {
     @Query(
         """
         select  
-                case when rp.type_policy = cast(:typePolicyCombo as register_type_policy) then rp.ref_id
+                case when rp.type_policy = cast(:typePolicyCombo as hms.register_type_policy) then rp.ref_id
                     else null
                 end as comboId,
-                case when rp.type_policy = cast(:typePolicyVoucher as register_type_policy) then rp.ref_id
+                case when rp.type_policy = cast(:typePolicyVoucher as hms.register_type_policy) then rp.ref_id
                     else null
                 end as voucherId,
-                case when rp.type_policy = cast(:typePolicyCard as register_type_policy) then rp.ref_id
+                case when rp.type_policy = cast(:typePolicyCard as hms.register_type_policy) then rp.ref_id
                     else null
                 end as memberCardId,
-                case when rp.type_policy = cast(:typePolicyProgram as register_type_policy) then rp.ref_id
+                case when rp.type_policy = cast(:typePolicyProgram as hms.register_type_policy) then rp.ref_id
                     else null
                 end as promotionId,
-                case when rp.type_policy = cast(:typePolicyPrice as register_type_policy) then rp.ref_id
+                case when rp.type_policy = cast(:typePolicyPrice as hms.register_type_policy) then rp.ref_id
                     else null
                 end as pricePolicyId,
-                case when rp.type_policy = cast(:typePolicyVoucher as register_type_policy) 
+                case when rp.type_policy = cast(:typePolicyVoucher as hms.register_type_policy) 
                         then vs.serial
-                    when rp.type_policy = cast(:typePolicyCard as register_type_policy) 
+                    when rp.type_policy = cast(:typePolicyCard as hms.register_type_policy) 
                     then ms.serial
                     else null
                 end as refValue
@@ -141,24 +141,24 @@ WHERE rp.register_id = :registerId
     @Query(
         """
         select  
-                case when rp.type_policy = cast(:typePolicyCombo as register_type_policy) then rp.ref_id
+                case when rp.type_policy = cast(:typePolicyCombo as hms.register_type_policy) then rp.ref_id
                     else null
                 end as comboId,
-                case when rp.type_policy = cast(:typePolicyVoucher as register_type_policy) then rp.ref_id
+                case when rp.type_policy = cast(:typePolicyVoucher as hms.register_type_policy) then rp.ref_id
                     else null
                 end as voucherId,
-                case when rp.type_policy = cast(:typePolicyCard as register_type_policy) then rp.ref_id
+                case when rp.type_policy = cast(:typePolicyCard as hms.register_type_policy) then rp.ref_id
                     else null
                 end as memberCardId,
-                case when rp.type_policy = cast(:typePolicyProgram as register_type_policy) then rp.ref_id
+                case when rp.type_policy = cast(:typePolicyProgram as hms.register_type_policy) then rp.ref_id
                     else null
                 end as promotionId,
-                case when rp.type_policy = cast(:typePolicyPrice as register_type_policy) then rp.ref_id
+                case when rp.type_policy = cast(:typePolicyPrice as hms.register_type_policy) then rp.ref_id
                     else null
                 end as pricePolicyId,
-                case when rp.type_policy = cast(:typePolicyVoucher as register_type_policy) 
+                case when rp.type_policy = cast(:typePolicyVoucher as hms.register_type_policy) 
                         then vs.serial
-                    when rp.type_policy = cast(:typePolicyCard as register_type_policy) 
+                    when rp.type_policy = cast(:typePolicyCard as hms.register_type_policy) 
                     then ms.serial
                     else null
                 end as refValue
