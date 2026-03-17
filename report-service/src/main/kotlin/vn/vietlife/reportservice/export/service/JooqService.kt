@@ -94,7 +94,13 @@ class JooqService {
 
                 val agg = when (it.func?.uppercase()) {
                     "SUM" -> DSL.sum(rawField as Field<out Number>)
-                    "COUNT" -> DSL.count(rawField)
+                    "COUNT" -> {
+                        if (it.isDistinct == true) {
+                            DSL.countDistinct(rawField)
+                        } else {
+                            DSL.count(rawField)
+                        }
+                    }
                     "MAX" -> DSL.max(rawField)
                     "MIN" -> DSL.min(rawField)
                     "AVG" -> DSL.avg(rawField as Field<out Number>)
