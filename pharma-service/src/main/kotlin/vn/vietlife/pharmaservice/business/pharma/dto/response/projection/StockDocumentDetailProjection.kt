@@ -13,6 +13,7 @@ interface StockDocumentDetailProjection {
     fun getPharmaId(): UUID?
     fun getPharmaName(): String?
     fun getPharmaCode(): String?
+    fun getPharmaGroupId(): UUID?
     fun getBatchNumber(): String?
     fun getRegisterNumber(): String?
     fun getImportNumber(): String?

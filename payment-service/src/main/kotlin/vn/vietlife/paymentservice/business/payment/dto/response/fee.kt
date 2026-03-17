@@ -135,7 +135,7 @@ interface PaymentDetailHistoriesProject {
     fun getFeePaymentDate(): LocalDate?
     fun getFeePaymentTime(): LocalTime?
     fun getFeePayment(): BigDecimal?
-    fun getFeeType(): Short?
+    fun getFeeType(): String?
     fun getVatNumber(): String?
 
     //

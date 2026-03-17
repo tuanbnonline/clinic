@@ -11,4 +11,5 @@ data class SearchPromotionProgramDTO(
     var programId: UUID? = null,
     var fromDate: LocalDate? = null,
     var toDate: LocalDate? = null,
+    var promotionTypeCode: String? = null,
 )

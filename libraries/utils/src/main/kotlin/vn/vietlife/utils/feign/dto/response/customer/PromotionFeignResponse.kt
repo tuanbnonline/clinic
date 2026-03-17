@@ -21,3 +21,16 @@ data class PromotionFeignResponse(
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
 )
+
+data class PromotionPharmaFeignResponse(
+    var id: UUID? = null,
+    var programId: UUID? = null,
+    var pharmaGroupId: UUID? = null,
+    var pharmaId: UUID? = null,
+    var discountRate: Double? = null,
+    var discountValue: BigDecimal? = null,
+
+    var pharmaGroupName: String? = null,
+    var pharmaName: String? = null,
+)
+

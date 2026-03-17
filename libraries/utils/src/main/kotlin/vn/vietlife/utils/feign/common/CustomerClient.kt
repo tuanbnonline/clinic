@@ -137,4 +137,18 @@ interface CustomerClient {
 
     @GetMapping("/api/v1/promotion-membership/by-serial")
     fun getPromotionMembershipBySerial(@RequestParam serial: String?): FeignResponse<PromotionMembershipEntityFeign?>
+
+    @GetMapping("/api/v1/promotion-pharmas")
+    fun getPromotionPharmas(
+        @RequestParam programId: UUID,
+        pageable: Pageable,
+    ): FeignResponsePage<PromotionPharmaFeignResponse?>
+
+
+    @GetMapping("/api/v1/promotion-discount-tier/pharma/discount")
+    fun getDiscountByPharmaGroupIdAndPromotionIdAndIndex(
+        @RequestParam pharmaGroupId: UUID,
+        @RequestParam promotionId: UUID,
+        @RequestParam index: Int,
+    ): FeignResponse<Double?>
 }

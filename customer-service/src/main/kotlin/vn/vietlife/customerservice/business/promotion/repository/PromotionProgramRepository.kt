@@ -50,6 +50,7 @@ interface PromotionProgramRepository : JpaRepository<PromotionProgram, UUID> {
                 and closeMember.code = :#{#closeMemberCode.code}
             )                        AS hasCloseMember
         FROM hms.promotion_program pp
+            left join system.sys_category ppType on pp.type_id = ppType.id and ppType.is_active = true and ppType.is_deleted = false
         WHERE 
             (coalesce(:#{#search.programName},null) IS NULL 
                 OR unaccent(lower(pp.name)) 
@@ -62,12 +63,15 @@ interface PromotionProgramRepository : JpaRepository<PromotionProgram, UUID> {
                 OR pp.type_id = :#{#search.typeId})
         AND (coalesce(:#{#search.programId},null) IS NULL 
                 OR pp.id = :#{#search.programId})
+        AND (coalesce(:#{#search.promotionTypeCode},null) IS NULL 
+                OR ppType.code = :#{#search.promotionTypeCode})
         AND pp.is_deleted = false
-        ORDER BY pp.id DESC
+        ORDER BY hasCloseMember
     """,
         countQuery = """
         SELECT COUNT(1)
         FROM hms.promotion_program pp
+            left join system.sys_category ppType on pp.type_id = ppType.id and ppType.is_active = true and ppType.is_deleted = false
         WHERE (coalesce(:#{#search.programName},null) IS NULL OR lower(unaccent(pp.name)) LIKE concat('%', lower(unaccent(:#{#search.programName})), '%'))
         AND (coalesce(:#{#search.isActive},null) IS NULL 
                 OR pp.is_active = :#{#search.isActive})
@@ -78,6 +82,9 @@ interface PromotionProgramRepository : JpaRepository<PromotionProgram, UUID> {
         AND (coalesce(:#{#search.programId},null) IS NULL 
                 OR pp.id = :#{#search.programId})
         AND pp.is_deleted = false
+        AND (coalesce(:#{#search.promotionTypeCode},null) IS NULL 
+                OR ppType.code = :#{#search.promotionTypeCode})
+        
     """,
         nativeQuery = true
     )
