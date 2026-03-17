@@ -180,7 +180,14 @@ WHERE rp.register_id = :registerId
     fun deleteAllByAppointmentId(appointmentId: UUID)
 
     @Query("""
-        SELECT ps
+        SELECT 
+            ps.id AS id,
+            ps.program_id AS programId,
+            ps.service_group_id AS serviceGroupId,
+            ps.service_id AS serviceId,
+            ps.discount_rate AS discountRate,
+            ps.discount_value AS discountValue,
+            pg.code AS programCode
         FROM hms.register_policy rp
                  JOIN hms.promotion_program pg ON rp.ref_id = pg.id
                  JOIN hms.promotion_service ps ON pg.id = ps.program_id
@@ -190,7 +197,14 @@ WHERE rp.register_id = :registerId
     fun registerPromotionServices(registerId: UUID, typePolicy: String): List<RegisterPromotionService>
 
     @Query("""
-        SELECT pdt
+        SELECT 
+            pdt.id AS id,
+            pdt.promotion_id AS promotionId,
+            pdt.service_group_id AS serviceGroupId,
+            pdt.from_item_index AS fromItemIndex,
+            pdt.to_item_index AS toItemIndex,
+            pdt.discount_percent AS discountPercent,
+            pg.code AS programCode
         FROM hms.register_policy rp
                  JOIN hms.promotion_program pg ON rp.ref_id = pg.id
                  JOIN hms.promotion_discount_tier pdt ON pg.id = pdt.promotion_id

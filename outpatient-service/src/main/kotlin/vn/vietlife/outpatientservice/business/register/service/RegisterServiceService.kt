@@ -614,6 +614,8 @@ class RegisterServiceService(
 
     fun createDiscountFromPromotion(register: RegisterEntity, registerServices: List<RegisterServiceEntity>) {
         try {
+            if (registerServices.isEmpty()) return
+
             val promotionServices = registerPolicyService.registerPromotionServices(register.id!!)
             val promotionTiers = registerPolicyService.registerPromotionTiers(register.id!!)
             val programIds = (promotionServices.mapNotNull { it.programId } + promotionTiers.mapNotNull { it.promotionId }).toSet()
