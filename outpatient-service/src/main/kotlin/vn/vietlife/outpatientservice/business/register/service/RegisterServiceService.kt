@@ -24,7 +24,7 @@ import vn.vietlife.outpatientservice.business.event.RegistrationServicePendingEv
 import vn.vietlife.outpatientservice.business.examination.dto.response.projection.PrescribedServiceResponse
 import vn.vietlife.outpatientservice.business.examination.dto.response.projection.PrescribedServicesProjection
 import vn.vietlife.outpatientservice.business.examination.entity.ExamEntity
-import vn.vietlife.outpatientservice.business.examination.service.ExamService
+import vn.vietlife.outpatientservice.business.examination.repository.ExamRepository
 import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterServiceInformation
@@ -76,7 +76,7 @@ class RegisterServiceService(
     private val registerOrderService: RegisterOrderService,
     private val adminClient: AdminClient,
     private val requestUtils: RequestUtils,
-    private val examService: ExamService,
+    private val examRepository: ExamRepository,
     private val registerRepository: RegisterRepository,
     private val registerOrderRepository: RegisterOrderRepository,
     private val pacsFeignClient: PacsFeignClient,
@@ -398,7 +398,7 @@ class RegisterServiceService(
         var newRegisterServices = mutableListOf<RegisterServiceEntity>()
         if (newServices.isNotEmpty()) {
             val newServiceIds = newServices.mapNotNull { it.serviceId }
-            val examServiceIds = examService.getMedicalExamServiceIds(newServiceIds)
+            val examServiceIds = examRepository.findMedicalExamServices(newServiceIds)
             val examServices = newServices.filter { examServiceIds.indexOf(it.serviceId) >= 0 }
             val restServices = newServices - examServices.toSet()
 
@@ -406,8 +406,8 @@ class RegisterServiceService(
                 (adminClient.findAllServiceDetailByIdIn(newServiceIds.toSet()).data ?: listOf()).associateBy { it.id }
 
             examServices.forEach {
-                val countExam = examService.countByRegisterId(registerId)
-                val exam = examService.saveExam(
+                val countExam = examRepository.countByRegisterId(registerId)
+                val exam = examRepository.save(
                     ExamEntity(
                         siteId = siteId,
                         registerId = registerId,

@@ -42,6 +42,7 @@ import vn.vietlife.utils.jpa.JpaUtils
 import vn.vietlife.utils.string.StringFormat
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.Month
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.*
@@ -95,13 +96,15 @@ class RegisterService(
             val exam = examService.checkServiceAndSaveExam(dto, patient, registerEntity, it)
 //            }
             val registerOrder = registerServiceService.createRegisterOrder(it, registerEntity, exam)
-            registerServices.add(registerServiceService.createRegisterService(
-                it,
-                registerEntity,
-                registerOrder,
-                exam,
-                if (dto.registerInfo?.isInsurance == true) true else (dto.registerInfo?.noFees ?: false)
-            ))
+            registerServices.add(
+                registerServiceService.createRegisterService(
+                    it,
+                    registerEntity,
+                    registerOrder,
+                    exam,
+                    if (dto.registerInfo?.isInsurance == true) true else (dto.registerInfo?.noFees ?: false)
+                )
+            )
         }
         onRegisterServiceByRegisterIdChanged(registerEntity.id!!)
 
@@ -245,7 +248,7 @@ class RegisterService(
         dto: RegisterRequest,
         patient: PatientEntity,
         registerEntity: RegisterEntity,
-    ) : List<RegisterServiceEntity> {
+    ): List<RegisterServiceEntity> {
         val registerServices = dto.registerServiceInfo ?: return emptyList()
         val deletedRegisterService = registerServices.filter { it.isDeleted == true }
         val modifyRegisterService = registerServices.filter { it.id != null }
@@ -282,13 +285,15 @@ class RegisterService(
         createdRegisterService.forEach {
             val exam = examService.checkServiceAndSaveExam(dto, patient, registerEntity, it)
             val registerOrder = registerServiceService.updateRegisterOrder(it, registerEntity, exam)
-            registerServiceEntitis.add(registerServiceService.updateRegisterService(
-                it,
-                registerEntity,
-                registerOrder,
-                exam,
-                if (dto.registerInfo?.isInsurance == true) true else (dto.registerInfo?.noFees ?: false)
-            ))
+            registerServiceEntitis.add(
+                registerServiceService.updateRegisterService(
+                    it,
+                    registerEntity,
+                    registerOrder,
+                    exam,
+                    if (dto.registerInfo?.isInsurance == true) true else (dto.registerInfo?.noFees ?: false)
+                )
+            )
         }
 
         return registerServiceEntitis
@@ -479,11 +484,10 @@ class RegisterService(
         searchParam.pid = StringFormat.addWildcards(searchParam.pid)
         searchParam.phoneNumber = StringFormat.addWildcards(searchParam.phoneNumber)
 
-        val today = LocalDate.now()
         searchParam.registerDateFrom =
-            if (searchParam.registerDateFrom == null) today else searchParam.registerDateFrom
+            if (searchParam.registerDateFrom == null) LocalDate.of(0, Month.JANUARY, 1) else searchParam.registerDateFrom
         searchParam.registerDateTo =
-            if (searchParam.registerDateTo == null) today else searchParam.registerDateTo
+            if (searchParam.registerDateTo == null) LocalDate.of(9999, Month.DECEMBER, 31) else searchParam.registerDateTo
 
         return registerRepository.searchRegisterVitalSign(
             searchParam,

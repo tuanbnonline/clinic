@@ -27,16 +27,19 @@ import vn.vietlife.outpatientservice.business.examination.exception.ExamExceptio
 import vn.vietlife.outpatientservice.business.examination.repository.*
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterServiceInformation
+import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceRequestCancelRequest
 import vn.vietlife.outpatientservice.business.register.dto.response.ExportExaminationResponseDTO
 import vn.vietlife.outpatientservice.business.register.dto.response.IOutpatientVisit
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
+import vn.vietlife.outpatientservice.business.register.entity.RegisterOrderEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
 import vn.vietlife.outpatientservice.business.register.exception.RegisterNotFoundException
 import vn.vietlife.outpatientservice.business.register.repository.RegisterOrderRepository
 import vn.vietlife.outpatientservice.business.register.repository.RegisterRepository
 import vn.vietlife.outpatientservice.business.register.repository.RegisterServiceRepository
 import vn.vietlife.outpatientservice.business.register.service.RegisterOrderService
+import vn.vietlife.outpatientservice.business.register.service.RegisterServiceService
 import vn.vietlife.sercurity.abac.AllowedIdsHelper
 import vn.vietlife.service.JdbcStreamingService
 import vn.vietlife.utils.*
@@ -67,8 +70,8 @@ class ExamService(
     private val examPrescriptionRepository: ExamPrescriptionRepository,
     private val registerOrderService: RegisterOrderService,
     private val jdbcStreamingService: JdbcStreamingService,
-
-    ) {
+    private val registerServiceService: RegisterServiceService
+) {
 
     @Autowired(required = false)
     private var abacDataScopeHelper: AbacDataScopeHelper? = null
@@ -434,10 +437,10 @@ class ExamService(
     fun cancelExam(examId: UUID, cancelReason: String): ExamEntity {
         val exam = findById(examId)
         if (exam.examStatus == ExaminationStatus.CANCELED) {
-            throw ExamException("examCanceled", "Phiên khám này đã bị hủy.")
+            throw ExamException("examCanceled", "Phiếu khám này đã bị hủy.")
         }
         if (exam.examStatus == ExaminationStatus.COMPLETED) {
-            throw ExamException("examCompleted", "Phiên khám đã hoàn thành, không thể hủy.")
+            throw ExamException("examCompleted", "Phiếu khám đã hoàn thành, không thể hủy.")
         }
 
         exam.cancelReason = cancelReason
@@ -448,9 +451,9 @@ class ExamService(
 
         val exams = examRepository.findByRegisterIdAndIsDeletedFalse(registerId)
 
-        if (exam.examDocType == ExaminationDocType.PRIMARY) {
+        return if (exam.examDocType == ExaminationDocType.PRIMARY) {
             val secondaryExams = exams.filter { exam -> exam.examDocType == ExaminationDocType.SECONDARY }
-            return if (secondaryExams.isEmpty()) {
+            if (secondaryExams.isEmpty()) {
                 cancelExam(exam)
             } else {
                 if (exams.all { exam -> exam.examStatus == ExaminationStatus.CANCELED || exam.examStatus == ExaminationStatus.COMPLETED }) {
@@ -458,58 +461,51 @@ class ExamService(
                 } else {
                     throw ExamException(
                         "switchPrimaryExam",
-                        "Bạn phải chuyển phiếu khám khác thành chính trước khi hủy phiên này."
+                        "Bạn phải chuyển phiếu khám khác thành chính trước khi hủy phiếu này."
                     )
                 }
             }
         } else {
-            return cancelExam(exam)
+            cancelExam(exam)
         }
     }
 
+    @Transactional
     fun cancelExam(exam: ExamEntity): ExamEntity {
         val examId = exam.id!!
-        val registerOrders = registerOrderRepository.findByExamIdAndIsDeletedFalseAndIsActiveTrue(examId)
-        val registerServices = registerServiceRepository.findAllByExamIdAndIsDeletedFalseAndIsActiveTrue(examId)
 
-        //TODO: lấy thêm theo nguồn chỉ định
-        val currentRegisterService = registerServices.firstOrNull { it.serviceId == exam.serviceId }
-        val currentRegisterOrder =
-            currentRegisterService?.registerOrderId?.let { registerOrderId -> registerOrders.firstOrNull { it.id == registerOrderId } }
+        val registerOrders = registerOrderRepository
+            .findByExamIdAndIsDeletedFalseAndIsActiveTrue(examId)
 
-        if (registerOrders.isNotEmpty()) {
-            if (registerOrders.any { currentRegisterOrder?.id == it.id && (it.status == RegisterOrderStatus.CREATED || it.status == RegisterOrderStatus.PENDING) }) {
-                throw ExamException(
-                    "cancelCreatedPendingRegisterOrders",
-                    "Bạn cần hủy tất cả phiếu chỉ định đã tạo và đang chờ thực hiện trước."
-                )
-            }
+        val registerServices = registerServiceRepository
+            .findAllByExamIdAndIsDeletedFalseAndIsActiveTrue(examId)
+
+        val currentService = registerServices.firstOrNull {
+            it.serviceId == exam.serviceId
         }
 
-        if (registerServices.isNotEmpty()) {
-            if (registerServices.any { it.serviceId != exam.serviceId && (it.status == RegisterServiceStatus.EXECUTING || it.status == RegisterServiceStatus.EXECUTED) }) {
-                throw ExamException(
-                    "cannotCancelExamServiceExecutingExecuted",
-                    "Không thể hủy phiếu khám có dịch vụ đang thực hiện hoặc đã thực hiện."
-                )
-            }
+        val currentOrder = currentService?.registerOrderId?.let { id ->
+            registerOrders.firstOrNull { it.id == id }
         }
 
-        val prescriptions = examPrescriptionRepository.findByExamId(examId)
-        if (prescriptions.isNotEmpty()) {
-            if (prescriptions.any { it.status == ExamPrescriptionStatus.RELEASED }) {
-                throw ExamException(
-                    "cannotCancelExamPrescriptionReleased",
-                    "Không thể hủy phiếu khám có đơn thuốc đã xuất."
-                )
-            }
+        val hasOtherServices = registerServices.any {
+            it.serviceId != exam.serviceId
+        }
 
-            if (prescriptions.any { it.status == ExamPrescriptionStatus.PENDING || it.status == ExamPrescriptionStatus.NOT_PURCHASED }) {
-                throw ExamException(
-                    "cancelPendingNotPurchasedPrescriptions",
-                    "Bạn cần hủy tất cả đơn thuốc đang chờ và chưa mua trước."
+        validateRegisterOrders(currentOrder)
+        validateRegisterServices(registerServices, exam.serviceId!!)
+        validatePrescriptions(examId)
+
+        if (!hasOtherServices && currentService?.feeStatus == FeeStatus.PAID) {
+            registerServiceService.requestCancel(
+                RegisterServiceRequestCancelRequest(
+                    currentService.id!!,
+                    cancelReasonId = null,
+                    cancelDescription = "Huỷ phiếu khám",
+                    cancelUserId = requestUtils.getEmployeeId()!!
                 )
-            }
+            )
+            throw ExamException("requestedCancelExam", "Đã tạo yêu cầu huỷ dịch vụ khám")
         }
 
         exam.apply {
@@ -517,24 +513,71 @@ class ExamService(
             finishedAt = LocalDateTime.now()
         }
 
-        currentRegisterService?.let {
+        currentService?.let {
             it.isCancel = true
             it.status = RegisterServiceStatus.CANCELED
-
             registerServiceRepository.save(it)
         }
 
-        currentRegisterOrder?.let {
+        currentOrder?.let {
             it.status = RegisterOrderStatus.CANCELED
-
             registerOrderRepository.save(it)
-            //Cf nghiệp vụ
-            registerOrderService.updateRegisterOrderStatus(
-                currentRegisterOrder.id
-            )
+            registerOrderService.updateRegisterOrderStatus(it.id)
         }
 
         return examRepository.save(exam)
+    }
+
+    private fun validateRegisterOrders(currentOrder: RegisterOrderEntity?) {
+        if (currentOrder == null) return
+
+        if (currentOrder.status == RegisterOrderStatus.CREATED ||
+            currentOrder.status == RegisterOrderStatus.PENDING
+        ) {
+            throw ExamException(
+                "cancelCreatedPendingRegisterOrders",
+                "Bạn cần hủy tất cả phiếu chỉ định đã tạo và đang chờ thực hiện trước."
+            )
+        }
+    }
+
+    private fun validateRegisterServices(
+        services: List<RegisterServiceEntity>,
+        examServiceId: UUID
+    ) {
+        val invalid = services.any {
+            it.serviceId != examServiceId &&
+                    (it.status == RegisterServiceStatus.EXECUTING ||
+                            it.status == RegisterServiceStatus.EXECUTED)
+        }
+
+        if (invalid) {
+            throw ExamException(
+                "cannotCancelExamServiceExecutingExecuted",
+                "Không thể hủy phiếu khám có dịch vụ đang thực hiện hoặc đã thực hiện."
+            )
+        }
+    }
+
+    private fun validatePrescriptions(examId: UUID) {
+        val prescriptions = examPrescriptionRepository.findByExamId(examId)
+
+        if (prescriptions.any { it.status == ExamPrescriptionStatus.RELEASED }) {
+            throw ExamException(
+                "cannotCancelExamPrescriptionReleased",
+                "Không thể hủy phiếu khám có đơn thuốc đã xuất."
+            )
+        }
+
+        if (prescriptions.any {
+                it.status == ExamPrescriptionStatus.PENDING ||
+                        it.status == ExamPrescriptionStatus.NOT_PURCHASED
+            }) {
+            throw ExamException(
+                "cancelPendingNotPurchasedPrescriptions",
+                "Bạn cần hủy tất cả đơn thuốc đang chờ và chưa mua trước."
+            )
+        }
     }
 
     fun deleteAllByIds(ids: List<UUID>): List<ExamEntity> {
