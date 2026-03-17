@@ -37,7 +37,7 @@ interface CustomerSurveyRepository: JpaRepository<PrintReportEntity, UUID> {
                   AND (coalesce(:#{#searchParam.customerAddress},null) is null or reg.address_detail ILIKE CONCAT('%', lower(:#{#searchParam.customerAddress}), '%'))
                   AND (coalesce(:#{#searchParam.registerDateStart},null) is null or reg.register_date >= :registerDateStart)
                   AND (coalesce(:#{#searchParam.registerDateEnd},null) is null or reg.register_date <= :registerDateEnd)
-            ORDER BY ssr.submitted_at DESC
+            ORDER BY ssr.submitted_at DESC NULLS LAST, ssr.id DESC
         """,
         nativeQuery = true
     )

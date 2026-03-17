@@ -466,85 +466,23 @@ WHERE (coalesce(:#{#search.siteId},null) is null or f.site_id = :#{#search.siteI
           AND (coalesce(:#{#search.fromDate},null) is null or f.fee_time >= :#{#search.fromDate})
           AND (coalesce(:#{#search.toDate},null) is null or f.fee_time <= :#{#search.toDate})
           
-	    AND (
-            -- null
+        AND (
             CAST(:#{#search.feePaymentEmp} AS text) IS NULL
-        
-            OR
-        
-            -- = 'all'
-            (
-                CAST(:#{#search.feePaymentEmp} AS text) = 'all'
-                AND EXISTS (
-                    SELECT 1
-                    FROM system.sys_employee se
-                    WHERE se.id = f.fee_payment_emp
-                )
-            )
-        
-            OR
-        
-            -- = uuid
-            (
-                CAST(:#{#search.feePaymentEmp} AS text) <> 'all'
-                AND f.fee_payment_emp =
-                    CAST(CAST(:#{#search.feePaymentEmp} AS text) AS uuid)
-            )
+            OR CAST(:#{#search.feePaymentEmp} AS text) = 'all'
+            OR f.fee_payment_emp = CAST(CAST(:#{#search.feePaymentEmp} AS text) AS uuid)
         )
         
         AND (
-            -- null
             CAST(:#{#search.feeEmp} AS text) IS NULL
-        
-            OR
-        
-            -- = 'all'
-            (
-                CAST(:#{#search.feeEmp} AS text) = 'all'
-                AND EXISTS (
-                    SELECT 1
-                    FROM system.sys_employee se
-                      WHERE se.id = f.fee_emp
-                )
-            )
-        
-            OR
-        
-            -- = uuid
-            (
-                CAST(:#{#search.feeEmp} AS text) <> 'all'
-                AND f.fee_emp =
-                    CAST(CAST(:#{#search.feeEmp} AS text) AS uuid)
-            )
+            OR CAST(:#{#search.feeEmp} AS text) = 'all'
+            OR f.fee_emp = CAST(CAST(:#{#search.feeEmp} AS text) AS uuid)
         )
         
         AND (
-            -- null
             CAST(:#{#search.feePaymentMethod} AS text) IS NULL
-        
-            OR
-        
-            -- = 'all'
-            (
-                CAST(:#{#search.feePaymentMethod} AS text) = 'all'
-                AND EXISTS (
-                        SELECT 1
-                        FROM system.sys_category sc
-                        JOIN system.sys_group_category sgc 
-                            ON sgc.id = sc.group_id
-                        WHERE sc.id = f.fee_payment_method_id
-                          AND sgc.code = 'PAYMENT_METHOD'
-                )
-            )
-        
-            OR
-        
-            -- = uuid
-            (
-                CAST(:#{#search.feePaymentMethod} AS text) <> 'all'
-                AND f.fee_payment_method_id =
-                    CAST(CAST(:#{#search.feePaymentMethod} AS text) AS uuid)
-            )
+            OR CAST(:#{#search.feePaymentMethod} AS text) = 'all'
+            OR f.fee_payment_method_id =
+                CAST(CAST(:#{#search.feePaymentMethod} AS text) AS uuid)
         )
           
           AND (coalesce(:#{#search.registerCode},null) is null or r.code  ILIKE CONCAT('%', lower(:#{#search.registerCode}), '%'))
@@ -563,85 +501,23 @@ WHERE (coalesce(:#{#search.siteId},null) is null or f.site_id = :#{#search.siteI
           AND (coalesce(:#{#search.fromDate},null) is null or f.fee_time >= :#{#search.fromDate})
           AND (coalesce(:#{#search.toDate},null) is null or f.fee_time <= :#{#search.toDate})
           
-          AND (
-            -- null
+        AND (
             CAST(:#{#search.feePaymentEmp} AS text) IS NULL
-        
-            OR
-        
-            -- = 'all'
-            (
-                CAST(:#{#search.feePaymentEmp} AS text) = 'all'
-                AND EXISTS (
-                    SELECT 1
-                    FROM system.sys_employee se
-                    WHERE se.id = f.fee_payment_emp
-                )
-            )
-        
-            OR
-        
-            -- = uuid
-            (
-                CAST(:#{#search.feePaymentEmp} AS text) <> 'all'
-                AND f.fee_payment_emp =
-                    CAST(CAST(:#{#search.feePaymentEmp} AS text) AS uuid)
-            )
+            OR CAST(:#{#search.feePaymentEmp} AS text) = 'all'
+            OR f.fee_payment_emp = CAST(CAST(:#{#search.feePaymentEmp} AS text) AS uuid)
         )
         
         AND (
-            -- null
             CAST(:#{#search.feeEmp} AS text) IS NULL
-        
-            OR
-        
-            -- = 'all'
-            (
-                CAST(:#{#search.feeEmp} AS text) = 'all'
-                AND EXISTS (
-                    SELECT 1
-                    FROM system.sys_employee se
-                      WHERE se.id = f.fee_emp
-                )
-            )
-        
-            OR
-        
-            -- = uuid
-            (
-                CAST(:#{#search.feeEmp} AS text) <> 'all'
-                AND f.fee_emp =
-                    CAST(CAST(:#{#search.feeEmp} AS text) AS uuid)
-            )
+            OR CAST(:#{#search.feeEmp} AS text) = 'all'
+            OR f.fee_emp = CAST(CAST(:#{#search.feeEmp} AS text) AS uuid)
         )
         
         AND (
-            -- null
             CAST(:#{#search.feePaymentMethod} AS text) IS NULL
-        
-            OR
-        
-            -- = 'all'
-            (
-                CAST(:#{#search.feePaymentMethod} AS text) = 'all'
-                AND EXISTS (
-                        SELECT 1
-                        FROM system.sys_category sc
-                        JOIN system.sys_group_category sgc 
-                            ON sgc.id = sc.group_id
-                        WHERE sc.id = f.fee_payment_method_id
-                          AND sgc.code = 'PAYMENT_METHOD'
-                )
-            )
-        
-            OR
-        
-            -- = uuid
-            (
-                CAST(:#{#search.feePaymentMethod} AS text) <> 'all'
-                AND f.fee_payment_method_id =
-                    CAST(CAST(:#{#search.feePaymentMethod} AS text) AS uuid)
-            )
+            OR CAST(:#{#search.feePaymentMethod} AS text) = 'all'
+            OR f.fee_payment_method_id =
+                CAST(CAST(:#{#search.feePaymentMethod} AS text) AS uuid)
         )
           
           AND (coalesce(:#{#search.registerCode},null) is null or r.code  ILIKE CONCAT('%', lower(:#{#search.registerCode}), '%'))
@@ -735,137 +611,41 @@ AND (coalesce(:#{#search.siteId},null) is null or f.site_id = :#{#search.siteId}
               AND (coalesce(:#{#search.registerCode},null) is null or r.code  ILIKE CONCAT('%', lower(:#{#search.registerCode}), '%'))
               AND (coalesce(:#{#search.patientName},null) is null or p.full_name  ILIKE CONCAT('%', lower(:#{#search.patientName}), '%'))
               
-          AND (
-            -- null
-            CAST(:#{#search.serviceGroupName} AS text) IS NULL
-        
-            OR
-        
-            -- = 'all'
-            (
-                CAST(:#{#search.serviceGroupName} AS text) = 'all'
-                 AND sg.id IS NOT NULL
-            )
-        
-            OR
-        
-            -- = uuid
-            (
-                CAST(:#{#search.serviceGroupName} AS text) <> 'all'
-                AND rs.service_group_id =
-                    CAST(CAST(:#{#search.serviceGroupName} AS text) AS uuid)
-            )
-          )
-          
-          AND (
-            -- null
-            CAST(:#{#search.serviceName} AS text) IS NULL
-        
-            OR
-        
-            -- = 'all'
-            (
-                CAST(:#{#search.serviceName} AS text) = 'all'
-                 AND ss.id IS NOT NULL
-            )
-        
-            OR
-        
-            -- = uuid
-            (
-                CAST(:#{#search.serviceName} AS text) <> 'all'
-                AND rs.service_id =
-                    CAST(CAST(:#{#search.serviceName} AS text) AS uuid)
-            )
-          )
-          
-           AND (
-            -- null
-            CAST(:#{#search.resourceVisit} AS text) IS NULL
-        
-            OR
-        
-            -- = 'all'
-            (
-                CAST(:#{#search.resourceVisit} AS text) = 'all'
-                 AND resource_visit.id IS NOT NULL
-            )
-        
-            OR
-        
-            -- = uuid
-            (
-                CAST(:#{#search.resourceVisit} AS text) <> 'all'
-                AND r.resource_visit =
-                    CAST(CAST(:#{#search.resourceVisit} AS text) AS uuid)
-            )
-          )
-          
-          AND (
-            -- null
-            CAST(:#{#search.userOrder} AS text) IS NULL
-        
-            OR
-        
-            -- = 'all'
-            (
-                CAST(:#{#search.userOrder} AS text) = 'all'
-                 AND user_order.id IS NOT NULL
-            )
-        
-            OR
-        
-            -- = uuid
-            (
-                CAST(:#{#search.userOrder} AS text) <> 'all'
-                AND rs.user_order =
-                    CAST(CAST(:#{#search.userOrder} AS text) AS uuid)
-            )
-          )
-          
-          AND (
-            -- null
-            CAST(:#{#search.userAdditional} AS text) IS NULL
-        
-            OR
-        
-            -- = 'all'
-            (
-                CAST(:#{#search.userAdditional} AS text) = 'all'
-                 AND user_additional.id IS NOT NULL
-            )
-        
-            OR
-        
-            -- = uuid
-            (
-                CAST(:#{#search.userAdditional} AS text) <> 'all'
-                AND ro.user_additional =
-                    CAST(CAST(:#{#search.userAdditional} AS text) AS uuid)
-            )
-          )
-          
-          AND (
-            -- null
-            CAST(:#{#search.userService} AS text) IS NULL
-        
-            OR
-        
-            -- = 'all'
-            (
-                CAST(:#{#search.userService} AS text) = 'all'
-                 AND user_service.id IS NOT NULL
-            )
-        
-            OR
-        
-            -- = uuid
-            (
-                CAST(:#{#search.userService} AS text) <> 'all'
-                AND rs.user_service =
-                    CAST(CAST(:#{#search.userService} AS text) AS uuid)
-            )
-          )
+              AND (
+                    CAST(:#{#search.serviceGroupName} AS text) IS NULL
+                    OR CAST(:#{#search.serviceGroupName} AS text) = 'all'
+                    OR rs.service_group_id = CAST(CAST(:#{#search.serviceGroupName} AS text) AS uuid)
+                )
+                
+                AND (
+                    CAST(:#{#search.serviceName} AS text) IS NULL
+                    OR CAST(:#{#search.serviceName} AS text) = 'all'
+                    OR rs.service_id = CAST(CAST(:#{#search.serviceName} AS text) AS uuid)
+                )
+                
+                AND (
+                    CAST(:#{#search.resourceVisit} AS text) IS NULL
+                    OR CAST(:#{#search.resourceVisit} AS text) = 'all'
+                    OR r.resource_visit = CAST(CAST(:#{#search.resourceVisit} AS text) AS uuid)
+                )
+                
+                AND (
+                    CAST(:#{#search.userOrder} AS text) IS NULL
+                    OR CAST(:#{#search.userOrder} AS text) = 'all'
+                    OR rs.user_order = CAST(CAST(:#{#search.userOrder} AS text) AS uuid)
+                )
+                
+                AND (
+                    CAST(:#{#search.userAdditional} AS text) IS NULL
+                    OR CAST(:#{#search.userAdditional} AS text) = 'all'
+                    OR ro.user_additional = CAST(CAST(:#{#search.userAdditional} AS text) AS uuid)
+                )
+                
+                AND (
+                    CAST(:#{#search.userService} AS text) IS NULL
+                    OR CAST(:#{#search.userService} AS text) = 'all'
+                    OR rs.user_service = CAST(CAST(:#{#search.userService} AS text) AS uuid)
+                )
   
 ORDER BY r.register_date
     """,
@@ -1022,48 +802,18 @@ WHERE rs.status = cast(:#{#registerServiceStatus.name} as hms.register_service_s
           AND (coalesce(:#{#search.patientName},null) is null or p.full_name  ILIKE CONCAT('%', lower(:#{#search.patientName}), '%'))
           
           AND (
-            -- null
-            CAST(:#{#search.serviceGroupName} AS text) IS NULL
-        
-            OR
-        
-            -- = 'all'
-            (
-                CAST(:#{#search.serviceGroupName} AS text) = 'all'
-                 AND sg.id IS NOT NULL
-            )
-        
-            OR
-        
-            -- = uuid
-            (
-                CAST(:#{#search.serviceGroupName} AS text) <> 'all'
-                AND rs.service_group_id =
+                CAST(:#{#search.serviceGroupName} AS text) IS NULL
+                OR CAST(:#{#search.serviceGroupName} AS text) = 'all'
+                OR rs.service_group_id =
                     CAST(CAST(:#{#search.serviceGroupName} AS text) AS uuid)
             )
-          )
-          
-          AND (
-            -- null
-            CAST(:#{#search.serviceName} AS text) IS NULL
-        
-            OR
-        
-            -- = 'all'
-            (
-                CAST(:#{#search.serviceName} AS text) = 'all'
-                 AND ss.id IS NOT NULL
-            )
-        
-            OR
-        
-            -- = uuid
-            (
-                CAST(:#{#search.serviceName} AS text) <> 'all'
-                AND rs.service_id =
+            
+            AND (
+                CAST(:#{#search.serviceName} AS text) IS NULL
+                OR CAST(:#{#search.serviceName} AS text) = 'all'
+                OR rs.service_id =
                     CAST(CAST(:#{#search.serviceName} AS text) AS uuid)
             )
-          )
 
 ORDER BY f.fee_time
     """,
@@ -2023,48 +1773,18 @@ where fc.register_id = :registerId
           AND (coalesce(:#{#search.patientName},null) is null or p.full_name  ILIKE CONCAT('%', lower(:#{#search.patientName}), '%'))
           
           AND (
-            -- null
-            CAST(:#{#search.serviceGroupName} AS text) IS NULL
-        
-            OR
-        
-            -- = 'all'
-            (
-                CAST(:#{#search.serviceGroupName} AS text) = 'all'
-                 AND sg.id IS NOT NULL
-            )
-        
-            OR
-        
-            -- = uuid
-            (
-                CAST(:#{#search.serviceGroupName} AS text) <> 'all'
-                AND rs.service_group_id =
+                CAST(:#{#search.serviceGroupName} AS text) IS NULL
+                OR CAST(:#{#search.serviceGroupName} AS text) = 'all'
+                OR rs.service_group_id =
                     CAST(CAST(:#{#search.serviceGroupName} AS text) AS uuid)
             )
-          )
-          
-          AND (
-            -- null
-            CAST(:#{#search.serviceName} AS text) IS NULL
-        
-            OR
-        
-            -- = 'all'
-            (
-                CAST(:#{#search.serviceName} AS text) = 'all'
-                 AND ss.id IS NOT NULL
-            )
-        
-            OR
-        
-            -- = uuid
-            (
-                CAST(:#{#search.serviceName} AS text) <> 'all'
-                AND rs.service_id =
+            
+            AND (
+                CAST(:#{#search.serviceName} AS text) IS NULL
+                OR CAST(:#{#search.serviceName} AS text) = 'all'
+                OR rs.service_id =
                     CAST(CAST(:#{#search.serviceName} AS text) AS uuid)
             )
-          )
         
         ORDER BY f.fee_time
     """,
@@ -2089,48 +1809,18 @@ where fc.register_id = :registerId
           AND (coalesce(:#{#search.patientName},null) is null or p.full_name  ILIKE CONCAT('%', lower(:#{#search.patientName}), '%'))
           
           AND (
-            -- null
-            CAST(:#{#search.serviceGroupName} AS text) IS NULL
-        
-            OR
-        
-            -- = 'all'
-            (
-                CAST(:#{#search.serviceGroupName} AS text) = 'all'
-                 AND sg.id IS NOT NULL
-            )
-        
-            OR
-        
-            -- = uuid
-            (
-                CAST(:#{#search.serviceGroupName} AS text) <> 'all'
-                AND rs.service_group_id =
+                CAST(:#{#search.serviceGroupName} AS text) IS NULL
+                OR CAST(:#{#search.serviceGroupName} AS text) = 'all'
+                OR rs.service_group_id =
                     CAST(CAST(:#{#search.serviceGroupName} AS text) AS uuid)
             )
-          )
-          
-          AND (
-            -- null
-            CAST(:#{#search.serviceName} AS text) IS NULL
-        
-            OR
-        
-            -- = 'all'
-            (
-                CAST(:#{#search.serviceName} AS text) = 'all'
-                 AND ss.id IS NOT NULL
-            )
-        
-            OR
-        
-            -- = uuid
-            (
-                CAST(:#{#search.serviceName} AS text) <> 'all'
-                AND rs.service_id =
+            
+            AND (
+                CAST(:#{#search.serviceName} AS text) IS NULL
+                OR CAST(:#{#search.serviceName} AS text) = 'all'
+                OR rs.service_id =
                     CAST(CAST(:#{#search.serviceName} AS text) AS uuid)
             )
-          )
     """,
         nativeQuery = true
     )
@@ -2324,85 +2014,23 @@ where fc.register_id = :registerId
           AND (coalesce(:#{#search.fromDate},null) is null or f.fee_time >= :#{#search.fromDate})
           AND (coalesce(:#{#search.toDate},null) is null or f.fee_time <= :#{#search.toDate})
           
-	    AND (
-            -- null
+        AND (
             CAST(:#{#search.feePaymentEmp} AS text) IS NULL
-        
-            OR
-        
-            -- = 'all'
-            (
-                CAST(:#{#search.feePaymentEmp} AS text) = 'all'
-                AND EXISTS (
-                    SELECT 1
-                    FROM system.sys_employee se
-                    WHERE se.id = f.fee_payment_emp
-                )
-            )
-        
-            OR
-        
-            -- = uuid
-            (
-                CAST(:#{#search.feePaymentEmp} AS text) <> 'all'
-                AND f.fee_payment_emp =
-                    CAST(CAST(:#{#search.feePaymentEmp} AS text) AS uuid)
-            )
+            OR CAST(:#{#search.feePaymentEmp} AS text) = 'all'
+            OR f.fee_payment_emp = CAST(CAST(:#{#search.feePaymentEmp} AS text) AS uuid)
         )
         
         AND (
-            -- null
             CAST(:#{#search.feeEmp} AS text) IS NULL
-        
-            OR
-        
-            -- = 'all'
-            (
-                CAST(:#{#search.feeEmp} AS text) = 'all'
-                AND EXISTS (
-                    SELECT 1
-                    FROM system.sys_employee se
-                      WHERE se.id = f.fee_emp
-                )
-            )
-        
-            OR
-        
-            -- = uuid
-            (
-                CAST(:#{#search.feeEmp} AS text) <> 'all'
-                AND f.fee_emp =
-                    CAST(CAST(:#{#search.feeEmp} AS text) AS uuid)
-            )
+            OR CAST(:#{#search.feeEmp} AS text) = 'all'
+            OR f.fee_emp = CAST(CAST(:#{#search.feeEmp} AS text) AS uuid)
         )
         
         AND (
-            -- null
             CAST(:#{#search.feePaymentMethod} AS text) IS NULL
-        
-            OR
-        
-            -- = 'all'
-            (
-                CAST(:#{#search.feePaymentMethod} AS text) = 'all'
-                AND EXISTS (
-                        SELECT 1
-                        FROM system.sys_category sc
-                        JOIN system.sys_group_category sgc 
-                            ON sgc.id = sc.group_id
-                        WHERE sc.id = f.fee_payment_method_id
-                          AND sgc.code = 'PAYMENT_METHOD'
-                )
-            )
-        
-            OR
-        
-            -- = uuid
-            (
-                CAST(:#{#search.feePaymentMethod} AS text) <> 'all'
-                AND f.fee_payment_method_id =
-                    CAST(CAST(:#{#search.feePaymentMethod} AS text) AS uuid)
-            )
+            OR CAST(:#{#search.feePaymentMethod} AS text) = 'all'
+            OR f.fee_payment_method_id =
+                CAST(CAST(:#{#search.feePaymentMethod} AS text) AS uuid)
         )
           
           AND (coalesce(:#{#search.registerCode},null) is null or r.code  ILIKE CONCAT('%', lower(:#{#search.registerCode}), '%'))
@@ -2419,85 +2047,23 @@ where fc.register_id = :registerId
           AND (coalesce(:#{#search.fromDate},null) is null or f.fee_time >= :#{#search.fromDate})
           AND (coalesce(:#{#search.toDate},null) is null or f.fee_time <= :#{#search.toDate})
           
-          AND (
-            -- null
+        AND (
             CAST(:#{#search.feePaymentEmp} AS text) IS NULL
-        
-            OR
-        
-            -- = 'all'
-            (
-                CAST(:#{#search.feePaymentEmp} AS text) = 'all'
-                AND EXISTS (
-                    SELECT 1
-                    FROM system.sys_employee se
-                    WHERE se.id = f.fee_payment_emp
-                )
-            )
-        
-            OR
-        
-            -- = uuid
-            (
-                CAST(:#{#search.feePaymentEmp} AS text) <> 'all'
-                AND f.fee_payment_emp =
-                    CAST(CAST(:#{#search.feePaymentEmp} AS text) AS uuid)
-            )
+            OR CAST(:#{#search.feePaymentEmp} AS text) = 'all'
+            OR f.fee_payment_emp = CAST(CAST(:#{#search.feePaymentEmp} AS text) AS uuid)
         )
         
         AND (
-            -- null
             CAST(:#{#search.feeEmp} AS text) IS NULL
-        
-            OR
-        
-            -- = 'all'
-            (
-                CAST(:#{#search.feeEmp} AS text) = 'all'
-                AND EXISTS (
-                    SELECT 1
-                    FROM system.sys_employee se
-                      WHERE se.id = f.fee_emp
-                )
-            )
-        
-            OR
-        
-            -- = uuid
-            (
-                CAST(:#{#search.feeEmp} AS text) <> 'all'
-                AND f.fee_emp =
-                    CAST(CAST(:#{#search.feeEmp} AS text) AS uuid)
-            )
+            OR CAST(:#{#search.feeEmp} AS text) = 'all'
+            OR f.fee_emp = CAST(CAST(:#{#search.feeEmp} AS text) AS uuid)
         )
         
         AND (
-            -- null
             CAST(:#{#search.feePaymentMethod} AS text) IS NULL
-        
-            OR
-        
-            -- = 'all'
-            (
-                CAST(:#{#search.feePaymentMethod} AS text) = 'all'
-                AND EXISTS (
-                        SELECT 1
-                        FROM system.sys_category sc
-                        JOIN system.sys_group_category sgc 
-                            ON sgc.id = sc.group_id
-                        WHERE sc.id = f.fee_payment_method_id
-                          AND sgc.code = 'PAYMENT_METHOD'
-                )
-            )
-        
-            OR
-        
-            -- = uuid
-            (
-                CAST(:#{#search.feePaymentMethod} AS text) <> 'all'
-                AND f.fee_payment_method_id =
-                    CAST(CAST(:#{#search.feePaymentMethod} AS text) AS uuid)
-            )
+            OR CAST(:#{#search.feePaymentMethod} AS text) = 'all'
+            OR f.fee_payment_method_id =
+                CAST(CAST(:#{#search.feePaymentMethod} AS text) AS uuid)
         )
           
           AND (coalesce(:#{#search.registerCode},null) is null or r.code  ILIKE CONCAT('%', lower(:#{#search.registerCode}), '%'))
@@ -2609,136 +2175,40 @@ where fc.register_id = :registerId
           AND (coalesce(:#{#search.patientName},null) is null or p.full_name  ILIKE CONCAT('%', lower(:#{#search.patientName}), '%'))
           
           AND (
-            -- null
-            CAST(:#{#search.serviceGroupName} AS text) IS NULL
-        
-            OR
-        
-            -- = 'all'
-            (
-                CAST(:#{#search.serviceGroupName} AS text) = 'all'
-                 AND sg.id IS NOT NULL
+                CAST(:#{#search.serviceGroupName} AS text) IS NULL
+                OR CAST(:#{#search.serviceGroupName} AS text) = 'all'
+                OR rs.service_group_id = CAST(CAST(:#{#search.serviceGroupName} AS text) AS uuid)
             )
-        
-            OR
-        
-            -- = uuid
-            (
-                CAST(:#{#search.serviceGroupName} AS text) <> 'all'
-                AND rs.service_group_id =
-                    CAST(CAST(:#{#search.serviceGroupName} AS text) AS uuid)
+            
+            AND (
+                CAST(:#{#search.serviceName} AS text) IS NULL
+                OR CAST(:#{#search.serviceName} AS text) = 'all'
+                OR rs.service_id = CAST(CAST(:#{#search.serviceName} AS text) AS uuid)
             )
-          )
-          
-          AND (
-            -- null
-            CAST(:#{#search.serviceName} AS text) IS NULL
-        
-            OR
-        
-            -- = 'all'
-            (
-                CAST(:#{#search.serviceName} AS text) = 'all'
-                 AND ss.id IS NOT NULL
+            
+            AND (
+                CAST(:#{#search.resourceVisit} AS text) IS NULL
+                OR CAST(:#{#search.resourceVisit} AS text) = 'all'
+                OR r.resource_visit = CAST(CAST(:#{#search.resourceVisit} AS text) AS uuid)
             )
-        
-            OR
-        
-            -- = uuid
-            (
-                CAST(:#{#search.serviceName} AS text) <> 'all'
-                AND rs.service_id =
-                    CAST(CAST(:#{#search.serviceName} AS text) AS uuid)
+            
+            AND (
+                CAST(:#{#search.userOrder} AS text) IS NULL
+                OR CAST(:#{#search.userOrder} AS text) = 'all'
+                OR rs.user_order = CAST(CAST(:#{#search.userOrder} AS text) AS uuid)
             )
-          )
-          
-           AND (
-            -- null
-            CAST(:#{#search.resourceVisit} AS text) IS NULL
-        
-            OR
-        
-            -- = 'all'
-            (
-                CAST(:#{#search.resourceVisit} AS text) = 'all'
-                 AND resource_visit.id IS NOT NULL
+            
+            AND (
+                CAST(:#{#search.userAdditional} AS text) IS NULL
+                OR CAST(:#{#search.userAdditional} AS text) = 'all'
+                OR ro.user_additional = CAST(CAST(:#{#search.userAdditional} AS text) AS uuid)
             )
-        
-            OR
-        
-            -- = uuid
-            (
-                CAST(:#{#search.resourceVisit} AS text) <> 'all'
-                AND r.resource_visit =
-                    CAST(CAST(:#{#search.resourceVisit} AS text) AS uuid)
+            
+            AND (
+                CAST(:#{#search.userService} AS text) IS NULL
+                OR CAST(:#{#search.userService} AS text) = 'all'
+                OR rs.user_service = CAST(CAST(:#{#search.userService} AS text) AS uuid)
             )
-          )
-          
-          AND (
-            -- null
-            CAST(:#{#search.userOrder} AS text) IS NULL
-        
-            OR
-        
-            -- = 'all'
-            (
-                CAST(:#{#search.userOrder} AS text) = 'all'
-                 AND user_order.id IS NOT NULL
-            )
-        
-            OR
-        
-            -- = uuid
-            (
-                CAST(:#{#search.userOrder} AS text) <> 'all'
-                AND rs.user_order =
-                    CAST(CAST(:#{#search.userOrder} AS text) AS uuid)
-            )
-          )
-          
-          AND (
-            -- null
-            CAST(:#{#search.userAdditional} AS text) IS NULL
-        
-            OR
-        
-            -- = 'all'
-            (
-                CAST(:#{#search.userAdditional} AS text) = 'all'
-                 AND user_additional.id IS NOT NULL
-            )
-        
-            OR
-        
-            -- = uuid
-            (
-                CAST(:#{#search.userAdditional} AS text) <> 'all'
-                AND ro.user_additional =
-                    CAST(CAST(:#{#search.userAdditional} AS text) AS uuid)
-            )
-          )
-          
-          AND (
-            -- null
-            CAST(:#{#search.userService} AS text) IS NULL
-        
-            OR
-        
-            -- = 'all'
-            (
-                CAST(:#{#search.userService} AS text) = 'all'
-                 AND user_service.id IS NOT NULL
-            )
-        
-            OR
-        
-            -- = uuid
-            (
-                CAST(:#{#search.userService} AS text) <> 'all'
-                AND rs.user_service =
-                    CAST(CAST(:#{#search.userService} AS text) AS uuid)
-            )
-          )
           
         ORDER BY r.register_date
     """,
@@ -2777,137 +2247,41 @@ where fc.register_id = :registerId
               AND (coalesce(:#{#search.registerCode},null) is null or r.code  ILIKE CONCAT('%', lower(:#{#search.registerCode}), '%'))
               AND (coalesce(:#{#search.patientName},null) is null or p.full_name  ILIKE CONCAT('%', lower(:#{#search.patientName}), '%'))
               
-          AND (
-            -- null
-            CAST(:#{#search.serviceGroupName} AS text) IS NULL
-        
-            OR
-        
-            -- = 'all'
-            (
-                CAST(:#{#search.serviceGroupName} AS text) = 'all'
-                 AND sg.id IS NOT NULL
-            )
-        
-            OR
-        
-            -- = uuid
-            (
-                CAST(:#{#search.serviceGroupName} AS text) <> 'all'
-                AND rs.service_group_id =
-                    CAST(CAST(:#{#search.serviceGroupName} AS text) AS uuid)
-            )
-          )
-          
-          AND (
-            -- null
-            CAST(:#{#search.serviceName} AS text) IS NULL
-        
-            OR
-        
-            -- = 'all'
-            (
-                CAST(:#{#search.serviceName} AS text) = 'all'
-                 AND ss.id IS NOT NULL
-            )
-        
-            OR
-        
-            -- = uuid
-            (
-                CAST(:#{#search.serviceName} AS text) <> 'all'
-                AND rs.service_id =
-                    CAST(CAST(:#{#search.serviceName} AS text) AS uuid)
-            )
-          )
-          
-           AND (
-            -- null
-            CAST(:#{#search.resourceVisit} AS text) IS NULL
-        
-            OR
-        
-            -- = 'all'
-            (
-                CAST(:#{#search.resourceVisit} AS text) = 'all'
-                 AND resource_visit.id IS NOT NULL
-            )
-        
-            OR
-        
-            -- = uuid
-            (
-                CAST(:#{#search.resourceVisit} AS text) <> 'all'
-                AND r.resource_visit =
-                    CAST(CAST(:#{#search.resourceVisit} AS text) AS uuid)
-            )
-          )
-          
-          AND (
-            -- null
-            CAST(:#{#search.userOrder} AS text) IS NULL
-        
-            OR
-        
-            -- = 'all'
-            (
-                CAST(:#{#search.userOrder} AS text) = 'all'
-                 AND user_order.id IS NOT NULL
-            )
-        
-            OR
-        
-            -- = uuid
-            (
-                CAST(:#{#search.userOrder} AS text) <> 'all'
-                AND rs.user_order =
-                    CAST(CAST(:#{#search.userOrder} AS text) AS uuid)
-            )
-          )
-          
-          AND (
-            -- null
-            CAST(:#{#search.userAdditional} AS text) IS NULL
-        
-            OR
-        
-            -- = 'all'
-            (
-                CAST(:#{#search.userAdditional} AS text) = 'all'
-                 AND user_additional.id IS NOT NULL
-            )
-        
-            OR
-        
-            -- = uuid
-            (
-                CAST(:#{#search.userAdditional} AS text) <> 'all'
-                AND ro.user_additional =
-                    CAST(CAST(:#{#search.userAdditional} AS text) AS uuid)
-            )
-          )
-          
-          AND (
-            -- null
-            CAST(:#{#search.userService} AS text) IS NULL
-        
-            OR
-        
-            -- = 'all'
-            (
-                CAST(:#{#search.userService} AS text) = 'all'
-                 AND user_service.id IS NOT NULL
-            )
-        
-            OR
-        
-            -- = uuid
-            (
-                CAST(:#{#search.userService} AS text) <> 'all'
-                AND rs.user_service =
-                    CAST(CAST(:#{#search.userService} AS text) AS uuid)
-            )
-          )
+              AND (
+                    CAST(:#{#search.serviceGroupName} AS text) IS NULL
+                    OR CAST(:#{#search.serviceGroupName} AS text) = 'all'
+                    OR rs.service_group_id = CAST(CAST(:#{#search.serviceGroupName} AS text) AS uuid)
+                )
+                
+                AND (
+                    CAST(:#{#search.serviceName} AS text) IS NULL
+                    OR CAST(:#{#search.serviceName} AS text) = 'all'
+                    OR rs.service_id = CAST(CAST(:#{#search.serviceName} AS text) AS uuid)
+                )
+                
+                AND (
+                    CAST(:#{#search.resourceVisit} AS text) IS NULL
+                    OR CAST(:#{#search.resourceVisit} AS text) = 'all'
+                    OR r.resource_visit = CAST(CAST(:#{#search.resourceVisit} AS text) AS uuid)
+                )
+                
+                AND (
+                    CAST(:#{#search.userOrder} AS text) IS NULL
+                    OR CAST(:#{#search.userOrder} AS text) = 'all'
+                    OR rs.user_order = CAST(CAST(:#{#search.userOrder} AS text) AS uuid)
+                )
+                
+                AND (
+                    CAST(:#{#search.userAdditional} AS text) IS NULL
+                    OR CAST(:#{#search.userAdditional} AS text) = 'all'
+                    OR ro.user_additional = CAST(CAST(:#{#search.userAdditional} AS text) AS uuid)
+                )
+                
+                AND (
+                    CAST(:#{#search.userService} AS text) IS NULL
+                    OR CAST(:#{#search.userService} AS text) = 'all'
+                    OR rs.user_service = CAST(CAST(:#{#search.userService} AS text) AS uuid)
+                )
     ) t
     """,
         nativeQuery = true
