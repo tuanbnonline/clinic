@@ -423,7 +423,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
             left join hms.patient p on psd.patient_id = p.id
             left join hms.fee_pharma_stock_doc fpsd on psd.id = fpsd.id
             left join hms.pharma_document_pres pdp on psd.id = pdp.psd_id
-            left join hms.exam_prescription exp on pdp.exam_id = exp.id
+            left join hms.exam_prescription exp on pdp.prescription_id = exp.id
         where psd.id = :id
         and psd.is_deleted = false and psd.is_active = true
     """, nativeQuery = true
