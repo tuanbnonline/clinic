@@ -424,7 +424,7 @@ interface StockReportRepository : JpaRepository<PrintReportEntity, UUID> {
             e.full_name as paymentEmp
         from hms.fee_pharma fp 
             left join hms.register r on fp.register_id = r.id and r.is_deleted = false
-            left join hms.patient p on r.patient_id = p.id and p.is_deleted = false
+            left join hms.patient p on fp.pid = p.id and p.is_deleted = false
             left join system.sys_employee e on e.id = fp.fee_payment_emp and e.is_deleted = false
             left join system.sys_category gender on gender.id = p.gender and gender.is_deleted = false
             left join hms.fee_pharma_stock_doc fpsd on fp.id = fpsd.fee_id 

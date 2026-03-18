@@ -13,6 +13,7 @@ import java.util.*
 interface StockDocumentProjection {
     fun getId(): UUID?
     fun getCode(): String?
+    fun getPresCode(): String?
     fun getNum(): String?
     fun getDate(): LocalDate?
     fun getType(): StockDocumentType?

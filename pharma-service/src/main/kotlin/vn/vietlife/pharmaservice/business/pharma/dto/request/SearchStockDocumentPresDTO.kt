@@ -7,6 +7,7 @@ import java.util.*
 data class SearchStockDocumentPresDTO(
     var keyword: String? = null,
     var presCode: String? = null,
+    var stockCode: String? = null,
     var registerCode: String? = null,
     var patientName: String? = null,
     var isActive: Boolean? = null,

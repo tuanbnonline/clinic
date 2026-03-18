@@ -44,6 +44,7 @@ data class ServiceDTO(
     var specialityName: String? = null,
     var maxQuantity: Int? = null,
 
+    var separatePrint: Boolean? = false,
     var speciality: UUID? = null,
     var resultPrintGroup: String? = null,
     var resultPrintGroupName: String? = null,
@@ -86,6 +87,7 @@ data class ServiceDTO(
         timeProcess = s.timeProcess,
         scope = s.scope,
         maxQuantity = s.maxQuantity,
+        separatePrint = s.separatePrint,
         specialityName = specialityName
     )
 
