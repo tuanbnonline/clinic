@@ -5,6 +5,7 @@ import org.springframework.http.HttpHeaders
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.ModelAttribute
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
@@ -18,6 +19,7 @@ import vn.vietlife.reportservice.payment.dto.PrintFee
 import vn.vietlife.reportservice.payment.dto.ServiceInsuranceSearchModel
 import vn.vietlife.reportservice.payment.dto.TransactionHistorySearchModel
 import vn.vietlife.reportservice.payment.dto.request.SearchPaymentDetailsRequest
+import vn.vietlife.reportservice.payment.dto.request.SearchPromotionProgramReportRequest
 import vn.vietlife.reportservice.payment.dto.request.SearchReceiptDetailsRequest
 import vn.vietlife.reportservice.payment.dto.request.SearchServiceRevenueDetailsRequest
 import vn.vietlife.reportservice.payment.dto.request.SearchUnearnedRevenueRequest
@@ -291,11 +293,12 @@ class PaymentController(
             .body(pdfBytes)
     }
 
-    @GetMapping("report-promotion-program/{promotionProgramId}")
+    @GetMapping("report-promotion-program/export")
     fun exportReportPromotionProgram(
-        @PathVariable promotionProgramId: UUID,
+        @ModelAttribute searchPromotionProgramReportRequest: SearchPromotionProgramReportRequest
     ): ResponseEntity<ByteArray> {
-        val excelBytes = paymentService.exportReportPromotionProgram(promotionProgramId)
+        println(searchPromotionProgramReportRequest)
+        val excelBytes = paymentService.exportReportPromotionProgram(searchPromotionProgramReportRequest)
 
         return ResponseEntity.ok()
             .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=bc_ct_khuyenmai.xlsx")
@@ -324,8 +327,8 @@ class PaymentController(
     }
 
     @GetMapping("report-promotion-program")
-    fun searchReportPromotionProgram(promotionProgramId: UUID, pageable: Pageable)
-        = BaseResponse(paymentService.searchReportPromotionProgram(promotionProgramId, pageable))
+    fun searchReportPromotionProgram(searchPromotionProgramReportRequest: SearchPromotionProgramReportRequest, pageable: Pageable)
+        = BaseResponse(paymentService.searchReportPromotionProgram(searchPromotionProgramReportRequest, pageable))
 
     @GetMapping("hospital-fee/payment-details")
     fun searchPaymentReport(search: SearchPaymentDetailsRequest,

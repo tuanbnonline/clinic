@@ -24,6 +24,7 @@ import vn.vietlife.reportservice.constant.ReportType
 import vn.vietlife.reportservice.form.service.CategoryReportService
 import vn.vietlife.reportservice.payment.dto.*
 import vn.vietlife.reportservice.payment.dto.request.SearchPaymentDetailsRequest
+import vn.vietlife.reportservice.payment.dto.request.SearchPromotionProgramReportRequest
 import vn.vietlife.reportservice.payment.dto.request.SearchReceiptDetailsRequest
 import vn.vietlife.reportservice.payment.dto.request.SearchServiceRevenueDetailsRequest
 import vn.vietlife.reportservice.payment.dto.request.SearchUnearnedRevenueRequest
@@ -31,6 +32,7 @@ import vn.vietlife.reportservice.payment.repository.PaymentRepository
 import vn.vietlife.reportservice.utils.CodeGenerator
 import vn.vietlife.reportservice.utils.ReportUtils
 import vn.vietlife.utils.RequestUtils
+import vn.vietlife.utils.datetime.DateTimeUtils
 import vn.vietlife.utils.feign.common.AdminClient
 import vn.vietlife.utils.feign.dto.response.CategoryFeignResponseDTO
 import vn.vietlife.utils.payload.FeignResponse
@@ -1027,9 +1029,15 @@ class PaymentService(
         return JasperExportManager.exportReportToPdf(jasperPrint)
     }
 
-    fun exportReportPromotionProgram(promotionProgramId: UUID): ByteArray {
-        val promotionProgramName = paymentRepository.getPromotionProgramName(promotionProgramId)
-        val lstDataExport = paymentRepository.getDataExportReportPromotionProgram(promotionProgramId)
+    fun exportReportPromotionProgram(searchPromotionProgramReportRequest: SearchPromotionProgramReportRequest): ByteArray {
+        val promotionProgramName = paymentRepository.getPromotionProgramName(searchPromotionProgramReportRequest.promotionProgramId)
+        val (fromDate, toDate) =
+            DateTimeUtils.toDateTimeRange(
+                searchPromotionProgramReportRequest.fromDate,
+                searchPromotionProgramReportRequest.toDate
+            )
+        val lstDataExport = paymentRepository.getDataExportReportPromotionProgram(fromDate, toDate,
+            searchPromotionProgramReportRequest)
         val reportStream = this::class.java.getResourceAsStream("/jasper-templates/payment/BC_CHUONG_TRINH_KHUYEN_MAI.jrxml")
             ?: throw RuntimeException("Không tìm thấy file BC_CHUONG_TRINH_KHUYEN_MAI.jrxml")
         val jasperReport = JasperCompileManager.compileReport(reportStream)
@@ -1155,10 +1163,15 @@ class PaymentService(
     }
 
     fun searchReportPromotionProgram(
-        promotionProgramId: UUID,
+        searchPromotionProgramReportRequest: SearchPromotionProgramReportRequest,
         pageable: Pageable
     ): Page<ReportPromotionProgramDataModel> {
-        return paymentRepository.searchReportPromotionProgram(promotionProgramId, pageable)
+        val (fromDate, toDate) =
+            DateTimeUtils.toDateTimeRange(
+                searchPromotionProgramReportRequest.fromDate,
+                searchPromotionProgramReportRequest.toDate
+            )
+        return paymentRepository.searchReportPromotionProgram(fromDate, toDate, searchPromotionProgramReportRequest, pageable)
     }
 
     fun searchPaymentReport(
