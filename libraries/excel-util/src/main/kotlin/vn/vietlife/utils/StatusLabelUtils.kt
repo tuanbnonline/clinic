@@ -27,6 +27,12 @@ object StatusLabelUtils {
         "PAID" to "Đã thanh toán"
     )
 
+    private val EXAM_NURSING_STATUSES = mapOf(
+        "NOT_CARED" to "Chưa chăm sóc",
+        "IN_PROGRESS" to  "Đang chăm sóc",
+        "COMPLETED" to "Hoàn thành",
+    )
+
     fun getRegisterServiceStatusLabel(status: String?): String {
         return REGISTER_SERVICE_STATUS_MAP[status] ?: ""
     }
@@ -37,5 +43,9 @@ object StatusLabelUtils {
 
     fun getFeeStatusLabel(status: String?): String {
         return FEE_STATUSES[status] ?: ""
+    }
+
+    fun getExamNursingStatus(status: String?): String {
+        return EXAM_NURSING_STATUSES[status] ?: ""
     }
 }

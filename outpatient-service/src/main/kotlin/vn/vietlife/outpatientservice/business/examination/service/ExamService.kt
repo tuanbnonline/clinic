@@ -19,6 +19,7 @@ import vn.vietlife.core.constant.outpatient.*
 import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.outpatientservice.business.examination.dto.request.ExaminationSearch
 import vn.vietlife.outpatientservice.business.examination.dto.request.NursingCareSearch
+import vn.vietlife.outpatientservice.business.examination.dto.response.ExportNursingCareResponseDTO
 import vn.vietlife.outpatientservice.business.examination.dto.response.projection.NursingCareProjection
 import vn.vietlife.outpatientservice.business.examination.entity.ExamEntity
 import vn.vietlife.outpatientservice.business.examination.entity.ExamOverviewReasonEntity
@@ -79,6 +80,8 @@ class ExamService(
     @Autowired(required = false)
     private var allowedIdsHelper: AllowedIdsHelper? = null
     val logger: Logger = LoggerFactory.getLogger(this::class.java)
+
+    private var filterNursingDate: Boolean = false
 
     fun findById(id: UUID): ExamEntity {
         return examRepository.findById(id).orElseThrow { ExamException("examNotFound", "Không tìm thấy phiếu khám") }
@@ -310,6 +313,7 @@ class ExamService(
         searchModel.examDateTo = searchModel.examDateTo ?: LocalDate.of(9999, Month.DECEMBER, 31)
 
         val filterNursingDate = searchModel.nursingDateFrom != null || searchModel.nursingDateTo != null
+        this.filterNursingDate = filterNursingDate
 
         searchModel.nursingDateFrom = searchModel.nursingDateFrom ?: LocalDateTime.of(
             1,
@@ -785,6 +789,112 @@ class ExamService(
 
             feeStatus = StatusLabelUtils.getFeeStatusLabel(feeStatus),
             serviceStatus = StatusLabelUtils.getRegisterServiceStatusLabel(serviceStatus)
+        )
+    }
+
+    fun exportJdbcStreamingNursingCares(
+        searchModel: NursingCareSearch,
+        response: HttpServletResponse
+    ) {
+
+        EasyExcelUtil.validateAndGetFirstPage(
+            pageSize = MIN_PAGE_SIZE_EXPORT
+        ) { page, size ->
+            getNursingExams(searchModel, PageRequest.of(page, size))
+        }
+
+        HttpResponseUtil.prepareExcelDownloadWithUrlEncoding(
+            response,
+            "nursing-care-template.xlsx"
+        )
+
+        val templateStream =
+            FileUtils.loadExcelTemplate("/template/export/nursing-care-template.xlsx")
+
+        templateStream.use { template ->
+
+            val ctx = EasyExcelUtil.openStreamingContextNoMemory(
+                response.outputStream,
+                template,
+                "Sheet1"
+            )
+
+            val params = mutableListOf<Any>()
+            val batchSize = BATCH_SIZE
+            val buffer = mutableListOf<ExportNursingCareResponseDTO>()
+
+            val sql = examRepository.buildNursingCareExportSql(
+                searchModel,
+                this.filterNursingDate,
+                ExamIcdType.DEFINITIVE,
+                params
+            )
+
+            try {
+                jdbcStreamingService.validateAndStream(
+                    sql = sql,
+                    fetchSize = MAX_PAGE_SIZE_EXPORT,
+                    binder = { ps ->
+                        params.forEachIndexed { index, value ->
+                            ps.setObject(index + 1, value)
+                        }
+                    },
+                    mapper = { index, rs -> mapToExportNursingCareResponseDTO(index, rs) }
+                ) { dto ->
+                    buffer.add(dto)
+
+                    if (buffer.size >= batchSize) {
+                        ctx.fillRows(buffer)
+                        buffer.clear()
+                    }
+                }
+                if (buffer.isNotEmpty()) {
+                    ctx.fillRows(buffer)
+                }
+            } finally {
+                ctx.finish()
+            }
+        }
+    }
+
+    private fun mapToExportNursingCareResponseDTO(
+        index: Int,
+        rs: ResultSet
+    ): ExportNursingCareResponseDTO {
+
+        val dateOfBirth = rs.getTimestamp("dateOfBirth")
+        val examDate = rs.getTimestamp("examDate")
+
+        val nursingStatus = rs.getString("nursingStatus")
+
+        return ExportNursingCareResponseDTO(
+
+            index = index,
+
+            registerId = rs.getObject("registerId", UUID::class.java),
+            registerCode = rs.getString("registerCode"),
+            examCode = rs.getString("examCode"),
+
+            patientId = rs.getObject("patientId", UUID::class.java),
+            patientName = rs.getString("patientName"),
+
+            genderName = rs.getString("genderName"),
+            phoneNumber = rs.getString("phoneNumber"),
+            targetName = rs.getString("targetName"),
+
+            dateOfBirthString = DateFormatUtil.formatDateTimeString(dateOfBirth, "dd/MM/yyyy"),
+
+            icd = rs.getString("icd"),
+            serviceName = rs.getString("serviceName"),
+
+            doctorId = rs.getObject("doctorId", UUID::class.java),
+            doctorName = rs.getString("doctorName"),
+            nursingLevel = rs.getString("nursingLevel"),
+            note = rs.getString("note"),
+
+            examId = rs.getObject("examId", UUID::class.java),
+            examDateString = DateFormatUtil.formatDateTimeString(examDate, "dd/MM/yyyy"),
+            nursingStatus = StatusLabelUtils.getExamNursingStatus(nursingStatus),
         )
     }
 
