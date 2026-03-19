@@ -1,5 +1,6 @@
 package vn.vietlife.outpatientservice.business.register.controller
 
+import jakarta.servlet.http.HttpServletResponse
 import org.springframework.data.domain.Pageable
 import org.springframework.validation.annotation.Validated
 import org.springframework.web.bind.annotation.*
@@ -65,5 +66,8 @@ class RegisterController(
 
     @PutMapping("/{registerId}/finish")
     fun finishRegister(@PathVariable registerId: UUID) = BaseResponse(registerService.finishRegister(registerId))
+
+    @GetMapping("/vital-sign/export")
+    fun export(searchParam: RegisterVitalSignSearch, response: HttpServletResponse) = registerService.exportJdbcStreamingVitalSign(searchParam, response)
 
 }

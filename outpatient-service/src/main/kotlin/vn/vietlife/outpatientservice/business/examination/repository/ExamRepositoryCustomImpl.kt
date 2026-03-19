@@ -1,10 +1,12 @@
 package vn.vietlife.outpatientservice.business.examination.repository
 
 import org.springframework.stereotype.Repository
+import vn.vietlife.core.constant.outpatient.ExamIcdType
 import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.outpatientservice.business.examination.dto.request.ExaminationSearch
+import vn.vietlife.outpatientservice.business.examination.dto.request.NursingCareSearch
 import java.time.LocalDateTime
-import java.util.*
+import java.util.UUID
 
 @Repository
 class ExamRepositoryCustomImpl: ExamRepositoryCustom {
@@ -180,6 +182,167 @@ class ExamRepositoryCustomImpl: ExamRepositoryCustom {
             r.register_date DESC,
             rs.created_at DESC,
             e.created_at DESC
+        """
+        )
+
+        return sql.toString()
+    }
+
+    override fun buildNursingCareExportSql(
+        searchModel: NursingCareSearch,
+        filterNursingDate: Boolean,
+        examIdcType: ExamIcdType,
+        params: MutableList<Any>
+    ): String {
+
+        val sql = StringBuilder()
+
+        sql.append(
+            """
+        SELECT 
+               en.id                                    AS nursingId,
+               r.id                                     AS registerId,
+               r.code                                   AS registerCode,
+               e.id                                     AS examId,
+               e.exam_number                            AS examCode,
+               p.id                                     AS patientId,
+               p.full_name                              AS patientName,
+               gender.name                              AS genderName,
+               p.date_of_birth                          AS dateOfBirth,
+               p.phone_number                           AS phoneNumber,
+               registerType.name                        AS targetName,
+               s.name                                   AS serviceName,
+               (ei.icd_code || ' - ' || ei.icd_content) AS icd,
+               emp.id                                   AS doctorId,
+               emp.full_name                            AS doctorName,
+               level.name                               AS nursingLevel,
+               e.exam_date                              AS examDate,
+               (
+                 SELECT MAX(endt.date)
+                 FROM hms.exam_nursing_detail endt
+                 WHERE endt.exam_nursing_id = en.id
+               )                                        AS latestNursingAt,
+               en.note                                  AS note,
+               en.status                                AS nursingStatus
+        FROM hms.exam e
+        JOIN hms.register r ON e.register_id = r.id
+        JOIN hms.patient p 
+            ON e.patient_id = p.id 
+            AND p.is_deleted = false 
+            AND p.is_active = true
+        LEFT JOIN system.sys_category gender
+            ON p.gender = gender.id 
+            AND gender.is_active = true 
+            AND gender.is_deleted = false
+        LEFT JOIN system.sys_category registerType
+            ON r.request_type = registerType.id 
+            AND registerType.is_active = true 
+            AND registerType.is_deleted = false
+        LEFT JOIN system.sys_department d 
+            ON e.dept_id = d.id 
+            AND d.is_deleted = false 
+            AND d.is_active = true
+        LEFT JOIN system.sys_service s 
+            ON e.service_id = s.id 
+            AND s.is_deleted = false 
+            AND s.is_active = true
+        LEFT JOIN hms.exam_icd ei 
+            ON e.id = ei.exam_id 
+            AND ei.type = CAST(? AS hms.exam_icd_type)
+            AND ei.is_primary = true
+        LEFT JOIN system.sys_employee emp 
+            ON e.doctor_id = emp.id 
+            AND emp.is_deleted = false 
+            AND emp.is_active = true
+        JOIN hms.exam_nursing en 
+            ON e.id = en.exam_id
+        LEFT JOIN system.sys_category level 
+            ON en.level = level.id 
+            AND level.is_active = true 
+            AND level.is_deleted = false
+        WHERE 1=1
+        """
+        )
+
+        params.add(examIdcType.name)
+
+
+        if (!searchModel.pid.isNullOrBlank() && searchModel.pid != "%") {
+            sql.append(" AND unaccent(p.code) ILIKE unaccent(?) ")
+            params.add("%${searchModel.pid}%")
+        }
+
+        if (!searchModel.registerCode.isNullOrBlank() && searchModel.registerCode != "%") {
+            sql.append(" AND unaccent(r.code) ILIKE unaccent(?) ")
+            params.add("%${searchModel.registerCode}%")
+        }
+
+        if (!searchModel.fullName.isNullOrBlank() && searchModel.fullName != "%") {
+            sql.append(" AND unaccent(p.full_name) ILIKE unaccent(?) ")
+            params.add("%${searchModel.fullName}%")
+        }
+
+        if (searchModel.doctorId != null) {
+            sql.append(" AND emp.id = ? ")
+            params.add(searchModel.doctorId)
+        }
+
+        if (searchModel.examDateFrom != null) {
+            sql.append(" AND e.exam_date >= ? ")
+            params.add(searchModel.examDateFrom!!)
+        }
+
+        if (searchModel.examDateTo != null) {
+            sql.append(" AND e.exam_date <= ? ")
+            params.add(searchModel.examDateTo!!)
+        }
+
+        if (searchModel.departmentId != null) {
+            sql.append(" AND d.id = ? ")
+            params.add(searchModel.departmentId)
+        }
+
+        if (searchModel.registerTypeId != null) {
+            sql.append(" AND registerType.id = ? ")
+            params.add(searchModel.registerTypeId)
+        }
+
+        if (searchModel.nursingLevel != null) {
+            sql.append(" AND en.level = ? ")
+            params.add(searchModel.nursingLevel)
+        }
+
+        if (filterNursingDate) {
+            val from = searchModel.nursingDateFrom
+            val to = searchModel.nursingDateTo
+
+            if (from != null || to != null) {
+                sql.append(
+                    """
+            AND EXISTS (
+                SELECT 1
+                FROM hms.exam_nursing_detail endt
+                WHERE endt.exam_nursing_id = en.id
+            """
+                )
+
+                if (from != null) {
+                    sql.append(" AND endt.date >= ? ")
+                    params.add(from)
+                }
+
+                if (to != null) {
+                    sql.append(" AND endt.date <= ? ")
+                    params.add(to)
+                }
+
+                sql.append(")")
+            }
+        }
+
+        sql.append(
+            """
+        ORDER BY e.exam_date DESC
         """
         )
 

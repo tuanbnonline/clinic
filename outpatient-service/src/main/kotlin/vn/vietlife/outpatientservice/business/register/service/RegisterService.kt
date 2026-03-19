@@ -1,12 +1,17 @@
 package vn.vietlife.outpatientservice.business.register.service
 
+import jakarta.servlet.http.HttpServletResponse
 import org.modelmapper.ModelMapper
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.data.domain.Page
+import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import vn.vietlife.constant.BATCH_SIZE
+import vn.vietlife.constant.MAX_PAGE_SIZE_EXPORT
+import vn.vietlife.constant.MIN_PAGE_SIZE_EXPORT
 import vn.vietlife.core.config.Action
 import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.core.constant.outpatient.PatientResource
@@ -21,6 +26,7 @@ import vn.vietlife.outpatientservice.business.register.dto.request.RegisterReque
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterSearchModel
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterServiceInformation
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterVitalSignSearch
+import vn.vietlife.outpatientservice.business.register.dto.response.ExportVitalSignResponseDTO
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterDetailResponse
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterVitalSignResponse
@@ -30,6 +36,11 @@ import vn.vietlife.outpatientservice.business.register.dto.response.projection.S
 import vn.vietlife.outpatientservice.business.register.entity.*
 import vn.vietlife.outpatientservice.business.register.exception.RegisterNotFoundException
 import vn.vietlife.outpatientservice.business.register.repository.RegisterRepository
+import vn.vietlife.service.JdbcStreamingService
+import vn.vietlife.utils.DateFormatUtil
+import vn.vietlife.utils.EasyExcelUtil
+import vn.vietlife.utils.FileUtils
+import vn.vietlife.utils.HttpResponseUtil
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.abac.AbacGuard
 import vn.vietlife.utils.exception.OperationException
@@ -40,6 +51,7 @@ import vn.vietlife.utils.feign.dto.request.CommonSearchModel
 import vn.vietlife.utils.feign.dto.request.paraclinical.DeletedServiceFeignRequest
 import vn.vietlife.utils.jpa.JpaUtils
 import vn.vietlife.utils.string.StringFormat
+import java.sql.ResultSet
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.Month
@@ -67,6 +79,7 @@ class RegisterService(
     private val fileClient: FileClient,
     private val registerOrderService: RegisterOrderService,
     private val abacGuard: AbacGuard,
+    private val jdbcStreamingService: JdbcStreamingService,
 ) {
 
     //    @AbacCheck(RegisterEntity::class, Action.ADD)
@@ -684,4 +697,99 @@ class RegisterService(
             null
         }
     }
+    fun exportJdbcStreamingVitalSign(
+        searchParam: RegisterVitalSignSearch,
+        response: HttpServletResponse
+    ) {
+
+        EasyExcelUtil.validateAndGetFirstPage(
+            pageSize = MIN_PAGE_SIZE_EXPORT
+        ) { page, size ->
+            searchRegisterVitalSign(searchParam, PageRequest.of(page, size))
+        }
+
+        HttpResponseUtil.prepareExcelDownloadWithUrlEncoding(
+            response,
+            "vital-sign-template.xlsx"
+        )
+
+        val templateStream =
+            FileUtils.loadExcelTemplate("/template/export/vital-sign-template.xlsx")
+
+        templateStream.use { template ->
+
+            val ctx = EasyExcelUtil.openStreamingContextNoMemory(
+                response.outputStream,
+                template,
+                "Sheet1"
+            )
+
+            val params = mutableListOf<Any>()
+            val batchSize = BATCH_SIZE
+            val buffer = mutableListOf<ExportVitalSignResponseDTO>()
+
+            val sql = registerRepository.buildRegisterVitalSignSql(
+                searchParam,
+                searchParam.registerDateFrom!!.atStartOfDay(),
+                searchParam.registerDateTo!!.plusDays(1).atStartOfDay(),
+                params
+            )
+
+            try {
+                jdbcStreamingService.validateAndStream(
+                    sql = sql,
+                    fetchSize = MAX_PAGE_SIZE_EXPORT,
+                    binder = { ps ->
+                        params.forEachIndexed { index, value ->
+                            ps.setObject(index + 1, value)
+                        }
+                    },
+                    mapper = { index, rs -> mapToExportVitalSignResponseDTO(index, rs) }
+                ) { dto ->
+                    buffer.add(dto)
+
+                    if (buffer.size >= batchSize) {
+                        ctx.fillRows(buffer)
+                        buffer.clear()
+                    }
+                }
+                if (buffer.isNotEmpty()) {
+                    ctx.fillRows(buffer)
+                }
+            } finally {
+                ctx.finish()
+            }
+        }
+    }
+
+    private fun mapToExportVitalSignResponseDTO(
+        index: Int,
+        rs: ResultSet
+    ): ExportVitalSignResponseDTO {
+
+        val dateOfBirth = rs.getTimestamp("dateOfBirth")
+        val registerDate = rs.getTimestamp("registerDate")
+        val createdDate = rs.getTimestamp("createdDate")
+
+        return ExportVitalSignResponseDTO(
+
+            index = index,
+
+            registerId = rs.getObject("registerId", UUID::class.java),
+            registerCode = rs.getString("registerCode"),
+            patientId = rs.getObject("patientId", UUID::class.java),
+            patientCode = rs.getString("patientCode"),
+            patientName = rs.getString("patientName"),
+            address = rs.getString("address"),
+            genderName = rs.getString("genderName"),
+            phoneNumber = rs.getString("phoneNumber"),
+            requestType = rs.getObject("requestType", UUID::class.java),
+            requestTypeName = rs.getString("requestTypeName"),
+            receptionistName = rs.getString("receptionistName"),
+            dateOfBirthString = DateFormatUtil.formatDateTimeString(dateOfBirth, "dd/MM/yyyy"),
+            createdDateString = DateFormatUtil.formatDateTimeString(createdDate, "dd/MM/yyyy HH:mm"),
+            registerDateString = DateFormatUtil.formatDateTimeString(registerDate, "dd/MM/yyyy"),
+        )
+    }
+
 }
