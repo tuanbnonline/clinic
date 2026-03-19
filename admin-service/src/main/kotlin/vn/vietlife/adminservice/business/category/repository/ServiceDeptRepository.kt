@@ -10,6 +10,7 @@ import vn.vietlife.adminservice.business.category.dto.BaseCategory
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.ServiceGroupDeptSearchRequest
 import vn.vietlife.adminservice.business.category.dto.ServiceGroupDeptSearchResponse
+import vn.vietlife.adminservice.business.category.dto.response.DepartmentAndDescendantsByServiceProjection
 import vn.vietlife.adminservice.business.category.dto.response.ServiceDeptDTO
 import vn.vietlife.adminservice.business.category.entity.ServiceDept
 import java.util.*
@@ -96,4 +97,34 @@ interface ServiceDeptRepository : ICategoryRepository<ServiceDept> {
     """
     )
     fun findDepartmentTypeByService(siteId: UUID, serviceId: UUID, typeCode: String): List<BaseCategory>
+
+    @Query(
+        """
+        WITH RECURSIVE path_cte AS
+             (SELECT d.*
+                from system.sys_service_dept sd
+                   join system.sys_department d on sd.dept_id = d.id and d.is_active = true and d.is_deleted = false
+                   join system.sys_service s on sd.service_id = s.id and s.is_active = true and s.is_deleted = false
+                  where d.site_id = :siteId 
+                    and s.id = :serviceId
+                UNION ALL
+                SELECT d2.*
+                FROM system.sys_department d2
+                         JOIN path_cte p
+                              ON d2.parent_id = p.id and d2.is_active = true and d2.is_deleted = false
+                where d2.site_id = :siteId)
+            SELECT  id as id,
+                    code as code,
+                    name as name,
+                    order_num as orderNum,
+                    site_id as siteId,
+                    parent_id as parentId
+            FROM path_cte 
+            GROUP BY id,code,name,order_num,site_id,parent_id
+    """, nativeQuery = true
+    )
+    fun getDepartmentAndDescendantsByService(
+        siteId: UUID,
+        serviceId: UUID,
+    ): List<DepartmentAndDescendantsByServiceProjection>
 }

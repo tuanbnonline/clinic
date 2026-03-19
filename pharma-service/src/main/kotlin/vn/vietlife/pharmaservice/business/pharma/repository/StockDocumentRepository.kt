@@ -417,11 +417,13 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
             select 1 from hms.fee_pharma_stock_doc fpsd
             where fpsd.stock_doc_id = :id
         ) as alreadyPaid,
-        fpsd.storage_status as storageExportStatus
-        
+        fpsd.storage_status as storageExportStatus,
+        exp.code as presCode
         from hms.pharma_stock_document psd
             left join hms.patient p on psd.patient_id = p.id
             left join hms.fee_pharma_stock_doc fpsd on psd.id = fpsd.id
+            left join hms.pharma_document_pres pdp on psd.id = pdp.psd_id
+            left join hms.exam_prescription exp on pdp.prescription_id = exp.id
         where psd.id = :id
         and psd.is_deleted = false and psd.is_active = true
     """, nativeQuery = true
@@ -433,8 +435,8 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         select 
                psd.id         as stockDocumentId,
                r.code              as registerCode,
-               psd.code          as presCode,
-               exp.code          as examPresCode,
+               psd.code          as stockCode,
+               exp.code as presCode,
                p.code            as patientCode,
                p.full_name       as patientName,
                gender.name          as gender,
@@ -458,7 +460,8 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         where psd.is_deleted = false and psd.is_active=true
         and (coalesce(:#{#search.purposeId},null) is null or psd.purpose_id = :#{#search.purposeId} )
         and (psd.purpose_id in (:#{#search.purposeIds}) )
-        and (coalesce(:#{#search.presCode},null) is null or lower(psd.code) like concat('%',lower(:#{#search.presCode}),'%'))
+        and (coalesce(:#{#search.stockCode},null) is null or lower(psd.code) like concat('%',lower(:#{#search.stockCode}),'%'))
+        and (coalesce(:#{#search.presCode},null) is null or lower(exp.code) like concat('%',lower(:#{#search.presCode}),'%'))
         and (coalesce(:#{#search.registerCode},null) is null)
         and (coalesce(:#{#search.patientName},null) is null or lower(p.full_name) like concat('%',lower(:#{#search.patientName}),'%'))
         and (coalesce(:#{#search.fromDate},null) is null or date(psd.created_at) >= :#{#search.fromDate})
@@ -482,7 +485,8 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         select 
                psd.id         as stockDocumentId,
                r.code              as registerCode,
-               psd.code          as presCode,
+               psd.code          as stockCode,
+               exp.code as presCode,
                p.code            as patientCode,
                p.full_name       as patientName,
                gender.name          as gender,
@@ -510,7 +514,8 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
 
         where psd.is_deleted = false and psd.is_active=true 
         and(coalesce(:#{#search.purposeIds},null) is null or psd.purpose_id in (:#{#search.purposeIds}) )
-        and (coalesce(:#{#search.presCode},null) is null or lower(psd.code) like concat('%',lower(:#{#search.presCode}),'%'))
+        and (coalesce(:#{#search.stockCode},null) is null or lower(psd.code) like concat('%',lower(:#{#search.stockCode}),'%'))
+        and (coalesce(:#{#search.presCode},null) is null or lower(exp.code) like concat('%',lower(:#{#search.presCode}),'%'))
         and (coalesce(:#{#search.registerCode},null) is null)
         and (coalesce(:#{#search.patientName},null) is null or lower(p.full_name) like concat('%',lower(:#{#search.patientName}),'%'))
         and (coalesce(:#{#search.fromDate},null) is null or date(psd.created_at) >= :#{#search.fromDate})
@@ -533,7 +538,8 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         select 
                psd.id         as stockDocumentId,
                r.code              as registerCode,
-               psd.code          as presCode,
+               psd.code          as stockCode,
+               exp.code as presCode,
                p.code            as patientCode,
                p.full_name       as patientName,
                gender.name          as gender,
@@ -560,7 +566,8 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
 
         where psd.is_deleted = false and psd.is_active=true
         and(coalesce(:#{#search.purposeIds},null) is null or psd.purpose_id in (:#{#search.purposeIds}) )
-        and (coalesce(:#{#search.presCode},null) is null or lower(psd.code) like concat('%',lower(:#{#search.presCode}),'%'))
+        and (coalesce(:#{#search.stockCode},null) is null or lower(psd.code) like concat('%',lower(:#{#search.stockCode}),'%'))
+        and (coalesce(:#{#search.presCode},null) is null or lower(exp.code) like concat('%',lower(:#{#search.presCode}),'%'))
         and (coalesce(:#{#search.registerCode},null) is null)
         and (coalesce(:#{#search.patientName},null) is null or lower(p.full_name) like concat('%',lower(:#{#search.patientName}),'%'))
         and (coalesce(:#{#search.fromDate},null) is null or date(psd.created_at) >= :#{#search.fromDate})

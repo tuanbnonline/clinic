@@ -452,12 +452,16 @@ class StockPresService(
 
         //Save feePharma
         val now = LocalDateTime.now()
+        val patientId = request.psdIds.firstOrNull()?.let {
+            getById(it).patientId
+        } ?: return
 
         val fee = FeePharma.fromPayPresRequest(request).apply {
             feeNumber = feePharmaService.generateCode()
             feePaymentEmp = requestUtils.getEmployeeId()
             feeTime = now.toLocalTime()
             feeDate = now.toLocalDate()
+            pid = patientId
         }
         feePharmaService.saveFeePharma(fee)
         val details = mutableListOf<FeePharmaDetail>()

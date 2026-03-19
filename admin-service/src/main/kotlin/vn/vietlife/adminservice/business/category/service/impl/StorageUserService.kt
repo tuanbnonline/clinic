@@ -26,7 +26,7 @@ class StorageUserService(
     fun saveStorageUser(request: StorageUserData, storageId: UUID): StorageUser {
 //        deleteAllByIds(request.deletedIds)
         if (storageUserRepository.existsByUserIdAndStorageIdAndIsActiveAndIsDeleted(request.userId, storageId)) {
-            throw StorageUserExistsRoleException("userExistRole", "Người dùng với vai trò này đã tồn tại")
+            throw StorageUserExistsRoleException("userExistRole", "Người dùng đã tồn tại")
         }
 
         //Ktra 1 code kho chi co 1 nguoi quan ly

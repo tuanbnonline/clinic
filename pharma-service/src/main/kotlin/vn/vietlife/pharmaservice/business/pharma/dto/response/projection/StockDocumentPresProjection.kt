@@ -10,8 +10,8 @@ interface StockDocumentPresProjection {
     fun getStockDocumentId(): UUID?
     fun getPresType(): PresType?
     fun getRegisterCode(): String?
+    fun getStockCode(): String?
     fun getPresCode(): String?
-    fun getExamPresCode(): String?
     fun getPatientCode(): String?
     fun getPatientName(): String?
     fun getGender(): String?

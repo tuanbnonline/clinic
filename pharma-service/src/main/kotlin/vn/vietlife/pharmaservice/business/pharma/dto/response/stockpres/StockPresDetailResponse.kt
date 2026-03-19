@@ -10,6 +10,7 @@ data class StockPresDetailResponse(
 
     var id: UUID? = null,
     var code: String? = null,
+    var presCode: String? = null,
     var registerId: UUID? = null,
     var patientId: UUID? = null,
     var patientCode: String? = null,

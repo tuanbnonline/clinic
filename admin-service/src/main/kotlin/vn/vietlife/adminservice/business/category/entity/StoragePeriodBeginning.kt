@@ -30,7 +30,6 @@ class StoragePeriodBeginning(
     var priceSell: BigDecimal? = null, //storage_stock_quantity
     var quantity: Double? = null, //storage_stock_quantity
     var expireDate: LocalDate? = null, //storage_stock_quantity
-    @Enumerated(EnumType.STRING)
     @Column(columnDefinition = "system.storage_period_beginning_status")
     @Type(StoragePeriodBeginningStatusEnumType::class)
     var status: StoragePeriodBeginningStatus? = null,
