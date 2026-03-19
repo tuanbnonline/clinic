@@ -90,6 +90,19 @@ interface DepartmentRepository : ICategoryHasCodeRepository<Department> {
 
     @Query(
         """
+        SELECT DISTINCT new vn.vietlife.adminservice.business.category.dto.BaseCategory(d)
+        FROM Department d
+            JOIN Site s ON d.siteId = s.id AND s.isActive = TRUE AND s.isDeleted = FALSE 
+            JOIN UserDept ud ON d.id = ud.deptId
+            JOIN User u ON ud.userId = u.id AND u.status = :status
+            JOIN Category c ON d.typeId = c.id AND c.isActive = TRUE AND s.isDeleted = FALSE
+        WHERE d.isDeleted = FALSE AND d.isActive = TRUE AND s.id = :siteId AND u.id = :userId AND c.code IN :typeCodes
+    """
+    )
+    fun findServiceDepartmentBySiteUser(siteId: UUID, userId: UUID, status: UserStatus = UserStatus.ACTIVE, typeCodes: List<String>): List<BaseCategory>
+
+    @Query(
+        """
         select d
         from Department d
             left join Category type on d.typeId = type.id and type.isDeleted = false and type.isActive = true

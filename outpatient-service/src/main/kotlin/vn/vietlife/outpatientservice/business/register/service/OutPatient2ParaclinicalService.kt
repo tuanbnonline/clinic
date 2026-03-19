@@ -36,8 +36,8 @@ class OutPatient2ParaclinicalService(
                 serviceTypeCode = serviceGroupTypeMap[it.serviceGroupId]
                 serviceGroupCode = serviceGroupCodeMap[it.serviceGroupId]
                 val service = serviceMap[it.serviceId]!!
-                testParameter = service.testParameter!!
-                separatePrint = service.separatePrint!!
+                testParameter = if (service.isLis == true) service.testParameter else null
+                separatePrint = service.separatePrint
                 serviceCode = serviceMap[it.serviceId]?.code
                 isSentOut = serviceMap[it.serviceId]?.isOutService
             }

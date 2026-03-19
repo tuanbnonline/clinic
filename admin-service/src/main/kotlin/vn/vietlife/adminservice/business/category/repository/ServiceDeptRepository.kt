@@ -92,11 +92,11 @@ interface ServiceDeptRepository : ICategoryRepository<ServiceDept> {
        join Category deptType on pd.typeId = deptType.id and deptType.isDeleted = false and deptType.isActive = true
        where pd.siteId = :siteId 
        and s.id = :serviceId
-       and deptType.code = 'KV'
+       and deptType.code = :typeCode
        group by pd.id
     """
     )
-    fun findDepartmentTypeByService(siteId: UUID, serviceId: UUID): List<BaseCategory>
+    fun findDepartmentTypeByService(siteId: UUID, serviceId: UUID, typeCode: String): List<BaseCategory>
 
     @Query(
         """

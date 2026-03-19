@@ -9,6 +9,7 @@ import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.entity.ServiceDept
 import vn.vietlife.adminservice.business.category.repository.ServiceDeptRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
+import vn.vietlife.core.constant.FixedCategoryCode
 import vn.vietlife.utils.RequestUtils
 import java.util.*
 
@@ -41,7 +42,10 @@ class ServiceDeptService(
     fun getDepartmentByService(serviceId: UUID) = serviceDeptRepository.findDepartmentByService(requestUtils.getSiteId()!!, serviceId)
 
     fun getDepartmentTypeByService(serviceId: UUID) =
-        serviceDeptRepository.findDepartmentTypeByService(requestUtils.getSiteId()!!, serviceId)
+        serviceDeptRepository.findDepartmentTypeByService(
+            requestUtils.getSiteId()!!, serviceId, FixedCategoryCode
+                .DEPARTMENT_TYPE_SERVICE_DEPARTMENT.code
+        )
 
     fun getDepartmentAndDescendantsByService(serviceId: UUID) =
         serviceDeptRepository.getDepartmentAndDescendantsByService(requestUtils.getSiteId()!!, serviceId)
