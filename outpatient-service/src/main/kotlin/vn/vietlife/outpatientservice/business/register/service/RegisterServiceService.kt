@@ -1560,7 +1560,7 @@ class RegisterServiceService(
         }
 
         val registerServices = registerServiceRepository.getAllByIdInAndIsDeletedFalse(ids).map {
-            it.isDeleted = false
+            it.isDeleted = true
             it
         }
         val lstRSDeletedInPacs = registerServices.filter { !it.pacsCode.isNullOrBlank() }
