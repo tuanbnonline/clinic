@@ -241,7 +241,22 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
             AND r.isDeleted = false AND r.isActive = true
             AND (r.registerDate >= :fromDate AND r.registerDate < :toDate)
         ORDER BY r.code DESC 
-    """
+    """,
+        countQuery = """
+            SELECT COUNT(1)
+        FROM RegisterEntity r
+            LEFT JOIN PatientEntity p ON p.id = r.patientId AND p.isDeleted = false AND p.isActive = true
+        WHERE p.fullName ILIKE :#{#searchParam.patientName}  
+            AND r.code ILIKE :#{#searchParam.registerNumber}  
+            AND p.code ILIKE :#{#searchParam.pid}  
+            AND (COALESCE(:#{#searchParam.birthDate}, NULL) IS NULL OR p.dateOfBirth = :#{#searchParam.birthDate})
+            AND (:#{#searchParam.gender} IS NULL OR p.gender = :#{#searchParam.gender})
+            AND COALESCE(p.phoneNumber, '') ILIKE :#{#searchParam.phoneNumber}
+            AND (:#{#searchParam.receptionist} IS NULL OR r.registerEmpId = :#{#searchParam.receptionist})
+            AND (:#{#searchParam.requestType} IS NULL OR r.requestType = :#{#searchParam.requestType})
+            AND r.isDeleted = false AND r.isActive = true
+            AND (r.registerDate >= :fromDate AND r.registerDate < :toDate)
+        """
     )
     fun searchRegisterVitalSign(
         searchParam: RegisterVitalSignSearch,

@@ -115,7 +115,7 @@ interface ServiceRepository : ICategoryHasCodeRepository<Service> {
         FROM Service s
             LEFT JOIN CustomerPriceService cps ON cps.customerType = :registerTypeId AND cps.isDefault = TRUE 
             LEFT JOIN ServiceGroup sg ON sg.id = s.serviceGroupId AND sg.isActive = true AND sg.isDeleted = false
-            LEFT JOIN ServicePriceDetail spd ON s.id = spd.serviceId AND spd.siteId = :siteId AND spd.typePriceId = cps.priceType
+            JOIN ServicePriceDetail spd ON s.id = spd.serviceId AND spd.siteId = :siteId AND spd.typePriceId = cps.priceType
         WHERE s.isActive = true AND s.isDeleted = false
         ORDER BY s.orderNum
     """

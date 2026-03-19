@@ -25,4 +25,8 @@ enum class FixedCategoryCode(
     //Loại chương trình khuyến mại
     PROMOTION_SERVICE("KMDV"),
     PROMOTION_PHARMA("KMDP"),
+
+    //Loại phòng ban
+    DEPARTMENT_TYPE_SERVICE_AREA("KV"),
+    DEPARTMENT_TYPE_SERVICE_DEPARTMENT("PTH"),
 }
