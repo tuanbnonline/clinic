@@ -28,5 +28,9 @@ class ServiceDeptController(private val serviceDeptService: ServiceDeptService) 
     fun getDepartmentTypeByService(serviceId: UUID) =
         BaseResponse(serviceDeptService.getDepartmentTypeByService(serviceId))
 
+    @GetMapping("/department-and-descendants/by-service")
+    fun getDepartmentAndDescendantsByService(serviceId: UUID) =
+        BaseResponse(serviceDeptService.getDepartmentAndDescendantsByService(serviceId))
+
 
 }

@@ -42,4 +42,7 @@ class ServiceDeptService(
 
     fun getDepartmentTypeByService(serviceId: UUID) =
         serviceDeptRepository.findDepartmentTypeByService(requestUtils.getSiteId()!!, serviceId)
+
+    fun getDepartmentAndDescendantsByService(serviceId: UUID) =
+        serviceDeptRepository.getDepartmentAndDescendantsByService(requestUtils.getSiteId()!!, serviceId)
 }
