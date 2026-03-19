@@ -4,7 +4,7 @@ import jakarta.persistence.*
 import vn.vietlife.utils.abac.ResourceDef
 import java.util.*
 
-@ResourceDef(code = "CUSTOMER_PRICE_SERVICE", name = "Giá dịch vụ khách hàng")
+@ResourceDef(code = "CUSTOMER_PRICE_SERVICE", name = "Cấu hình đối tương - loại giá")
 @Entity
 @Table(schema = "system", name = "sys_customer_price_service")
 class CustomerPriceService(

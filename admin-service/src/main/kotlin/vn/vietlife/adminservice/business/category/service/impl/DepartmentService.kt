@@ -12,7 +12,9 @@ import vn.vietlife.adminservice.business.category.exception.CategoryValidateExce
 import vn.vietlife.adminservice.business.category.repository.DepartmentRepository
 import vn.vietlife.adminservice.business.category.repository.EmployeeRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
+import vn.vietlife.core.constant.FixedCategoryCode
 import vn.vietlife.core.constant.user.DeptType
+import vn.vietlife.core.constant.user.UserStatus
 import vn.vietlife.utils.RequestUtils
 import java.util.*
 
@@ -38,6 +40,11 @@ class DepartmentService(
 
     fun getByActiveSite() = departmentRepository.findByActiveSite()
     fun getSiteUserDepartment(siteId: UUID, userId: UUID) = departmentRepository.findSiteUserDepartment(siteId, userId)
+
+    fun getServiceDepartmentBySiteUser() = departmentRepository.findServiceDepartmentBySiteUser(
+        requestUtils.getSiteId()!!, requestUtils.getUserId()!!, UserStatus.ACTIVE,
+        listOf(FixedCategoryCode.DEPARTMENT_TYPE_SERVICE_AREA.code, FixedCategoryCode.DEPARTMENT_TYPE_SERVICE_DEPARTMENT.code)
+    )
 
     fun search(search: SearchDepartmentRequest, pageable: Pageable): Page<Department> {
         search.apply {
