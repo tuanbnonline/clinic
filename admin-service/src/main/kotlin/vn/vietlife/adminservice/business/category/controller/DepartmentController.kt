@@ -40,6 +40,10 @@ internal class DepartmentController(
     fun getSiteUserDepartment(siteId: UUID, userId: UUID) =
         BaseResponse(departmentService.getSiteUserDepartment(siteId, userId))
 
+    @GetMapping("/service-department")
+    fun getServiceDepartmentBySiteUser() =
+        BaseResponse(departmentService.getServiceDepartmentBySiteUser())
+
     @GetMapping("/search")
     fun searchDepartment(search: SearchDepartmentRequest, pageable: Pageable) =
         BaseResponse(departmentService.search(search, pageable))
