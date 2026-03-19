@@ -22,7 +22,7 @@ import java.time.LocalDateTime
 import java.util.*
 
 
-interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
+interface RegisterRepository : JpaRepository<RegisterEntity, UUID>, RegisterRepositoryCustom {
 
     @Query(
         """

@@ -1,5 +1,6 @@
 package vn.vietlife.outpatientservice.business.examination.controller
 
+import jakarta.servlet.http.HttpServletResponse
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PatchMapping
@@ -30,4 +31,7 @@ class ExamController(
 
     @GetMapping("/{id}")
     fun getByExamId(@PathVariable id: UUID) = BaseResponse(examService.findById(id))
+
+    @GetMapping("/nursing-cares/export")
+    fun export(searchModel: NursingCareSearch, response: HttpServletResponse) = examService.exportJdbcStreamingNursingCares(searchModel, response)
 }

@@ -18,6 +18,7 @@ import vn.vietlife.reportservice.payment.dto.request.SearchPaymentDetailsRequest
 import vn.vietlife.reportservice.payment.dto.request.SearchReceiptDetailsRequest
 import vn.vietlife.reportservice.payment.dto.request.SearchServiceRevenueDetailsRequest
 import vn.vietlife.reportservice.payment.dto.request.SearchUnearnedRevenueRequest
+import vn.vietlife.reportservice.payment.dto.request.SearchPromotionProgramReportRequest
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
@@ -1454,11 +1455,15 @@ FROM hms.fee_detail fd
              JOIN hms.promotion_membership pm ON mc.id = pm.membership_card_id
     WHERE fdi2.discount_reason_code = 'MEMBERSHIP_CARD') discount_program ON discount_program.fdi_id = fdi.id
          INNER JOIN hms.promotion_program pp ON pp.id = discount_program.program_id
-WHERE pp.id = :promotionProgramId
+        WHERE (coalesce(:#{#search.promotionProgramId},null) is null or pp.id = :#{#search.promotionProgramId})
+              AND (coalesce(:#{#search.groupService},null) is null or sg.id = :#{#search.groupService})
+              AND (coalesce(:fromDate,null) is null or r.register_date >= :fromDate)
+              AND (coalesce(:toDate,null) is null or r.register_date <= :toDate)
 ORDER BY fd.created_at DESC
         """, nativeQuery = true
     )
-    fun getDataExportReportPromotionProgram(promotionProgramId: UUID): List<ReportPromotionProgramDataModel>
+    fun getDataExportReportPromotionProgram(fromDate: LocalDateTime?, toDate: LocalDateTime?,
+                                            search: SearchPromotionProgramReportRequest): List<ReportPromotionProgramDataModel>
 
     @Query(
         value = """
@@ -1591,11 +1596,18 @@ where fc.register_id = :registerId
                      JOIN hms.promotion_membership pm ON mc.id = pm.membership_card_id
             WHERE fdi2.discount_reason_code = 'MEMBERSHIP_CARD') discount_program ON discount_program.fdi_id = fdi.id
                  INNER JOIN hms.promotion_program pp ON pp.id = discount_program.program_id
-        WHERE pp.id = :promotionProgramId
+        WHERE (coalesce(:#{#search.promotionProgramId},null) is null or pp.id = :#{#search.promotionProgramId})
+              AND (coalesce(:#{#search.groupService},null) is null or sg.id = :#{#search.groupService})
+              AND (coalesce(:fromDate,null) is null or r.register_date >= :fromDate)
+              AND (coalesce(:toDate,null) is null or r.register_date <= :toDate)
         ORDER BY fd.created_at DESC
         """, nativeQuery = true
     )
-    fun searchReportPromotionProgram(promotionProgramId: UUID, pageable: Pageable): Page<ReportPromotionProgramDataModel>
+    fun searchReportPromotionProgram(
+        fromDate: LocalDateTime?,
+        toDate: LocalDateTime?,
+        search: SearchPromotionProgramReportRequest,
+        pageable: Pageable): Page<ReportPromotionProgramDataModel>
 
 
     @Query(
