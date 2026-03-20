@@ -1,6 +1,7 @@
 package vn.vietlife.outpatientservice.business.register.controller
 
 import com.fasterxml.jackson.databind.ObjectMapper
+import jakarta.servlet.http.HttpServletResponse
 import org.springframework.data.domain.Pageable
 import org.springframework.http.MediaType
 import org.springframework.web.bind.annotation.*
@@ -56,4 +57,8 @@ class CustomerController(
 
     @DeleteMapping("/{patientId}")
     fun deletePatient(@PathVariable patientId: UUID) = BaseResponse(customerService.delete(patientId))
+
+    @GetMapping("/export")
+    fun export(search: PatientSearchRequestDTO, response: HttpServletResponse)
+            = customerService.exportJdbcStreaming(search, response)
 }

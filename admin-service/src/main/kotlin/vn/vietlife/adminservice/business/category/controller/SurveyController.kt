@@ -1,5 +1,6 @@
 package vn.vietlife.adminservice.business.category.controller
 
+import jakarta.servlet.http.HttpServletResponse
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
@@ -37,4 +38,7 @@ class SurveyController(
 
     @DeleteMapping("/{id}")
     fun deleteById(@PathVariable id: UUID) = BaseResponse(surveyService.deleteById(id))
+
+    @GetMapping("/export")
+    fun export(search: SearchSurveyRequestDTO, response: HttpServletResponse) = surveyService.exportJdbcStreaming(search, response)
 }

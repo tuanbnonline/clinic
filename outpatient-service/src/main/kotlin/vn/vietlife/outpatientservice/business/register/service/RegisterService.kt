@@ -14,10 +14,12 @@ import vn.vietlife.constant.MAX_PAGE_SIZE_EXPORT
 import vn.vietlife.constant.MIN_PAGE_SIZE_EXPORT
 import vn.vietlife.core.config.Action
 import vn.vietlife.core.constant.file.ObjectType
+import vn.vietlife.core.constant.outpatient.ExaminationDocType
 import vn.vietlife.core.constant.outpatient.PatientResource
 import vn.vietlife.core.constant.outpatient.RegisterIdDocTypeCode
 import vn.vietlife.core.constant.outpatient.RegisterStatus
 import vn.vietlife.core.constant.outpatient.RegisterTypePolicy
+import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.outpatientservice.business.event.RegistrationServiceDeletedEvent
 import vn.vietlife.outpatientservice.business.event.RegistrationServicePendingEvent
 import vn.vietlife.outpatientservice.business.examination.entity.ExamEntity
@@ -26,6 +28,7 @@ import vn.vietlife.outpatientservice.business.register.dto.request.RegisterReque
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterSearchModel
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterServiceInformation
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterVitalSignSearch
+import vn.vietlife.outpatientservice.business.register.dto.response.ExportRegisterDTO
 import vn.vietlife.outpatientservice.business.register.dto.response.ExportVitalSignResponseDTO
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterDetailResponse
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterProjection
@@ -697,6 +700,7 @@ class RegisterService(
             null
         }
     }
+
     fun exportJdbcStreamingVitalSign(
         searchParam: RegisterVitalSignSearch,
         response: HttpServletResponse
@@ -789,6 +793,125 @@ class RegisterService(
             dateOfBirthString = DateFormatUtil.formatDateTimeString(dateOfBirth, "dd/MM/yyyy"),
             createdDateString = DateFormatUtil.formatDateTimeString(createdDate, "dd/MM/yyyy HH:mm"),
             registerDateString = DateFormatUtil.formatDateTimeString(registerDate, "dd/MM/yyyy"),
+        )
+    }
+
+    fun exportJdbcStreamingRegisters(
+        searchParam: RegisterSearchModel,
+        response: HttpServletResponse
+    ) {
+
+        EasyExcelUtil.validateAndGetFirstPage(
+            pageSize = MIN_PAGE_SIZE_EXPORT
+        ) { page, size ->
+            searchAll(searchParam, PageRequest.of(page, size))
+        }
+
+        val templateStream =
+            FileUtils.loadExcelTemplate("/template/export/registers-template.xlsx")
+
+        HttpResponseUtil.prepareExcelDownloadWithUrlEncoding(
+            response,
+            "registers-template.xlsx"
+        )
+
+        templateStream.use { template ->
+
+            val ctx = EasyExcelUtil.openStreamingContextNoMemory(
+                response.outputStream,
+                template,
+                "Sheet1"
+            )
+
+            val params = mutableListOf<Any>()
+            val batchSize = BATCH_SIZE
+            val buffer = mutableListOf<ExportRegisterDTO>()
+
+            val sql = registerRepository.buildRegisterSql(
+                searchParam,
+                ExaminationDocType.PRIMARY,
+                FeeStatus.PAID,
+                requestUtils.getSiteId(),
+                params
+            )
+
+            try {
+                jdbcStreamingService.validateAndStream(
+                    sql = sql,
+                    fetchSize = MAX_PAGE_SIZE_EXPORT,
+                    binder = { ps ->
+                        params.forEachIndexed { index, value ->
+                            ps.setObject(index + 1, value)
+                        }
+                    },
+                    mapper = { index, rs -> mapToExportRegistersResponseDTO(index, rs) }
+                ) { dto ->
+                    buffer.add(dto)
+
+                    if (buffer.size >= batchSize) {
+                        ctx.fillRows(buffer)
+                        buffer.clear()
+                    }
+                }
+                if (buffer.isNotEmpty()) {
+                    ctx.fillRows(buffer)
+                }
+            } finally {
+                ctx.finish()
+            }
+        }
+    }
+
+    private fun mapToExportRegistersResponseDTO(
+        index: Int,
+        rs: ResultSet
+    ): ExportRegisterDTO {
+
+        val dateOfBirth = rs.getTimestamp("dateOfBirth")
+        val createdAt = rs.getTimestamp("createdAt")
+        val registerDate = rs.getTimestamp("registerDate")
+
+        return ExportRegisterDTO(
+
+            index = index,
+
+            id = rs.getObject("id", UUID::class.java),
+
+            patientCode = rs.getString("patientCode"),
+            registerCode = rs.getString("registerCode"),
+            fullName = rs.getString("fullName"),
+
+            dateOfBirthString = DateFormatUtil.formatDateTimeString(dateOfBirth, "dd/MM/yyyy"),
+
+            gender = rs.getString("gender"),
+            phoneNumber = rs.getString("phoneNumber"),
+
+            createdAt = createdAt?.toLocalDateTime(),
+            createdAtString = DateFormatUtil.formatDateTimeString(createdAt, "dd/MM/yyyy"),
+
+            registerDate = registerDate?.toLocalDateTime(),
+            registerDateString = DateFormatUtil.formatDateTimeString(registerDate, "dd/MM/yyyy"),
+
+            address = rs.getString("address"),
+            fullAddress = rs.getString("fullAddress"),
+
+            requestType = rs.getObject("requestType", UUID::class.java),
+            requestTypeName = rs.getString("requestTypeName"),
+
+            doctorId = rs.getObject("doctorId", UUID::class.java),
+            doctorName = rs.getString("doctorName"),
+
+            deptId = rs.getObject("deptId", UUID::class.java),
+            deptName = rs.getString("deptName"),
+
+            registerEmpId = rs.getObject("registerEmpId", UUID::class.java),
+            registerEmpName = rs.getString("registerEmpName"),
+
+            note = rs.getString("note"),
+
+            patientId = rs.getObject("patientId", UUID::class.java),
+
+            visitTypeName = rs.getString("visitTypeName")
         )
     }
 

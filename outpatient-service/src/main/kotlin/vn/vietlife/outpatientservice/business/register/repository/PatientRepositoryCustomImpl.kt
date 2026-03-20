@@ -9,6 +9,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Repository
 import vn.vietlife.outpatientservice.business.register.dto.request.PatientSearchRequestDTO
 import vn.vietlife.outpatientservice.business.register.dto.response.CustomerResponseDTO
+import vn.vietlife.utils.DateRangeUtils
 
 @Repository
 class PatientRepositoryCustomImpl(
@@ -23,6 +24,18 @@ class PatientRepositoryCustomImpl(
         searchModel: PatientSearchRequestDTO,
         pageable: Pageable
     ): Page<CustomerResponseDTO> {
+
+        val (createdFrom, createdTo) =
+            DateRangeUtils.toDateTimeRange(
+                searchModel.createdFrom,
+                searchModel.createdTo
+            )
+
+        val (dateOfBirthFrom, dateOfBirthTo) =
+            DateRangeUtils.toDateTimeRange(
+                searchModel.dateOfBirthFrom,
+                searchModel.dateOfBirthTo
+            )
 
         sqlData.clear()
         sqlCount.clear()
@@ -172,24 +185,24 @@ class PatientRepositoryCustomImpl(
             params["site"] = searchModel.site!!
         }
 
-        if (searchModel.createdFrom != null) {
+        if (createdFrom != null) {
             appendWhere(" AND p.created_at >= :createdFrom")
-            params["createdFrom"] = searchModel.createdFrom!!
+            params["createdFrom"] = createdFrom
         }
 
-        if (searchModel.createdTo != null) {
+        if (createdTo != null) {
             appendWhere(" AND p.created_at <= :createdTo")
-            params["createdTo"] = searchModel.createdTo!!
+            params["createdTo"] = createdTo
         }
 
-        if (searchModel.dateOfBirthFrom != null) {
+        if (dateOfBirthFrom != null) {
             appendWhere(" AND p.date_of_birth >= :dobFrom")
-            params["dobFrom"] = searchModel.dateOfBirthFrom!!
+            params["dobFrom"] = dateOfBirthFrom
         }
 
-        if (searchModel.dateOfBirthTo != null) {
+        if (dateOfBirthTo != null) {
             appendWhere(" AND p.date_of_birth <= :dobTo")
-            params["dobTo"] = searchModel.dateOfBirthTo!!
+            params["dobTo"] = dateOfBirthTo
         }
 
         @Suppress("SqlNoDataSourceInspection")
@@ -215,6 +228,170 @@ class PatientRepositoryCustomImpl(
         val total = (countQuery.singleResult as Number).toLong()
 
         return PageImpl(content, pageable, total)
+    }
+
+    override fun buildExportSql(
+        searchModel: PatientSearchRequestDTO,
+        params: MutableList<Any>
+    ): String {
+
+        val (createdFrom, createdTo) =
+            DateRangeUtils.toDateTimeRange(
+                searchModel.createdFrom,
+                searchModel.createdTo
+            )
+
+        val (dateOfBirthFrom, dateOfBirthTo) =
+            DateRangeUtils.toDateTimeRange(
+                searchModel.dateOfBirthFrom,
+                searchModel.dateOfBirthTo
+            )
+
+        val sql = StringBuilder()
+
+        val dup = searchModel.duplicateCustomerItems
+
+        if (!dup.isNullOrEmpty()) {
+            val fields = dup.joinToString(", ")
+
+            sql.append(
+                """
+            WITH duplicate AS (
+                SELECT $fields
+                FROM hms.patient
+                WHERE is_active = true AND is_deleted = false
+                GROUP BY $fields
+                HAVING COUNT(*) > 1
+            )
+            """.trimIndent()
+            )
+        }
+
+        sql.append(
+            """
+        SELECT 
+            site.name AS site,
+            p.id AS id,
+            p.code AS code,
+            p.full_name AS fullName,
+            p.date_of_birth AS dateOfBirth,
+            gender.name AS genderName,
+            gender.id AS genderId,
+            gender.id AS gender,
+            p.phone_number AS phoneNumber,
+            p.address AS address,
+            p.address_id AS addressId,
+            p.full_address AS fullAddress,
+            p.email AS email,
+            p.national_id AS nationalId,
+            p.passport_number AS passportNumber,
+            p.id_num AS idNum,
+            p.id_issue_date AS idIssueDate,
+            p.id_issue_by AS idIssueBy,
+            p.id_expired_date AS idExpiredDate,
+            p.ethnic_id AS ethnicId,
+            p.religion_id AS religionId,
+            p.career_id AS careerId,
+            p.work_place_address AS workPlaceAddress,
+            p.created_at AS createdAt,
+            register.register_date AS registerDate
+        FROM hms.patient p
+        """
+        )
+
+        if (!dup.isNullOrEmpty()) {
+            val joinCondition = dup.joinToString("\n AND ") {
+                "duplicate.$it = p.$it"
+            }
+
+            sql.append(
+                """
+            JOIN duplicate
+              ON $joinCondition
+            """
+            )
+        }
+
+        sql.append(
+            """
+        LEFT JOIN system.sys_site site
+                   ON p.site_id = site.id
+                  AND site.is_deleted = false
+                  AND site.is_active = true
+
+            LEFT JOIN system.sys_category gender
+                   ON p.gender = gender.id
+                  AND gender.is_deleted = false
+                  AND gender.is_active = true
+
+            LEFT JOIN (
+                SELECT DISTINCT ON (r.patient_id)
+                       r.patient_id,
+                       r.register_date
+                FROM hms.register r
+                WHERE r.is_deleted = false
+                  AND r.is_active = true
+                ORDER BY r.patient_id, r.register_date DESC NULLS LAST
+            ) register ON register.patient_id = p.id
+
+        WHERE p.is_active = true
+              AND p.is_deleted = false
+        """.trimIndent()
+        )
+
+        if (!searchModel.pid.isNullOrBlank() && searchModel.pid != "null") {
+            sql.append(" AND p.code ILIKE ? ")
+            params.add("%${searchModel.pid!!.trim()}%")
+        }
+
+        if (!searchModel.fullName.isNullOrBlank() && searchModel.fullName != "null") {
+            sql.append(" AND unaccent(p.full_name) ILIKE unaccent(?) ")
+            params.add("%${searchModel.fullName!!.trim()}%")
+        }
+
+        if (!searchModel.phoneNumber.isNullOrBlank() && searchModel.phoneNumber != "null") {
+            sql.append(" AND p.phone_number ILIKE ? ")
+            params.add("%${searchModel.phoneNumber!!.trim()}%")
+        }
+
+        if (searchModel.gender != null) {
+            sql.append(" AND p.gender = ? ")
+            params.add(searchModel.gender!!)
+        }
+
+        if (!searchModel.fullAddress.isNullOrBlank() && searchModel.fullAddress != "null") {
+            sql.append(" AND p.full_address ILIKE ? ")
+            params.add("%${searchModel.fullAddress!!.trim()}%")
+        }
+
+        if (searchModel.site != null) {
+            sql.append(" AND p.site_id = ? ")
+            params.add(searchModel.site!!)
+        }
+
+        if (createdFrom != null) {
+            sql.append(" AND p.created_at >= ? ")
+            params.add(createdFrom)
+        }
+
+        if (createdTo != null) {
+            sql.append(" AND p.created_at <= ? ")
+            params.add(createdTo)
+        }
+
+        if (dateOfBirthFrom != null) {
+            sql.append(" AND p.date_of_birth >= ? ")
+            params.add(dateOfBirthFrom)
+        }
+
+        if (dateOfBirthTo != null) {
+            sql.append(" AND p.date_of_birth <= ? ")
+            params.add(dateOfBirthTo)
+        }
+
+        sql.append(" ORDER BY p.last_updated_at DESC, p.created_at DESC, p.code DESC ")
+
+        return sql.toString()
     }
 
     fun appendWhere(condition: String) {
