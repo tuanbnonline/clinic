@@ -11,4 +11,9 @@ interface PatientRepositoryCustom {
         searchModel: PatientSearchRequestDTO,
         pageable: Pageable
     ): Page<CustomerResponseDTO>
+
+    fun buildExportSql(
+        searchModel: PatientSearchRequestDTO,
+        params: MutableList<Any>
+    ): String
 }

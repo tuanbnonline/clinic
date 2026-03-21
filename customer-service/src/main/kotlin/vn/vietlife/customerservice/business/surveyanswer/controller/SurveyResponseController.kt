@@ -1,5 +1,6 @@
 package vn.vietlife.customerservice.business.surveyanswer.controller
 
+import jakarta.servlet.http.HttpServletResponse
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.customerservice.business.surveyanswer.dto.request.ResponseLinkToCustomerRequest
@@ -65,4 +66,8 @@ class SurveyResponseController(
     fun existsBySurveyIdAndIsDeletedFalse(surveyId: UUID) = BaseResponse(
         surveyResponseService.existsBySurveyIdAndIsDeletedFalse(surveyId)
     )
+
+    @GetMapping("/export")
+    fun export(search: SearchSurveyResponseRequest, response: HttpServletResponse)
+        = surveyResponseService.exportJdbcStreaming(search, response)
 }

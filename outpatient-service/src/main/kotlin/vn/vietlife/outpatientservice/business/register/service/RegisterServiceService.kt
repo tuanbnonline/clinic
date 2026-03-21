@@ -1746,7 +1746,7 @@ class RegisterServiceService(
         )
 
         return ExcelExporter.exportExcel(
-            "otherMedicalServiceOrdersList.xlsx",
+            "other-medical-service-orders-list.xlsx",
             map
         )
     }

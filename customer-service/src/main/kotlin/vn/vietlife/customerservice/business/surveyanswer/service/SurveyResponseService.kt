@@ -1,24 +1,36 @@
 package vn.vietlife.customerservice.business.surveyanswer.service
 
 import com.fasterxml.jackson.databind.ObjectMapper
+import jakarta.servlet.http.HttpServletResponse
 import org.springframework.data.domain.Page
+import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import vn.vietlife.constant.BATCH_SIZE
+import vn.vietlife.constant.MAX_PAGE_SIZE_EXPORT
+import vn.vietlife.constant.MIN_PAGE_SIZE_EXPORT
 import vn.vietlife.customerservice.business.surveyanswer.dto.projection.SurveyResponseProjection
 import vn.vietlife.customerservice.business.surveyanswer.dto.request.ResponseLinkToCustomerRequest
 import vn.vietlife.customerservice.business.surveyanswer.dto.request.SearchSurveyResponseRequest
 import vn.vietlife.customerservice.business.surveyanswer.dto.request.SurveyAnswerRequestDTO
 import vn.vietlife.customerservice.business.surveyanswer.dto.request.SurveyResponseRequestDTO
+import vn.vietlife.customerservice.business.surveyanswer.dto.response.ExportSurveyResponseDTO
 import vn.vietlife.customerservice.business.surveyanswer.dto.response.SurveyResponseDetailsResponse
 import vn.vietlife.customerservice.business.surveyanswer.entity.SurveyResponse
 import vn.vietlife.customerservice.business.surveyanswer.exception.SurveyResponseBadRequestException
 import vn.vietlife.customerservice.business.surveyanswer.exception.SurveyResponseNotFoundException
 import vn.vietlife.customerservice.business.surveyanswer.repository.SurveyResponseRepository
+import vn.vietlife.service.JdbcStreamingService
+import vn.vietlife.utils.DateFormatUtil
+import vn.vietlife.utils.EasyExcelUtil
+import vn.vietlife.utils.FileUtils
+import vn.vietlife.utils.HttpResponseUtil
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.common.OutpatientClient
 import vn.vietlife.utils.feign.dto.request.outpatient.CustomerFeignRequest
+import java.sql.ResultSet
 import java.time.LocalDateTime
 import java.util.*
 
@@ -30,6 +42,7 @@ class SurveyResponseService(
     private val outpatientClient: OutpatientClient,
     private val requestUtils: RequestUtils,
     private val objectMapper: ObjectMapper,
+    private val jdbcStreamingService: JdbcStreamingService
 ) {
 
     fun saveResponse(surveyResponse: SurveyResponseRequestDTO): SurveyResponse {
@@ -158,5 +171,92 @@ class SurveyResponseService(
     }
 
     fun existsBySurveyIdAndIsDeletedFalse(surveyId: UUID) = repository.existsBySurveyIdAndIsDeletedFalse(surveyId)
+
+    fun exportJdbcStreaming(
+        searchModel: SearchSurveyResponseRequest,
+        response: HttpServletResponse
+    ) {
+
+        EasyExcelUtil.validateAndGetFirstPage(
+            pageSize = MIN_PAGE_SIZE_EXPORT
+        ) { page, size ->
+            search(searchModel, PageRequest.of(page, size))
+        }
+
+        val templateStream =
+            FileUtils.loadExcelTemplate("/template/export/survey-responses-template.xlsx")
+
+        HttpResponseUtil.prepareExcelDownloadWithUrlEncoding(
+            response,
+            "survey-responses-template.xlsx"
+        )
+
+        templateStream.use { template ->
+
+            val ctx = EasyExcelUtil.openStreamingContextNoMemory(
+                response.outputStream,
+                template,
+                "Sheet1"
+            )
+
+            val params = mutableListOf<Any>()
+            val batchSize = BATCH_SIZE
+            val buffer = mutableListOf<ExportSurveyResponseDTO>()
+
+            val sql = repository.buildExportSql(
+                searchModel,
+                params
+            )
+
+            try {
+                jdbcStreamingService.validateAndStream(
+                    sql = sql,
+                    fetchSize = MAX_PAGE_SIZE_EXPORT,
+                    binder = { ps ->
+                        params.forEachIndexed { index, value ->
+                            ps.setObject(index + 1, value)
+                        }
+                    },
+                    mapper = { index, rs -> mapToExportSurveyDTO(index, rs) }
+                ) { dto ->
+                    buffer.add(dto)
+
+                    if (buffer.size >= batchSize) {
+                        ctx.fillRows(buffer)
+                        buffer.clear()
+                    }
+                }
+                if (buffer.isNotEmpty()) {
+                    ctx.fillRows(buffer)
+                }
+            } finally {
+                ctx.finish()
+            }
+        }
+    }
+
+    private fun mapToExportSurveyDTO(
+        index: Int,
+        rs: ResultSet
+    ): ExportSurveyResponseDTO {
+
+        val submittedAt = rs.getTimestamp("submittedAt")
+        val isConfirmed = rs.getBoolean("isConfirmed")
+
+        return ExportSurveyResponseDTO(
+
+            index = index,
+
+            id = rs.getObject("id", UUID::class.java),
+            surveyName = rs.getString("surveyName"),
+            customerName = rs.getString("customerName"),
+            phoneNumber = rs.getString("phoneNumber"),
+            isConfirmed = isConfirmed,
+            confirmedString = if (isConfirmed) "Đã xác nhận" else "Chưa xác nhận",
+            orderNum = rs.getInt("orderNum"),
+            submittedAt = submittedAt?.toLocalDateTime(),
+            submittedAtString = DateFormatUtil.formatDateTimeString(submittedAt, "dd/MM/yyyy HH:mm"),
+        )
+    }
 
 }

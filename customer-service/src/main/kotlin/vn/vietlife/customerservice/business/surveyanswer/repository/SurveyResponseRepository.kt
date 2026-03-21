@@ -10,7 +10,7 @@ import vn.vietlife.customerservice.business.surveyanswer.dto.request.SearchSurve
 import vn.vietlife.customerservice.business.surveyanswer.entity.SurveyResponse
 import java.util.*
 
-interface SurveyResponseRepository : JpaRepository<SurveyResponse, UUID> {
+interface SurveyResponseRepository : JpaRepository<SurveyResponse, UUID>, SurveyResponseRepositoryCustom {
 
     @Query(
         """
