@@ -5,17 +5,20 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.adminservice.business.auth.service.UserRoleMenuActionService
-import vn.vietlife.adminservice.business.category.dto.SiteDepartmentsRoles
+import vn.vietlife.adminservice.business.category.dto.SiteDepartmentsStoragesRoles
 import vn.vietlife.adminservice.business.category.dto.request.UserAccountRequest
 import vn.vietlife.adminservice.business.category.dto.response.UserProjection
+import vn.vietlife.adminservice.business.category.entity.StorageUser
 import vn.vietlife.adminservice.business.category.entity.User
 import vn.vietlife.adminservice.business.category.entity.UserDept
 import vn.vietlife.adminservice.business.category.entity.UserRole
 import vn.vietlife.adminservice.business.category.exception.UserNotFoundException
 import vn.vietlife.adminservice.business.category.exception.UserValidateException
+import vn.vietlife.adminservice.business.category.repository.StorageUserRepository
 import vn.vietlife.adminservice.business.category.repository.UserDeptRepository
 import vn.vietlife.adminservice.business.category.repository.UserRepository
 import vn.vietlife.adminservice.business.category.repository.UserRoleRepository
+import vn.vietlife.core.constant.admin.StorageRole
 import vn.vietlife.core.constant.user.UserStatus
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.common.AuthClient
@@ -27,6 +30,7 @@ class UserService(
     private val userRepository: UserRepository,
     private val userDeptRepository: UserDeptRepository,
     private val userRoleRepository: UserRoleRepository,
+    private val storageUserRepository: StorageUserRepository,
     private val userRoleMenuActionService: UserRoleMenuActionService,
     private val authClient: AuthClient,
     private val requestUtils: RequestUtils,
@@ -96,9 +100,10 @@ class UserService(
         return userRepository.save(user)
     }
 
-    fun getUserSiteDepartmentsRoles(userId: UUID): List<SiteDepartmentsRoles> {
+    fun getUserSiteDepartmentsStoragesRoles(userId: UUID): List<SiteDepartmentsStoragesRoles> {
         val userDepartments = userDeptRepository.findByUserId(userId)
         val userRoles = userRoleRepository.findByUserId(userId)
+        val userStorages = storageUserRepository.findByUserId(userId)
 
         val siteDepartments = userDepartments
             .filter { it.siteId != null && it.deptId != null }
@@ -110,35 +115,53 @@ class UserService(
             .groupBy { it.siteId!! }
             .mapValues { entry -> entry.value.mapNotNull { it.roleId } }
 
-        val siteIds = (siteDepartments.keys + siteRoles.keys).toSet()
+        val siteStorages = userStorages
+            .filter { it.siteId != null && it.storageId != null }
+            .groupBy { it.siteId!! }
+            .mapValues { entry -> entry.value.mapNotNull { it.storageId } }
+
+        val siteIds = (siteDepartments.keys + siteRoles.keys + siteStorages.keys).toSet()
 
         return siteIds.map { siteId ->
             val deptIds = siteDepartments[siteId] ?: emptyList()
             val roleIds = siteRoles[siteId] ?: emptyList()
-            SiteDepartmentsRoles(siteId, deptIds, roleIds)
+            val storageIds = siteStorages[siteId] ?: emptyList()
+            SiteDepartmentsStoragesRoles(siteId, deptIds.distinct(), storageIds.distinct(), roleIds.distinct())
         }
     }
 
     @Transactional
-    fun saveUserSiteDepartmentsRoles(userId: UUID, siteDepartmentsRoles: SiteDepartmentsRoles): SiteDepartmentsRoles {
-        val siteId = siteDepartmentsRoles.siteId
+    fun saveUserSiteDepartmentsStoragesRoles(userId: UUID, siteDepartmentsStoragesRoles: SiteDepartmentsStoragesRoles): SiteDepartmentsStoragesRoles {
+        val siteId = siteDepartmentsStoragesRoles.siteId
 
-        val userDepartments = siteDepartmentsRoles.departmentIds.map { departmentId ->
+        val userDepartments = siteDepartmentsStoragesRoles.departmentIds.map { departmentId ->
             UserDept(null, userId, siteId, departmentId)
         }
-        val userRoles = siteDepartmentsRoles.roleIds.map { roleId ->
+        val userRoles = siteDepartmentsStoragesRoles.roleIds.map { roleId ->
             UserRole(null, userId, siteId, roleId)
+        }
+
+        val currentUserStorages = storageUserRepository.findByUserIdAndSiteId(userId, siteId).associateBy { it.storageId }
+
+        val userStorages = siteDepartmentsStoragesRoles.storageIds.map { storageId ->
+            var storageRole = StorageRole.USER
+            if (currentUserStorages.containsKey(storageId)) {
+                storageRole = currentUserStorages[storageId]!!.storageRole ?: StorageRole.USER
+            }
+            StorageUser(null, storageId, userId, storageRole, isActive = true, isDeleted = false)
         }
 
         userDeptRepository.deleteByUserIdAndSiteId(userId, siteId)
         userRoleRepository.deleteByUserIdAndSiteId(userId, siteId)
+        storageUserRepository.deleteByUserIdAndSiteId(userId, siteId)
 
         userDeptRepository.saveAll(userDepartments)
         userRoleRepository.saveAll(userRoles)
+        storageUserRepository.saveAll(userStorages)
 
         userRoleMenuActionService.syncUserRoleMenuActions()
 
-        return siteDepartmentsRoles
+        return siteDepartmentsStoragesRoles
     }
 
     fun getUserByRole(roleId: UUID) =

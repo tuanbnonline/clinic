@@ -2,7 +2,7 @@ package vn.vietlife.adminservice.business.category.controller
 
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.*
-import vn.vietlife.adminservice.business.category.dto.SiteDepartmentsRoles
+import vn.vietlife.adminservice.business.category.dto.SiteDepartmentsStoragesRoles
 import vn.vietlife.adminservice.business.category.dto.request.UserAccountRequest
 import vn.vietlife.adminservice.business.category.service.impl.MenuService
 import vn.vietlife.adminservice.business.category.service.impl.SiteService
@@ -52,17 +52,17 @@ class UserController(
     @Permission(Action.DELETE)
     fun delete(@PathVariable userId: UUID) = BaseResponse(userService.delete(userId))
 
-    @GetMapping("/{userId}/site-departments-roles")
+    @GetMapping("/{userId}/site-departments-storages-roles")
     @Permission(Action.CONFIG)
-    fun getUserSiteDepartmentsRoles(@PathVariable userId: UUID) =
-        BaseResponse(userService.getUserSiteDepartmentsRoles(userId))
+    fun getUserSiteDepartmentsStoragesRoles(@PathVariable userId: UUID) =
+        BaseResponse(userService.getUserSiteDepartmentsStoragesRoles(userId))
 
-    @PostMapping("/{userId}/site-departments-roles")
+    @PostMapping("/{userId}/site-departments-storages-roles")
     @Permission(Action.CONFIG)
-    fun saveUserSiteDepartmentsRoles(
+    fun saveUserSiteDepartmentsStoragesRoles(
         @PathVariable userId: UUID,
-        @RequestBody siteDepartmentsRoles: SiteDepartmentsRoles
-    ) = BaseResponse(userService.saveUserSiteDepartmentsRoles(userId, siteDepartmentsRoles))
+        @RequestBody siteDepartmentsStoragesRoles: SiteDepartmentsStoragesRoles
+    ) = BaseResponse(userService.saveUserSiteDepartmentsStoragesRoles(userId, siteDepartmentsStoragesRoles))
 
 //    @GetMapping("/{userId}/permissions")
 //    fun getUserPermissions(@PathVariable userId: UUID) = BaseResponse(userRolePermissionService.getByUser(userId))

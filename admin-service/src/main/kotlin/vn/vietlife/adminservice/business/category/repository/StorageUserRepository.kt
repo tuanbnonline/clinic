@@ -3,9 +3,11 @@ package vn.vietlife.adminservice.business.category.repository
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
+import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.adminservice.business.category.dto.request.SearchStorageUserRequest
 import vn.vietlife.adminservice.business.category.dto.response.StorageUserProjection
+import vn.vietlife.adminservice.business.category.dto.response.UserStorageResponse
 import vn.vietlife.adminservice.business.category.entity.StorageUser
 import vn.vietlife.core.constant.admin.StorageRole
 import vn.vietlife.core.constant.user.UserStatus
@@ -100,4 +102,35 @@ interface StorageUserRepository : JpaRepository<StorageUser, UUID> {
         isActive: Boolean = true,
         isDeleted: Boolean = false,
     ): Boolean
+
+    @Query("""
+        SELECT new vn.vietlife.adminservice.business.category.dto.response.UserStorageResponse(s.siteId, u.id, s.id) 
+        FROM StorageUser su
+            JOIN Storage s ON su.storageId = s.id
+            JOIN User u ON su.userId = u.id
+        WHERE u.id = :userId AND u.status = :userStatus AND su.isActive = TRUE AND su.isDeleted = FALSE
+    """)
+    fun findByUserId(userId: UUID, userStatus: UserStatus = UserStatus.ACTIVE): List<UserStorageResponse>
+
+    @Query("""
+        SELECT su 
+        FROM StorageUser su
+            JOIN Storage s ON su.storageId = s.id
+            JOIN User u ON su.userId = u.id
+        WHERE u.id = :userId AND s.siteId = :siteId AND su.isActive = TRUE AND su.isDeleted = FALSE
+    """)
+    fun findByUserIdAndSiteId(userId: UUID, siteId: UUID): List<StorageUser>
+
+    @Modifying
+    @Query("""
+        UPDATE StorageUser su
+        SET su.isDeleted = true, su.isActive = false
+        WHERE su.userId = :userId
+        AND EXISTS (
+            SELECT 1 FROM Storage s
+            WHERE s.id = su.storageId
+              AND s.siteId = :siteId
+        )
+    """)
+    fun deleteByUserIdAndSiteId(userId: UUID, siteId: UUID)
 }
