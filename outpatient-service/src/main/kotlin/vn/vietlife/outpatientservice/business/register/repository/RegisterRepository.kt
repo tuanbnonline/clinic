@@ -83,6 +83,13 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID>, RegisterRepo
         select count(1)
         from hms.register r
             join hms.patient p on r.patient_id = p.id
+            left join system.sys_category c on p.gender = c.id and c.is_deleted = false and c.is_active = true
+            left join system.sys_category requestType on r.request_type = requestType.id and requestType.is_deleted = false and requestType.is_active = true
+            left join hms.exam ex on ex.register_id = r.id and ex.is_deleted = false and ex.is_active = true and ex.exam_doc_type = cast(:#{#examDocType?.name} as hms.examination_doc_type)
+            left join system.sys_employee doctor on ex.doctor_id = doctor.id and doctor.is_deleted = false and doctor.is_active = true 
+            left join system.sys_department dept on ex.dept_id = dept.id and dept.is_deleted = false and dept.is_active = true 
+            left join system.sys_employee e on r.register_emp_id = e.id and e.is_deleted = false and e.is_active = true
+            left join system.sys_category visitType on r.visit_type = visitType.id and visitType.is_deleted = false and visitType.is_active = true
         where 
             (coalesce(:#{#searchModel.fullName},null) is null or lower(p.full_name) like concat('%',lower(:#{#searchModel.fullName}),'%') )
         and (coalesce(:#{#searchModel.registerCode},null) is null or lower(r.code) like concat('%',lower(:#{#searchModel.registerCode}),'%') )

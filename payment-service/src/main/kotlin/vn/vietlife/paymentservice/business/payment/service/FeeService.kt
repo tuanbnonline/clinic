@@ -553,9 +553,10 @@ class FeeService(
                     deptOrderId = request.feeModel?.feePaymentDept
                     empOrderId = requestUtils.getUserId()?.let { jpaUtils.getEmployeeByUserId(it)?.id }
                     registerOrderNumber = registerService?.registerOrderNumber
-                    feeItemId = feeItemIdCheck
-                    isCombo = request.feeModel?.isCombo!!
-                    comboId = if (request.feeModel.isCombo) registerService?.comboId else null
+//                    feeItemId = feeItemIdCheck
+                    feeItemId = dto.serviceId
+                    isCombo = dto.isCombo!!
+                    comboId = if (dto.isCombo) dto.comboId else null
                     feeItemPriceType = registerService?.typePriceId
                     feeCurrencyId = null
                     feeCurrencyExcRate = null
@@ -573,11 +574,11 @@ class FeeService(
                     feeInsuranceAmount = dto.insuranceAmount //Tiền được bảo lãnh viện phí (Bảo hiểm tư nhân)
                     feeTotalPaid =
                         this.feeTotalAmount?.minus(dto.insuranceAmount!!) //chưa có logic bảo lãnh -Tiền được bảo lãnh viện phí
-                    feePaid = request.feeModel.patientPay
+                    feePaid = request.feeModel?.patientPay
                     feeOutstandingAmount = this.feeTotalPaid //Số tiền còn phải thanh toán
                     feeStatus = 0 //trạng thái xuất hóa đơn, 0: chưa - 1: đã
                     feeRefDoc =
-                        request.feeModel.discountId //tham chiếu: trường hợp dịch vụ bị hủy thì tham chiếu là id phiếu hủy, trường hợp là miễn giảm thì là id miễn giảm, trường hợp giảm xong hủy thì id cuối cùng là id hủy.
+                        request.feeModel?.discountId //tham chiếu: trường hợp dịch vụ bị hủy thì tham chiếu là id phiếu hủy, trường hợp là miễn giảm thì là id miễn giảm, trường hợp giảm xong hủy thì id cuối cùng là id hủy.
                     usageStatus = 0 //trạng thái thực hiện dịch vụ: 0: chưa thực hiện, 1 : Đã thực hiện
                     docRef = feeDetailCancelRecently?.feeId
                 }

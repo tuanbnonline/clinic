@@ -70,4 +70,8 @@ class RegisterController(
     @GetMapping("/vital-sign/export")
     fun export(searchParam: RegisterVitalSignSearch, response: HttpServletResponse) = registerService.exportJdbcStreamingVitalSign(searchParam, response)
 
+    @GetMapping("/export")
+    fun exportRegisters(searchModel: RegisterSearchModel, response: HttpServletResponse) =
+        registerService.exportJdbcStreamingRegisters(searchModel, response)
+
 }
