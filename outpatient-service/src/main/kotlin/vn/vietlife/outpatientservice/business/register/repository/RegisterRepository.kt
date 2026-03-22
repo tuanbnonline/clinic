@@ -347,22 +347,72 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID>, RegisterRepo
 
     @Query(
         """
+        with payment as(
+            select sum(f.fee_payment_total) filter ( 
+                        where f.service_combo_customer_id is not null
+                        ) as outServiceCombo,
+                    sum(f.fee_payment_total) filter ( 
+                        where f.service_combo_customer_id is null
+                         )as serviceCombo,
+                    f.pid as patientId
+            from hms.fee f 
+            where f.is_deleted = false and f.is_active = true
+            and f.is_cancel = false
+            and f.pid = :patientId
+            group by f.pid
+        ),
+        pres as (
+            select sum(fp.fee_payment_total) filter ( 
+                        where  pdp.prescription_id is null
+                        ) as retail,
+            sum(fp.fee_payment_total) filter (
+                where pdp.prescription_id is not null
+                 ) as pres,
+            count(1) filter ( 
+                    where pdp.prescription_id is null
+                     ) as retailCount,
+            count(1) filter (
+                where pdp.prescription_id is not null
+                ) as presCount,            
+            psd.patient_id as patientId
+            from hms.pharma_stock_document psd
+            left join hms.pharma_document_pres pdp on psd.id = pdp.psd_id
+            join hms.fee_pharma_stock_doc fpsd on psd.id = fpsd.stock_doc_id
+            join hms.fee_pharma fp on fpsd.fee_id = fp.id and fp.is_deleted = false and fp.is_active = true
+            where psd.patient_id = :patientId 
+            and psd.is_active = true and psd.is_deleted = false
+            group by psd.patient_id 
+        ),
+        registerCount as (
+            select count(1) as outPatient,r.patient_id as patientId
+            from hms.register r
+            where r.is_active = true and r.is_deleted = false
+            and r.patient_id = :patientId
+            group by r.patient_id
+        )
+            
         select 
-         4000033200  as totalPaymentOfServiceCombo,
-         345345345  as totalPaymentOfOutServiceCombo,
-         345345345  as totalPaymentOfPrescription,
-         234234234  as totalPaymentOfRetailPres,
-         4 as numberOfOutPatient,
-         2  as numberOfInPatient,
-         9  as totalPrescription,
-         10  as totalRetailPres,
+         coalesce(payment.serviceCombo,0)  as totalPaymentOfServiceCombo,
+         coalesce(payment.outServiceCombo,0)  as totalPaymentOfOutServiceCombo,
+         
+         coalesce(pres.pres,0)  as totalPaymentOfPrescription,
+         coalesce(pres.retail,0)  as totalPaymentOfRetailPres,
+         
+         coalesce(registerCount.outPatient,0) as numberOfOutPatient,
+         0  as numberOfInPatient,
+         coalesce(pres.presCount,0)  as totalPrescription,
+         coalesce(pres.retailCount,0)  as totalRetailPres,
          register.register_date as lastVisitDate,
          CASE
           WHEN register.register_date IS NULL THEN NULL
           ELSE current_date - register.register_date::date
          END AS daysSinceLastVisit
          from hms.patient patient
-            LEFT JOIN LATERAL (
+         left join payment on patient.id = payment.patientId
+         left join pres on patient.id = pres.patientId
+         left join registerCount on patient.id = registerCount.patientId
+            
+         LEFT JOIN LATERAL (
                 select register.register_date
                 from hms.register register
                 where register.patient_id = patient.id

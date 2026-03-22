@@ -1,5 +1,6 @@
 package vn.vietlife.paymentservice.business.payment.dto.response
 
+import com.fasterxml.jackson.annotation.JsonInclude
 import vn.vietlife.core.constant.payment.FeeType
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -123,6 +124,7 @@ interface PaymentHistoriesProjection {
     fun getDescription(): String?
 }
 
+@JsonInclude(JsonInclude.Include.NON_NULL)
 interface PaymentDetailHistoriesProject {
     fun getId(): UUID?
     fun getSiteId(): UUID?
@@ -144,7 +146,7 @@ interface PaymentDetailHistoriesProject {
     fun getRegisterOrderNumber(): String?
     fun getFeeItemId(): UUID?
     fun getFeeItemName(): String?
-    fun getIsCombo(): Boolean
+    fun getIsCombo(): Boolean?
     fun getComboId(): UUID?
     fun getFeeItemPriceType(): UUID?
     fun getFeeCurrencyId(): UUID?

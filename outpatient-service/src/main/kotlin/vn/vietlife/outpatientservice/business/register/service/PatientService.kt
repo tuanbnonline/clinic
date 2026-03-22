@@ -167,12 +167,12 @@ class PatientService(
 
 
     fun generateCode(): String {
-        val year = LocalDate.now().format(DateTimeFormatter.ofPattern("yy"))
-        val siteCode = requestUtils.getSiteId()?.let { jpaUtils.getSiteById(it)?.code }
+        val date = LocalDate.now().format(DateTimeFormatter.ofPattern("yyMM"))
+//        val siteCode = requestUtils.getSiteId()?.let { jpaUtils.getSiteById(it)?.code }
         val seq = seqGenerateTableService.getByTablePatient()
-        val current = seq.currentSeq.toString().padStart(7, '0')
+        val current = seq.currentSeq.toString().padStart(5, '0')
         seqGenerateTableService.saveSeqGenerateTable(seq.apply { currentSeq++ })
-        return "$year.$siteCode.$current"
+        return "PT$date$current"
     }
 
     fun search(search: PatientSearchRequestDTO, pageable: Pageable): Page<PatientEntityProjection> {

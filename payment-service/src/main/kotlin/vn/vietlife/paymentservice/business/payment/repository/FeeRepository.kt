@@ -82,7 +82,7 @@ WHERE hrs.register_id = CAST(:registerId AS uuid)
         statusPayment: Boolean,
         pageable: Pageable,
         feeStatusUnPaid: FeeStatus = FeeStatus.UNPAID,
-        feeStatusPaid: FeeStatus = FeeStatus.PAID
+        feeStatusPaid: FeeStatus = FeeStatus.PAID,
     ): Page<RegisterServiceResponse>
 
     @Query(
@@ -423,7 +423,7 @@ WHERE 1 = 1
         siteId: UUID?,
         feeExpenseType: FeeTypeExpense?,
         feeCashOtherType: FeeCashOtherType?,
-        pageable: Pageable
+        pageable: Pageable,
     ): Page<FeeResponseSearchDataModel>
 
     override fun findById(id: UUID): Optional<Fee>
@@ -480,7 +480,7 @@ ORDER BY hf.fee_time DESC
     fun searchFeeComplete(
         searchModel: RegisterCompletePaymentSearchModel?,
         pageable: Pageable,
-        feeType: FeeType? = FeeType.T
+        feeType: FeeType? = FeeType.T,
     ): Page<RegisterCompletePaymentSearchDataModel>
 
     @Query(
@@ -523,7 +523,7 @@ WHERE scc.id = :serviceComboCustomerId
     fun getServiceComBoCustomer(
         serviceComboCustomerId: UUID,
         paymentStatus: FeeStatus?,
-        pageable: Pageable
+        pageable: Pageable,
     ): Page<RegisterServiceResponse>
 
     @Query(
@@ -545,24 +545,71 @@ WHERE scc.id = :serviceComboCustomerId
 
     @Query(
         """
-        select  fd.*,
-                scc.name as feeItemName,
-                f.id as feeId,
+        with feeDetailMain as (
+            select 
                 f.fee_type as feeType,
                 f.fee_number as feeNumber,
                 f.fee_payment_date as feePaymentDate,
-                f.fee_payment_time as feePaymentTime,
-                f.fee_payment as feePayment,
+                f.fee_payment_time::time as feePaymentTime,
+                f.fee_payment_total as feePayment,
                 f.vat_number as vatNumber,
                 s.name as siteName,
-                e.full_name as empOrderName
+                e.full_name as empOrderName,
+                fd.fee_item_id as feeItemId,
+                case when f.service_combo_customer_id is null then 'DV'
+                    when f.service_combo_customer_id is not null then 'COMBO'
+                end as loaiDichVu
+            from hms.fee_detail fd 
+            join hms.fee f on fd.fee_id = f.id and f.pid = :patientId
+            left join system.sys_site s on fd.site_id =s.id
+            left join system.sys_employee e on fd.emp_order_id = e.id 
+        where fd.is_active = true and fd.is_deleted = false
+        and f.is_cancel = false 
+        ),
+        feeServices as (
+            select 
+                m.*,
+                coalesce(sc.name, ss.name) AS feeItemName
+            from feeDetailMain m
+            left join hms.service_combo_customer scc on m.feeItemId = scc.id and m.loaiDichVu = 'COMBO'
+            left join system.sys_service_combo sc on scc.combo_id = sc.id
+            left join hms.register_service rs on m.feeItemId = rs.id and m.loaiDichVu = 'DV'
+            left join system.sys_service ss on rs.service_id = ss.id
+        ),
+        feePharma AS (
+            SELECT 
+                fp.fee_type AS feeType,
+                fp.fee_number AS feeNumber,
+                fp.fee_payment_date AS feePaymentDate,
+                fp.fee_payment_time AS feePaymentTime,
+                fp.fee_payment_total AS feePayment,
+                fp.vat_number AS vatNumber,
+                s.name AS siteName,
+                e.full_name AS empOrderName,
+                NULL::uuid AS feeItemId,
+                NULL AS loaiDichVu,
+                'Đơn thuốc' AS feeItemName
+            from hms.fee_pharma fp
+            join hms.fee_pharma_stock_doc fpsd on fp.id = fpsd.fee_id
+            join hms.pharma_stock_document psd on psd.id = fpsd.stock_doc_id
+            left join system.sys_site s on s.id = psd.site_id
+            left join system.sys_employee e on e.id = fp.fee_emp
+            where fp.pid = :patientId
+                and psd.is_deleted = false 
+                and psd.is_active = true
+        )
+            
+        select * from feeServices
+        union all 
+        select * from feePharma;
+    """,
+        countQuery = """
+        select  count(1)
         from hms.fee_detail fd 
             join hms.fee f on fd.fee_id = f.id and f.pid = :patientId
-            left join system.sys_service_combo scc on fd.fee_item_id = scc.id
-            left join system.sys_site s on fd.site_id =s.id and s.is_deleted = false and s.is_active = true
-            left join system.sys_employee e on fd.emp_order_id = e.id and s.is_deleted = false and s.is_active = true
         where fd.is_active = true and fd.is_deleted = false
-    """, nativeQuery = true
+        """,
+        nativeQuery = true
     )
     fun getAllPaymentByPatientId(patientId: UUID, pageable: Pageable): Page<PaymentDetailHistoriesProject>
 
@@ -599,7 +646,7 @@ WHERE f.pid = :patientId
     fun getDataPaymentGeneralExport(
         patientId: UUID,
         registerId: UUID?,
-        siteId: UUID?
+        siteId: UUID?,
     ): PaymentGeneralExportDataInterface
 
     @Query(
@@ -685,7 +732,7 @@ WHERE f.id = :feeId
     """, nativeQuery = true
     )
     fun getDataExportTransactionHistory(
-        feeId: UUID?
+        feeId: UUID?,
     ): PaymentGeneralExportDataInterface
 
     @Query(
