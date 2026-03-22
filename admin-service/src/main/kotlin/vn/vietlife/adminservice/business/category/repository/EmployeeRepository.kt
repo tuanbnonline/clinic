@@ -296,7 +296,7 @@ interface EmployeeRepository : ICategoryHasCodeRepository<Employee> {
                      LEFT JOIN system.sys_category edu ON e.education_level_id = edu.id AND edu.is_deleted = false AND edu.is_active = true
                      LEFT JOIN system.sys_employee_partner_org org
                             ON org.partner_id = e.id and org.is_deleted = false
-                     LEFT JOIN system.sys_facility facility on org.org_id = facility.id and facility.is_deleted = false
+                     LEFT JOIN system.sys_business_partner facility on org.org_id = facility.id and facility.is_deleted = false
                      LEFT JOIN system.sys_specs_partner specPartner on org.spec_id = specPartner.id and specPartner.is_deleted = false
                      LEFT JOIN system.sys_employee_partner_sale saleE on e.id = saleE.partner_id and saleE.is_deleted = false and saleE.is_active = true 
                      LEFT JOIN system.sys_employee e2 on e2.id = saleE.employee_id and e2.is_deleted = false and e2.is_active = true 
