@@ -28,7 +28,7 @@ interface CustomerCardRepository: JpaRepository<PrintReportEntity, UUID> {
                 LEFT JOIN hms.membership_card mc ON mc.id = mh.membership_card_id
                 LEFT JOIN system.sys_category gender_cat ON gender_cat.id = p.gender
              WHERE mc.is_deleted = FALSE
-              AND mc.is_active = TRUE
+              AND p.is_deleted = FALSE
               AND (coalesce(:#{#searchParam.customerCode},null) is null or p.code ILIKE CONCAT('%', lower(:#{#searchParam.customerCode}), '%'))
               AND (coalesce(:#{#searchParam.customerName},null) is null or p.full_name ILIKE CONCAT('%', lower(:#{#searchParam.customerName}), '%'))
               AND (coalesce(:#{#searchParam.customerGender},null) is null or gender_cat.id = :#{#searchParam.customerGender})
@@ -47,7 +47,7 @@ interface CustomerCardRepository: JpaRepository<PrintReportEntity, UUID> {
             LEFT JOIN hms.membership_card mc ON mc.id = mh.membership_card_id
             LEFT JOIN system.sys_category gender_cat ON gender_cat.id = p.gender
          WHERE mc.is_deleted = FALSE
-          AND mc.is_active = TRUE
+          AND p.is_deleted = FALSE
           AND (coalesce(:#{#searchParam.customerCode},null) is null or p.code ILIKE CONCAT('%', lower(:#{#searchParam.customerCode}), '%'))
           AND (coalesce(:#{#searchParam.customerName},null) is null or p.full_name ILIKE CONCAT('%', lower(:#{#searchParam.customerName}), '%'))
           AND (coalesce(:#{#searchParam.customerGender},null) is null or gender_cat.id = :#{#searchParam.customerGender})

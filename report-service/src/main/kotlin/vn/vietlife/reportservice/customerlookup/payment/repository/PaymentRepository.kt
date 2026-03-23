@@ -44,10 +44,9 @@ interface PaymentRepository: JpaRepository<PrintReportEntity, UUID> {
                 LEFT JOIN system.sys_category priceType ON priceType.id = fd.fee_item_price_type
                 LEFT JOIN system.sys_category gender_cat ON gender_cat.id = p.gender
              WHERE fd.is_deleted = FALSE
-              AND fd.is_active = TRUE
               AND f.is_deleted = FALSE
-              AND f.is_active = TRUE
               AND f.is_cancel = FALSE
+              AND p.is_deleted = FALSE
               AND (coalesce(:#{#searchParam.customerCode},null) is null or p.code ILIKE CONCAT('%', lower(:#{#searchParam.customerCode}), '%'))
               AND (coalesce(:#{#searchParam.customerName},null) is null or p.full_name ILIKE CONCAT('%', lower(:#{#searchParam.customerName}), '%'))
               AND (coalesce(:#{#searchParam.customerGender},null) is null or gender_cat.id = :#{#searchParam.customerGender})
@@ -87,10 +86,9 @@ interface PaymentRepository: JpaRepository<PrintReportEntity, UUID> {
                 LEFT JOIN system.sys_category priceType ON priceType.id = fd.fee_item_price_type
                 LEFT JOIN system.sys_category gender_cat ON gender_cat.id = p.gender
                  WHERE fd.is_deleted = FALSE
-                  AND fd.is_active = TRUE
                   AND f.is_deleted = FALSE
-                  AND f.is_active = TRUE
                   AND f.is_cancel = FALSE
+                  AND p.is_deleted = FALSE
                   AND (coalesce(:#{#searchParam.customerCode},null) is null or p.code ILIKE CONCAT('%', lower(:#{#searchParam.customerCode}), '%'))
                   AND (coalesce(:#{#searchParam.customerName},null) is null or p.full_name ILIKE CONCAT('%', lower(:#{#searchParam.customerName}), '%'))
                   AND (coalesce(:#{#searchParam.customerGender},null) is null or gender_cat.id = :#{#searchParam.customerGender})

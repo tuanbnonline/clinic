@@ -172,8 +172,8 @@ interface SpecialityRepository: JpaRepository<PrintReportEntity, UUID> {
             LEFT JOIN icd_group_agg
                    ON icd_group_agg.exam_id = exam.id
             
-            WHERE exam.is_active = true
-            AND exam.is_deleted = false
+            WHERE exam.is_deleted = false
+            AND patient.is_deleted = false
             
             ORDER BY
                 exam.id,
@@ -352,16 +352,118 @@ interface SpecialityRepository: JpaRepository<PrintReportEntity, UUID> {
             LEFT JOIN icd_group_agg
                    ON icd_group_agg.exam_id = exam.id
 
-            WHERE exam.is_active = true
-            AND exam.is_deleted = false
+            WHERE exam.is_deleted = false
+            AND patient.is_deleted = false
             ORDER BY exam.id, exam.created_at DESC
              
         """,
         countQuery = """
+             WITH nursing_base AS (
+                SELECT
+                    en.id AS nursing_id,
+                    en.exam_id,
+                    en.note,
+                    en.level,
+                    en.doctor_id,
+                    ROW_NUMBER() OVER (
+                        PARTITION BY en.exam_id
+                        ORDER BY en.created_at
+                    ) AS care_count
+                FROM hms.exam_nursing en
+            ),
+
+            fee_one AS (
+                SELECT DISTINCT ON (f.register_id)
+                    f.register_id,
+                    f.fee_number,
+                    f.site_id,
+                    f.pid
+                FROM hms.fee f
+                ORDER BY f.register_id, f.created_at DESC
+            ),
+
+            service_one AS (
+                SELECT DISTINCT ON (r.id)
+                    r.id AS register_id,
+                    s.name AS serviceName,
+                    sc.name AS specialityServiceName,
+                    combo.name AS serviceComboName
+                FROM hms.register r
+                LEFT JOIN hms.register_service rs ON rs.register_id = r.id
+                LEFT JOIN system.sys_service s ON s.id = rs.service_id
+                LEFT JOIN system.sys_category sc ON sc.id = s.speciality
+                LEFT JOIN hms.fee_detail fd ON fd.fee_item_id = rs.id
+                LEFT JOIN system.sys_service_combo combo ON combo.id = fd.combo_id
+                ORDER BY r.id, rs.created_at
+            ),
+
+            icd_group_agg AS (
+                SELECT
+                    exam_icd.exam_id,
+                    STRING_AGG(DISTINCT sys_icd_group.name, ', ' ORDER BY sys_icd_group.name) AS icdGroupName
+                FROM hms.exam_icd exam_icd
+                LEFT JOIN system.sys_icd sys_icd
+                       ON exam_icd.icd_id = sys_icd.id
+                LEFT JOIN system.sys_icd_group
+                       ON sys_icd.icd_group_id = sys_icd_group.id
+                WHERE exam_icd.type = 'DEFINITIVE'
+                  AND exam_icd.is_primary = true
+                GROUP BY exam_icd.exam_id
+            )
+            
             SELECT COUNT(DISTINCT exam.id)
+            
             FROM hms.exam
-            WHERE exam.is_active = true
-            AND exam.is_deleted = false
+                        LEFT JOIN nursing_base
+                   ON nursing_base.exam_id = exam.id
+
+            LEFT JOIN hms.exam_nursing_detail
+                   ON exam_nursing_detail.exam_nursing_id = nursing_base.nursing_id
+
+            LEFT JOIN system.sys_employee exam_nursing_detail_employee
+                   ON exam_nursing_detail_employee.id = exam_nursing_detail.nursing_id
+
+            LEFT JOIN system.sys_employee nurse_employee
+                   ON nurse_employee.id = nursing_base.doctor_id
+
+            LEFT JOIN hms.register
+                   ON register.id = exam.register_id
+
+            LEFT JOIN fee_one
+                   ON fee_one.register_id = register.id
+
+            LEFT JOIN system.sys_site
+                   ON sys_site.id = fee_one.site_id
+
+            LEFT JOIN hms.patient
+                   ON patient.id = fee_one.pid
+
+            LEFT JOIN system.sys_category genderCategory
+                   ON genderCategory.id = patient.gender
+
+            LEFT JOIN service_one
+                   ON service_one.register_id = register.id
+
+            LEFT JOIN system.sys_department
+                   ON sys_department.id = exam.dept_id
+
+            LEFT JOIN system.sys_employee doctor_employee
+                   ON doctor_employee.id = exam.doctor_id
+
+            LEFT JOIN system.sys_category resource_category
+                   ON resource_category.id = register.resource_visit
+
+            LEFT JOIN hms.exam_conclusion
+                   ON exam_conclusion.exam_id = exam.id
+
+            LEFT JOIN system.sys_category nurse_level_category
+                   ON nurse_level_category.id = nursing_base.level
+
+            LEFT JOIN icd_group_agg
+                   ON icd_group_agg.exam_id = exam.id
+
+            WHERE exam.is_deleted = false
+            AND patient.is_deleted = false
         """,
         nativeQuery = true
     )
