@@ -106,6 +106,7 @@ data class StockSupplierDetailRequest(
     @field:NotNull
     @field:Min(value = 0)
     var pricePurchase: BigDecimal? = null,
+    var priceSell: BigDecimal? = null,
     //Ty le thue
     @field:NotNull
     @field:Min(value = 0)
