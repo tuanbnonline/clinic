@@ -14,15 +14,18 @@ import vn.vietlife.pharmaservice.business.pharma.dto.response.StorageStockQuanti
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.PharmaTypeStorageProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StorageStockQuantityProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StorageStockQuantitySummary
+import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import vn.vietlife.pharmaservice.business.pharma.entity.StorageStockQuantity
 import vn.vietlife.pharmaservice.business.pharma.exception.StorageStockQuantityException
 import vn.vietlife.pharmaservice.business.pharma.exception.StorageStockQuantityNotEnoughException
 import vn.vietlife.pharmaservice.business.pharma.exception.StorageStockQuantityNotFoundException
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentDetailRepository
+import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentRepository
 import vn.vietlife.pharmaservice.business.pharma.repository.StorageStockQuantityRepository
 import vn.vietlife.utils.feign.dto.request.StorageBatchUsed
 import vn.vietlife.utils.feign.dto.request.pharma.StorageStockQuantityFeignRequest
 import vn.vietlife.utils.string.StringFormat
+import java.time.LocalDate
 import java.util.*
 
 //Bộ (id phiếu nhập, id dược, id kho, lô) là duy nhất
@@ -30,7 +33,9 @@ import java.util.*
 @Transactional
 class StorageStockQuantityService(
     private val storageStockQuantityRepository: StorageStockQuantityRepository,
-    private val stockDocumentDetailRepository: StockDocumentDetailRepository
+    private val stockDocumentDetailRepository: StockDocumentDetailRepository,
+    private val stockDocumentService: StockDocumentService,
+    private val stockDocumentRepository: StockDocumentRepository,
 ) {
 
     fun getStorageQuantityByPharmaIdAndStorageIdAndBatchNumber(
@@ -265,76 +270,59 @@ class StorageStockQuantityService(
         )
     }
 
-    private fun safeKeyPart(value: Any?): String {
-        return value?.toString()?.trim() ?: ""
+
+    fun getOrCreateStockDocumentForPeriodBeginning(code: String, storageId: UUID): StockDocument {
+        return stockDocumentRepository.getByCodeAndIsActiveAndIsDeleted(code).firstOrNull()
+            ?: stockDocumentRepository.save(
+                StockDocument(
+                    code = code,
+                    date = LocalDate.now(),
+                    storageInId = storageId,
+                )
+            )
     }
 
-    fun updateStorageStockQuantity(requests: List<StorageStockQuantityFeignRequest>) {
-        if (requests.isEmpty()) return
+    fun updateStorageStockQuantity(requests: List<StorageStockQuantityFeignRequest>): List<StorageStockQuantity?> {
+        if (requests.isEmpty()) return emptyList()
 
-        val storageIds = mutableSetOf<UUID>()
-        val pharmaIds = mutableSetOf<UUID>()
-        val docRefs = mutableSetOf<UUID>()
-        val batchNumbers = mutableSetOf<String>()
+        val cachedDocRef = mutableMapOf<String, StockDocument>()
+        val entities = mutableListOf<StorageStockQuantity>()
+        //Với mỗi item, xem có phiếu nhập chưa, nếu chưa tạo phiếu nhập theo code, để mục đích là rỗng -> Lấy được id, rồi insert vào tồn kho
+        //Nếu có phiếu nhập rồi, thì tạo tồn kho luôn,
 
-        for (req in requests) {
-            req.storageId?.let { storageIds.add(it) }
-            req.pharmaId?.let { pharmaIds.add(it) }
-            req.docRef?.let { docRefs.add(it) }
-            req.batchNumber?.let { batchNumbers.add(it) }
-        }
+        requests.forEach { request ->
+            //Ktra xem docRef có chưa, chưa có thì tạo
+            val stockDocument = cachedDocRef.computeIfAbsent(
+                request.docCode
+            ) {
+                getOrCreateStockDocumentForPeriodBeginning(request.docCode, request.storageId!!)
+            }
+            //Để insert vào tồn kho thì
+            //Với Dược mà đã tồn tại trong kho (pharmaId, batchNumber, storageId, docRef) thì thay đổi số lượng
+            //Với dược mà chưa tồn tại trong kho thì tạo mới với các thông tin đã có
 
-        val storageIdList = storageIds.toList()
-        val pharmaIdList = pharmaIds.toList()
-        val docRefList = docRefs.toList()
-        val batchNumberList = batchNumbers.toList()
-
-        val candidateRecords = storageStockQuantityRepository.getStorageStockQuantityList(
-            storageIdList, pharmaIdList, docRefList, batchNumberList
-        )
-
-        val wantedKeys = requests.map { req ->
-            "${safeKeyPart(req.storageId)}_" +
-                    "${safeKeyPart(req.pharmaId)}_" +
-                    "${safeKeyPart(req.batchNumber)}_" +
-                    "${safeKeyPart(req.docRef)}"
-        }.toSet()
-
-        val existingRecords = candidateRecords.filter { entity ->
-            val key = "${safeKeyPart(entity.storageId)}_" +
-                    "${safeKeyPart(entity.pharmaId)}_" +
-                    "${safeKeyPart(entity.batchNumber)}_" +
-                    "${safeKeyPart(entity.docRef)}"
-            key in wantedKeys
-        }
-
-        val existingMap = existingRecords.associateBy {
-            "${safeKeyPart(it.storageId)}_" +
-                    "${safeKeyPart(it.pharmaId)}_" +
-                    "${safeKeyPart(it.batchNumber)}_" +
-                    "${safeKeyPart(it.docRef)}"
-        }
-
-        val toSave = requests.map { req ->
-            val key = "${safeKeyPart(req.storageId)}_" +
-                    "${safeKeyPart(req.pharmaId)}_" +
-                    "${safeKeyPart(req.batchNumber)}_" +
-                    "${safeKeyPart(req.docRef)}"
-            val entity = existingMap[key] ?: StorageStockQuantity(
-                storageId = req.storageId,
-                pharmaId = req.pharmaId,
-                batchNumber = req.batchNumber,
-                docRef = req.docRef,
-                pricePurchase = req.pricePurchase,
-                priceCost = req.priceCost,
-                priceSell = req.priceSell,
-                expireDate = req.expireDate,
-                docDate = req.docDate
+            val storageStockQuantity = storageStockQuantityRepository.findByPharmaIdAndStorageIdAndDocRefAndBatchNumber(
+                request.pharmaId!!,
+                request.storageId!!,
+                stockDocument.id!!,
+                request.batchNumber!!
+            ) ?: StorageStockQuantity(
+                storageId = request.storageId,
+                pharmaId = request.pharmaId,
+                batchNumber = request.batchNumber,
+                docRef = request.docRef,
+                docDate = stockDocument.date,
+                pricePurchase = request.pricePurchase,
+                priceCost = request.priceCost,
+                priceSell = request.priceSell,
+                expireDate = request.expireDate,
             )
-            req.quantity?.let { entity.quantity = it }
-            entity
+            storageStockQuantity.apply {
+                quantity = request.quantity
+                entities.add(this)
+            }
         }
-        storageStockQuantityRepository.saveAll(toSave)
+        return storageStockQuantityRepository.saveAll(entities)
     }
 
     fun findPharmaRemainStorage(keyword: String?, storageId: UUID, remain: Boolean) =
