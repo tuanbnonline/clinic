@@ -92,8 +92,8 @@ interface ParacliResultTemplateRepository : JpaRepository<ParacliResultTemplate,
             LEFT JOIN system.sys_service sss ON sss.id=hprtd.service_id AND sss.is_deleted = FALSE AND sss.is_active = TRUE
             LEFT JOIN system.sys_employee sse_owner ON sse_owner.id=hprt.owner AND sse_owner.is_deleted = FALSE AND sse_owner.is_active = TRUE
             LEFT JOIN system.sys_employee sse_created_by ON sse_created_by.id=hprt.created_by AND sse_created_by.is_deleted = FALSE AND sse_created_by.is_active = TRUE
-            WHERE
-                (coalesce(:#{#searchModel.name}, NULL) IS NULL OR unaccent(hprt.name) LIKE concat('%', unaccent(:#{#searchModel.name}), '%'))
+            WHERE hprt.is_deleted = false
+                AND (coalesce(:#{#searchModel.name}, NULL) IS NULL OR unaccent(hprt.name) LIKE concat('%', unaccent(:#{#searchModel.name}), '%'))
               AND (
                     (coalesce(:#{#searchModel.ownerId}, NULL) IS NULL OR hprt.owner = :#{#searchModel.ownerId})
                     OR hprt.is_public = TRUE
