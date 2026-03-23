@@ -81,6 +81,9 @@ class CustomerService(
     fun findAll(dynamicQuery: DynamicQuery, pageable: Pageable):
             Page<Map<String, Any?>> {
         validateByCondition(dynamicQuery.whereConditions!!)
+        dynamicQuery.whereConditions.values.forEach {
+            it.normalizeDate()
+        }
         val baseQuery = jooqService.buildQuery(dslContext, dynamicQuery)
         val totalCount = dslContext
             .selectCount()

@@ -282,4 +282,8 @@ class ExaminationController(
     fun export(examinationSearch: ExaminationSearch,
                response: HttpServletResponse
     ) = examService.exportJdbcStreaming(examinationSearch, response)
+
+    @GetMapping("/by-register/medicine-histories/export")
+    fun exportMedicalHistoryLookupPrescription(searchModel: PrescriptionHistoriesByRegisterSearch, response: HttpServletResponse) =
+        examinationService.exportJdbcStreaming(searchModel, response)
 }

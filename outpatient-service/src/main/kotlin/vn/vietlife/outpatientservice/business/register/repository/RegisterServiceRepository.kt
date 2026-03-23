@@ -23,7 +23,7 @@ import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.*
 
-interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID> {
+interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>, RegisterServiceRepositoryCustom {
     fun findByIdInAndIsDeletedFalseAndIsActiveTrue(ids: List<UUID>): List<RegisterServiceEntity>
     fun findByRegisterOrderIdInAndIsDeletedFalseAndIsActiveTrue(ids: List<UUID>): List<RegisterServiceEntity>
 

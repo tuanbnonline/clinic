@@ -33,6 +33,20 @@ object StatusLabelUtils {
         "COMPLETED" to "Hoàn thành",
     )
 
+    private val CLS_SERVICE_RESULT_STATUS_MAP = mapOf(
+        "RECEIVED" to "Đã nhận mẫu",
+        "PROCESSING" to "Đang thực hiện",
+        "TAKE_OUT" to "Gửi mẫu ra ngoài",
+        "TAKE_IN" to "Nhận mẫu từ ngoài",
+        "DRAFT" to "Lưu tạm",
+        "PENDING_CONFIRMATION" to "Chờ xác nhận",
+        "CONFIRMED" to "Đã xác nhận",
+        "PENDING_RESULT" to "Chờ kết quả",
+        "COMPLETE" to "Hoàn thành",
+        "CANCEL" to "Đã hủy",
+        "PENDING_EXECUTION" to "Chờ thực hiện"
+    )
+
     fun getRegisterServiceStatusLabel(status: String?): String {
         return REGISTER_SERVICE_STATUS_MAP[status] ?: ""
     }
@@ -47,5 +61,9 @@ object StatusLabelUtils {
 
     fun getExamNursingStatus(status: String?): String {
         return EXAM_NURSING_STATUSES[status] ?: ""
+    }
+
+    fun getClsServiceResultStatusLabel(status: String?): String {
+        return CLS_SERVICE_RESULT_STATUS_MAP[status] ?: ""
     }
 }

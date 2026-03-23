@@ -32,6 +32,7 @@ dependencies {
     implementation(project(":libraries:saga"))
     implementation(project(":libraries:security"))
     implementation(project(":libraries:cache-redis"))
+    implementation(project(":libraries:excel-util"))
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-web")
     implementation("com.fasterxml.jackson.module:jackson-module-kotlin")

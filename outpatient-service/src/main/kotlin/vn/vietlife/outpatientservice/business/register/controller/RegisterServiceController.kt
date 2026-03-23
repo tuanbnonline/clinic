@@ -1,5 +1,6 @@
 package vn.vietlife.outpatientservice.business.register.controller
 
+import jakarta.servlet.http.HttpServletResponse
 import org.springframework.core.io.ByteArrayResource
 import org.springframework.core.io.Resource
 import org.springframework.data.domain.Pageable
@@ -225,4 +226,8 @@ class RegisterServiceController(
     @PostMapping("/request-cancel")
     fun requestCancelRegisterService(@Validated @ModelAttribute request: RegisterServiceRequestCancelRequest) =
         BaseResponse(registerServiceService.requestCancel(request))
+
+    @GetMapping("/export")
+    fun export(search: SearchRegisterServiceRequest, response: HttpServletResponse)
+        = registerServiceService.exportJdbcStreaming(search, response)
 }

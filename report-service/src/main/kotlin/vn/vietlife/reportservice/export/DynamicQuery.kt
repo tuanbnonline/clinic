@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.JsonDeserializer
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
+import vn.vietlife.utils.DateRangeUtils.toDateRangeString
 
 
 enum class JoinType {
@@ -170,6 +171,23 @@ class ConditionQuery {
     var type: String? =
         null//   "number" -> 0.333   "date" ->  yyyy-MM-dd   "datetime", "timestamp" ->  yyyy-MM-ddTHH:mm:ss || "boolean" || null-> String
     var castType: String? = null
+
+    fun normalizeDate() {
+        if (type != "date") return
+
+        val raw = (value as? String)
+            ?.takeIf { it.isNotBlank() }
+            ?.substringBefore(" ")
+            ?: return
+
+        val (from, to) = toDateRangeString(raw, raw)
+
+        value = when (operator) {
+            ">=", ">" -> from
+            "<=", "<" -> to
+            else -> from
+        }
+    }
 }
 
 class GroupBy {

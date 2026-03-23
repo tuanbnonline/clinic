@@ -402,7 +402,7 @@ ORDER BY TO_DATE(date, 'DD/MM/YYYY')
         """
     SELECT
     f.site_id AS siteId,
-    TO_CHAR(f.fee_date, 'DD/MM/YYYY') AS feeDate,
+    TO_CHAR(f.fee_payment_date, 'DD/MM/YYYY') AS feeDate,
     SUM(f.fee_payment_total) AS feePaymentTotal,
     SUM(f.fee_discount) AS feeDiscount,
     SUM(f.fee_payment) AS feePayment,
@@ -411,20 +411,20 @@ ORDER BY TO_DATE(date, 'DD/MM/YYYY')
      LEFT JOIN system.sys_category sc1 ON f1.fee_payment_method_id = sc1.id
      WHERE sc1.code = '01'
        AND f1.site_id = f.site_id
-       AND f1.fee_date = f.fee_date) AS cashAmount,
+       AND f1.fee_payment_date = f.fee_payment_date) AS cashAmount,
     (SELECT SUM(f2.fee_payment)
      FROM hms.fee f2
      LEFT JOIN system.sys_category sc2 ON f2.fee_payment_method_id = sc2.id
      WHERE sc2.code = '02'
        AND f2.site_id = f.site_id
-       AND f2.fee_date = f.fee_date) AS transferAmount,
+       AND f2.fee_payment_date = f.fee_payment_date) AS transferAmount,
     0 AS posAmount,
     SUM(f.fee_ins_payment) AS insuranceAmount
 FROM hms.fee f
 WHERE f.site_id = :#{#siteId}
-  AND f.fee_date BETWEEN :#{#fromDate} AND :#{#toDate}
-GROUP BY f.site_id, f.fee_date
-ORDER BY f.fee_date;
+  AND f.fee_payment_date BETWEEN :#{#fromDate} AND :#{#toDate}
+GROUP BY f.site_id, f.fee_payment_date
+ORDER BY f.fee_payment_date;
     """,
         nativeQuery = true
     )
@@ -436,7 +436,7 @@ ORDER BY f.fee_date;
 
     @Query(
         """
-    SELECT TO_CHAR(f.fee_date, 'DD/MM/YYYY') AS feeDate,
+    SELECT TO_CHAR(f.fee_payment_date, 'DD/MM/YYYY') AS feeDate,
        r.code              AS registerCode,
        f.fee_number        AS feeNumber,
        p.full_name         AS patientName,
@@ -463,10 +463,10 @@ FROM hms.fee f
          LEFT JOIN system.sys_employee se2 ON f.fee_payment_emp = se2.id
          LEFT JOIN system.sys_category sc1 ON r.ins_id = sc1.id
 
-        WHERE p.is_deleted = FALSE
+WHERE p.is_deleted = FALSE
           AND (coalesce(:#{#search.siteId},null) is null or f.site_id = :#{#search.siteId})
-          AND (coalesce(:#{#search.fromDate},null) is null or f.fee_time >= :#{#search.fromDate})
-          AND (coalesce(:#{#search.toDate},null) is null or f.fee_time <= :#{#search.toDate})
+          AND (coalesce(:#{#search.fromDate},null) is null or f.fee_payment_date >= :#{#search.fromDate})
+          AND (coalesce(:#{#search.toDate},null) is null or f.fee_payment_date <= :#{#search.toDate})
           
         AND (
             CAST(:#{#search.feePaymentEmp} AS text) IS NULL
@@ -505,7 +505,7 @@ FROM hms.fee f
 
     @Query(
         """
-    SELECT TO_CHAR(f.fee_time, 'DD/MM/YYYY') AS feeDate,
+    SELECT TO_CHAR(f.fee_payment_date, 'DD/MM/YYYY') AS feeDate,
        r.code                            AS registerCode,
        p.code                            AS patientCode,
        p.full_name                       AS patientName,
@@ -576,8 +576,8 @@ WHERE p.is_deleted = FALSE
 AND rs.fee_status = cast(:#{#feeStatus.name} as hms.fee_status )
 
 AND (coalesce(:#{#search.siteId},null) is null or f.site_id = :#{#search.siteId})
-              AND (coalesce(:#{#search.fromDate},null) is null or f.fee_time >= :#{#search.fromDate})
-              AND (coalesce(:#{#search.toDate},null) is null or f.fee_time <= :#{#search.toDate})
+              AND (coalesce(:#{#search.fromDate},null) is null or f.fee_payment_date >= :#{#search.fromDate})
+              AND (coalesce(:#{#search.toDate},null) is null or f.fee_payment_date <= :#{#search.toDate})
               
               AND (coalesce(:#{#search.registerCode},null) is null or r.code  ILIKE CONCAT('%', lower(:#{#search.registerCode}), '%'))
               AND (coalesce(:#{#search.patientName},null) is null or p.full_name  ILIKE CONCAT('%', lower(:#{#search.patientName}), '%'))
@@ -697,8 +697,8 @@ FROM hms.fee_return fr
          LEFT JOIN system.sys_department sd ON se.department_id = sd.id
          LEFT JOIN system.sys_category sc ON fr.fee_return_reason = sc.id
         WHERE p.is_deleted = FALSE
-        AND (coalesce(:#{#search.fromDate},null) is null or fr.fee_return_time >= :#{#search.fromDate})
-        AND (coalesce(:#{#search.toDate},null) is null or fr.fee_return_time <= :#{#search.toDate})
+        AND (coalesce(:fromDate,null) is null or fr.fee_return_time >= :fromDate)
+        AND (coalesce(:toDate,null) is null or fr.fee_return_time <= :toDate)
 
 UNION ALL
 
@@ -720,8 +720,8 @@ FROM hms.fee_expense fe
          LEFT JOIN system.sys_department d
                    ON fe.type = 'INTERNAL' AND e.department_id = d.id
         WHERE p.is_deleted = FALSE
-        AND (coalesce(:#{#search.fromDate},null) is null or fe.date >= :#{#search.fromDate})
-        AND (coalesce(:#{#search.toDate},null) is null or fe.date <= :#{#search.toDate})
+        AND (coalesce(:fromDate,null) is null or fe.date >= :fromDate)
+        AND (coalesce(:toDate,null) is null or fe.date <= :toDate)
  ) t
         WHERE (coalesce(:#{#search.siteId},null) is null or siteId = :#{#search.siteId})
         AND (coalesce(:#{#search.code},null) is null or code ILIKE CONCAT('%', lower(:#{#search.code}), '%'))
@@ -740,7 +740,7 @@ ORDER BY TO_DATE(createdAt, 'DD/MM/YYYY')
 
     @Query(
         """
-    SELECT TO_CHAR(f.fee_time, 'DD/MM/YYYY') AS feeDate,
+    SELECT TO_CHAR(f.fee_payment_date, 'DD/MM/YYYY') AS feeDate,
        r.code                            AS registerCode,
        p.code                            AS patientCode,
        p.full_name                       AS patientName,
@@ -769,8 +769,8 @@ WHERE p.is_deleted = FALSE
   and rs.fee_status = cast(:#{#feeStatus.name} as hms.fee_status )
   
  AND (coalesce(:#{#search.siteId},null) is null or fd.site_id = :#{#search.siteId})
-          AND (coalesce(:#{#search.fromDate},null) is null or f.fee_time >= :#{#search.fromDate})
-          AND (coalesce(:#{#search.toDate},null) is null or f.fee_time <= :#{#search.toDate})
+          AND (coalesce(:#{#search.fromDate},null) is null or f.fee_payment_date >= :#{#search.fromDate})
+          AND (coalesce(:#{#search.toDate},null) is null or f.fee_payment_date <= :#{#search.toDate})
           
           AND (coalesce(:#{#search.registerCode},null) is null or r.code  ILIKE CONCAT('%', lower(:#{#search.registerCode}), '%'))
           AND (coalesce(:#{#search.patientName},null) is null or p.full_name  ILIKE CONCAT('%', lower(:#{#search.patientName}), '%'))
@@ -1610,8 +1610,8 @@ where fc.register_id = :registerId
                  LEFT JOIN system.sys_department sd ON se.department_id = sd.id
                  LEFT JOIN system.sys_category sc ON fr.fee_return_reason = sc.id
         WHERE p.is_deleted = FALSE
-        AND (coalesce(:#{#search.fromDate},null) is null or fr.fee_return_time >= :#{#search.fromDate})
-        AND (coalesce(:#{#search.toDate},null) is null or fr.fee_return_time <= :#{#search.toDate})
+        AND (coalesce(:fromDate,null) is null or fr.fee_return_time >= :fromDate)
+        AND (coalesce(:toDate,null) is null or fr.fee_return_time <= :toDate)
         
         UNION ALL
         
@@ -1633,8 +1633,8 @@ where fc.register_id = :registerId
                  LEFT JOIN system.sys_department d
                            ON fe.type = 'INTERNAL' AND e.department_id = d.id
         WHERE p.is_deleted = FALSE
-        AND (coalesce(:#{#search.fromDate},null) is null or fe.date >= :#{#search.fromDate})
-        AND (coalesce(:#{#search.toDate},null) is null or fe.date <= :#{#search.toDate})
+        AND (coalesce(:fromDate,null) is null or fe.date >= :fromDate)
+        AND (coalesce(:toDate,null) is null or fe.date <= :toDate)
 
          ) t
          
@@ -1651,8 +1651,8 @@ where fc.register_id = :registerId
             FROM hms.fee_return fr
              LEFT JOIN hms.patient p ON fr.patient_id = p.id
              WHERE p.is_deleted = FALSE
-              AND (coalesce(:#{#search.fromDate},null) is null or fr.fee_return_time >= :#{#search.fromDate})
-              AND (coalesce(:#{#search.toDate},null) is null or fr.fee_return_time <= :#{#search.toDate})
+              AND (coalesce(:fromDate,null) is null or fr.fee_return_time >= :fromDate)
+              AND (coalesce(:toDate,null) is null or fr.fee_return_time <= :toDate)
               AND (coalesce(:#{#search.siteId},null) is null or fr.site_id = :#{#search.siteId})
               AND (coalesce(:#{#search.code},null) is null or fr.return_no ILIKE CONCAT('%', lower(:#{#search.code}), '%'))
               AND (coalesce(:#{#search.patientName},null) is null or p.full_name ILIKE CONCAT('%', lower(:#{#search.patientName}), '%'))
@@ -1661,8 +1661,8 @@ where fc.register_id = :registerId
 
             SELECT fe.site_id
             FROM hms.fee_expense fe
-            WHERE (coalesce(:#{#search.fromDate},null) is null or fe.date >= :#{#search.fromDate})
-              AND (coalesce(:#{#search.toDate},null) is null or fe.date <= :#{#search.toDate})
+            WHERE (coalesce(:fromDate,null) is null or fe.date >= :fromDate)
+              AND (coalesce(:toDate,null) is null or fe.date <= :toDate)
               AND (coalesce(:#{#search.siteId},null) is null or fe.site_id = :#{#search.siteId})
               AND (coalesce(:#{#search.code},null) is null or fe.code ILIKE CONCAT('%', lower(:#{#search.code}), '%'))
               AND (coalesce(:#{#search.patientName},null) is null or fe.received_name ILIKE CONCAT('%', lower(:#{#search.patientName}), '%'))
@@ -1671,6 +1671,8 @@ where fc.register_id = :registerId
     nativeQuery = true
     )
     fun searchPaymentReport(
+        fromDate: LocalDateTime?,
+        toDate: LocalDateTime?,
         search: SearchPaymentDetailsRequest,
         pageable: Pageable
     ): Page<BC014ChiTietPhieuChiRes>
@@ -1679,7 +1681,7 @@ where fc.register_id = :registerId
         """
             SELECT
             f.site_id AS siteId,
-            f.fee_date AS feeDate,
+            f.fee_payment_date AS feeDate,
             COALESCE(SUM(f.fee_payment_total), 0) AS feePaymentTotal,
             COALESCE(SUM(f.fee_discount), 0) AS feeDiscount,
             COALESCE(SUM(f.fee_payment), 0) AS feePayment,
@@ -1688,20 +1690,20 @@ where fc.register_id = :registerId
              LEFT JOIN system.sys_category sc1 ON f1.fee_payment_method_id = sc1.id
              WHERE sc1.code = '01'
                AND f1.site_id = f.site_id
-               AND f1.fee_date = f.fee_date) AS cashAmount,
+               AND f1.fee_payment_date = f.fee_payment_date) AS cashAmount,
             (SELECT COALESCE(SUM(f2.fee_payment), 0)
              FROM hms.fee f2
              LEFT JOIN system.sys_category sc2 ON f2.fee_payment_method_id = sc2.id
              WHERE sc2.code = '02'
                AND f2.site_id = f.site_id
-               AND f2.fee_date = f.fee_date) AS transferAmount,
+               AND f2.fee_payment_date = f.fee_payment_date) AS transferAmount,
             0 AS posAmount,
             COALESCE(SUM(f.fee_ins_payment), 0) AS insuranceAmount
         FROM hms.fee f
         WHERE f.site_id = :siteId
-          AND f.fee_date BETWEEN :fromDate AND :toDate
-        GROUP BY f.site_id, f.fee_date
-        ORDER BY f.fee_date
+          AND f.fee_payment_date BETWEEN :fromDate AND :toDate
+        GROUP BY f.site_id, f.fee_payment_date
+        ORDER BY f.fee_payment_date
     """,
         countQuery = """
             SELECT COUNT(*)
@@ -1709,8 +1711,8 @@ where fc.register_id = :registerId
                 SELECT 1
                 FROM hms.fee f
                 WHERE f.site_id = :siteId
-                  AND f.fee_date BETWEEN :fromDate AND :toDate
-                GROUP BY f.site_id, f.fee_date
+                  AND f.fee_payment_date BETWEEN :fromDate AND :toDate
+                GROUP BY f.site_id, f.fee_payment_date
             ) t
     """,
         nativeQuery = true
@@ -1726,7 +1728,7 @@ where fc.register_id = :registerId
     @Query(
         """
         SELECT
-               f.fee_time                        AS feeDate,
+               f.fee_payment_date                        AS feeDate,
                r.code                            AS registerCode,
                p.code                            AS patientCode,
                p.full_name                       AS patientName,
@@ -1755,8 +1757,8 @@ where fc.register_id = :registerId
           and rs.fee_status = cast(:#{#feeStatus.name} as hms.fee_status )
           
           AND (coalesce(:#{#search.siteId},null) is null or fd.site_id = :#{#search.siteId})
-          AND (coalesce(:#{#search.fromDate},null) is null or f.fee_time >= :#{#search.fromDate})
-          AND (coalesce(:#{#search.toDate},null) is null or f.fee_time <= :#{#search.toDate})
+           AND (coalesce(:#{#search.fromDate},null) is null or f.fee_payment_date >= :#{#search.fromDate})
+          AND (coalesce(:#{#search.toDate},null) is null or f.fee_payment_date <= :#{#search.toDate})
           
           AND (coalesce(:#{#search.registerCode},null) is null or r.code  ILIKE CONCAT('%', lower(:#{#search.registerCode}), '%'))
           AND (coalesce(:#{#search.patientName},null) is null or p.full_name  ILIKE CONCAT('%', lower(:#{#search.patientName}), '%'))
@@ -1775,7 +1777,7 @@ where fc.register_id = :registerId
                     CAST(CAST(:#{#search.serviceName} AS text) AS uuid)
             )
         
-        ORDER BY f.fee_time
+        ORDER BY f.fee_payment_date
     """,
     countQuery = """
         SELECT COUNT(*)
@@ -1792,8 +1794,8 @@ where fc.register_id = :registerId
           AND rs.fee_status = CAST(:#{#feeStatus.name} AS hms.fee_status)
           
           AND (coalesce(:#{#search.siteId},null) is null or fd.site_id = :#{#search.siteId})
-          AND (coalesce(:#{#search.fromDate},null) is null or f.fee_time >= :#{#search.fromDate})
-          AND (coalesce(:#{#search.toDate},null) is null or f.fee_time <= :#{#search.toDate})
+           AND (coalesce(:#{#search.fromDate},null) is null or f.fee_payment_date >= :#{#search.fromDate})
+          AND (coalesce(:#{#search.toDate},null) is null or f.fee_payment_date <= :#{#search.toDate})
           
           AND (coalesce(:#{#search.registerCode},null) is null or r.code  ILIKE CONCAT('%', lower(:#{#search.registerCode}), '%'))
           AND (coalesce(:#{#search.patientName},null) is null or p.full_name  ILIKE CONCAT('%', lower(:#{#search.patientName}), '%'))
@@ -1873,8 +1875,8 @@ where fc.register_id = :registerId
     )
     fun searchTotalExpense(
         @Param("siteId") siteId: UUID?,
-        @Param("fromDate") fromDate: LocalDate?,
-        @Param("toDate") toDate: LocalDate?,
+        @Param("fromDate") fromDate: LocalDateTime?,
+        @Param("toDate") toDate: LocalDateTime?,
         pageable: Pageable,
     ): Page<BC013TongChiRes>
 
@@ -1966,14 +1968,14 @@ where fc.register_id = :registerId
     )
     fun searchRevenueExpenseSummary(
         @Param("siteId") siteId: UUID?,
-        @Param("fromDate") fromDate: LocalDate?,
-        @Param("toDate") toDate: LocalDate?,
+        @Param("fromDate") fromDate: LocalDateTime?,
+        @Param("toDate") toDate: LocalDateTime?,
         pageable: Pageable,
     ): Page<BC01TongHopThuChiRes>
 
     @Query(
         """
-    SELECT f.fee_date AS feeDate,
+    SELECT f.fee_payment_date AS feeDate,
                r.code              AS registerCode,
                f.fee_number        AS feeNumber,
                p.full_name         AS patientName,
@@ -2002,8 +2004,8 @@ where fc.register_id = :registerId
         
         WHERE p.is_deleted = FALSE
           AND (coalesce(:#{#search.siteId},null) is null or f.site_id = :#{#search.siteId})
-          AND (coalesce(:#{#search.fromDate},null) is null or f.fee_time >= :#{#search.fromDate})
-          AND (coalesce(:#{#search.toDate},null) is null or f.fee_time <= :#{#search.toDate})
+           AND (coalesce(:#{#search.fromDate},null) is null or f.fee_payment_date >= :#{#search.fromDate})
+          AND (coalesce(:#{#search.toDate},null) is null or f.fee_payment_date <= :#{#search.toDate})
           
         AND (
             CAST(:#{#search.feePaymentEmp} AS text) IS NULL
@@ -2027,17 +2029,17 @@ where fc.register_id = :registerId
           AND (coalesce(:#{#search.registerCode},null) is null or r.code  ILIKE CONCAT('%', lower(:#{#search.registerCode}), '%'))
           AND (coalesce(:#{#search.feeNumber},null) is null or f.fee_number  ILIKE CONCAT('%', lower(:#{#search.feeNumber}), '%'))
           AND (coalesce(:#{#search.patientName},null) is null or p.full_name  ILIKE CONCAT('%', lower(:#{#search.patientName}), '%'))
-        ORDER BY f.fee_time
+        ORDER BY f.fee_payment_date
     """,
     countQuery = """
         SELECT COUNT(*)
         FROM hms.fee f
          LEFT JOIN hms.register r ON f.register_id = r.id
          LEFT JOIN hms.patient p ON f.pid = p.id
-        WHERE p.is_deleted = FALSE 
-          AND (coalesce(:#{#search.siteId},null) is null or f.site_id = :#{#search.siteId})
-          AND (coalesce(:#{#search.fromDate},null) is null or f.fee_time >= :#{#search.fromDate})
-          AND (coalesce(:#{#search.toDate},null) is null or f.fee_time <= :#{#search.toDate})
+        WHERE p.is_deleted = FALSE
+         AND (coalesce(:#{#search.siteId},null) is null or f.site_id = :#{#search.siteId})
+           AND (coalesce(:#{#search.fromDate},null) is null or f.fee_payment_date >= :#{#search.fromDate})
+          AND (coalesce(:#{#search.toDate},null) is null or f.fee_payment_date <= :#{#search.toDate})
           
         AND (
             CAST(:#{#search.feePaymentEmp} AS text) IS NULL
@@ -2071,7 +2073,7 @@ where fc.register_id = :registerId
 
     @Query(
         """
-            SELECT f.fee_time AS feeDate,
+            SELECT f.fee_payment_date AS feeDate,
                r.code                            AS registerCode,
                p.code                            AS patientCode,
                p.full_name                       AS patientName,
@@ -2161,8 +2163,8 @@ where fc.register_id = :registerId
           AND rs.fee_status = cast(:#{#feeStatus.name} as hms.fee_status )
           
           AND (coalesce(:#{#search.siteId},null) is null or f.site_id = :#{#search.siteId})
-          AND (coalesce(:#{#search.fromDate},null) is null or f.fee_time >= :#{#search.fromDate})
-          AND (coalesce(:#{#search.toDate},null) is null or f.fee_time <= :#{#search.toDate})
+          AND (coalesce(:#{#search.fromDate},null) is null or f.fee_payment_date >= :#{#search.fromDate})
+          AND (coalesce(:#{#search.toDate},null) is null or f.fee_payment_date <= :#{#search.toDate})
           
           AND (coalesce(:#{#search.registerCode},null) is null or r.code  ILIKE CONCAT('%', lower(:#{#search.registerCode}), '%'))
           AND (coalesce(:#{#search.patientName},null) is null or p.full_name  ILIKE CONCAT('%', lower(:#{#search.patientName}), '%'))
@@ -2235,8 +2237,8 @@ where fc.register_id = :registerId
               AND rs.fee_status = CAST(:#{#feeStatus.name} AS hms.fee_status)
             
               AND (coalesce(:#{#search.siteId},null) is null or f.site_id = :#{#search.siteId})
-              AND (coalesce(:#{#search.fromDate},null) is null or f.fee_time >= :#{#search.fromDate})
-              AND (coalesce(:#{#search.toDate},null) is null or f.fee_time <= :#{#search.toDate})
+              AND (coalesce(:#{#search.fromDate},null) is null or f.fee_payment_date >= :#{#search.fromDate})
+          AND (coalesce(:#{#search.toDate},null) is null or f.fee_payment_date <= :#{#search.toDate})
               
               AND (coalesce(:#{#search.registerCode},null) is null or r.code  ILIKE CONCAT('%', lower(:#{#search.registerCode}), '%'))
               AND (coalesce(:#{#search.patientName},null) is null or p.full_name  ILIKE CONCAT('%', lower(:#{#search.patientName}), '%'))

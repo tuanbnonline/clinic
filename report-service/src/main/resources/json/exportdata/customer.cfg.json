@@ -1191,14 +1191,14 @@
     },
     "fromCreatedAt": {
       "tableAlias": "hms_patient",
-      "column": "created_at",
+      "column": "date_of_first",
       "operator": ">=",
       "value": null,
       "type": "date"
     },
     "toCreatedAt": {
       "tableAlias": "hms_patient",
-      "column": "created_at",
+      "column": "date_of_first",
       "operator": "<=",
       "value": null,
       "type": "date"

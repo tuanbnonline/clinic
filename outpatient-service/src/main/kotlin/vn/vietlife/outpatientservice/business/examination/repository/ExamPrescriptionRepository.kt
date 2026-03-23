@@ -11,7 +11,7 @@ import vn.vietlife.outpatientservice.business.examination.dto.response.projectio
 import vn.vietlife.outpatientservice.business.examination.entity.ExamPrescriptionEntity
 import java.util.*
 
-interface ExamPrescriptionRepository : JpaRepository<ExamPrescriptionEntity, UUID> {
+interface ExamPrescriptionRepository : JpaRepository<ExamPrescriptionEntity, UUID>, ExamPrescriptionRepositoryCustom {
     fun findByExamIdAndType(examId: UUID, type: ExamPrescriptionType): ExamPrescriptionEntity?
     fun findByExamId(examId: UUID): List<ExamPrescriptionEntity>
 
