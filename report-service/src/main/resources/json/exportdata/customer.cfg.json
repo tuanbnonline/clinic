@@ -1174,6 +1174,13 @@
     ]
   },
   "whereConditions": {
+    "isDeleted": {
+      "tableAlias": "hms_patient",
+      "column": "is_deleted",
+      "operator": "=",
+      "value": false,
+      "type": "boolean"
+    },
     "siteId": {
       "tableAlias": "hms_patient",
       "column": "site_id",

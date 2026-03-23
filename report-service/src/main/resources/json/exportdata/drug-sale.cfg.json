@@ -213,11 +213,11 @@
   },
 
   "whereConditions": {
-    "isActive": {
-      "tableAlias": "fee_pharma",
-      "column": "is_active",
+    "isDeletedPatient": {
+      "tableAlias": "patient",
+      "column": "is_deleted",
       "operator": "=",
-      "value": true,
+      "value": false,
       "type": "boolean"
     },
     "isDeleted": {

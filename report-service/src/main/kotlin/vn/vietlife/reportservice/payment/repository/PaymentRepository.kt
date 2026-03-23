@@ -463,7 +463,8 @@ FROM hms.fee f
          LEFT JOIN system.sys_employee se2 ON f.fee_payment_emp = se2.id
          LEFT JOIN system.sys_category sc1 ON r.ins_id = sc1.id
 
-WHERE (coalesce(:#{#search.siteId},null) is null or f.site_id = :#{#search.siteId})
+        WHERE p.is_deleted = FALSE
+          AND (coalesce(:#{#search.siteId},null) is null or f.site_id = :#{#search.siteId})
           AND (coalesce(:#{#search.fromDate},null) is null or f.fee_time >= :#{#search.fromDate})
           AND (coalesce(:#{#search.toDate},null) is null or f.fee_time <= :#{#search.toDate})
           
@@ -492,38 +493,6 @@ WHERE (coalesce(:#{#search.siteId},null) is null or f.site_id = :#{#search.siteI
   
   
     ORDER BY f.fee_time
-    """,
-        countQuery = """
-        SELECT COUNT(*)
-        FROM hms.fee f
-         LEFT JOIN hms.register r ON f.register_id = r.id
-         LEFT JOIN hms.patient p ON f.pid = p.id
-        WHERE (coalesce(:#{#search.siteId},null) is null or f.site_id = :#{#search.siteId})
-          AND (coalesce(:#{#search.fromDate},null) is null or f.fee_time >= :#{#search.fromDate})
-          AND (coalesce(:#{#search.toDate},null) is null or f.fee_time <= :#{#search.toDate})
-          
-        AND (
-            CAST(:#{#search.feePaymentEmp} AS text) IS NULL
-            OR CAST(:#{#search.feePaymentEmp} AS text) = 'all'
-            OR f.fee_payment_emp = CAST(CAST(:#{#search.feePaymentEmp} AS text) AS uuid)
-        )
-        
-        AND (
-            CAST(:#{#search.feeEmp} AS text) IS NULL
-            OR CAST(:#{#search.feeEmp} AS text) = 'all'
-            OR f.fee_emp = CAST(CAST(:#{#search.feeEmp} AS text) AS uuid)
-        )
-        
-        AND (
-            CAST(:#{#search.feePaymentMethod} AS text) IS NULL
-            OR CAST(:#{#search.feePaymentMethod} AS text) = 'all'
-            OR f.fee_payment_method_id =
-                CAST(CAST(:#{#search.feePaymentMethod} AS text) AS uuid)
-        )
-          
-          AND (coalesce(:#{#search.registerCode},null) is null or r.code  ILIKE CONCAT('%', lower(:#{#search.registerCode}), '%'))
-          AND (coalesce(:#{#search.feeNumber},null) is null or f.fee_number  ILIKE CONCAT('%', lower(:#{#search.feeNumber}), '%'))
-          AND (coalesce(:#{#search.patientName},null) is null or p.full_name  ILIKE CONCAT('%', lower(:#{#search.patientName}), '%'))
     """,
         nativeQuery = true
     )
@@ -603,7 +572,8 @@ FROM hms.fee_detail fd
          LEFT JOIN system.sys_employee sale ON eps.employee_id = sale.id
          LEFT JOIN hms.service_combo_customer scc ON fd.combo_id = scc.id
          LEFT JOIN system.sys_service_combo combo ON scc.combo_id = combo.id
-WHERE rs.fee_status = cast(:#{#feeStatus.name} as hms.fee_status )
+WHERE p.is_deleted = FALSE
+AND rs.fee_status = cast(:#{#feeStatus.name} as hms.fee_status )
 
 AND (coalesce(:#{#search.siteId},null) is null or f.site_id = :#{#search.siteId})
               AND (coalesce(:#{#search.fromDate},null) is null or f.fee_time >= :#{#search.fromDate})
@@ -726,7 +696,8 @@ FROM hms.fee_return fr
          LEFT JOIN system.sys_employee se ON fr.employee_id = se.id
          LEFT JOIN system.sys_department sd ON se.department_id = sd.id
          LEFT JOIN system.sys_category sc ON fr.fee_return_reason = sc.id
-        WHERE (coalesce(:#{#search.fromDate},null) is null or fr.fee_return_time >= :#{#search.fromDate})
+        WHERE p.is_deleted = FALSE
+        AND (coalesce(:#{#search.fromDate},null) is null or fr.fee_return_time >= :#{#search.fromDate})
         AND (coalesce(:#{#search.toDate},null) is null or fr.fee_return_time <= :#{#search.toDate})
 
 UNION ALL
@@ -748,7 +719,8 @@ FROM hms.fee_expense fe
                    ON fe.type = 'INTERNAL' AND e.id = fe.received_id
          LEFT JOIN system.sys_department d
                    ON fe.type = 'INTERNAL' AND e.department_id = d.id
-        WHERE (coalesce(:#{#search.fromDate},null) is null or fe.date >= :#{#search.fromDate})
+        WHERE p.is_deleted = FALSE
+        AND (coalesce(:#{#search.fromDate},null) is null or fe.date >= :#{#search.fromDate})
         AND (coalesce(:#{#search.toDate},null) is null or fe.date <= :#{#search.toDate})
  ) t
         WHERE (coalesce(:#{#search.siteId},null) is null or siteId = :#{#search.siteId})
@@ -792,7 +764,8 @@ FROM hms.fee_detail fd
          LEFT JOIN system.sys_category gender ON p.gender = gender.id
          LEFT JOIN system.sys_service_group sg ON rs.service_group_id = sg.id
          LEFT JOIN system.sys_service ss ON rs.service_id = ss.id
-WHERE rs.status = cast(:#{#registerServiceStatus.name} as hms.register_service_status )
+WHERE p.is_deleted = FALSE 
+  and rs.status = cast(:#{#registerServiceStatus.name} as hms.register_service_status )
   and rs.fee_status = cast(:#{#feeStatus.name} as hms.fee_status )
   
  AND (coalesce(:#{#search.siteId},null) is null or fd.site_id = :#{#search.siteId})
@@ -1455,7 +1428,8 @@ FROM hms.fee_detail fd
              JOIN hms.promotion_membership pm ON mc.id = pm.membership_card_id
     WHERE fdi2.discount_reason_code = 'MEMBERSHIP_CARD') discount_program ON discount_program.fdi_id = fdi.id
          INNER JOIN hms.promotion_program pp ON pp.id = discount_program.program_id
-        WHERE (coalesce(:#{#search.promotionProgramId},null) is null or pp.id = :#{#search.promotionProgramId})
+        WHERE p.is_deleted = FALSE
+        AND (coalesce(:#{#search.promotionProgramId},null) is null or pp.id = :#{#search.promotionProgramId})
               AND (coalesce(:#{#search.groupService},null) is null or sg.id = :#{#search.groupService})
               AND (coalesce(:fromDate,null) is null or r.register_date >= :fromDate)
               AND (coalesce(:toDate,null) is null or r.register_date <= :toDate)
@@ -1516,9 +1490,7 @@ FROM hms.register r
          INNER JOIN hms.voucher_history vh ON r.id = vh.register_id
          JOIN hms.voucher_serial vs ON vh.id = vs.voucher_id
 WHERE r.is_deleted = FALSE
-  AND r.is_active = TRUE
   AND p.is_deleted = FALSE
-  AND p.is_active = TRUE
 ORDER BY r.created_at DESC
         """, nativeQuery = true
     )
@@ -1596,7 +1568,8 @@ where fc.register_id = :registerId
                      JOIN hms.promotion_membership pm ON mc.id = pm.membership_card_id
             WHERE fdi2.discount_reason_code = 'MEMBERSHIP_CARD') discount_program ON discount_program.fdi_id = fdi.id
                  INNER JOIN hms.promotion_program pp ON pp.id = discount_program.program_id
-        WHERE (coalesce(:#{#search.promotionProgramId},null) is null or pp.id = :#{#search.promotionProgramId})
+        WHERE p.is_deleted = FALSE
+        AND (coalesce(:#{#search.promotionProgramId},null) is null or pp.id = :#{#search.promotionProgramId})
               AND (coalesce(:#{#search.groupService},null) is null or sg.id = :#{#search.groupService})
               AND (coalesce(:fromDate,null) is null or r.register_date >= :fromDate)
               AND (coalesce(:toDate,null) is null or r.register_date <= :toDate)
@@ -1636,7 +1609,8 @@ where fc.register_id = :registerId
                  LEFT JOIN system.sys_employee se ON fr.employee_id = se.id
                  LEFT JOIN system.sys_department sd ON se.department_id = sd.id
                  LEFT JOIN system.sys_category sc ON fr.fee_return_reason = sc.id
-        WHERE (coalesce(:#{#search.fromDate},null) is null or fr.fee_return_time >= :#{#search.fromDate})
+        WHERE p.is_deleted = FALSE
+        AND (coalesce(:#{#search.fromDate},null) is null or fr.fee_return_time >= :#{#search.fromDate})
         AND (coalesce(:#{#search.toDate},null) is null or fr.fee_return_time <= :#{#search.toDate})
         
         UNION ALL
@@ -1658,7 +1632,8 @@ where fc.register_id = :registerId
                            ON fe.type = 'INTERNAL' AND e.id = fe.received_id
                  LEFT JOIN system.sys_department d
                            ON fe.type = 'INTERNAL' AND e.department_id = d.id
-        WHERE (coalesce(:#{#search.fromDate},null) is null or fe.date >= :#{#search.fromDate})
+        WHERE p.is_deleted = FALSE
+        AND (coalesce(:#{#search.fromDate},null) is null or fe.date >= :#{#search.fromDate})
         AND (coalesce(:#{#search.toDate},null) is null or fe.date <= :#{#search.toDate})
 
          ) t
@@ -1675,7 +1650,8 @@ where fc.register_id = :registerId
             SELECT fr.site_id
             FROM hms.fee_return fr
              LEFT JOIN hms.patient p ON fr.patient_id = p.id
-             WHERE (coalesce(:#{#search.fromDate},null) is null or fr.fee_return_time >= :#{#search.fromDate})
+             WHERE p.is_deleted = FALSE
+              AND (coalesce(:#{#search.fromDate},null) is null or fr.fee_return_time >= :#{#search.fromDate})
               AND (coalesce(:#{#search.toDate},null) is null or fr.fee_return_time <= :#{#search.toDate})
               AND (coalesce(:#{#search.siteId},null) is null or fr.site_id = :#{#search.siteId})
               AND (coalesce(:#{#search.code},null) is null or fr.return_no ILIKE CONCAT('%', lower(:#{#search.code}), '%'))
@@ -1774,7 +1750,8 @@ where fc.register_id = :registerId
                  LEFT JOIN system.sys_category gender ON p.gender = gender.id
                  LEFT JOIN system.sys_service_group sg ON rs.service_group_id = sg.id
                  LEFT JOIN system.sys_service ss ON rs.service_id = ss.id
-        WHERE rs.status = cast(:#{#registerServiceStatus.name} as hms.register_service_status )
+        WHERE p.is_deleted = FALSE 
+          and rs.status = cast(:#{#registerServiceStatus.name} as hms.register_service_status )
           and rs.fee_status = cast(:#{#feeStatus.name} as hms.fee_status )
           
           AND (coalesce(:#{#search.siteId},null) is null or fd.site_id = :#{#search.siteId})
@@ -1810,7 +1787,8 @@ where fc.register_id = :registerId
                  LEFT JOIN system.sys_category gender ON p.gender = gender.id
                  LEFT JOIN system.sys_service_group sg ON rs.service_group_id = sg.id
                  LEFT JOIN system.sys_service ss ON rs.service_id = ss.id
-        WHERE rs.status = CAST(:#{#registerServiceStatus.name} AS hms.register_service_status)
+        WHERE p.is_deleted = FALSE 
+          AND rs.status = CAST(:#{#registerServiceStatus.name} AS hms.register_service_status)
           AND rs.fee_status = CAST(:#{#feeStatus.name} AS hms.fee_status)
           
           AND (coalesce(:#{#search.siteId},null) is null or fd.site_id = :#{#search.siteId})
@@ -2022,7 +2000,8 @@ where fc.register_id = :registerId
                  LEFT JOIN system.sys_employee se2 ON f.fee_payment_emp = se2.id
                  LEFT JOIN system.sys_category sc1 ON r.ins_id = sc1.id
         
-        WHERE (coalesce(:#{#search.siteId},null) is null or f.site_id = :#{#search.siteId})
+        WHERE p.is_deleted = FALSE
+          AND (coalesce(:#{#search.siteId},null) is null or f.site_id = :#{#search.siteId})
           AND (coalesce(:#{#search.fromDate},null) is null or f.fee_time >= :#{#search.fromDate})
           AND (coalesce(:#{#search.toDate},null) is null or f.fee_time <= :#{#search.toDate})
           
@@ -2055,7 +2034,8 @@ where fc.register_id = :registerId
         FROM hms.fee f
          LEFT JOIN hms.register r ON f.register_id = r.id
          LEFT JOIN hms.patient p ON f.pid = p.id
-        WHERE (coalesce(:#{#search.siteId},null) is null or f.site_id = :#{#search.siteId})
+        WHERE p.is_deleted = FALSE 
+          AND (coalesce(:#{#search.siteId},null) is null or f.site_id = :#{#search.siteId})
           AND (coalesce(:#{#search.fromDate},null) is null or f.fee_time >= :#{#search.fromDate})
           AND (coalesce(:#{#search.toDate},null) is null or f.fee_time <= :#{#search.toDate})
           
@@ -2177,7 +2157,8 @@ where fc.register_id = :registerId
                  LEFT JOIN system.sys_employee sale ON eps.employee_id = sale.id
                  LEFT JOIN hms.service_combo_customer scc ON fd.combo_id = scc.id
                  LEFT JOIN system.sys_service_combo combo ON scc.combo_id = combo.id
-        WHERE rs.fee_status = cast(:#{#feeStatus.name} as hms.fee_status )
+        WHERE p.is_deleted = FALSE
+          AND rs.fee_status = cast(:#{#feeStatus.name} as hms.fee_status )
           
           AND (coalesce(:#{#search.siteId},null) is null or f.site_id = :#{#search.siteId})
           AND (coalesce(:#{#search.fromDate},null) is null or f.fee_time >= :#{#search.fromDate})
@@ -2250,7 +2231,8 @@ where fc.register_id = :registerId
                      LEFT JOIN system.sys_employee sale ON eps.employee_id = sale.id
                      LEFT JOIN hms.service_combo_customer scc ON fd.combo_id = scc.id
                      LEFT JOIN system.sys_service_combo combo ON scc.combo_id = combo.id
-            WHERE rs.fee_status = CAST(:#{#feeStatus.name} AS hms.fee_status)
+            WHERE p.is_deleted = FALSE
+              AND rs.fee_status = CAST(:#{#feeStatus.name} AS hms.fee_status)
             
               AND (coalesce(:#{#search.siteId},null) is null or f.site_id = :#{#search.siteId})
               AND (coalesce(:#{#search.fromDate},null) is null or f.fee_time >= :#{#search.fromDate})
@@ -2355,9 +2337,7 @@ FROM hms.register r
          INNER JOIN hms.voucher_history vh ON r.id = vh.register_id
          JOIN hms.voucher_serial vs ON vh.id = vs.voucher_id
 WHERE r.is_deleted = FALSE
-  AND r.is_active = TRUE
   AND p.is_deleted = FALSE
-  AND p.is_active = TRUE
 ORDER BY r.created_at DESC
         """, nativeQuery = true
     )

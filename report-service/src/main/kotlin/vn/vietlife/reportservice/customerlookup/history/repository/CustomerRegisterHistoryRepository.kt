@@ -50,7 +50,7 @@ interface CustomerRegisterHistoryRepository: JpaRepository<PrintReportEntity, UU
             
             WHERE
                   reg.is_deleted = FALSE
-              AND reg.is_active = TRUE
+              AND p.is_deleted = FALSE
               AND (coalesce(:#{#searchParam.customerCode},null) is null or p.code ILIKE CONCAT('%', lower(:#{#searchParam.customerCode}), '%'))
               AND (coalesce(:#{#searchParam.customerName},null) is null or p.full_name ILIKE CONCAT('%', lower(:#{#searchParam.customerName}), '%'))
               AND (coalesce(:#{#searchParam.customerGender},null) is null or gender_cat.id = :#{#searchParam.customerGender})
