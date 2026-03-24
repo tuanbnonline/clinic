@@ -35,7 +35,8 @@ class OtherTestResultController(
                     ServiceGroupCode.XNTT.code,
                     ServiceGroupCode.XNVS.code,
                     ServiceGroupCode.XNTBH.code,
-                    ServiceGroupCode.XNGPB.code
+                    ServiceGroupCode.XNGPB.code,
+                    ServiceGroupCode.XNK.code
                 )
             )
         return BaseResponse(

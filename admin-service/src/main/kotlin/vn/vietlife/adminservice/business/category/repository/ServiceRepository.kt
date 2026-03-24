@@ -175,9 +175,9 @@ interface ServiceRepository : ICategoryHasCodeRepository<Service> {
         select new vn.vietlife.adminservice.business.category.dto.response.ServiceDTO(
             s, sg, '', '','', c
         ) FROM Service s
-            LEFT JOIN ServiceGroup  sg ON sg.id = s.serviceGroupId
-            LEFT JOIN Category c ON c.id = sg.typeId
-        WHERE c.code = :examinationCode
+            LEFT JOIN ServiceGroup  sg ON sg.id = s.serviceGroupId AND sg.isActive = true and sg.isDeleted = false
+            LEFT JOIN Category c ON c.id = sg.typeId AND c.isActive = true and c.isDeleted = false
+        WHERE c.code = :examinationCode AND s.isActive = true AND s.isDeleted = false
     """
     )
     fun getExaminationServices(examinationCode: String): List<ServiceDTO>

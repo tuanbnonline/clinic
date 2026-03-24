@@ -13,4 +13,5 @@ enum class ServiceGroupCode(
     XNVS("XNVS"),
     XNTT("XNTT"),
     XNDT("XNDT"),
+    XNK("XNK")
 }

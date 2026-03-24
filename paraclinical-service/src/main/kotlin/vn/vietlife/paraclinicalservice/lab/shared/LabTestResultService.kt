@@ -156,7 +156,7 @@ class LabTestResultService(
                     .map {
                         it.barcode!!
                     }.toMutableList()
-            if (prescribedService.testParameter!!) {
+            if (prescribedService.testParameter == true) {
                 //CO CHI TIEU chi tiet THEM NHIEU specimenTest
                 refRanges?.forEach { refRange ->
                     val specimenTest = SpecimenTest().apply {
