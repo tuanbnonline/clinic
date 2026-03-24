@@ -6,13 +6,14 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.paraclinicalservice.business.entity.ServiceResultHeader
+import vn.vietlife.paraclinicalservice.lab.history.repository.HistoryTestResultRepositoryCustom
 import vn.vietlife.paraclinicalservice.lab.out_service.LabHistoryByRegisterProjection
 import vn.vietlife.paraclinicalservice.lab.out_service.OutServiceSearch
 import vn.vietlife.paraclinicalservice.lab.out_service.OutServiceSearchResponse
 import java.util.*
 
 @Repository
-interface HistoryTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
+interface HistoryTestResultRepository : JpaRepository<ServiceResultHeader, UUID>, HistoryTestResultRepositoryCustom {
     @Query(
         """
            SELECT

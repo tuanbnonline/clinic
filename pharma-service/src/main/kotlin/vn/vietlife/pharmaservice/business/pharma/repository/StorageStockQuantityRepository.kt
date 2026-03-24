@@ -529,4 +529,11 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, U
         storageId: UUID
     ): List<RemainProjection>
 
+    fun findByPharmaIdAndStorageIdAndDocRefAndBatchNumber(
+        pharmaId: UUID,
+        storageId: UUID,
+        docRef: UUID,
+        batchNumber: String,
+    ): StorageStockQuantity?
+
 }

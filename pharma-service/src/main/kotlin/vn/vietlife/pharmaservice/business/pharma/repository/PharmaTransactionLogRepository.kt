@@ -275,23 +275,40 @@ interface PharmaTransactionLogRepository : JpaRepository<PharmaTransactionLog, S
 
     @Query(
         """
-        select  
-                l.pharma_id as pharmaId,
-                p.name as pharmaName,
-                p.code as pharmaCode,                
-                p.active_pharma_ingredient as activePharmaIngredient,
-                unit.id as unitId,
-                unit.name as unitName,
-                sum(l.quantity_after) as totalQuantity
-        from hms.pharma_transaction_log l
-            left join system.sys_pharma p on l.pharma_id = p.id and p.is_active = true and p.is_deleted = false
-            left join system.sys_category unit on unit.id = p.unit_storage_id and unit.is_active = true and unit.is_deleted = false
-        where l.storage_id = :#{#search.storageId} 
-             and (coalesce(:#{#search.date},null) is null or l.stock_document_date = :#{#search.date} )
-            and (coalesce(:#{#search.keyword},null) is null or lower(p.code) like concat('%',lower(:#{#search.keyword}),'%') 
-                or lower(p.name) like concat('%',lower(:#{#search.keyword}),'%')
-             )
-        group by l.pharma_id,l.storage_id,p.id,unit.id,unit.name
+        select main.pharmaId,
+               main.pharmaName,
+               main.pharmaCode,
+               main.activePharmaIngredient,
+               main.unitId,
+               main.unitName,
+               sum(main.totalQuantity) as totalQuantity
+        from (select l.pharma_id                as pharmaId,
+                     p.name                     as pharmaName,
+                     p.code                     as pharmaCode,
+                     p.active_pharma_ingredient as activePharmaIngredient,
+                     unit.id                    as unitId,
+                     unit.name                  as unitName,
+                     l.quantity_after           as totalQuantity,
+                     ROW_NUMBER() OVER (
+                         PARTITION BY pharma_id, batch_number, storage_id
+                         ORDER BY l.created_at DESC
+                         )                      AS rn
+              from hms.pharma_transaction_log l
+                       left join system.sys_pharma p on l.pharma_id = p.id and p.is_active = true and p.is_deleted = false
+                       left join system.sys_category unit
+                                 on unit.id = p.unit_storage_id and unit.is_active = true and unit.is_deleted = false
+              where l.storage_id = :#{#search.storageId} 
+                 and (coalesce(:#{#search.date},null) is null or l.created_at::date <= :#{#search.date} )
+                and (coalesce(:#{#search.keyword},null) is null or lower(p.code) like concat('%',lower(:#{#search.keyword}),'%') 
+                    or lower(p.name) like concat('%',lower(:#{#search.keyword}),'%')
+                 )) as main
+        where main.rn = 1
+        group by pharmaId,
+                 pharmaName,
+                 pharmaCode,
+                 activePharmaIngredient,
+                 unitId,
+                 unitName
     """, nativeQuery = true
     )
     fun searchReportStorageStockSummary(
@@ -301,23 +318,47 @@ interface PharmaTransactionLogRepository : JpaRepository<PharmaTransactionLog, S
 
     @Query(
         """
-        select  l.pharma_id as pharmaId,
-                p.name as pharmaName,
-                p.code as pharmaCode,
-                p.active_pharma_ingredient as activePharmaIngredient,
-                unit.id as unitId,
-                unit.name as unitName,
-                l.batch_number as batchNumber,
-                l.quantity_after as totalQuantity
-        from hms.pharma_transaction_log l
-            left join system.sys_pharma p on l.pharma_id = p.id and p.is_active = true and p.is_deleted = false
-            left join system.sys_category unit on unit.id = p.unit_storage_id and unit.is_active = true and unit.is_deleted = false
-        where l.storage_id = :#{#search.storageId} 
-             and (coalesce(:#{#search.date},null) is null or l.stock_document_date = :#{#search.date} )
-            and (coalesce(:#{#search.keyword},null) is null or lower(p.code) like concat('%',lower(:#{#search.keyword}),'%') 
-                or lower(p.name) like concat('%',lower(:#{#search.keyword}),'%')
-             )
-    """, nativeQuery = true
+        select * from (
+            select  l.pharma_id as pharmaId,
+                    p.name as pharmaName,
+                    p.code as pharmaCode,
+                    p.active_pharma_ingredient as activePharmaIngredient,
+                    unit.id as unitId,
+                    unit.name as unitName,
+                    l.batch_number as batchNumber,
+                    l.quantity_after as totalQuantity,
+                    ROW_NUMBER() OVER (
+                        PARTITION BY pharma_id, batch_number, storage_id
+                        ORDER BY l.created_at DESC
+                        ) AS rn
+            from hms.pharma_transaction_log l
+                     left join system.sys_pharma p on l.pharma_id = p.id and p.is_active = true and p.is_deleted = false
+                     left join system.sys_category unit on unit.id = p.unit_storage_id and unit.is_active = true and unit.is_deleted = false
+            where l.storage_id = :#{#search.storageId} 
+                 and (coalesce(:#{#search.date},null) is null or l.created_at::date <= :#{#search.date} )
+                and (coalesce(:#{#search.keyword},null) is null or lower(p.code) like concat('%',lower(:#{#search.keyword}),'%') 
+                    or lower(p.name) like concat('%',lower(:#{#search.keyword}),'%')
+                 )
+            ) as main
+        where main.rn = 1
+    """, countQuery = """
+        select count(1) from (
+            select ROW_NUMBER() OVER (
+                        PARTITION BY pharma_id, batch_number, storage_id
+                        ORDER BY l.created_at DESC
+                        ) AS rn
+            from hms.pharma_transaction_log l
+                     left join system.sys_pharma p on l.pharma_id = p.id and p.is_active = true and p.is_deleted = false
+                     left join system.sys_category unit on unit.id = p.unit_storage_id and unit.is_active = true and unit.is_deleted = false
+            where l.storage_id = :#{#search.storageId} 
+                 and (coalesce(:#{#search.date},null) is null or l.created_at::date <= :#{#search.date} )
+                and (coalesce(:#{#search.keyword},null) is null or lower(p.code) like concat('%',lower(:#{#search.keyword}),'%') 
+                    or lower(p.name) like concat('%',lower(:#{#search.keyword}),'%')
+                 )
+            ) as main
+        where main.rn = 1
+    """,
+        nativeQuery = true
     )
     fun searchReportStorageStockDetail(
         search: SearchReportStorageStock,

@@ -845,6 +845,11 @@ AND
     """, nativeQuery = true
     )
     fun getIssueLackTransferPharma(issueId: UUID): List<LackPharmaProjection>
+    fun getByCodeAndIsActiveAndIsDeleted(
+        code: String,
+        isActive: Boolean = true,
+        isDeleted: Boolean = false,
+    ): MutableList<StockDocument>
 
 
 }

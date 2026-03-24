@@ -31,6 +31,7 @@ import vn.vietlife.reportservice.payment.dto.request.SearchUnearnedRevenueReques
 import vn.vietlife.reportservice.payment.repository.PaymentRepository
 import vn.vietlife.reportservice.utils.CodeGenerator
 import vn.vietlife.reportservice.utils.ReportUtils
+import vn.vietlife.utils.DateRangeUtils
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.datetime.DateTimeUtils
 import vn.vietlife.utils.feign.common.AdminClient
@@ -1178,7 +1179,12 @@ class PaymentService(
         search: SearchPaymentDetailsRequest,
         pageable: Pageable
     ): Page<BC014ChiTietPhieuChiRes> {
-        return paymentRepository.searchPaymentReport(search, pageable)
+        val (fromDate, toDate) =
+            DateRangeUtils.toDateTimeRange(
+                search.fromDate,
+                search.toDate
+            )
+        return paymentRepository.searchPaymentReport(fromDate, toDate, search, pageable)
     }
 
     fun searchTotalRevenue(
@@ -1199,14 +1205,18 @@ class PaymentService(
         siteId: UUID?, fromDate: LocalDate?, toDate: LocalDate?,
         pageable: Pageable
     ): Page<BC013TongChiRes> {
-        return paymentRepository.searchTotalExpense(siteId, fromDate, toDate, pageable)
+        val fromDateTime = fromDate?.atStartOfDay()
+        val toDateTime = toDate?.plusDays(1)?.atStartOfDay()?.minusSeconds(1)
+        return paymentRepository.searchTotalExpense(siteId, fromDateTime, toDateTime, pageable)
     }
 
     fun searchRevenueExpenseSummary(
         siteId: UUID?, fromDate: LocalDate?, toDate: LocalDate?,
         pageable: Pageable
     ): Page<BC01TongHopThuChiRes> {
-        return paymentRepository.searchRevenueExpenseSummary(siteId, fromDate, toDate, pageable)
+        val fromDateTime = fromDate?.atStartOfDay()
+        val toDateTime = toDate?.plusDays(1)?.atStartOfDay()?.minusSeconds(1)
+        return paymentRepository.searchRevenueExpenseSummary(siteId, fromDateTime, toDateTime, pageable)
     }
 
     fun searchReceiptDetails(
