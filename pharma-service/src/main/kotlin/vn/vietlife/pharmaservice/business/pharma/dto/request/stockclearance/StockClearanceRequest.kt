@@ -8,7 +8,6 @@ import vn.vietlife.pharmaservice.business.pharma.entity.StockCouncil
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import java.math.BigDecimal
 import java.time.LocalDate
-import java.time.LocalDateTime
 import java.util.*
 
 data class StockClearanceRequest(
@@ -46,8 +45,10 @@ data class StockClearanceItemRequest(
     var quantity: Double? = null,
     @field:Min(0)
     var batchNumber: String? = null,
+    var docReceiptId: UUID? = null,
+    var docReceiptDate: LocalDate? = null,
 
-    var expireDate: LocalDateTime? = null,
+    var expireDate: LocalDate? = null,
 
     var priceCost: Double? = null,
     var totalCostValue: BigDecimal? = null,

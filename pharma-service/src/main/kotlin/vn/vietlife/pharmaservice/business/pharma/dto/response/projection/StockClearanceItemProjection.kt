@@ -32,4 +32,8 @@ interface StockClearanceItemProjection : StockDocDetailItemProjection {
     fun getReason(): UUID?
 
     fun getReasonName(): String?
+
+    fun getDocReceiptId(): UUID?
+
+    fun getDocReceiptDate(): LocalDate?
 }
