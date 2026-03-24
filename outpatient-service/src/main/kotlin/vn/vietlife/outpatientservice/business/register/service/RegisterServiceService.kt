@@ -1,5 +1,6 @@
 package vn.vietlife.outpatientservice.business.register.service
 
+import jakarta.servlet.http.HttpServletResponse
 import org.apache.commons.lang3.StringUtils
 import org.modelmapper.ModelMapper
 import org.slf4j.LoggerFactory
@@ -7,10 +8,14 @@ import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.context.event.EventListener
 import org.springframework.data.domain.Page
+import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import vn.vietlife.constant.BATCH_SIZE
+import vn.vietlife.constant.MAX_PAGE_SIZE_EXPORT
+import vn.vietlife.constant.MIN_PAGE_SIZE_EXPORT
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.Scope
 import vn.vietlife.core.constant.file.ObjectType
@@ -28,6 +33,7 @@ import vn.vietlife.outpatientservice.business.examination.repository.ExamReposit
 import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterServiceInformation
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.*
+import vn.vietlife.outpatientservice.business.register.dto.response.ExportMedicalHistoryLookupPrescribedServiceDTO
 import vn.vietlife.outpatientservice.business.register.dto.response.PatientWaitingServiceProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterPromotionService
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterPromotionTier
@@ -41,7 +47,13 @@ import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEnt
 import vn.vietlife.outpatientservice.business.register.exception.RegisterNotFoundException
 import vn.vietlife.outpatientservice.business.register.exception.RegisterServiceOperationException
 import vn.vietlife.outpatientservice.business.register.repository.*
+import vn.vietlife.service.JdbcStreamingService
+import vn.vietlife.utils.DateFormatUtil
+import vn.vietlife.utils.EasyExcelUtil
+import vn.vietlife.utils.FileUtils
+import vn.vietlife.utils.HttpResponseUtil
 import vn.vietlife.utils.RequestUtils
+import vn.vietlife.utils.StatusLabelUtils
 import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.exception.OperationException
 import vn.vietlife.utils.exception.ValidationException
@@ -59,6 +71,7 @@ import vn.vietlife.utils.feign.dto.response.ServiceFeignResponse
 import vn.vietlife.utils.feign.dto.response.ServiceGroupFeignResponse
 import vn.vietlife.utils.feign.pacs.*
 import java.math.BigDecimal
+import java.sql.ResultSet
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -88,7 +101,8 @@ class RegisterServiceService(
     private val paymentClient: PaymentClient,
     private val registerPolicyService: RegisterPolicyService,
     @Value("\${pacs.ris.ip}")
-    private val pacsRisIp: String
+    private val pacsRisIp: String,
+    private val jdbcStreamingService: JdbcStreamingService
 ) {
     val logger = LoggerFactory.getLogger(this::class.java)
 
@@ -1929,4 +1943,195 @@ class RegisterServiceService(
     fun getAllByIds(ids: List<UUID>): MutableList<RegisterServiceEntity> {
         return registerServiceRepository.getAllByIdIn(ids)
     }
+
+    fun exportJdbcStreaming(
+        searchModel: SearchRegisterServiceRequest,
+        response: HttpServletResponse
+    ) {
+
+        EasyExcelUtil.validateAndGetFirstPage(
+            pageSize = MIN_PAGE_SIZE_EXPORT
+        ) { page, size ->
+            search(searchModel, PageRequest.of(page, size))
+        }
+
+        val templateStream =
+            FileUtils.loadExcelTemplate("/template/export/medical-history-lookup-prescribed-service-template.xlsx")
+
+        HttpResponseUtil.prepareExcelDownloadWithUrlEncoding(
+            response,
+            "medical-history-lookup-prescribed-service-template.xlsx"
+        )
+
+        templateStream.use { template ->
+
+            val ctx = EasyExcelUtil.openStreamingContextNoMemory(
+                response.outputStream,
+                template,
+                "Sheet1"
+            )
+
+            val params = mutableListOf<Any>()
+            val batchSize = BATCH_SIZE
+            val buffer = mutableListOf<ExportMedicalHistoryLookupPrescribedServiceDTO>()
+
+            val sql = registerServiceRepository.buildExportSql(
+                searchModel,
+                RegisterServiceStatus.PENDING_EXECUTION.name,
+                params
+            )
+
+            try {
+                jdbcStreamingService.validateAndStream(
+                    sql = sql,
+                    fetchSize = MAX_PAGE_SIZE_EXPORT,
+                    binder = { ps ->
+                        params.forEachIndexed { index, value ->
+                            ps.setObject(index + 1, value)
+                        }
+                    },
+                    mapper = { index, rs -> mapToExportMedicalHistoryLookupPrescribedServiceDTO(index, rs) }
+                ) { dto ->
+                    buffer.add(dto)
+
+                    if (buffer.size >= batchSize) {
+                        ctx.fillRows(buffer)
+                        buffer.clear()
+                    }
+                }
+                if (buffer.isNotEmpty()) {
+                    ctx.fillRows(buffer)
+                }
+            } finally {
+                ctx.finish()
+            }
+        }
+    }
+
+    private fun mapToExportMedicalHistoryLookupPrescribedServiceDTO(
+        index: Int,
+        rs: ResultSet
+    ): ExportMedicalHistoryLookupPrescribedServiceDTO {
+
+        val createdAt = rs.getTimestamp("createdAt")
+        val serviceResultSignedAt = rs.getTimestamp("serviceResultSignedAt")
+        val serviceResultStatus = rs.getString("serviceResultStatus")
+        val feeStatus = rs.getString("feeStatus")
+
+        return ExportMedicalHistoryLookupPrescribedServiceDTO(
+
+            index = index,
+
+            id = rs.getObject("id", UUID::class.java),
+            regNum = rs.getString("regNum"),
+            registerOrderNumber = rs.getString("registerOrderNumber"),
+            serviceName = rs.getString("serviceName"),
+            serviceResultStatusString = StatusLabelUtils.getClsServiceResultStatusLabel(serviceResultStatus),
+            feeStatusString = StatusLabelUtils.getFeeStatusLabel(feeStatus),
+            userOrderName = rs.getString("userOrderName"),
+            createdAt = createdAt?.toLocalDateTime(),
+            createdAtString = DateFormatUtil.formatDateTimeString(createdAt, "dd/MM/yyyy HH:mm"),
+            serviceResultSignedAt = serviceResultSignedAt?.toLocalDateTime(),
+            serviceResultSignedAtString = DateFormatUtil.formatDateTimeString(serviceResultSignedAt, "dd/MM/yyyy HH:mm"),
+            serviceResultSignedByName = rs.getString("serviceResultSignedByName"),
+        )
+    }
+
+    fun exportJdbcStreamingCoordination(
+        searchModel: RegisterServiceCoordinationRequest,
+        response: HttpServletResponse
+    ) {
+
+        EasyExcelUtil.validateAndGetFirstPage(
+            pageSize = MIN_PAGE_SIZE_EXPORT
+        ) { page, size ->
+
+            val pageable = PageRequest.of(page, size)
+            val list = getLstRSCoordination(searchModel, pageable)
+
+            org.springframework.data.domain.PageImpl(
+                list,
+                pageable,
+                list.size.toLong()
+            )
+        }
+
+        val templateStream =
+            FileUtils.loadExcelTemplate("/template/export/coordination-template.xlsx")
+
+        HttpResponseUtil.prepareExcelDownloadWithUrlEncoding(
+            response,
+            "coordination-template.xlsx"
+        )
+
+        templateStream.use { template ->
+
+            val ctx = EasyExcelUtil.openStreamingContextNoMemory(
+                response.outputStream,
+                template,
+                "Sheet1"
+            )
+
+            val params = mutableListOf<Any>()
+            val batchSize = BATCH_SIZE
+            val buffer = mutableListOf<ExportRegisterServiceCoordinationDTO>()
+
+            val sql = registerServiceRepository.buildExportSqlCoordination(
+                searchModel,
+                params
+            )
+
+            try {
+                jdbcStreamingService.validateAndStream(
+                    sql = sql,
+                    fetchSize = MAX_PAGE_SIZE_EXPORT,
+                    binder = { ps ->
+                        params.forEachIndexed { index, value ->
+                            ps.setObject(index + 1, value)
+                        }
+                    },
+                    mapper = { index, rs -> mapToExportCoordinationDTO(index, rs) }
+                ) { dto ->
+                    buffer.add(dto)
+
+                    if (buffer.size >= batchSize) {
+                        ctx.fillRows(buffer)
+                        buffer.clear()
+                    }
+                }
+                if (buffer.isNotEmpty()) {
+                    ctx.fillRows(buffer)
+                }
+            } finally {
+                ctx.finish()
+            }
+        }
+    }
+
+    private fun mapToExportCoordinationDTO(
+        index: Int,
+        rs: ResultSet
+    ): ExportRegisterServiceCoordinationDTO {
+
+        val registerDate = rs.getTimestamp("registerDate")
+        val prioritize = rs.getBoolean("prioritize")
+
+        return ExportRegisterServiceCoordinationDTO(
+
+            index = index,
+
+            registerCode = rs.getString("registerCode"),
+            registerOrderNumber = rs.getString("registerOrderNumber"),
+            customerName = rs.getString("customerName"),
+            gender = rs.getString("gender"),
+            age = rs.getLong("age"),
+            serviceName = rs.getString("serviceName"),
+            registerDate = registerDate?.toLocalDateTime(),
+            registerDateString = DateFormatUtil.formatDateTimeString(registerDate, "dd/MM/yyyy HH:mm"),
+            waitingTime = rs.getLong("waitingTime"),
+            prioritizeString = if (prioritize) "Có" else "Không",
+
+        )
+    }
+
 }

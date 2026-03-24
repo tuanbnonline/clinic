@@ -114,4 +114,10 @@ class FeeController(
     fun getFeeByRegisterServiceId(
         @RequestParam registerServiceId: UUID?,
     ) = BaseResponse(feeService.getFeeByRegisterServiceId(registerServiceId))
+
+    @GetMapping("/by-register/rs-payment/export")
+    fun exportRegisterServiceByRegister(
+        searchModel: SearchMedicalHistoryFeeRequest,
+        response: HttpServletResponse
+    ) = feeService.exportJdbcStreamingRegisterServiceByRegister(searchModel, response)
 }

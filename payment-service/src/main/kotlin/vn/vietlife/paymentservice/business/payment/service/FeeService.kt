@@ -1443,4 +1443,91 @@ class FeeService(
         return feeRepository.findByRegisterServiceId(registerServiceId)
     }
 
+    fun exportJdbcStreamingRegisterServiceByRegister(
+        searchModel: SearchMedicalHistoryFeeRequest,
+        response: HttpServletResponse,
+    ) {
+
+        EasyExcelUtil.validateAndGetFirstPage(
+            pageSize = MIN_PAGE_SIZE_EXPORT
+        ) { page, size ->
+            getLstRSByRegister(
+                searchModel,
+                PageRequest.of(page, size)
+            )
+        }
+
+        val templateStream =
+            FileUtils.loadExcelTemplate("/template/export/medical-history-lookup-fee-template.xlsx")
+
+        HttpResponseUtil.prepareExcelDownloadWithUrlEncoding(
+            response,
+            "medical-history-lookup-fee-template.xlsx"
+        )
+
+        templateStream.use { template ->
+
+            val ctx = EasyExcelUtil.openStreamingContextNoMemory(
+                response.outputStream,
+                template,
+                "Sheet1"
+            )
+
+            val params = mutableListOf<Any>()
+
+            val sql = feeRepository.buildExportSqlMedicalHistoryLookupFee(
+                searchModel,
+                params
+            )
+
+            try {
+                jdbcStreamingService.validateAndStream(
+                    sql = sql,
+                    fetchSize = MAX_PAGE_SIZE_EXPORT,
+                    binder = { ps ->
+                        params.forEachIndexed { index, value ->
+                            ps.setObject(index + 1, value)
+                        }
+                    },
+                    mapper = { index, rs -> mapToExportMedicalHistoryLookupFeeResponseDTO(index, rs) }
+                ) { dto ->
+                    ctx.fillRows(listOf(dto))
+                }
+            } finally {
+                ctx.finish()
+            }
+        }
+    }
+
+    private fun mapToExportMedicalHistoryLookupFeeResponseDTO(
+        index: Int,
+        rs: ResultSet
+    ): ExportMedicalHistoryLookupFeeResponseDTO {
+
+        val feeDate = rs.getTimestamp("feeDate")
+        val status = rs.getString("status")
+        val intoMoney = rs.getBigDecimal("intoMoney")
+
+        return ExportMedicalHistoryLookupFeeResponseDTO(
+
+            index = index,
+
+            registerId = rs.getObject("registerId", UUID::class.java),
+            feeStatusString = getFeeStatusDisplayName(status),
+            registerCode = rs.getString("registerCode"),
+            serviceName = rs.getString("serviceName"),
+            feeNumber = rs.getString("feeNumber"),
+            intoMoney = rs.getBigDecimal("intoMoney"),
+            intoMoneyString = NumberFormatUtil.formatNumber(intoMoney),
+            feeDateString = DateFormatUtil.formatDateTimeString(feeDate, "dd/MM/yyyy"),
+        )
+    }
+
+    fun getFeeStatusDisplayName(status: String?): String? {
+        return when (status) {
+            "PAID" -> "Đã thanh toán"
+            else -> "Chưa thanh toán"
+        }
+    }
+
 }

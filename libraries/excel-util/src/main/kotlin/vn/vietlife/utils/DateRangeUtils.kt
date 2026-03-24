@@ -2,6 +2,7 @@ package vn.vietlife.utils
 
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 
 object DateRangeUtils {
 
@@ -15,4 +16,30 @@ object DateRangeUtils {
 
         return from to to
     }
+
+    fun toDateRangeString(
+        start: String?,
+        end: String?
+    ): Pair<String?, String?> {
+
+        val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd")
+
+        fun normalize(input: String?): LocalDate? {
+            return input
+                ?.trim()
+                ?.takeIf { it.isNotEmpty() }
+                ?.substringBefore(" ")
+                ?.let { LocalDate.parse(it) }
+        }
+
+        val from = normalize(start)
+            ?.format(formatter)
+
+        val to = normalize(end)
+            ?.plusDays(1)
+            ?.format(formatter)
+
+        return from to to
+    }
+
 }

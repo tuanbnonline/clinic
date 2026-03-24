@@ -1,9 +1,14 @@
 package vn.vietlife.outpatientservice.business.examination.service
 
+import jakarta.servlet.http.HttpServletResponse
 import org.springframework.data.domain.Page
+import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import vn.vietlife.constant.BATCH_SIZE
+import vn.vietlife.constant.MAX_PAGE_SIZE_EXPORT
+import vn.vietlife.constant.MIN_PAGE_SIZE_EXPORT
 import vn.vietlife.core.config.Action
 import vn.vietlife.core.constant.ExamPrescriptionType
 import vn.vietlife.core.constant.outpatient.*
@@ -12,6 +17,7 @@ import vn.vietlife.core.constant.user.UserStatus
 import vn.vietlife.outpatientservice.business.examination.dto.ServiceGroupTypePayload
 import vn.vietlife.outpatientservice.business.examination.dto.request.AdditionalSpecialtyRequest
 import vn.vietlife.outpatientservice.business.examination.dto.request.PrescriptionHistoriesByRegisterSearch
+import vn.vietlife.outpatientservice.business.examination.dto.response.ExportMedicalHistoryLookupPrescriptionDTO
 import vn.vietlife.outpatientservice.business.examination.dto.response.projection.PrescriptionHistoryProjection
 import vn.vietlife.outpatientservice.business.examination.entity.ExamEntity
 import vn.vietlife.outpatientservice.business.examination.exception.RegisterNotFoundException
@@ -22,10 +28,16 @@ import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEnt
 import vn.vietlife.outpatientservice.business.register.repository.RegisterRepository
 import vn.vietlife.outpatientservice.business.register.service.RegisterOrderService
 import vn.vietlife.outpatientservice.business.register.service.RegisterServiceService
+import vn.vietlife.service.JdbcStreamingService
+import vn.vietlife.utils.DateFormatUtil
+import vn.vietlife.utils.EasyExcelUtil
+import vn.vietlife.utils.FileUtils
+import vn.vietlife.utils.HttpResponseUtil
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.abac.AbacGuard
 import vn.vietlife.utils.feign.common.AdminClient
 import java.math.BigDecimal
+import java.sql.ResultSet
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
@@ -39,7 +51,8 @@ class ExaminationService(
     private val registerServiceService: RegisterServiceService,
     private val requestUtils: RequestUtils,
     private val abacGuard: AbacGuard,
-    private val adminClient: AdminClient
+    private val adminClient: AdminClient,
+    private val jdbcStreamingService: JdbcStreamingService
 ) {
     fun getPrescriptionHistories(patientId: UUID) = examPrescriptionRepository.getMedicinePrescriptionHistory(
         patientId,
@@ -220,6 +233,95 @@ class ExaminationService(
             ExamPrescriptionType.MEDICINE.name,
             UserStatus.ACTIVE.name,
             pageable
+        )
+    }
+
+    fun exportJdbcStreaming(
+        searchModel: PrescriptionHistoriesByRegisterSearch,
+        response: HttpServletResponse
+    ) {
+
+        EasyExcelUtil.validateAndGetFirstPage(
+            pageSize = MIN_PAGE_SIZE_EXPORT
+        ) { page, size ->
+            getPrescriptionHistoriesByRegister(
+                searchModel,
+                PageRequest.of(page, size))
+        }
+
+        val templateStream =
+            FileUtils.loadExcelTemplate("/template/export/medical-history-lookup-prescription-template.xlsx")
+
+        HttpResponseUtil.prepareExcelDownloadWithUrlEncoding(
+            response,
+            "medical-history-lookup-prescription-template.xlsx"
+        )
+
+        templateStream.use { template ->
+
+            val ctx = EasyExcelUtil.openStreamingContextNoMemory(
+                response.outputStream,
+                template,
+                "Sheet1"
+            )
+
+            val params = mutableListOf<Any>()
+            val batchSize = BATCH_SIZE
+            val buffer = mutableListOf<ExportMedicalHistoryLookupPrescriptionDTO>()
+
+            val sql = examPrescriptionRepository.buildExportSql(
+                searchModel,
+                ExamPrescriptionType.MEDICINE.name,
+                UserStatus.ACTIVE.name,
+                params
+            )
+
+            try {
+                jdbcStreamingService.validateAndStream(
+                    sql = sql,
+                    fetchSize = MAX_PAGE_SIZE_EXPORT,
+                    binder = { ps ->
+                        params.forEachIndexed { index, value ->
+                            ps.setObject(index + 1, value)
+                        }
+                    },
+                    mapper = { index, rs -> mapToExportMedicalHistoryLookupPrescriptionDTO(index, rs) }
+                ) { dto ->
+                    buffer.add(dto)
+
+                    if (buffer.size >= batchSize) {
+                        ctx.fillRows(buffer)
+                        buffer.clear()
+                    }
+                }
+                if (buffer.isNotEmpty()) {
+                    ctx.fillRows(buffer)
+                }
+            } finally {
+                ctx.finish()
+            }
+        }
+    }
+
+    private fun mapToExportMedicalHistoryLookupPrescriptionDTO(
+        index: Int,
+        rs: ResultSet
+    ): ExportMedicalHistoryLookupPrescriptionDTO {
+
+        val prescriptionDate = rs.getTimestamp("prescriptionDate")
+
+        return ExportMedicalHistoryLookupPrescriptionDTO(
+
+            index = index,
+
+            registerCode = rs.getString("registerCode"),
+            prescriptionCode = rs.getString("prescriptionCode"),
+            pharmaUnitUseName = rs.getString("pharmaUnitUseName"),
+            prescriptionDate = prescriptionDate?.toLocalDateTime(),
+            prescriptionDateString = DateFormatUtil.formatDateTimeString(prescriptionDate, "dd/MM/yyyy HH:mm"),
+            doctorName = rs.getString("doctorName"),
+            pharmaName = rs.getString("pharmaName"),
+            pharmaQuantity = rs.getBigDecimal("pharmaQuantity"),
         )
     }
 }
