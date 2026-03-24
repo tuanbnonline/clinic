@@ -5,10 +5,12 @@ import vn.vietlife.core.constant.pharma.PharmaTransactionLogType
 import vn.vietlife.pharmaservice.business.pharma.entity.PharmaTransactionLog
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetail
+import vn.vietlife.pharmaservice.business.pharma.entity.StorageStockQuantity
 import vn.vietlife.pharmaservice.business.pharma.repository.PharmaTransactionLogRepository
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentRepository
 import vn.vietlife.pharmaservice.business.stockForecasting.exception.PharmaTransactionLogInvalidException
 import java.util.*
+import kotlin.math.absoluteValue
 
 
 @Service
@@ -17,6 +19,10 @@ class PharmaTransactionLogService(
     private val stockDocumentRepository: StockDocumentRepository,
     private val stockQuantityService: StorageStockQuantityService,
 ) {
+    /**
+     *  Luôn lưu log sau khi đã cộng trừ vào kho, nghĩa đã để hàm lưu log dưới hàm cộng trừ vào kho
+     *
+     * */
     private fun saveTransactionLogCommon(
         type: PharmaTransactionLogType,
         stockDocument: StockDocument,
@@ -36,8 +42,11 @@ class PharmaTransactionLogService(
                 ?: throw PharmaTransactionLogInvalidException("notValid", "docReceiptId bắt buộc")
         )
             .orElseThrow { PharmaTransactionLogInvalidException("notValid", "Không tìm thấy nhà cung cấp") }
-        val quantityBefore =
-            getQuantityBeforeByPharmaId(detail.pharmaId!!, storageId, detail.batchNumber!!)
+        //Day la ban ghi sau khi da bi +/- ben nghiep vu chinh, nghia la day la quantityAfter
+        val storageStockQuantity =
+            getStorageStockQuantity(detail.pharmaId!!, storageId, detail.batchNumber!!, refDocument.id!!)
+
+        val quantityAfter = storageStockQuantity?.quantity ?: 0.0
 
         val quantity = when (type) {
             PharmaTransactionLogType.RECEIPT -> detail.quantity ?: 0.0
@@ -61,14 +70,18 @@ class PharmaTransactionLogService(
             stockDocumentCode = stockDocument.code,
             stockDocumentDate = stockDocument.date,
             storageId = storageId,
-            quantityBefore = quantityBefore,
-            quantityTransaction = quantity,
-            quantityAfter = quantityBefore + quantity,
+            quantityBefore = quantityAfter - quantity,
+            quantityTransaction = quantity.absoluteValue,
+            quantityAfter = quantityAfter,
             note = stockDocument.textDescription,
         )
         return pharmaTransactionLogRepository.save(pharmaTransactionLog)
     }
 
+    /**
+     *  Luôn lưu log sau khi đã cộng trừ vào kho, nghĩa đã để hàm lưu log dưới hàm cộng trừ vào kho
+     *
+     * */
     fun saveTransactionLogSupplierByDetail(
         stockSupplier: StockDocument,
         detail: StockDocumentDetail,
@@ -81,6 +94,10 @@ class PharmaTransactionLogService(
         )
     }
 
+    /**
+     *  Luôn lưu log sau khi đã cộng trừ vào kho, nghĩa đã để hàm lưu log dưới hàm cộng trừ vào kho
+     *
+     * */
     fun saveTransactionLogInventoryCheckIncreaseByDetail(
         stock: StockDocument,
         detail: StockDocumentDetail,
@@ -92,6 +109,10 @@ class PharmaTransactionLogService(
         )
     }
 
+    /**
+     *  Luôn lưu log sau khi đã cộng trừ vào kho, nghĩa đã để hàm lưu log dưới hàm cộng trừ vào kho
+     *
+     * */
     fun saveTransactionLogInventoryCheckDecreaseByDetail(
         stock: StockDocument,
         detail: StockDocumentDetail,
@@ -103,20 +124,24 @@ class PharmaTransactionLogService(
         )
     }
 
-    fun getQuantityBeforeByPharmaId(
+    fun getStorageStockQuantity(
         pharmaId: UUID,
         storageId: UUID,
         batchNumber: String,
-        docRef: UUID? = null,
-    ): Double {
-        return stockQuantityService.getTotalQuantityByPharmaIdAndStorageIdAndBatchNumberAndDocRef(
-            pharmaId,
-            storageId,
-            batchNumber,
-            docRef
+        docRef: UUID,
+    ): StorageStockQuantity? {
+        return stockQuantityService.findByStorageIdAndPharmaIdAndBatchNumberAndDocRef(
+            pharmaId = pharmaId,
+            storageId = storageId,
+            batchNumber = batchNumber,
+            docRef = docRef
         )
     }
 
+    /**
+     *  Luôn lưu log sau khi đã cộng trừ vào kho, nghĩa đã để hàm lưu log dưới hàm cộng trừ vào kho
+     *
+     * */
     fun saveTransactionLogWastageByDetail(
         stockWastage: StockDocument,
         detail: StockDocumentDetail,
@@ -128,6 +153,10 @@ class PharmaTransactionLogService(
         )
     }
 
+    /**
+     *  Luôn lưu log sau khi đã cộng trừ vào kho, nghĩa đã để hàm lưu log dưới hàm cộng trừ vào kho
+     *
+     * */
     fun saveTransactionLogConsumptionByDetail(
         stockConsumption: StockDocument,
         detail: StockDocumentDetail,
@@ -139,7 +168,10 @@ class PharmaTransactionLogService(
         )
     }
 
-
+    /**
+     *  Luôn lưu log sau khi đã cộng trừ vào kho, nghĩa đã để hàm lưu log dưới hàm cộng trừ vào kho
+     *
+     * */
     fun saveTransactionLogDrugDisposalByDetail(
         stockDocument: StockDocument,
         detail: StockDocumentDetail,
@@ -151,6 +183,10 @@ class PharmaTransactionLogService(
         )
     }
 
+    /**
+     *  Luôn lưu log sau khi đã cộng trừ vào kho, nghĩa đã để hàm lưu log dưới hàm cộng trừ vào kho
+     *
+     * */
     fun saveTransactionLogPresByDetail(
         stockDocument: StockDocument,
         detail: StockDocumentDetail,
@@ -162,6 +198,10 @@ class PharmaTransactionLogService(
         )
     }
 
+    /**
+     *  Luôn lưu log sau khi đã cộng trừ vào kho, nghĩa đã để hàm lưu log dưới hàm cộng trừ vào kho
+     *
+     * */
     fun saveTransactionLogTransferIssueByDetail(
         stockDocument: StockDocument,
         detail: StockDocumentDetail,
@@ -173,7 +213,10 @@ class PharmaTransactionLogService(
         )
     }
 
-
+    /**
+     *  Luôn lưu log sau khi đã cộng trừ vào kho, nghĩa đã để hàm lưu log dưới hàm cộng trừ vào kho
+     *
+     * */
     fun saveTransactionLogTransferReceiptByDetail(
         stockDocument: StockDocument,
         detail: StockDocumentDetail,

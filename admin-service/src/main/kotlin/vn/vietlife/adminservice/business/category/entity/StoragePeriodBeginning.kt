@@ -22,9 +22,14 @@ class StoragePeriodBeginning(
     var storagePeriodId: UUID? = null, //sys_stock_period.id
     var storageId: UUID? = null, //sys_storage.id
     var pharmaId: UUID? = null, //sys_pharma.id
+    var pharmaCode: String? = null,
+
     var unitId: UUID? = null, //storage_stock_quantity.unit_storage_id
     var batchNumber: String? = null, //storage_stock_quantity
+    //Id phiếu nhập
     var docRef: UUID? = null, //storage_stock_quantity.doc_ref
+    //Mã phiếu nhập
+    var docCode: String? = null,
     var pricePurchase: BigDecimal? = null, //storage_stock_quantity
     var priceCost: BigDecimal? = null, //storage_stock_quantity
     var priceSell: BigDecimal? = null, //storage_stock_quantity
@@ -35,8 +40,6 @@ class StoragePeriodBeginning(
     var status: StoragePeriodBeginningStatus? = null,
     var isActive: Boolean? = false,
 
-    @Transient
-    var pharmaCode: String? = null,
     @Transient
     var pharmaName: String? = null,
     @Transient
@@ -49,4 +52,4 @@ class StoragePeriodBeginning(
     var startDate: LocalDate? = null,
     @Transient
     var endDate: LocalDate? = null,
-): BaseEntity()
+) : BaseEntity()

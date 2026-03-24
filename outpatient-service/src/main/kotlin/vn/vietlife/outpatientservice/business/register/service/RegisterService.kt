@@ -14,11 +14,7 @@ import vn.vietlife.constant.MAX_PAGE_SIZE_EXPORT
 import vn.vietlife.constant.MIN_PAGE_SIZE_EXPORT
 import vn.vietlife.core.config.Action
 import vn.vietlife.core.constant.file.ObjectType
-import vn.vietlife.core.constant.outpatient.ExaminationDocType
-import vn.vietlife.core.constant.outpatient.PatientResource
-import vn.vietlife.core.constant.outpatient.RegisterIdDocTypeCode
-import vn.vietlife.core.constant.outpatient.RegisterStatus
-import vn.vietlife.core.constant.outpatient.RegisterTypePolicy
+import vn.vietlife.core.constant.outpatient.*
 import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.outpatientservice.business.event.RegistrationServiceDeletedEvent
 import vn.vietlife.outpatientservice.business.event.RegistrationServicePendingEvent
@@ -28,11 +24,7 @@ import vn.vietlife.outpatientservice.business.register.dto.request.RegisterReque
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterSearchModel
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterServiceInformation
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterVitalSignSearch
-import vn.vietlife.outpatientservice.business.register.dto.response.ExportRegisterDTO
-import vn.vietlife.outpatientservice.business.register.dto.response.ExportVitalSignResponseDTO
-import vn.vietlife.outpatientservice.business.register.dto.response.RegisterDetailResponse
-import vn.vietlife.outpatientservice.business.register.dto.response.RegisterProjection
-import vn.vietlife.outpatientservice.business.register.dto.response.RegisterVitalSignResponse
+import vn.vietlife.outpatientservice.business.register.dto.response.*
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterEntityProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterHistoryProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.SummaryPatientProjection
@@ -40,11 +32,7 @@ import vn.vietlife.outpatientservice.business.register.entity.*
 import vn.vietlife.outpatientservice.business.register.exception.RegisterNotFoundException
 import vn.vietlife.outpatientservice.business.register.repository.RegisterRepository
 import vn.vietlife.service.JdbcStreamingService
-import vn.vietlife.utils.DateFormatUtil
-import vn.vietlife.utils.EasyExcelUtil
-import vn.vietlife.utils.FileUtils
-import vn.vietlife.utils.HttpResponseUtil
-import vn.vietlife.utils.RequestUtils
+import vn.vietlife.utils.*
 import vn.vietlife.utils.abac.AbacGuard
 import vn.vietlife.utils.exception.OperationException
 import vn.vietlife.utils.feign.common.AdminClient
@@ -317,7 +305,7 @@ class RegisterService(
 
     fun onRegisterServiceByRegisterIdChanged(registerId: UUID) {
         // Thanh toán sau sẽ qua CLS
-        registerServiceService.getAllByRegisterId(registerId).filter { it.isPayBefore == false }
+        registerServiceService.getAllByRegisterId(registerId)
             .map { it.id!! }
             .takeIf { it.isNotEmpty() }
             ?.let {
@@ -501,9 +489,17 @@ class RegisterService(
         searchParam.phoneNumber = StringFormat.addWildcards(searchParam.phoneNumber)
 
         searchParam.registerDateFrom =
-            if (searchParam.registerDateFrom == null) LocalDate.of(0, Month.JANUARY, 1) else searchParam.registerDateFrom
+            if (searchParam.registerDateFrom == null) LocalDate.of(
+                0,
+                Month.JANUARY,
+                1
+            ) else searchParam.registerDateFrom
         searchParam.registerDateTo =
-            if (searchParam.registerDateTo == null) LocalDate.of(9999, Month.DECEMBER, 31) else searchParam.registerDateTo
+            if (searchParam.registerDateTo == null) LocalDate.of(
+                9999,
+                Month.DECEMBER,
+                31
+            ) else searchParam.registerDateTo
 
         return registerRepository.searchRegisterVitalSign(
             searchParam,
@@ -703,7 +699,7 @@ class RegisterService(
 
     fun exportJdbcStreamingVitalSign(
         searchParam: RegisterVitalSignSearch,
-        response: HttpServletResponse
+        response: HttpServletResponse,
     ) {
 
         EasyExcelUtil.validateAndGetFirstPage(
@@ -768,7 +764,7 @@ class RegisterService(
 
     private fun mapToExportVitalSignResponseDTO(
         index: Int,
-        rs: ResultSet
+        rs: ResultSet,
     ): ExportVitalSignResponseDTO {
 
         val dateOfBirth = rs.getTimestamp("dateOfBirth")
@@ -798,7 +794,7 @@ class RegisterService(
 
     fun exportJdbcStreamingRegisters(
         searchParam: RegisterSearchModel,
-        response: HttpServletResponse
+        response: HttpServletResponse,
     ) {
 
         EasyExcelUtil.validateAndGetFirstPage(
@@ -864,7 +860,7 @@ class RegisterService(
 
     private fun mapToExportRegistersResponseDTO(
         index: Int,
-        rs: ResultSet
+        rs: ResultSet,
     ): ExportRegisterDTO {
 
         val dateOfBirth = rs.getTimestamp("dateOfBirth")

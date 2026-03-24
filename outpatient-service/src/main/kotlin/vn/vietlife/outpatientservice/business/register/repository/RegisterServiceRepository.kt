@@ -158,6 +158,7 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
             serviceType.code as serviceTypeCode,
             service.unit_name as unitName,
             serviceGroup.name as serviceGroupName,
+            serviceGroup.code as serviceGroupCode,
             case when ex.exam_doc_type = cast(:#{#examDocTypePrimary?.name} as hms.examination_doc_type ) then true else false 
             end as isPrimaryExamination,
             rs.user_service as userService,

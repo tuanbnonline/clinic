@@ -154,6 +154,7 @@ data class RegisterServiceInformation(
     var serviceName: String? = null,
     @field:NotNull
     var serviceGroupId: UUID? = null,
+    var serviceGroupCode: String? = null,
     var serviceGroupName: String? = null,
     var serviceTypeId: UUID? = null,
     var serviceTypeCode: String? = null,

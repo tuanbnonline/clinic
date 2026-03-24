@@ -10,6 +10,7 @@ import vn.vietlife.adminservice.business.category.dto.request.SearchStoragePerio
 import vn.vietlife.adminservice.business.category.dto.request.StoragePeriodBeginningRequestDTO
 import vn.vietlife.adminservice.business.category.dto.response.StoragePeriodBeginningProjection
 import vn.vietlife.adminservice.business.category.dto.response.StoragePeriodBeginningStorageProjection
+import vn.vietlife.adminservice.business.category.entity.Pharma
 import vn.vietlife.adminservice.business.category.entity.StoragePeriodBeginning
 import vn.vietlife.adminservice.business.category.exception.StoragePeriodBeginningException
 import vn.vietlife.adminservice.business.category.repository.CategoryRepository
@@ -20,6 +21,7 @@ import vn.vietlife.adminservice.business.category.ultil.EasyExcel
 import vn.vietlife.adminservice.business.category.ultil.StoragePeriodBeginningMapper
 import vn.vietlife.core.constant.admin.StoragePeriodBeginningStatus
 import vn.vietlife.easyimporter.core.ExcelImport
+import vn.vietlife.utils.feign.common.AdminClient
 import vn.vietlife.utils.feign.common.PharmaClient
 import vn.vietlife.utils.feign.dto.request.pharma.StorageStockQuantityFeignRequest
 import java.io.FileNotFoundException
@@ -34,6 +36,8 @@ class StoragePeriodBeginningService(
     private val pharmaRepository: PharmaRepository,
     private val categoryRepository: CategoryRepository,
     private val pharmaClient: PharmaClient,
+    private val adminClient: AdminClient,
+    private val pharmaService: PharmaService,
 ) {
     fun search(
         searchModel: SearchStoragePeriodBeginningRequestDTO,
@@ -59,73 +63,90 @@ class StoragePeriodBeginningService(
         }
     }
 
+    private fun getKey(req: StoragePeriodBeginningRequestDTO): String {
+        return "${safeKeyPart(req.storageId)}_${safeKeyPart(req.pharmaCode)}_${safeKeyPart(req.batchNumber)}_${
+            safeKeyPart(req.docCode)
+        }_${safeKeyPart(req.storagePeriodId)}"
+    }
+
+    private fun getKey(entity: StoragePeriodBeginning): String {
+        return "${safeKeyPart(entity.storageId)}_${safeKeyPart(entity.pharmaCode)}_${safeKeyPart(entity.batchNumber)}_${
+            safeKeyPart(entity.docCode)
+        }_${safeKeyPart(entity.storagePeriodId)}"
+    }
+
+    private fun getPharmas(codes: Collection<String>): Map<String?, Pharma> {
+        return pharmaService.getPharmaByCodes(codes = codes)
+            .associateBy { it.code }
+    }
+
     fun createUpdateStoragePeriodBeginning(requests: List<StoragePeriodBeginningRequestDTO>) {
         if (requests.isEmpty()) return
 
         val storageIds = mutableSetOf<UUID>()
-        val pharmaIds = mutableSetOf<UUID>()
-        val docRefs = mutableSetOf<UUID>()
+        val pharmaCodes = mutableSetOf<String>()
+        val docCodes = mutableSetOf<String>()
         val batchNumbers = mutableSetOf<String>()
         val stockPeriodIds = mutableSetOf<UUID>()
 
         for (req in requests) {
             req.storageId?.let { storageIds.add(it) }
-            req.pharmaId?.let { pharmaIds.add(it) }
-            req.docRef?.let { docRefs.add(it) }
-            req.batchNumber?.let { batchNumbers.add(it) }
             req.storagePeriodId?.let { stockPeriodIds.add(it) }
+            req.pharmaCode?.let { pharmaCodes.add(it) }
+            req.docCode.let { docCodes.add(it) }
+            req.batchNumber?.let { batchNumbers.add(it) }
         }
-
-        val storageIdList = storageIds.toList()
-        val pharmaIdList = pharmaIds.toList()
-        val docRefList = docRefs.toList()
-        val batchNumberList = batchNumbers.toList()
-        val stockPeriodList = stockPeriodIds.toList()
 
 
         val candidateRecords = storagePeriodBeginningRepository.getStoragePeriodBeginningList(
-            storageIdList, pharmaIdList, docRefList, batchNumberList, stockPeriodList
+            storageIds,
+            pharmaCodes = pharmaCodes,
+            docCodes = docCodes,
+            batchNumbers = batchNumbers,
+            stockPeriodIds = stockPeriodIds
         )
 
-        val wantedKeys = requests.map { req ->
-            "${safeKeyPart(req.storageId)}_" +
-                    "${safeKeyPart(req.pharmaId)}_" +
-                    "${safeKeyPart(req.batchNumber)}_" +
-                    "${safeKeyPart(req.docRef)}_" +
-                    "${safeKeyPart(req.storagePeriodId)}"
+        val wantedKeys = requests.map {
+            getKey(it)
         }.toSet()
 
-        val existingRecords = candidateRecords.filter { entity ->
-            val key = "${safeKeyPart(entity.storageId)}_" +
-                    "${safeKeyPart(entity.pharmaId)}_" +
-                    "${safeKeyPart(entity.batchNumber)}_" +
-                    "${safeKeyPart(entity.docRef)}_" +
-                    "${safeKeyPart(entity.storagePeriodId)}"
-            key in wantedKeys
+        val existingMap = candidateRecords.filter { entity ->
+            val key = getKey(entity)
+            wantedKeys.contains(key)
+        }.associateBy {
+            getKey(it)
         }
 
-        val existingMap = existingRecords.associateBy {
-            "${safeKeyPart(it.storageId)}_" +
-                    "${safeKeyPart(it.pharmaId)}_" +
-                    "${safeKeyPart(it.batchNumber)}_" +
-                    "${safeKeyPart(it.docRef)}_" +
-                    "${safeKeyPart(it.storagePeriodId)}"
-        }
 
+        val pharmaMap = getPharmas(pharmaCodes)
         val toSave = requests.map { req ->
-            val key = "${safeKeyPart(req.storageId)}_" +
-                    "${safeKeyPart(req.pharmaId)}_" +
-                    "${safeKeyPart(req.batchNumber)}_" +
-                    "${safeKeyPart(req.docRef)}_" +
-                    "${safeKeyPart(req.storagePeriodId)}"
+            val key = getKey(req)
 
-            val entity = existingMap[key] ?: StoragePeriodBeginning(
+            val entity = existingMap[key]?.apply {
+                storagePeriodId = req.storagePeriodId
+                storageId = req.storageId
+                pharmaId = pharmaMap[req.pharmaCode]?.id
+                pharmaCode = req.pharmaCode
+                unitId = pharmaMap[req.pharmaCode]?.unitStorageId
+                batchNumber = req.batchNumber
+                docRef = null
+                docCode = req.docCode
+                pricePurchase = req.pricePurchase
+                priceCost = req.priceCost
+                priceSell = req.priceSell
+                quantity = req.quantity
+                expireDate = req.expireDate
+                status = StoragePeriodBeginningStatus.PENDING_CONFIRMATION
+                isActive = true
+            } ?: StoragePeriodBeginning(
                 storagePeriodId = req.storagePeriodId,
                 storageId = req.storageId,
-                pharmaId = req.pharmaId,
-                unitId = req.unitId,
+                pharmaId = pharmaMap[req.pharmaCode]?.id,
+                pharmaCode = req.pharmaCode,
+                unitId = pharmaMap[req.pharmaCode]?.unitStorageId,
                 batchNumber = req.batchNumber,
-                docRef = req.docRef,
+                docRef = null,
+                docCode = req.docCode,
                 pricePurchase = req.pricePurchase,
                 priceCost = req.priceCost,
                 priceSell = req.priceSell,
@@ -134,94 +155,70 @@ class StoragePeriodBeginningService(
                 status = StoragePeriodBeginningStatus.PENDING_CONFIRMATION,
                 isActive = true,
             )
-            entity.storagePeriodId = req.storagePeriodId
-            entity.storageId = req.storageId
-            entity.pharmaId = req.pharmaId
-            entity.unitId = req.unitId
-            entity.batchNumber = req.batchNumber
-            entity.docRef = req.docRef
-            entity.pricePurchase = req.pricePurchase
-            entity.priceCost = req.priceCost
-            entity.priceSell = req.priceSell
-            entity.quantity = req.quantity
-            entity.expireDate = req.expireDate
-            entity.status = StoragePeriodBeginningStatus.PENDING_CONFIRMATION
-            entity.isActive = true
             entity
         }
         storagePeriodBeginningRepository.saveAll(toSave)
     }
 
-    fun confirmed(storagePeriodBeginningRequestDTOList: List<StoragePeriodBeginningRequestDTO>) {
-        if (storagePeriodBeginningRequestDTOList.isEmpty()) return
-        storagePeriodBeginningRequestDTOList.get(0).storageId
+    fun confirmed(requestList: List<StoragePeriodBeginningRequestDTO>) {
+        if (requestList.isEmpty()) return
+        requestList[0].storageId
             ?: throw StoragePeriodBeginningException("invalidField", "Chưa chọn kho", null)
-        storagePeriodBeginningRequestDTOList.get(0).storagePeriodId
+        requestList[0].storagePeriodId
             ?: throw StoragePeriodBeginningException("invalidField", "Chưa chọn kỳ kho", null)
-        createUpdateStoragePeriodBeginning(storagePeriodBeginningRequestDTOList);
-        val storageStockQuantityFeignListRequest = mutableListOf<StorageStockQuantityFeignRequest>();
-        storagePeriodBeginningRequestDTOList.forEach { data ->
-            val storageStockQuantityFeignRequest = StorageStockQuantityFeignRequest(
-                storageId = data.storageId,
-                pharmaId = data.pharmaId,
-                batchNumber = data.batchNumber,
-                docRef = data.docRef,
-                pricePurchase = data.pricePurchase,
-                priceCost = data.priceCost,
-                priceSell = data.priceSell,
-                quantity = data.quantity,
-                expireDate = data.expireDate,
-                docDate = data.docDate,
-                status = data.status?.name,
+//        createUpdateStoragePeriodBeginning(storagePeriodBeginningRequestDTOList)
+        val pharmaMap = getPharmas(requestList.mapNotNull { it.pharmaCode })
+        val storageStockQuantityFeignListRequest = requestList.map { data ->
+            StorageStockQuantityFeignRequest(
+                storageId = data.storageId!!,
+                pharmaId = pharmaMap[data.pharmaCode]?.id!!,
+                batchNumber = data.batchNumber!!,
+                docRef = null,
+                docCode = data.docCode,
+                pricePurchase = data.pricePurchase!!,
+                priceCost = data.priceCost!!,
+                priceSell = data.priceSell!!,
+                quantity = data.quantity!!,
+                expireDate = data.expireDate!!,
             )
-            storageStockQuantityFeignListRequest.add(storageStockQuantityFeignRequest)
         }
         if (storageStockQuantityFeignListRequest.isNotEmpty()) {
             pharmaClient.updateStorageStockQuantity(storageStockQuantityFeignListRequest)
         }
-        updateConfirmedStoragePeriodBeginning(storagePeriodBeginningRequestDTOList)
+        updateConfirmedStoragePeriodBeginning(requestList)
     }
 
     fun updateConfirmedStoragePeriodBeginning(requests: List<StoragePeriodBeginningRequestDTO>) {
         if (requests.isEmpty()) return
 
         val storageIds = mutableSetOf<UUID>()
-        val pharmaIds = mutableSetOf<UUID>()
-        val docRefs = mutableSetOf<UUID>()
+        val pharmaCodes = mutableSetOf<String>()
+        val docCodes = mutableSetOf<String>()
         val batchNumbers = mutableSetOf<String>()
         val stockPeriodIds = mutableSetOf<UUID>()
 
         for (req in requests) {
             req.storageId?.let { storageIds.add(it) }
-            req.pharmaId?.let { pharmaIds.add(it) }
-            req.docRef?.let { docRefs.add(it) }
-            req.batchNumber?.let { batchNumbers.add(it) }
             req.storagePeriodId?.let { stockPeriodIds.add(it) }
+            req.pharmaCode?.let { pharmaCodes.add(it) }
+            req.docCode.let { docCodes.add(it) }
+            req.batchNumber?.let { batchNumbers.add(it) }
         }
 
-        val storageIdList = storageIds.toList()
-        val pharmaIdList = pharmaIds.toList()
-        val docRefList = docRefs.toList()
-        val batchNumberList = batchNumbers.toList()
-        val stockPeriodList = stockPeriodIds.toList()
-
-
         val candidateRecords = storagePeriodBeginningRepository.getStoragePeriodBeginningList(
-            storageIdList, pharmaIdList, docRefList, batchNumberList, stockPeriodList
+            storageIds,
+            pharmaCodes = pharmaCodes,
+            docCodes = docCodes,
+            batchNumbers = batchNumbers,
+            stockPeriodIds = stockPeriodIds
         )
 
-        val wantedKeys = requests.map { req ->
-            "${safeKeyPart(req.storageId)}_" +
-                    "${safeKeyPart(req.pharmaId)}_" +
-                    "${safeKeyPart(req.batchNumber)}_" +
-                    "${safeKeyPart(req.docRef)}"
-        }.toSet()
+        val wantedKeys = requests.mapTo(mutableSetOf()) {
+            getKey(it)
+        }
 
         val existingRecords = candidateRecords.filter { entity ->
-            val key = "${safeKeyPart(entity.storageId)}_" +
-                    "${safeKeyPart(entity.pharmaId)}_" +
-                    "${safeKeyPart(entity.batchNumber)}_" +
-                    "${safeKeyPart(entity.docRef)}"
+            val key = getKey(entity)
             key in wantedKeys
         }
         existingRecords.forEach { it.status = StoragePeriodBeginningStatus.CONFIRMED }
@@ -235,50 +232,41 @@ class StoragePeriodBeginningService(
             ?: throw StoragePeriodBeginningException("invalidField", "Chưa chọn kho", null)
         storagePeriodBeginningRequestDTOList.get(0).storagePeriodId
             ?: throw StoragePeriodBeginningException("invalidField", "Chưa chọn kỳ kho", null)
-        createUpdateStoragePeriodBeginning(storagePeriodBeginningRequestDTOList);
+//        createUpdateStoragePeriodBeginning(storagePeriodBeginningRequestDTOList);
         updateNotConfirmedStoragePeriodBeginning(storagePeriodBeginningRequestDTOList)
     }
 
     fun updateNotConfirmedStoragePeriodBeginning(requests: List<StoragePeriodBeginningRequestDTO>) {
         if (requests.isEmpty()) return
-
         val storageIds = mutableSetOf<UUID>()
-        val pharmaIds = mutableSetOf<UUID>()
-        val docRefs = mutableSetOf<UUID>()
+        val pharmaCodes = mutableSetOf<String>()
+        val docCodes = mutableSetOf<String>()
         val batchNumbers = mutableSetOf<String>()
         val stockPeriodIds = mutableSetOf<UUID>()
 
         for (req in requests) {
             req.storageId?.let { storageIds.add(it) }
-            req.pharmaId?.let { pharmaIds.add(it) }
-            req.docRef?.let { docRefs.add(it) }
-            req.batchNumber?.let { batchNumbers.add(it) }
             req.storagePeriodId?.let { stockPeriodIds.add(it) }
+            req.pharmaCode?.let { pharmaCodes.add(it) }
+            req.docCode.let { docCodes.add(it) }
+            req.batchNumber?.let { batchNumbers.add(it) }
         }
-
-        val storageIdList = storageIds.toList()
-        val pharmaIdList = pharmaIds.toList()
-        val docRefList = docRefs.toList()
-        val batchNumberList = batchNumbers.toList()
-        val stockPeriodList = stockPeriodIds.toList()
 
 
         val candidateRecords = storagePeriodBeginningRepository.getStoragePeriodBeginningList(
-            storageIdList, pharmaIdList, docRefList, batchNumberList, stockPeriodList
+            storageIds,
+            pharmaCodes = pharmaCodes,
+            docCodes = docCodes,
+            batchNumbers = batchNumbers,
+            stockPeriodIds = stockPeriodIds
         )
 
-        val wantedKeys = requests.map { req ->
-            "${safeKeyPart(req.storageId)}_" +
-                    "${safeKeyPart(req.pharmaId)}_" +
-                    "${safeKeyPart(req.batchNumber)}_" +
-                    "${safeKeyPart(req.docRef)}"
-        }.toSet()
+        val wantedKeys = requests.mapTo(mutableSetOf()) {
+            getKey(it)
+        }
 
         val existingRecords = candidateRecords.filter { entity ->
-            val key = "${safeKeyPart(entity.storageId)}_" +
-                    "${safeKeyPart(entity.pharmaId)}_" +
-                    "${safeKeyPart(entity.batchNumber)}_" +
-                    "${safeKeyPart(entity.docRef)}"
+            val key = getKey(entity)
             key in wantedKeys
         }
 
@@ -328,31 +316,17 @@ class StoragePeriodBeginningService(
     fun validateData(storagePeriodBeginningRequestDTOList: List<StoragePeriodBeginningRequestDTO>) {
         if (storagePeriodBeginningRequestDTOList.isEmpty()) return
 
-        val pharmaCodeNameKeys = mutableSetOf<String>()
-        val unitNames = mutableSetOf<String>()
-
-        storagePeriodBeginningRequestDTOList.forEach { req ->
-            val code = req.pharmaCode
-            val name = req.pharmaName
-            if (code != null && name != null) {
-                pharmaCodeNameKeys.add("${safeKeyPart(code)}_${safeKeyPart(name)}")
-            }
-            req.unitName?.let { unitNames.add(safeKeyPart(it)) }
-        }
+        val pharmaCodes = storagePeriodBeginningRequestDTOList.mapNotNullTo(mutableSetOf()) { it.pharmaCode }
 
         val pharmaExistsList = pharmaRepository.findByCodeInAndNameIn(
-            codes = pharmaCodeNameKeys.map { it.split("_")[0] },
-            names = pharmaCodeNameKeys.map { it.split("_")[1] }
+            codes = pharmaCodes,
         )
 
-        val existingPharmaKeys = pharmaExistsList.map { p ->
-            "${safeKeyPart(p.code)}_${safeKeyPart(p.name)}"
-        }.toSet()
+        val existingPharmaKeys = pharmaExistsList.mapTo(mutableSetOf()) { it.code }
 
-        val missingPharma = pharmaCodeNameKeys.filter { it !in existingPharmaKeys }
+        val missingPharma = pharmaCodes.filter { it !in existingPharmaKeys }
         if (missingPharma.isNotEmpty()) {
             val missingPharmaCodes = mutableSetOf<String>()
-            val missingPharmaNames = mutableSetOf<String>()
 
             missingPharma.forEach { key ->
                 val parts = key.split("_")
@@ -360,7 +334,6 @@ class StoragePeriodBeginningService(
                     val code = parts[0]
                     val name = parts[1]
                     missingPharmaCodes.add(code)
-                    missingPharmaNames.add(name)
                 }
             }
 
@@ -368,9 +341,9 @@ class StoragePeriodBeginningService(
             if (missingPharmaCodes.isNotEmpty()) {
                 messageParts.add("Mã dược không tồn tại: ${missingPharmaCodes.joinToString(", ")}")
             }
-            if (missingPharmaNames.isNotEmpty()) {
-                messageParts.add("Tên dược không tồn tại: ${missingPharmaNames.joinToString(", ")}")
-            }
+//            if (missingPharmaNames.isNotEmpty()) {
+//                messageParts.add("Tên dược không tồn tại: ${missingPharmaNames.joinToString(", ")}")
+//            }
 
             if (messageParts.isNotEmpty()) {
                 throw StoragePeriodBeginningException(
@@ -380,26 +353,14 @@ class StoragePeriodBeginningService(
                 )
             }
         }
-
-        val unitExistsList = categoryRepository.findByNameIn(
-            names = unitNames.toList()
-        )
-
-        val existingUnitNames = unitExistsList.map { safeKeyPart(it) }.toSet()
-        val missingUnits = unitNames.filter { it !in existingUnitNames }
-        if (missingUnits.isNotEmpty()) {
-            throw StoragePeriodBeginningException(
-                "invalidField",
-                "Đơn vị tính không tồn tại: ${missingUnits.joinToString(", ")}",
-                null
-            )
-        }
     }
 
     fun downloadImportTemplate(searchModel: SearchStoragePeriodBeginningRequestDTO): ByteArray? {
-        val storagePeriodBeginningProjectionList = this.storagePeriodBeginningRepository.search(searchModel, Pageable.unpaged()).content;
-        val templateStream = this::class.java.getResourceAsStream("/import-template/storage-period-beginning-template.xlsx")
-            ?: throw FileNotFoundException("Không tìm thấy file template.xlsx trong thư mục resources")
+        val storagePeriodBeginningProjectionList =
+            this.storagePeriodBeginningRepository.search(searchModel, Pageable.unpaged()).content;
+        val templateStream =
+            this::class.java.getResourceAsStream("/import-template/storage-period-beginning-template.xlsx")
+                ?: throw FileNotFoundException("Không tìm thấy file template.xlsx trong thư mục resources")
         val dtoList = StoragePeriodBeginningMapper.mapToDTOList(storagePeriodBeginningProjectionList)
         return EasyExcel.writeExcelFromTemplate(templateStream, dtoList)
     }
