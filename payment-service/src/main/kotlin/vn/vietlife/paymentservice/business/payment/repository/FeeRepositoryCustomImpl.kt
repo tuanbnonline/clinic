@@ -4,6 +4,7 @@ import org.springframework.stereotype.Repository
 import vn.vietlife.constant.MAX_EXPORT_ROWS
 import vn.vietlife.core.constant.payment.FeeType
 import vn.vietlife.paymentservice.business.payment.dto.request.RegisterCompletePaymentSearchModel
+import vn.vietlife.paymentservice.business.payment.dto.request.SearchMedicalHistoryFeeRequest
 
 @Repository
 class FeeRepositoryCustomImpl: FeeRepositoryCustom {
@@ -131,6 +132,83 @@ class FeeRepositoryCustomImpl: FeeRepositoryCustom {
         sql.append(" ORDER BY hf.fee_time DESC ")
         sql.append(" LIMIT ? ")
         params.add(MAX_EXPORT_ROWS)
+
+        return sql.toString()
+    }
+
+    override fun buildExportSqlMedicalHistoryLookupFee(
+        searchModel: SearchMedicalHistoryFeeRequest,
+        params: MutableList<Any>
+    ): String {
+        val sql = StringBuilder()
+
+        sql.append("""
+        SELECT hrs.id                     AS serviceId,
+               ss.name                    AS serviceName,
+               sc.name                    AS priceType,
+               hrs.is_combo               AS combo,
+               hrs.price                  AS price,
+               hrs.quantity               AS quantity,
+               ((hrs.price + COALESCE(hrs.additional_fee, 0)) * hrs.quantity - COALESCE(fdd.discount, 0)) AS intoMoney,
+               COALESCE(hrs.additional_fee, 0)   AS additionalFee,
+               (hrs.price * hrs.quantity) AS costAfter,
+               hrs.status                 AS status,
+               hrs.fee_status             AS feeStatus,
+               hr.id                      AS registerId,
+               hp.id                      AS patientId,
+               hr.code                    AS registerCode,
+               hr.register_type           AS registerType,
+               hrs.combo_id               AS comboId,
+               hrs.service_id             AS sId,
+               hrs.type_price_id          AS typePriceId,
+               f.is_cancel                AS feeIsCancel,
+               f.fee_number               AS feeNumber,
+               f.id                       AS feeId,
+               fc.cancel_no               AS cancelNo,
+               si.insurance_amount        AS insuranceAmount,
+               fdd.discount               AS discount,
+               f.fee_date                 AS feeDate
+        FROM hms.register_service hrs
+        JOIN hms.register hr ON hrs.register_id = hr.id
+        JOIN hms.patient hp ON hrs.patient_id = hp.id
+        LEFT JOIN system.sys_service ss ON hrs.service_id = ss.id
+        LEFT JOIN system.sys_category sc ON hrs.type_price_id = sc.id
+        LEFT JOIN hms.fee_detail fd ON hrs.id = fd.fee_item_id
+        LEFT JOIN hms.fee f ON fd.fee_id = f.id
+        LEFT JOIN hms.fee_cancel_detail fcd ON hrs.id = fcd.cancel_item
+        LEFT JOIN hms.fee_cancel fc ON fcd.cancel_id = fc.id
+        LEFT JOIN hms.service_insurance_detail si ON hrs.id = si.register_service_id
+        LEFT JOIN hms.fee_discount fdi ON hrs.register_id = fdi.register_id AND f.id = fdi.pay_id
+        LEFT JOIN hms.fee_discount_detail fdd ON fdi.id = fdd.discount_id AND hrs.id = fdd.discount_item
+        WHERE 1=1
+    """)
+
+        if (searchModel.registerId != null) {
+            sql.append(" AND hrs.register_id = ? ")
+            sql.append(" AND hr.id = ? ")
+            params.add(searchModel.registerId)
+            params.add(searchModel.registerId)
+        }
+
+        if (!searchModel.keyword.isNullOrBlank() && searchModel.keyword != "null") {
+            sql.append(
+                """
+            AND unaccent(f.fee_number) ILIKE unaccent(?)
+            """.trimIndent()
+            )
+            params.add("%${searchModel.keyword!!.trim()}%")
+        }
+
+        sql.append("""
+        AND hp.is_deleted = FALSE
+        AND hp.is_active = TRUE
+        AND hrs.is_active = TRUE
+        AND hrs.is_deleted = FALSE
+        AND hr.is_deleted = FALSE
+        AND hr.is_active = TRUE
+    """.trimIndent())
+
+        sql.append(" ORDER BY f.fee_date DESC ")
 
         return sql.toString()
     }

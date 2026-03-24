@@ -216,4 +216,79 @@ class RegisterServiceRepositoryCustomImpl: RegisterServiceRepositoryCustom {
         return sql.toString()
     }
 
+    override fun buildExportSqlCoordination(
+        searchModel: RegisterServiceCoordinationRequest,
+        params: MutableList<Any>
+    ): String {
+        val sql = StringBuilder()
+
+        sql.append("""
+        SELECT rs.id                    AS registerServiceId,
+               r.code                   AS registerCode,
+               ro.register_order_number AS registerOrderNumber,
+               p.full_name              AS customerName,
+               gender.name              AS gender,
+               p.year_of_birth          AS yearOfBirth,
+               s.name                   AS serviceName,
+               r.register_date          AS registerDate,
+               rs.dept_service          AS departmentId,
+               r.prioritize             AS prioritize,
+               CASE 
+                   WHEN r.no_fees = true THEN 
+                       EXTRACT(EPOCH FROM (current_timestamp - rs.created_at))
+                   ELSE 
+                       EXTRACT(EPOCH FROM (current_timestamp - f.created_at))
+               END AS waitingTime
+        FROM hms.register_service rs
+        LEFT JOIN hms.fee f 
+               ON rs.fee_id = f.id 
+              AND f.is_deleted = false 
+              AND f.is_active = true
+        LEFT JOIN hms.register r ON r.id = rs.register_id
+        LEFT JOIN hms.patient p ON rs.patient_id = p.id
+        LEFT JOIN hms.register_order ro
+               ON rs.register_order_id = ro.id 
+              AND rs.register_id = ro.register_id 
+              AND p.id = ro.patient_id 
+              AND ro.is_active = TRUE 
+              AND ro.is_deleted = FALSE
+        LEFT JOIN system.sys_service s ON rs.service_id = s.id
+        LEFT JOIN system.sys_category gender 
+               ON p.gender = gender.id 
+              AND gender.is_deleted = FALSE 
+              AND gender.is_active = TRUE
+        WHERE rs.is_active = TRUE
+          AND rs.is_deleted = FALSE
+          AND r.is_active = TRUE
+          AND r.is_deleted = FALSE
+          AND p.is_active = TRUE
+          AND p.is_deleted = FALSE
+          AND r.register_date::date = CURRENT_DATE
+    """)
+
+        if (searchModel.status != null) {
+            sql.append(" AND rs.status = CAST(? AS hms.register_service_status) ")
+            params.add(searchModel.status.name)
+        }
+
+        if (searchModel.siteId != null) {
+            sql.append(" AND rs.site_id = ? ")
+            params.add(searchModel.siteId!!)
+        }
+
+        if (searchModel.serviceGroupId != null) {
+            sql.append(" AND rs.service_group_id = ? ")
+            params.add(searchModel.serviceGroupId)
+        }
+
+        if (searchModel.areaId != null) {
+            sql.append(" AND rs.area_id = ? ")
+            params.add(searchModel.areaId)
+        }
+
+        sql.append(" ORDER BY waitingTime DESC ")
+
+        return sql.toString()
+    }
+
 }

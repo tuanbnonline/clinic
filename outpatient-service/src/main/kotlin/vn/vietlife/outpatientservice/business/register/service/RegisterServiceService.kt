@@ -1960,7 +1960,7 @@ class RegisterServiceService(
 
         HttpResponseUtil.prepareExcelDownloadWithUrlEncoding(
             response,
-            "surveys-template.xlsx"
+            "medical-history-lookup-prescribed-service-template.xlsx"
         )
 
         templateStream.use { template ->
@@ -2034,6 +2034,103 @@ class RegisterServiceService(
             serviceResultSignedAt = serviceResultSignedAt?.toLocalDateTime(),
             serviceResultSignedAtString = DateFormatUtil.formatDateTimeString(serviceResultSignedAt, "dd/MM/yyyy HH:mm"),
             serviceResultSignedByName = rs.getString("serviceResultSignedByName"),
+        )
+    }
+
+    fun exportJdbcStreamingCoordination(
+        searchModel: RegisterServiceCoordinationRequest,
+        response: HttpServletResponse
+    ) {
+
+        EasyExcelUtil.validateAndGetFirstPage(
+            pageSize = MIN_PAGE_SIZE_EXPORT
+        ) { page, size ->
+
+            val pageable = PageRequest.of(page, size)
+            val list = getLstRSCoordination(searchModel, pageable)
+
+            org.springframework.data.domain.PageImpl(
+                list,
+                pageable,
+                list.size.toLong()
+            )
+        }
+
+        val templateStream =
+            FileUtils.loadExcelTemplate("/template/export/coordination-template.xlsx")
+
+        HttpResponseUtil.prepareExcelDownloadWithUrlEncoding(
+            response,
+            "coordination-template.xlsx"
+        )
+
+        templateStream.use { template ->
+
+            val ctx = EasyExcelUtil.openStreamingContextNoMemory(
+                response.outputStream,
+                template,
+                "Sheet1"
+            )
+
+            val params = mutableListOf<Any>()
+            val batchSize = BATCH_SIZE
+            val buffer = mutableListOf<ExportRegisterServiceCoordinationDTO>()
+
+            val sql = registerServiceRepository.buildExportSqlCoordination(
+                searchModel,
+                params
+            )
+
+            try {
+                jdbcStreamingService.validateAndStream(
+                    sql = sql,
+                    fetchSize = MAX_PAGE_SIZE_EXPORT,
+                    binder = { ps ->
+                        params.forEachIndexed { index, value ->
+                            ps.setObject(index + 1, value)
+                        }
+                    },
+                    mapper = { index, rs -> mapToExportCoordinationDTO(index, rs) }
+                ) { dto ->
+                    buffer.add(dto)
+
+                    if (buffer.size >= batchSize) {
+                        ctx.fillRows(buffer)
+                        buffer.clear()
+                    }
+                }
+                if (buffer.isNotEmpty()) {
+                    ctx.fillRows(buffer)
+                }
+            } finally {
+                ctx.finish()
+            }
+        }
+    }
+
+    private fun mapToExportCoordinationDTO(
+        index: Int,
+        rs: ResultSet
+    ): ExportRegisterServiceCoordinationDTO {
+
+        val registerDate = rs.getTimestamp("registerDate")
+        val prioritize = rs.getBoolean("prioritize")
+
+        return ExportRegisterServiceCoordinationDTO(
+
+            index = index,
+
+            registerCode = rs.getString("registerCode"),
+            registerOrderNumber = rs.getString("registerOrderNumber"),
+            customerName = rs.getString("customerName"),
+            gender = rs.getString("gender"),
+            age = rs.getLong("age"),
+            serviceName = rs.getString("serviceName"),
+            registerDate = registerDate?.toLocalDateTime(),
+            registerDateString = DateFormatUtil.formatDateTimeString(registerDate, "dd/MM/yyyy HH:mm"),
+            waitingTime = rs.getLong("waitingTime"),
+            prioritizeString = if (prioritize) "Có" else "Không",
+
         )
     }
 

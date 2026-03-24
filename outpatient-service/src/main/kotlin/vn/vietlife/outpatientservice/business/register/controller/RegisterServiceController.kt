@@ -230,4 +230,8 @@ class RegisterServiceController(
     @GetMapping("/export")
     fun export(search: SearchRegisterServiceRequest, response: HttpServletResponse)
         = registerServiceService.exportJdbcStreaming(search, response)
+
+    @GetMapping("/coordination/export")
+    fun exportCoordination(request: RegisterServiceCoordinationRequest, response: HttpServletResponse) =
+        registerServiceService.exportJdbcStreamingCoordination(request, response)
 }

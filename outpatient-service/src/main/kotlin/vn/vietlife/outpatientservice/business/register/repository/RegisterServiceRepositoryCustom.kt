@@ -11,4 +11,10 @@ interface RegisterServiceRepositoryCustom {
         servicePendingStatus: String,
         params: MutableList<Any>
     ): String
+
+    fun buildExportSqlCoordination(
+        searchModel: RegisterServiceCoordinationRequest,
+        params: MutableList<Any>
+    ): String
+
 }
