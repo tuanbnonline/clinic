@@ -332,5 +332,19 @@ class StorageStockQuantityService(
         return storageStockQuantityRepository.getAllByStorageIdAndPharmaIds(request)
     }
 
+    fun findByStorageIdAndPharmaIdAndBatchNumberAndDocRef(
+        storageId: UUID,
+        pharmaId: UUID,
+        batchNumber: String,
+        docRef: UUID,
+    ): StorageStockQuantity? {
+        return storageStockQuantityRepository.findFirstByStorageIdAndPharmaIdAndBatchNumberAndDocRef(
+            storageId = storageId,
+            pharmaId = pharmaId,
+            batchNumber = batchNumber,
+            docRef = docRef
+        )
+    }
+
 
 }

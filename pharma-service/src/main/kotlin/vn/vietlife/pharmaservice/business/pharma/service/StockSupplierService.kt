@@ -311,16 +311,16 @@ class StockSupplierService(
 
             val details = stockDocumentDetailService.getAllDetailByPsdId(id)
             details.forEach {
-                pharmaTransactionLogService.saveTransactionLogSupplierByDetail(
-                    stockDocument,
-                    it
-                )
                 addQuantityToStock(
                     stockDocument,
                     it,
                     docRef = stockDocument.id,
                     docDate = stockDocument.date,
                     mapRate = pharmaRateMap
+                )
+                pharmaTransactionLogService.saveTransactionLogSupplierByDetail(
+                    stockDocument,
+                    it
                 )
             }
 

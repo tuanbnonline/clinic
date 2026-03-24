@@ -125,7 +125,7 @@ interface PharmaRepository : ICategoryHasCodeRepository<Pharma> {
     fun searchSimple(search: SearchPharmaRequestDTO, pageable: Pageable): Page<PharmaDTO>
     fun findByIsActiveTrueAndIsDeletedFalse(): List<Pharma>
 
-    fun findAllByCodeInAndIsDeletedFalseAndIsActiveTrue(codes: List<String>): List<Pharma>
+    fun findAllByCodeInAndIsDeletedFalseAndIsActiveTrue(codes: Collection<String>): List<Pharma>
 
     @Query(
         """
@@ -140,8 +140,8 @@ interface PharmaRepository : ICategoryHasCodeRepository<Pharma> {
         """
     )
     fun findByCodeInAndNameIn(
-        @Param("codes") codes: List<String>?,
-        @Param("names") names: List<String>?,
+        @Param("codes") codes: Collection<String>? = null,
+        @Param("names") names: Collection<String>? = null,
     ): List<PharmaDTO>
 
 }

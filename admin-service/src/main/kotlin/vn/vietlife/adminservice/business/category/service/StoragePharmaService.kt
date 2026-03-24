@@ -64,12 +64,12 @@ class StoragePharmaService(
 
     fun saveAllByPharmaCodes(codes: List<String>, storageId: UUID): MutableList<StoragePharma> {
 
-        val pharmas = pharmaService.getPharmaByCodesAndTypeId(codes, UUID.randomUUID())
+        val pharmas = pharmaService.getPharmaByCodes(codes)
         val foundCodes = pharmas.mapNotNull { it.code }
         val missingCodes = codes - foundCodes.toSet()
 
         if (missingCodes.isNotEmpty()) {
-            throw RuntimeException("Các ma thuốc sau không tồn tại trong danh mục ${missingCodes.joinToString(separator = ", ")}")
+            throw RuntimeException("Các mã thuốc sau không tồn tại trong danh mục ${missingCodes.joinToString(separator = ", ")}")
         }
 
         return pharmas.map {

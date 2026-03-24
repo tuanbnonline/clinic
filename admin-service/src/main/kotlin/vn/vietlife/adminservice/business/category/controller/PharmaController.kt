@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.*
 import vn.vietlife.adminservice.business.category.dto.request.SearchPharmaRequestDTO
 import vn.vietlife.adminservice.business.category.entity.Pharma
 import vn.vietlife.adminservice.business.category.service.impl.PharmaService
+import vn.vietlife.utils.feign.dto.request.admin.SearchPharmaFeignRequest
 import vn.vietlife.utils.payload.BaseResponse
 import java.util.*
 
@@ -58,4 +59,9 @@ class PharmaController(
         searchModel: SearchPharmaRequestDTO,
         response: HttpServletResponse
     ) = BaseResponse(pharmaService.exportJdbcStreaming(response, searchModel))
+
+    @PostMapping("/get-all-by-codes")
+    fun getAllPharmaByCodes(
+        searchModel: SearchPharmaFeignRequest,
+    ) = BaseResponse(pharmaService.getPharmaByCodes(searchModel.codes))
 }

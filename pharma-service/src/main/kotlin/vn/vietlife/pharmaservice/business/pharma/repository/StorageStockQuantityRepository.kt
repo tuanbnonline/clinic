@@ -137,7 +137,7 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, U
             where ssq.pharma_id = :pharmaId
               and ssq.storage_id = :storageId
               and ssq.batch_number = :batchNumber
-              and (coalesce(:batchNumber,null) is null or ssq.batch_number = :batchNumber)
+              and (coalesce(:docRef,null) is null or ssq.doc_ref = :docRef)
     """, nativeQuery = true
     )
     fun getTotalQuantityByPharmaIdAndStorageIdAndBatchNumberAndDocRef(
