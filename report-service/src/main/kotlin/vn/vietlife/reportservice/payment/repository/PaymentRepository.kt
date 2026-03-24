@@ -345,12 +345,12 @@ WHERE hrs.register_id = :registerId
 FROM (
          -- Tổng thu từ bảng fee
          SELECT site_id                            AS siteId,
-                TO_CHAR(DATE(fee_time), 'DD/MM/YYYY')                     AS date,
+                TO_CHAR(DATE(fee_payment_date), 'DD/MM/YYYY')                     AS date,
                 SUM(fee_ins_payment + fee_payment) AS totalRevenue,
                 0                                  AS totalExpense
          FROM hms.fee
-         WHERE fee_time BETWEEN :#{#fromDate} AND :#{#toDate}
-         GROUP BY site_id, DATE(fee_time)
+         WHERE fee_payment_date BETWEEN :#{#fromDate} AND :#{#toDate}
+         GROUP BY site_id, DATE(fee_payment_date)
 
          UNION ALL
 
@@ -1889,12 +1889,12 @@ where fc.register_id = :registerId
         FROM (
                  -- Tổng thu từ bảng fee
                  SELECT site_id                            AS siteId,
-                        DATE(fee_time)                     AS date,
+                        DATE(fee_payment_date)                     AS date,
                         COALESCE(SUM(fee_ins_payment + fee_payment), 0) AS totalRevenue,
                         0                                  AS totalExpense
                  FROM hms.fee
-                 WHERE fee_time BETWEEN :fromDate AND :toDate
-                 GROUP BY site_id, DATE(fee_time)
+                 WHERE fee_payment_date BETWEEN :fromDate AND :toDate
+                 GROUP BY site_id, DATE(fee_payment_date)
         
                  UNION ALL
         
@@ -1937,9 +1937,9 @@ where fc.register_id = :registerId
     countQuery = """
         SELECT COUNT(DISTINCT date)
         FROM (
-             SELECT DATE(fee_time) AS date
+             SELECT DATE(fee_payment_date) AS date
              FROM hms.fee
-             WHERE fee_time BETWEEN :fromDate AND :toDate
+             WHERE fee_payment_date BETWEEN :fromDate AND :toDate
                AND site_id = :siteId
         
              UNION ALL
