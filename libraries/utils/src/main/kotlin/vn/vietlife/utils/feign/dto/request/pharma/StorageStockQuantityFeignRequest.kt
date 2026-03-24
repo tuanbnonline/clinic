@@ -4,16 +4,16 @@ import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.*
 
+//Gửi sang biên pharma để tạo tồn kho
 data class StorageStockQuantityFeignRequest(
-    var storageId: UUID? = null, //sys_storage.id
-    var pharmaId: UUID? = null, //sys_pharma.id
-    var batchNumber: String? = null, //storage_stock_quantity
+    var storageId: UUID, //sys_storage.id
+    var pharmaId: UUID, //sys_pharma.id
+    var batchNumber: String, //storage_stock_quantity
     var docRef: UUID? = null, //storage_stock_quantity.doc_ref
-    var pricePurchase: BigDecimal? = null, //storage_stock_quantity
-    var priceCost: BigDecimal? = null, //storage_stock_quantity
-    var priceSell: BigDecimal? = null, //storage_stock_quantity
-    var quantity: Double? = null, //storage_stock_quantity
-    var expireDate: LocalDate? = null, //storage_stock_quantity
-    var docDate: LocalDate? = null, //storage_stock_quantity
-    var status: String? = null,
+    var docCode: String,
+    var pricePurchase: BigDecimal, //storage_stock_quantity
+    var priceCost: BigDecimal, //storage_stock_quantity
+    var priceSell: BigDecimal, //storage_stock_quantity
+    var quantity: Double, //storage_stock_quantity
+    var expireDate: LocalDate, //storage_stock_quantity
 )

@@ -8,9 +8,11 @@ import vn.vietlife.core.constant.admin.InvoiceType
 import vn.vietlife.utils.feign.config.FeignConfig
 import vn.vietlife.utils.feign.dto.request.CategorySearchModel
 import vn.vietlife.utils.feign.dto.request.CommonSearchModel
+import vn.vietlife.utils.feign.dto.request.admin.SearchPharmaFeignRequest
 import vn.vietlife.utils.feign.dto.response.*
 import vn.vietlife.utils.feign.dto.response.admin.InvoiceSeriesDetailFeignResponse
 import vn.vietlife.utils.feign.dto.response.admin.InvoiceSeriesFeignResponse
+import vn.vietlife.utils.feign.dto.response.admin.PharmaFeignResponse
 import vn.vietlife.utils.payload.FeignResponse
 import vn.vietlife.utils.payload.FeignResponsePage
 import java.math.BigDecimal
@@ -206,4 +208,9 @@ interface AdminClient {
     fun getCategoryByCode(
         @PathVariable code: String
     ): FeignResponse<CategoryFeignResponseDTO>
+
+    @PostMapping("/get-all-by-codes")
+    fun getAllPharmaByCodes(
+        @RequestBody body: SearchPharmaFeignRequest,
+    ): FeignResponse<List<PharmaFeignResponse>>
 }

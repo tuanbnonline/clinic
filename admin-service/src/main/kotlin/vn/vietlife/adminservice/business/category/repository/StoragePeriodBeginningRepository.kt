@@ -9,7 +9,7 @@ import vn.vietlife.adminservice.business.category.dto.request.SearchStoragePerio
 import vn.vietlife.adminservice.business.category.dto.response.StoragePeriodBeginningProjection
 import vn.vietlife.adminservice.business.category.dto.response.StoragePeriodBeginningStorageProjection
 import vn.vietlife.adminservice.business.category.entity.StoragePeriodBeginning
-import java.util.UUID
+import java.util.*
 
 interface StoragePeriodBeginningRepository : JpaRepository<StoragePeriodBeginning, UUID> {
 
@@ -118,8 +118,8 @@ interface StoragePeriodBeginningRepository : JpaRepository<StoragePeriodBeginnin
           OR s.storage_id IN (:storageIds) 
           OR (s.storage_id IS NULL AND :allowNullStorageId = true))
       
-      AND (:pharmaIds IS NULL 
-          OR s.pharma_id IN (:pharmaIds) 
+      AND (:pharmaCodes IS NULL 
+          OR s.pharma_id IN (:pharmaCodes) 
           OR (s.pharma_id IS NULL AND :allowNullPharmaId = true))
       
       AND (:docRefs IS NULL 
@@ -137,17 +137,17 @@ interface StoragePeriodBeginningRepository : JpaRepository<StoragePeriodBeginnin
         nativeQuery = true
     )
     fun getStoragePeriodBeginningList(
-        @Param("storageIds") storageIds: List<UUID>?,
-        @Param("pharmaIds") pharmaIds: List<UUID>?,
-        @Param("docRefs") docRefs: List<UUID>?,
-        @Param("batchNumbers") batchNumbers: List<String>?,
-        @Param("stockPeriodIds") stockPeriodIds: List<UUID>?,
+        @Param("storageIds") storageIds: Collection<UUID>?,
+        @Param("pharmaCodes") pharmaCodes: Collection<String>?,
+        @Param("docCodes") docCodes: Collection<String>?,
+        @Param("batchNumbers") batchNumbers: Collection<String>?,
+        @Param("stockPeriodIds") stockPeriodIds: Collection<UUID>?,
 
         @Param("allowNullStorageId") allowNullStorageId: Boolean = true,
         @Param("allowNullPharmaId") allowNullPharmaId: Boolean = true,
         @Param("allowNullDocRef") allowNullDocRef: Boolean = true,
         @Param("allowNullBatch") allowNullBatch: Boolean = true,
-        @Param("allowNullStockPeriod") allowNullStockPeriod: Boolean = true
+        @Param("allowNullStockPeriod") allowNullStockPeriod: Boolean = true,
     ): List<StoragePeriodBeginning>
 
 
