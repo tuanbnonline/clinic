@@ -1779,17 +1779,18 @@ class RegisterServiceService(
 
             }
 
-            //thanh toán xong thì đẩy dịch vụ làm pacs sang pacs
             registerServiceRepository.saveAll(updatedEntities)
 
-//            val serviceIds = updatedEntities.mapNotNull { it.serviceId }
-//            val lstRegisterServiceIsPacs = registerServiceRepository.getLstRegisterServiceIsPacs(serviceIds)
-//            if (lstRegisterServiceIsPacs.isNotEmpty()) {
-//                lstRegisterServiceIsPacs.forEach { item ->
-//                    // xử lý từng item
-//                    createOrderToPacs(item)
-//                }
-//            }
+            //sau khi hủy thanh toán thì xóa những dịch vụ yêu cầu thanh toán trước bên pacs,
+            //những dvu thanh toán sau tạm thời vẫn để bên pacs k nếu xóa lúc thanh toán đẩy sang pacs sẽ sót những dịch vụ này không dược đẩy sang pacs
+            val serviceIds = updatedEntities.mapNotNull { it.serviceId }
+            val lstRegisterServiceIsPacs = registerServiceRepository.getLstRegisterServiceIsPacs(serviceIds)
+            if (lstRegisterServiceIsPacs.isNotEmpty()) {
+                lstRegisterServiceIsPacs.forEach { item ->
+                    // xử lý từng item
+                    deletedOrderInPacs(item.pacsCode!!)
+                }
+            }
             lstRegisterService.mapTo(mutableSetOf()) { it.registerOrderId }
                 .forEach {
                     registerOrderService.updateRegisterOrderStatus(it)

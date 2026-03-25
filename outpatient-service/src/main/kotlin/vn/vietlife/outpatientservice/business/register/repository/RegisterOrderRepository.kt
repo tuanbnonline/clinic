@@ -109,7 +109,8 @@ interface RegisterOrderRepository : JpaRepository<RegisterOrderEntity, UUID> {
                c.code                   AS serviceTypeCode,
                c.name                   AS serviceTypeName,               
                ro.status                AS registerOrderStatus,
-               srh.status               AS resultHeaderStatus
+               srh.status               AS resultHeaderStatus,
+               srh.id                   AS resultHeaderId
         FROM hms.register_order ro
                  JOIN system.sys_category c ON ro.service_type_id = c.id AND c.is_deleted = FALSE AND c.is_active = TRUE
                  JOIN system.sys_group_category gc ON c.group_id = gc.id AND gc.is_deleted = FALSE AND gc.is_active = TRUE
