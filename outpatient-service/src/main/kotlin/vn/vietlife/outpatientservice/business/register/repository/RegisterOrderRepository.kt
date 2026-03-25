@@ -100,7 +100,7 @@ interface RegisterOrderRepository : JpaRepository<RegisterOrderEntity, UUID> {
 
     @Query(
         """
-        SELECT ro.id                    AS registerOrderId,
+        SELECT DISTINCT ro.id                    AS registerOrderId,
                ro.register_order_number AS registerOrderNumber,
                ro.service_group_id      AS serviceGroupId,
                sg.code                  AS serviceGroupCode,

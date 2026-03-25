@@ -86,8 +86,9 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, U
 
     @Query(
         """
-        select new vn.vietlife.pharmaservice.business.pharma.dto.response.StorageStockQuantityDTO(ssq)
+        select new vn.vietlife.pharmaservice.business.pharma.dto.response.StorageStockQuantityDTO(ssq,sd)
         from StorageStockQuantity ssq
+            left join StockDocument sd on ssq.docRef = sd.id and sd.isActive = true and sd.isDeleted = false
         where (coalesce(:#{#search.storageId}, null) is null or ssq.storageId = :#{#search.storageId})
         and (coalesce(:#{#search.pharmaId}, null) is null or ssq.pharmaId = :#{#search.pharmaId})
     """
