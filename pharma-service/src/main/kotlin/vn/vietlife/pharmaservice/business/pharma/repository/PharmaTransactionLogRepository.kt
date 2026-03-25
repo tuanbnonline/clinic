@@ -94,48 +94,71 @@ interface PharmaTransactionLogRepository : JpaRepository<PharmaTransactionLog, S
 
     @Query(
         """
-        select
-            l.pharma_id||l.batch_number || l.storage_id as combineId,
-            l.pharma_id,
-            p.code as pharmaCode,
-            p.name as pharmaName,
-            unit.id as unitId,
-            unit.name as unitName,
-            l.batch_number as batchNumber,
-            l.receipt_id as receiptId,
-            l.receipt_code as receiptCode,
-            coalesce(l.price_cost,0) as priceCost,
-            coalesce(l.price_purchase,0) as pricePurchase,
-            coalesce(l.price_sell,0)            as priceSell,
-            coalesce(l.quantity_before,0)                as quantityBefore,
-            coalesce(l.quantity_before,0)  * coalesce(l.price_cost,0)  as totalAmountBefore,
-            case
-                when l.type = cast(:logTypeReceipt as hms.pharma_transaction_log_type) then coalesce(l.quantity_transaction,0)
-                else 0
-                end                           as quantityIn,
-            case
-                when l.type = cast(:logTypeReceipt as hms.pharma_transaction_log_type) then coalesce(l.quantity_transaction,0) * coalesce(price_cost,0)
-                else 0
-                end                           as totalAmountIn,
-            case
-                when l.type = cast(:logTypeIssue as hms.pharma_transaction_log_type) then coalesce(l.quantity_transaction,0)
-                else 0
-                end                           as quantityOut,
-            case
-                when l.type = cast(:logTypeIssue as hms.pharma_transaction_log_type) then coalesce(l.quantity_transaction,0) * coalesce(price_cost,0)
-                else 0
-                end                           as totalAmountOut,
-            coalesce(l.quantity_after,0)                as quantityAfter,
-            coalesce(l.quantity_after,0) * coalesce(l.price_cost,0)   as totalAmountAfter
-        from hms.pharma_transaction_log l
-            left join system.sys_pharma p on l.pharma_id = p.id and p.is_active = true and p.is_deleted = false
-            left join system.sys_category unit on unit.id = p.unit_storage_id and unit.is_active = true and unit.is_deleted = false
-            where (coalesce(:#{#search.storageId},null) is null or l.storage_id in (:#{#search.storageId}))
-            and (coalesce(:#{#search.pharmaId},null) is null or l.pharma_id = :#{#search.pharmaId})
-            and (coalesce(:#{#search.fromDate},null) is null or l.created_at::date >= :#{#search.fromDate} )
-            and (coalesce(:#{#search.toDate},null) is null or l.created_at::date <= :#{#search.toDate} )
-            and (coalesce(:#{#search.batchNumber},null) is null or l.batch_number = :#{#search.batchNumber} )
-            order by l.receipt_code desc
+                with inRange as (select l2.storage_id,
+                                        l2.batch_number,
+                                        l2.pharma_id                                                                                             as pharmaId,
+                                        l2.quantity_after,
+                                        l2.quantity_before,
+                                        l2.quantity_transaction,
+                                        l2.type,
+                                        l2.created_at,
+                                        l2.receipt_id,
+                                        l2.receipt_code,
+                                        l2.price_sell,
+                                        l2.price_cost,
+                                        l2.price_purchase,
+                                        ROW_NUMBER()
+                                        OVER (PARTITION BY l2.pharma_id,l2.batch_number,l2.storage_id,l2.receipt_id ORDER BY l2.created_at ASC)  as first_rn,
+                                        ROW_NUMBER()
+                                        OVER (PARTITION BY l2.pharma_id,l2.batch_number,l2.storage_id,l2.receipt_id ORDER BY l2.created_at DESC) as last_rn
+                                 from hms.pharma_transaction_log l2
+                                          left join system.sys_pharma p
+                                                    on l2.pharma_id = p.id and p.is_active = true and p.is_deleted = false
+                                          left join system.sys_category unit
+                                                    on unit.id = p.unit_storage_id and unit.is_active = true and unit.is_deleted = false
+                                where (coalesce(:#{#search.storageId},null) is null or l2.storage_id in (:#{#search.storageId}))
+                                and (coalesce(:#{#search.pharmaId},null) is null or l2.pharma_id = :#{#search.pharmaId})
+                                and (coalesce(:#{#search.fromDate},null) is null or l2.created_at::date >= :#{#search.fromDate} )
+                                and (coalesce(:#{#search.toDate},null) is null or l2.created_at::date <= :#{#search.toDate} )
+                                and (coalesce(:#{#search.batchNumber},null) is null or l2.batch_number = :#{#search.batchNumber} )
+                                   ),
+                     aggregatedData AS (select pharmaId || batch_number || '80bb309e-fede-4b30-a633-26cb5a0b3c6b'                  as combineId,
+                                               pharmaId,
+                                               batch_number                                                                        as batchNumber,
+                                               inRange.receipt_code                                                                as receiptCode,
+                                               p.code                                                                              as pharmaCode,
+                                               p.name                                                                              as pharmaName,
+                                               unit.id                                                                             as unitId,
+                                               unit.name                                                                           as unitName,
+                                               coalesce(max(case when first_rn = 1 then price_cost end), 0)                        as priceCost,
+                                               coalesce(max(case when first_rn = 1 then price_purchase end), 0)                   as pricePurchase,
+                                               coalesce(max(case when first_rn = 1 then price_sell end), 0)                       as priceSell,
+                                               coalesce(sum(case when first_rn = 1 then quantity_before end), 0)                   as quantityBefore,
+                                               coalesce(sum(case when last_rn = 1 then quantity_after end), 0)                     as quantityAfter,
+                                               coalesce(sum(quantity_transaction) filter (where type = 'RECEIPT'), 0)              as quantityIn,
+                                               coalesce(sum(quantity_transaction) filter (where type = 'ISSUE'), 0)                as quantityOut,
+                
+                                               coalesce(sum(case when first_rn = 1 then price_cost * quantity_before end),
+                                                        0)                                                                         as totalAmountBefore,
+                                               coalesce(sum(case when last_rn = 1 then price_cost * quantity_after end),
+                                                        0)                                                                         as totalAmountAfter,
+                                               coalesce(sum(price_cost * quantity_transaction) filter (where type = 'RECEIPT'),
+                                                        0)                                                                         as totalAmountIn,
+                                               coalesce(sum(price_cost * quantity_transaction) filter (where type = 'ISSUE'),
+                                                        0)                                                                         as totalAmountOut
+                
+                                        from inRange
+                                                 left join system.sys_pharma p
+                                                           on inRange.pharmaId = p.id and p.is_active = true and p.is_deleted = false
+                                                 left join system.sys_category unit
+                                                           on unit.id = p.unit_storage_id and unit.is_active = true and
+                                                              unit.is_deleted = false
+                                        group by pharmaId, batch_number, inRange.receipt_id, inRange.receipt_code, p.code, p.name,
+                                                 unit.id, unit.name
+                                        order by receipt_code desc
+                                         )
+                select *
+                from aggregatedData
         """,
         countQuery = """
         select
@@ -146,6 +169,7 @@ interface PharmaTransactionLogRepository : JpaRepository<PharmaTransactionLog, S
             and (coalesce(:#{#search.fromDate},null) is null or l.created_at::date >= :#{#search.fromDate} )
             and (coalesce(:#{#search.toDate},null) is null or l.created_at::date <= :#{#search.toDate} )
             and (coalesce(:#{#search.batchNumber},null) is null or l.batch_number = :#{#search.batchNumber} )
+            group by pharma_id,batch_number, receipt_id,storage_id
         """,
         nativeQuery = true
     )
