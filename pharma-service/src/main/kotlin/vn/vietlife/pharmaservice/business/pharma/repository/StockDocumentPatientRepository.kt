@@ -50,6 +50,7 @@ interface StockDocumentPatientRepository : JpaRepository<StockDocumentPatient, U
            sdp.noon_qty_per_dosage as noonQtyPerDosage,
            sdp.evening_dosage_frequency_id as eveningDosageFrequencyId,
            sdp.evening_qty_per_dosage as eveningQtyPerDosage,
+           sdp.route_id as routeId,
            sdp.during_day as duringDay,
            sdp.note as note,
            sdp.id as id,

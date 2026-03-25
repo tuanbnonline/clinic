@@ -57,8 +57,8 @@ data class AddNewPharmaToPres(
     var eveningQtyPerDosage: Double? = null,
 
     var routeId: UUID? = null,
-
-    )
+    var duringDay: Double? = null,
+)
 
 data class DeletePharmaFromPres(
     var pharmaId: UUID,
