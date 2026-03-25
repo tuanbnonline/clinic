@@ -3,11 +3,13 @@ package vn.vietlife.logservice.entity
 import jakarta.persistence.*
 import org.hibernate.annotations.JdbcTypeCode
 import org.hibernate.type.SqlTypes
+import vn.vietlife.utils.abac.ResourceDef
 import java.time.Instant
 import java.util.*
 
 @Entity
 @Table(schema = "log", name = "audit_log")
+@ResourceDef(code = "AUDIT_LOG", name = "Nhật ký xác thực")
 class AuditLog {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
