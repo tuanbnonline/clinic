@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.GetMapping
 
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
+import vn.vietlife.reportservice.customerservice.speciality.dto.response.request.SearchSpecialityRequest
 import vn.vietlife.reportservice.customerservice.speciality.service.SpecialityService
 import vn.vietlife.utils.payload.BaseResponse
 
@@ -14,10 +15,11 @@ import vn.vietlife.utils.payload.BaseResponse
 class SpecialityController(val specialityService: SpecialityService) {
 
     @GetMapping("/export")
-    fun export(response: HttpServletResponse) {
-        specialityService.export(response)
+    fun export(search: SearchSpecialityRequest, response: HttpServletResponse) {
+        specialityService.export(search.normalize(), response)
     }
 
     @GetMapping()
-    fun searchSpeciality(pageable: Pageable) = BaseResponse(specialityService.searchSpeciality(pageable))
+    fun searchSpeciality(search: SearchSpecialityRequest ,pageable: Pageable)
+    = BaseResponse(specialityService.searchSpeciality(search.normalize(), pageable))
 }

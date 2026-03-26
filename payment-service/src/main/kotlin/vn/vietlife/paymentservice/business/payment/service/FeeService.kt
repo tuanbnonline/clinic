@@ -373,7 +373,7 @@ class FeeService(
             handleDiscountFlow(request, fee, invoiceHeader)
 
             //update trang thai transaction khi thanh toán qr
-            if(request.feeModel?.paymentTransactionId != null) {
+            if (request.feeModel?.paymentTransactionId != null) {
                 paymentTransactionService.handlePaymentTransactionAfterPayment(request.feeModel.paymentTransactionId)
             }
 
@@ -411,6 +411,8 @@ class FeeService(
 
             feeDate = LocalDate.now()
             feeTime = LocalDateTime.now()
+            feePaymentDate = LocalDate.now()
+            feePaymentTime = LocalDateTime.now()
             feeDept = request.feeModel?.feePaymentDept
             feeEmp = requestUtils.getEmployeeId()
 
@@ -963,8 +965,8 @@ class FeeService(
                     feeDept = request.feeModel?.feePaymentDept
 //                    feeEmp = requestUtils.getUserId()?.let { jpaUtils.getEmployeeByUserId(it)?.id }
                     feeEmp = requestUtils.getEmployeeId()
-//                    feePaymentDate = LocalDate.now()
-//                    feePaymentTime = LocalDateTime.now()
+                    feePaymentDate = LocalDate.now()
+                    feePaymentTime = LocalDateTime.now()
                     feePaymentDept = request.feeModel?.feePaymentDept
 //                    feePaymentEmp = requestUtils.getUserId()?.let { jpaUtils.getEmployeeByUserId(it)?.id }
                     feePaymentEmp = requestUtils.getEmployeeId()

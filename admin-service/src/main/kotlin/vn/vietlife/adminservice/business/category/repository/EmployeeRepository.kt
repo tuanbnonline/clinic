@@ -329,4 +329,20 @@ interface EmployeeRepository : ICategoryHasCodeRepository<Employee> {
         isActive: Boolean = true,
         isDeleted: Boolean = false,
     ): Boolean
+
+    @Query(
+        """
+        select e.*, u.id as userId
+from system.sys_employee e
+         join system.sys_user u on e.id = u.employee_id
+where e.is_deleted = false
+  and e.is_active = true
+  and exists (select 1
+              from system.sys_user_dept ud
+              where ud.user_id = u.id
+                and ud.site_id = :siteId)
+order by e.name asc
+    """, nativeQuery = true
+    )
+    fun getBySiteIdLogin(siteId: UUID): List<EmployeeProjection>
 }

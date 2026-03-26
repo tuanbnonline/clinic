@@ -1,5 +1,6 @@
 package vn.vietlife.pharmaservice.business.pharma.dto.response
 
+import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import vn.vietlife.pharmaservice.business.pharma.entity.StorageStockQuantity
 import java.io.Serializable
 import java.math.BigDecimal
@@ -21,6 +22,7 @@ data class StorageStockQuantityDTO(
 
     var priceSell: BigDecimal? = null,
     var docRef: UUID? = null,
+    var docCode: String? = null,
     var docDate: LocalDate? = null,
 ) : Serializable {
     constructor(entity: StorageStockQuantity) : this(
@@ -35,5 +37,20 @@ data class StorageStockQuantityDTO(
         priceSell = entity.priceSell,
         docRef = entity.docRef,
         docDate = entity.docDate,
+    )
+
+    constructor(entity: StorageStockQuantity, docReceipt: StockDocument?) : this(
+        id = entity.id,
+        storageId = entity.storageId,
+        pharmaId = entity.pharmaId,
+        batchNumber = entity.batchNumber,
+        pricePurchase = entity.pricePurchase,
+        priceCost = entity.priceCost,
+        quantity = entity.quantity,
+        expireDate = entity.expireDate,
+        priceSell = entity.priceSell,
+        docRef = entity.docRef,
+        docDate = entity.docDate,
+        docCode = docReceipt?.code,
     )
 }

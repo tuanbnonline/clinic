@@ -5,8 +5,11 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.domain.Slice
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
+import org.springframework.data.repository.query.Param
 import vn.vietlife.reportservice.customerservice.speciality.dto.response.SpecialityProjection
+import vn.vietlife.reportservice.customerservice.speciality.dto.response.request.SearchSpecialityRequest
 import vn.vietlife.reportservice.form.entity.PrintReportEntity
+import java.time.LocalDateTime
 import java.util.UUID
 
 interface SpecialityRepository: JpaRepository<PrintReportEntity, UUID> {
@@ -175,6 +178,20 @@ interface SpecialityRepository: JpaRepository<PrintReportEntity, UUID> {
             WHERE exam.is_deleted = false
             AND patient.is_deleted = false
             
+              AND (coalesce(:#{#searchParam.feeNumber},null) is null or fee_one.fee_number ILIKE CONCAT('%', lower(:#{#searchParam.feeNumber}), '%'))
+              AND (coalesce(:#{#searchParam.customerName},null) is null or patient.full_name ILIKE CONCAT('%', lower(:#{#searchParam.customerName}), '%'))
+              AND (coalesce(:#{#searchParam.patientPhoneNumber},null) is null or patient.phone_number ILIKE CONCAT('%', lower(:#{#searchParam.patientPhoneNumber}), '%'))
+              AND (coalesce(:#{#searchParam.site},null) is null or sys_site.id = :#{#searchParam.site})
+              AND (coalesce(:#{#searchParam.department},null) is null or sys_department.id = :#{#searchParam.department})
+              AND (coalesce(:#{#searchParam.resource},null) is null or resource_category.id = :#{#searchParam.resource})
+              AND (coalesce(:#{#searchParam.doctorEmployee},null) is null or doctor_employee.id = :#{#searchParam.doctorEmployee})
+                AND (
+                     CAST(:#{#searchParam.isAppointment} AS boolean) IS NULL
+                    OR exam_conclusion.appointment_date IS NOT NULL
+                )
+              AND (coalesce(:fromDate,null) is null or exam.created_at >= :fromDate)
+              AND (coalesce(:toDate,null) is null or exam.created_at <= :toDate)
+            
             ORDER BY
                 exam.id,
                 nursing_base.care_count,
@@ -183,7 +200,11 @@ interface SpecialityRepository: JpaRepository<PrintReportEntity, UUID> {
         """,
             nativeQuery = true
         )
-    fun export(pageable: Pageable): Slice<SpecialityProjection>
+    fun export(
+        @Param("fromDate") fromDate: LocalDateTime?,
+        @Param("toDate") toDate: LocalDateTime?,
+        searchParam: SearchSpecialityRequest,
+        pageable: Pageable): Slice<SpecialityProjection>
 
     @Query(
         value = """
@@ -354,6 +375,21 @@ interface SpecialityRepository: JpaRepository<PrintReportEntity, UUID> {
 
             WHERE exam.is_deleted = false
             AND patient.is_deleted = false
+            
+              AND (coalesce(:#{#searchParam.feeNumber},null) is null or fee_one.fee_number ILIKE CONCAT('%', lower(:#{#searchParam.feeNumber}), '%'))
+              AND (coalesce(:#{#searchParam.customerName},null) is null or patient.full_name ILIKE CONCAT('%', lower(:#{#searchParam.customerName}), '%'))
+              AND (coalesce(:#{#searchParam.patientPhoneNumber},null) is null or patient.phone_number ILIKE CONCAT('%', lower(:#{#searchParam.patientPhoneNumber}), '%'))
+              AND (coalesce(:#{#searchParam.site},null) is null or sys_site.id = :#{#searchParam.site})
+              AND (coalesce(:#{#searchParam.department},null) is null or sys_department.id = :#{#searchParam.department})
+              AND (coalesce(:#{#searchParam.resource},null) is null or resource_category.id = :#{#searchParam.resource})
+              AND (coalesce(:#{#searchParam.doctorEmployee},null) is null or doctor_employee.id = :#{#searchParam.doctorEmployee})
+                AND (
+                     CAST(:#{#searchParam.isAppointment} AS boolean) IS NULL
+                    OR exam_conclusion.appointment_date IS NOT NULL
+                )
+              AND (coalesce(:fromDate,null) is null or exam.created_at >= :fromDate)
+              AND (coalesce(:toDate,null) is null or exam.created_at <= :toDate)
+            
             ORDER BY exam.id, exam.created_at DESC
              
         """,
@@ -464,10 +500,29 @@ interface SpecialityRepository: JpaRepository<PrintReportEntity, UUID> {
 
             WHERE exam.is_deleted = false
             AND patient.is_deleted = false
+            
+              AND (coalesce(:#{#searchParam.feeNumber},null) is null or fee_one.fee_number ILIKE CONCAT('%', lower(:#{#searchParam.feeNumber}), '%'))
+              AND (coalesce(:#{#searchParam.customerName},null) is null or patient.full_name ILIKE CONCAT('%', lower(:#{#searchParam.customerName}), '%'))
+              AND (coalesce(:#{#searchParam.patientPhoneNumber},null) is null or patient.phone_number ILIKE CONCAT('%', lower(:#{#searchParam.patientPhoneNumber}), '%'))
+              AND (coalesce(:#{#searchParam.site},null) is null or sys_site.id = :#{#searchParam.site})
+              AND (coalesce(:#{#searchParam.department},null) is null or sys_department.id = :#{#searchParam.department})
+              AND (coalesce(:#{#searchParam.resource},null) is null or resource_category.id = :#{#searchParam.resource})
+              AND (coalesce(:#{#searchParam.doctorEmployee},null) is null or doctor_employee.id = :#{#searchParam.doctorEmployee})
+                AND (
+                     CAST(:#{#searchParam.isAppointment} AS boolean) IS NULL
+                    OR exam_conclusion.appointment_date IS NOT NULL
+                )
+              AND (coalesce(:fromDate,null) is null or exam.created_at >= :fromDate)
+              AND (coalesce(:toDate,null) is null or exam.created_at <= :toDate)
+              
         """,
         nativeQuery = true
     )
-    fun searchSpeciality(pageable: Pageable): Page<SpecialityProjection>
+    fun searchSpeciality(
+            @Param("fromDate") fromDate: LocalDateTime?,
+            @Param("toDate") toDate: LocalDateTime?,
+            searchParam: SearchSpecialityRequest,
+            pageable: Pageable): Page<SpecialityProjection>
 
 
 }

@@ -9,27 +9,36 @@ import org.springframework.stereotype.Service
 import vn.vietlife.reportservice.customerservice.speciality.dto.response.NursingDetailDTO
 import vn.vietlife.reportservice.customerservice.speciality.dto.response.SpecialityListDTO
 import vn.vietlife.reportservice.customerservice.speciality.dto.response.SpecialityProjection
+import vn.vietlife.reportservice.customerservice.speciality.dto.response.request.SearchSpecialityRequest
 import vn.vietlife.reportservice.customerservice.speciality.repository.SpecialityRepository
 import vn.vietlife.reportservice.customerservice.speciality.dto.response.toSpecialityListDTO
+import vn.vietlife.reportservice.utils.DateRangeUtils
 import vn.vietlife.utils.EasyExcelUtil
 import vn.vietlife.utils.EasyExcelUtil.setLocalDate
 import vn.vietlife.utils.FileUtils
 import vn.vietlife.utils.GenericMapper
 import vn.vietlife.utils.HttpResponseUtil
 import java.io.OutputStream
+import java.time.LocalDateTime
 
 @Service
 class SpecialityService(
     val specialityRepository: SpecialityRepository,
 ) {
 
-    fun export(response: HttpServletResponse) {
+    fun export(search: SearchSpecialityRequest, response: HttpServletResponse) {
+
+        val (fromDate, toDate) =
+            DateRangeUtils.toDateTimeRange(
+                search.fromDate,
+                search.toDate
+            )
 
         val firstList = EasyExcelUtil.validateAndGetFirstList(
             pageSize = 1000
         ) { page, size ->
             specialityRepository
-                .export(PageRequest.of(page, size))
+                .export(fromDate, toDate, search, PageRequest.of(page, size))
                 .content
         }
 
@@ -38,10 +47,15 @@ class SpecialityService(
             "speciality.xlsx"
         )
 
-        exportStreaming(response.outputStream, firstList)
+        exportStreaming(fromDate, toDate, search, response.outputStream, firstList)
     }
 
-    fun exportStreaming(outputStream: OutputStream, firstList: List<SpecialityProjection>) {
+    fun exportStreaming(
+        fromDate: LocalDateTime?,
+        toDate: LocalDateTime?,
+        search: SearchSpecialityRequest,
+        outputStream: OutputStream,
+        firstList: List<SpecialityProjection>) {
 
         val templateStream = FileUtils.loadExcelTemplate("/export-template/customer-service/speciality-template.xlsx")
 
@@ -82,7 +96,7 @@ class SpecialityService(
                     fetcher = { page, size ->
                         if (page == 0) firstList
                         else specialityRepository
-                            .export(PageRequest.of(page, size))
+                            .export(fromDate, toDate, search, PageRequest.of(page, size))
                             .content
                     },
                     mapper = { list ->
@@ -244,9 +258,15 @@ class SpecialityService(
     }
 
     fun searchSpeciality(
+        search: SearchSpecialityRequest,
         pageable: Pageable
     ): Page<SpecialityListDTO> {
-        return specialityRepository.searchSpeciality(pageable).map(SpecialityProjection::toSpecialityListDTO)
+        val (fromDate, toDate) =
+            DateRangeUtils.toDateTimeRange(
+                search.fromDate,
+                search.toDate
+            )
+        return specialityRepository.searchSpeciality(fromDate, toDate, search, pageable).map(SpecialityProjection::toSpecialityListDTO)
     }
 
 }

@@ -6,9 +6,9 @@ import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.request.MachineSearchModel
+import vn.vietlife.adminservice.business.category.dto.response.LabMachineDTO
 import vn.vietlife.adminservice.business.category.dto.response.MachineRes
 import vn.vietlife.adminservice.business.category.dto.response.ModalityInfor
-import vn.vietlife.adminservice.business.category.dto.response.SiteDTO
 import vn.vietlife.adminservice.business.category.entity.Machine
 import java.util.*
 
@@ -18,23 +18,49 @@ interface MachineRepository : ICategoryHasCodeRepository<Machine> {
 
     @Query(
         """
-        select new vn.vietlife.adminservice.business.category.dto.response.LabMachineDTO(
-            c,c1.code,c2.code,c3.code
-        ) 
-        from Machine c
-            left join Category c1 on c.siteId = c1.id and c1.isDeleted = false and c1.isActive = true
-            left join Category c2 on c.typeId = c2.id and c2.isDeleted = false and c2.isActive = true
-            left join Category c3 on c.groupId = c3.id and c3.isDeleted = false and c3.isActive = true
-        where 
-         (coalesce(:#{#searchModel.name},null) is null or lower(c.name) like concat('%',lower(:#{#searchModel.name}),'%'))
-        and (coalesce(:#{#searchModel.code},null) is null or lower(c.code) like concat('%',lower(:#{#searchModel.code}),'%'))
-        and (coalesce(:#{#searchModel.typeCode},null) is null or lower(c2.code) like concat('%',lower(:#{#searchModel.typeCode}),'%'))
-        and (coalesce(:#{#searchModel.groupId},null) is null or c.groupId = :#{#searchModel.name}) 
-        and (coalesce(:#{#searchModel.groupCode},null) is null or lower(c3.code) like concat('%',lower(:#{#searchModel.groupCode}),'%'))
-        and c.isDeleted = false and c.isActive = true
-    """
+        SELECT 
+            c.id,
+            c.code,
+            c.name,
+        
+            c.site_id AS siteId,
+            site.code AS siteCode,
+            site.full_name AS siteName,
+        
+            c.type_id AS typeId,
+            c2.code AS typeCode,
+            c2.name AS typeName,
+        
+            c.group_id AS groupId,
+            c3.code AS groupCode,
+            c3.name AS groupName,
+        
+            c.code_lis AS codeLis,
+            c.is_active AS isActive
+        
+        FROM system.sys_machine c
+        
+        LEFT JOIN system.sys_category c2
+            ON c.type_id = c2.id
+        
+        LEFT JOIN system.sys_category c3
+            ON c.group_id = c3.id 
+        
+        LEFT JOIN system.sys_site site
+            ON site.id = c.site_id
+
+        WHERE 
+            c.is_deleted = false 
+            AND c.is_active = true
+        AND (coalesce(:#{#searchModel.name}, NULL) IS NULL OR LOWER(c.name) LIKE CONCAT('%', LOWER(:#{#searchModel.name}), '%'))
+        AND (coalesce(:#{#searchModel.code}, NULL) IS NULL OR LOWER(c.code) LIKE CONCAT('%', LOWER(:#{#searchModel.code}), '%'))
+        AND (coalesce(:#{#searchModel.typeId}, NULL) IS NULL OR c.type_id = :#{#searchModel.typeId})
+        AND (coalesce(:#{#searchModel.siteId}, NULL) IS NULL OR site.id = :#{#searchModel.siteId})
+        ORDER BY c.order_num DESC 
+    """,
+        nativeQuery = true
     )
-    override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<SiteDTO>
+    override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<LabMachineDTO>
 
     @Query(
         """

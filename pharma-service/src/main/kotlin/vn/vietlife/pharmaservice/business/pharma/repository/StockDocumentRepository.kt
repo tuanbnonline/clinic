@@ -501,12 +501,15 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
                     else 'PRESCRIPTION'
                     end as presType,
                 fpsd.storage_status as storageExportStatus,
-                doctor.full_name as doctorName 
+                doctor.full_name as doctorName,
+                fp.fee_time as feeTime,
+                fp.fee_date as feeDate
                
         from  hms.pharma_stock_document psd
              left join hms.patient p on psd.patient_id = p.id  and p.is_active = true and p.is_deleted = false
              left join system.sys_category gender on p.gender = gender.id and gender.is_active = true and gender.is_deleted = false
              left join hms.fee_pharma_stock_doc fpsd on fpsd.stock_doc_id = psd.id
+             left join hms.fee_pharma fp on fpsd.fee_id = fp.id
              left join hms.pharma_document_pres pdp on psd.id = pdp.psd_id
              left join hms.register r on pdp.register_id = r.id and r.is_active = true and r.is_deleted = false
              left join  hms.exam_prescription exp on exp.id = pdp.prescription_id and exp.is_active = true and exp.is_deleted = false
@@ -518,8 +521,8 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         and (coalesce(:#{#search.presCode},null) is null or lower(exp.code) like concat('%',lower(:#{#search.presCode}),'%'))
         and (coalesce(:#{#search.registerCode},null) is null)
         and (coalesce(:#{#search.patientName},null) is null or lower(p.full_name) like concat('%',lower(:#{#search.patientName}),'%'))
-        and (coalesce(:#{#search.fromDate},null) is null or date(psd.created_at) >= :#{#search.fromDate})
-        and (coalesce(:#{#search.toDate},null) is null or date(psd.created_at) <= :#{#search.toDate})
+        and (coalesce(:#{#search.fromDate},null) is null or fp.fee_date>= :#{#search.fromDate})
+        and (coalesce(:#{#search.toDate},null) is null or fp.fee_date <= :#{#search.toDate})
         and (coalesce(:#{#search.phoneNumber},null) is null or unaccent(lower(p.phone_number)) like concat('%',unaccent(lower(:#{#search.phoneNumber})),'%'))
         and (coalesce(:#{#search.address},null) is null or unaccent(lower(p.full_address)) like concat('%',unaccent(lower(:#{#search.address})),'%'))
         and (coalesce(:#{#search.siteId},null) is null or psd.site_id = :#{#search.siteId})

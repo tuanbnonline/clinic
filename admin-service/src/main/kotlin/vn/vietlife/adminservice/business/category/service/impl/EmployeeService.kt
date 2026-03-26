@@ -47,4 +47,9 @@ class EmployeeService(
 
     fun getListUserToPacs() =
         repository.getListUserToPacs()
+
+    fun getBySiteIdLogin(siteId: UUID): List<EmployeeProjection> {
+        return repository.getBySiteIdLogin(siteId)
+    }
+
 }

@@ -6,6 +6,7 @@ import jakarta.validation.constraints.Min
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotNull
 import org.springframework.web.multipart.MultipartFile
+import vn.vietlife.core.constant.outpatient.RegisterStatus
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterEntityProjection
 import vn.vietlife.outpatientservice.business.register.entity.PatientInsuranceEntity
 import vn.vietlife.outpatientservice.business.register.validator.registerbaby.RegisterBabyConstraint
@@ -144,6 +145,7 @@ data class RegisterInformation(
     var resourceCooperate: UUID? = null,
     var insuranceInfo: PatientInsuranceInformation? = PatientInsuranceInformation(),
     var visitType: UUID? = null,
+    var status: RegisterStatus? = null,
 )
 
 

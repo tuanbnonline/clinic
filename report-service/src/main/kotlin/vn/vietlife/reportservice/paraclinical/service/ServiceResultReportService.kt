@@ -37,9 +37,38 @@ class ServiceResultReportService(
     }
 
 
+//    private fun buildFunctionTestPrint(
+//        serviceResultFunctionTestId: UUID
+//    ): JasperPrint {
+//        val rs = getResultFunctionTest(serviceResultFunctionTestId)
+//
+//        val params = mutableMapOf<String, Any?>().apply {
+//            putAll(categoryReportService.headerParams())
+//            rs.data?.toMapParams()?.let { putAll(it) }
+//            putAll(getEmployee())
+//            put("PATH_PREFIX", "${requestUtils.host}${FILE_PUBLIC_PREFIX}")
+//        }
+//
+//        CodeGenerator.generateQrAndBarcode(params, barcodeReportUrl)
+//        return JasperFillManager.fillReport(
+//            functionTestReport,
+//            params,
+//            JREmptyDataSource()
+//        )
+//    }
+
     private fun buildFunctionTestPrint(
         serviceResultFunctionTestId: UUID
     ): JasperPrint {
+
+        val jrxml =
+            javaClass.getResourceAsStream(
+                "/jasper-templates/service-result/service-result-function-test.jrxml"
+            )
+
+        val jasperReport =
+            JasperCompileManager.compileReport(jrxml)
+
         val rs = getResultFunctionTest(serviceResultFunctionTestId)
 
         val params = mutableMapOf<String, Any?>().apply {
@@ -50,10 +79,14 @@ class ServiceResultReportService(
         }
 
         CodeGenerator.generateQrAndBarcode(params, barcodeReportUrl)
+
+        val dataSource =
+            JRBeanCollectionDataSource(rs.attachments)
+
         return JasperFillManager.fillReport(
-            functionTestReport,
+            jasperReport,
             params,
-            JREmptyDataSource()
+            dataSource
         )
     }
 

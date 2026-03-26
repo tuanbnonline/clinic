@@ -56,7 +56,7 @@ interface StockPresDetailItemProjection {
     fun getEveningDosageFrequencyId(): UUID?
     fun getEveningQtyPerDosage(): String?
     fun getDuringDay(): Long?
-
+    fun getRouteId(): UUID?
     fun getNote(): String?
     fun getPreQuantity(): Double?
 }

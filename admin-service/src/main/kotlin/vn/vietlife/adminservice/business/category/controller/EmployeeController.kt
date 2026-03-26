@@ -50,4 +50,7 @@ class EmployeeController(
 
     @GetMapping("/getListUser")
     fun getListUser() = BaseResponse(employeeService.getListUserToPacs())
+
+    @GetMapping("site-id-login/{siteId}")
+    fun getBySiteIdLogin(@PathVariable siteId: UUID) = BaseResponse(employeeService.getBySiteIdLogin(siteId))
 }
