@@ -4,6 +4,7 @@ import vn.vietlife.core.constant.pharma.StorageExportStatus
 import vn.vietlife.pharmaservice.business.constant.PresType
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.LocalTime
 import java.util.*
 
 interface StockDocumentPresProjection {
@@ -23,4 +24,6 @@ interface StockDocumentPresProjection {
     fun getStorageExportStatus(): StorageExportStatus?
     fun getIsReceived(): Boolean?
     fun getDoctorName(): String?
+    fun getFeeDate(): LocalDate?
+    fun getFeeTime(): LocalTime?
 }

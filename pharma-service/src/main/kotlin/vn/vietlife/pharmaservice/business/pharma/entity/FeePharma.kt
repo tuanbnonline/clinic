@@ -1,6 +1,9 @@
 package vn.vietlife.pharmaservice.business.pharma.entity
 
 import jakarta.persistence.*
+import org.hibernate.annotations.Type
+import vn.vietlife.core.config.enum.FeeTypeEnumType
+import vn.vietlife.core.constant.payment.FeeType
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockpres.PayPresRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentProjection
 import vn.vietlife.utils.abac.ResourceDef
@@ -21,7 +24,9 @@ class FeePharma(
     @GeneratedValue(strategy = GenerationType.UUID)
     var id: UUID? = null,
     override var siteId: UUID? = null,
-    var feeType: String? = null,
+    @Type(FeeTypeEnumType::class)
+    @Column(columnDefinition = "hms.fee_type")
+    var feeType: FeeType? = null,
     var feeNumber: String? = null,
     var pid: UUID? = null,
     var registerId: UUID? = null,
@@ -80,7 +85,7 @@ class FeePharma(
     companion object {
         fun fromStockDocumentProjection(stockDocument: StockDocumentProjection): FeePharma {
             return FeePharma(
-                feeType = "P",
+                feeType = FeeType.P,
                 feeNumber = "FeeNumber",
                 pid = stockDocument.getId(),
                 registerId = stockDocument.getRegisterId(),
@@ -91,7 +96,7 @@ class FeePharma(
 
         fun fromPayPresRequest(request: PayPresRequest): FeePharma {
             return FeePharma(
-                feeType = "P",
+                feeType = FeeType.P,
                 pid = request.patientId,
 //                registerId = stockDocument.getRegisterId(),
                 feeDate = LocalDate.now(),
