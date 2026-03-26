@@ -126,4 +126,31 @@ interface MachineRepository : ICategoryHasCodeRepository<Machine> {
     """, nativeQuery = true
     )
     fun getListMachineToPacs(): List<ModalityInfor>
+
+    @Query("""
+    SELECT EXISTS(
+        SELECT 1 FROM system.sys_machine c
+        WHERE c.is_deleted = false
+          AND LOWER(c.code) = LOWER(:code)
+          AND (:id IS NULL OR c.id <> :id)
+    )
+""", nativeQuery = true)
+    fun existsByCode(
+        code: String,
+        id: UUID? = null
+    ): Boolean
+
+
+    @Query("""
+    SELECT EXISTS(
+        SELECT 1 FROM system.sys_machine c
+        WHERE c.is_deleted = false
+          AND LOWER(c.name) = LOWER(:name)
+          AND (:id IS NULL OR c.id <> :id)
+    )
+""", nativeQuery = true)
+    fun existsByName(
+        name: String,
+        id: UUID? = null
+    ): Boolean
 }

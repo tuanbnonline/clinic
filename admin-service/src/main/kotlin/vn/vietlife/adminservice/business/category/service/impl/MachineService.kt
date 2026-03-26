@@ -10,6 +10,7 @@ import vn.vietlife.adminservice.business.category.dto.response.MachineRes
 import vn.vietlife.adminservice.business.category.dto.response.ModalityInfor
 import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.entity.Machine
+import vn.vietlife.adminservice.business.category.exception.MedicineDuplicateException
 import vn.vietlife.adminservice.business.category.repository.MachineRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
 import vn.vietlife.utils.RequestUtils
@@ -62,6 +63,58 @@ class MachineService(
 
     fun String?.nullIfBlank(): String? {
         return if (this.isNullOrBlank()) null else this
+    }
+
+    override fun create(entity: Machine): Machine {
+
+        val codeExists = entity.code?.let { repository.existsByCode(it) }
+        if (codeExists == true) {
+            throw MedicineDuplicateException(
+                code = "DUPLICATE_CODE",
+                message = "Mã máy đã tồn tại: ${entity.code}",
+                data = mapOf("code" to entity.code)
+            )
+        }
+
+        val nameExists = entity.name?.let { repository.existsByName(it) }
+        if (nameExists == true) {
+            throw MedicineDuplicateException(
+                code = "DUPLICATE_NAME",
+                message = "Tên máy đã tồn tại: ${entity.name}",
+                data = mapOf("name" to entity.name)
+            )
+        }
+        return repository.save(entity)
+    }
+
+    override fun update(id: UUID, entity: Machine): Machine {
+        val savedMachine = findById(id)
+        val codeExists = entity.code?.let { repository.existsByCode(it, id) }
+        if (codeExists == true) {
+            throw MedicineDuplicateException(
+                code = "DUPLICATE_CODE",
+                message = "Mã máy đã tồn tại: ${entity.code}",
+                data = mapOf("code" to entity.code)
+            )
+        }
+
+        val nameExists = entity.name?.let { repository.existsByName(it, id) }
+        if (nameExists == true) {
+            throw MedicineDuplicateException(
+                code = "DUPLICATE_NAME",
+                message = "Tên máy đã tồn tại: ${entity.name}",
+                data = mapOf("name" to entity.name)
+            )
+        }
+
+        savedMachine.code = entity.code
+        savedMachine.name = entity.name
+        savedMachine.typeId = entity.typeId
+        savedMachine.codeLis = entity.codeLis
+        savedMachine.siteId = entity.siteId
+        savedMachine.isActive = entity.isActive
+
+        return super.update(id, savedMachine)
     }
 
 }
