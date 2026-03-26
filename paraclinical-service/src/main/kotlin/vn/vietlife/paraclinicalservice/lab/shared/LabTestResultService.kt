@@ -19,6 +19,7 @@ import vn.vietlife.paraclinicalservice.lab.entity.Specimen
 import vn.vietlife.paraclinicalservice.lab.entity.SpecimenBarcode
 import vn.vietlife.paraclinicalservice.lab.entity.SpecimenTest
 import vn.vietlife.paraclinicalservice.lab.event.*
+import vn.vietlife.paraclinicalservice.lab.routine.RoutineServiceTestResultService
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenBarCodeRepository
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenTestRepository
@@ -42,7 +43,8 @@ class LabTestResultService(
     private val modelMapper: ModelMapper,
     private val requestUtils: RequestUtils,
     private val i18n: I18n,
-    private val outpatientClient: OutpatientClient
+    private val outpatientClient: OutpatientClient,
+    private val routineServiceTestResultService: RoutineServiceTestResultService,
 ) {
     @EventListener
     fun onLabServicePrescribedEvent(event: LabServicePrescribedEvent) {
@@ -78,16 +80,32 @@ class LabTestResultService(
     fun onLabCancelExecuteServiceEvent(event: LabServiceCancelExecuteEvent) {
         val prescribedServices = event.prescribedServices
         val registerServiceIds = prescribedServices.map { it.registerServiceId!! }
-        serviceResultHeaderService.getAllByRegisterServiceIdIn(registerServiceIds).forEach {
-            it.status = ClsServiceResultHeaderStatus.RECEIVED
+        val serviceResultHeaders = serviceResultHeaderService.getAllByRegisterServiceIdIn(registerServiceIds)
+        val serviceResultHeaderIds = serviceResultHeaders.mapNotNull { it.id }
+
+        val specimenTests = specimenTestRepository.findAllByServiceResultHeaderIdIn(serviceResultHeaderIds).onEach {
+            it.isActive = false
+            it.isDeleted = true
         }
+
+        val routineServiceTestResults = routineServiceTestResultService.getAllByResultHeaderIdIn(serviceResultHeaderIds).onEach {
+            it.isActive = false
+            it.isDeleted = true
+        }
+
+        serviceResultHeaders.forEach {
+            it.status = ClsServiceResultHeaderStatus.CANCEL
+        }
+
+        routineServiceTestResultService.saveRoutineServiceTestResults(routineServiceTestResults)
+        specimenTestRepository.saveAll(specimenTests)
+
         prescribedServices.forEach {
             outpatientClient.updateRegisterServiceStatus(
                 it.registerServiceId!!,
                 RegisterServiceStatus.PENDING_EXECUTION
             )
         }
-
 
     }
 
@@ -193,7 +211,6 @@ class LabTestResultService(
 
         specimenTestRepository.saveAll(specimenTests)
 
-
         val prescribedServicesMap = prescribedServices.associate { it.serviceId!! to it.isLis!! }
         specimenTests.filter { prescribedServicesMap[it.serviceId] == true }
             .map { it.id!! }
@@ -275,7 +292,6 @@ class LabTestResultService(
             }
     }
 
-
     @EventListener
     fun onLabDeletedPrescribedServiceEvent(event: LabServiceDeletedEvent) {
         val deletedPrescribedServices = event.deletedPrescribedServices
@@ -291,7 +307,6 @@ class LabTestResultService(
             .takeIf { it.isNotEmpty() }?.let {
                 eventPublisher.publishEvent(CytologyServiceDeletedEvent(it))
             }
-
 
         //Pathology GPB
         deletedPrescribedServices.filter { it.serviceGroupCode == ServiceGroupCode.XNGPB.code }

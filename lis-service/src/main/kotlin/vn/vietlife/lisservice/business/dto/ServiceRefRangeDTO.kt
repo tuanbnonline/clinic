@@ -43,6 +43,8 @@ open class ServiceParameterAnalyzerRefRequest {
     var hostCode: String? = null
 
     var code: String? = null
+
+    var machineName: String? = null
 }
 
 class ServiceParameterAnalyzerRefResponse : ServiceParameterAnalyzerRefRequest()

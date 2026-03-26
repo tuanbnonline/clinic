@@ -4,15 +4,16 @@ import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Component
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.file.ObjectType
+import vn.vietlife.utils.exception.FeignException
 import vn.vietlife.utils.exception.OperationException
 import vn.vietlife.utils.feign.common.FileClient
 import vn.vietlife.utils.feign.dto.response.file.AttachmentFeignResponse
 import java.util.*
 
 @Component
-class AttachmentService (
+class AttachmentService(
     private val fileClient: FileClient,
-){
+) {
     fun uploadMultiAttachFile(objectId: UUID, objectType: ObjectType, attachFiles: List<MultipartFile>?) {
         if (attachFiles?.isNotEmpty() == true) {
             fileClient.uploadLocalMultipleFiles(
@@ -47,17 +48,26 @@ class AttachmentService (
     }
 
     fun getAllAttachmentByObjectIdAndObjectType(objectId: UUID, objectType: ObjectType): List<AttachmentFeignResponse> {
-        return fileClient.getByObjectIdAndObjectType(objectId, objectType).run {
-            if (status != HttpStatus.OK.value())
-                throw OperationException("getByObjectIdAndObjectType.failed", "Lấy thông tin file đính kèm thất bại.")
-            data ?: emptyList()
+        return try {
+            fileClient.getByObjectIdAndObjectType(objectId, objectType).run {
+                if (status != HttpStatus.OK.value())
+                    throw OperationException("getByObjectIdAndObjectType.failed", "Lấy thông tin file đính kèm thất bại.")
+                data ?: emptyList()
+            }
+        } catch (ex: FeignException) {
+            ex.printStackTrace()
+            return emptyList()
         }
     }
 
     fun copyMultiAttachment(srcAttachmentIds: Set<UUID>, dstObjectId: UUID, dstObjectType: ObjectType) {
-        fileClient.copyLocalMultipleFiles(srcAttachmentIds, dstObjectId, dstObjectType).run {
-            if (status != HttpStatus.OK.value())
-                throw OperationException("copyMultiAttachment.failed", "Sao chép file kết quả mẫu thất bại.")
+        try {
+            fileClient.copyLocalMultipleFiles(srcAttachmentIds, dstObjectId, dstObjectType).run {
+                if (status != HttpStatus.OK.value())
+                    throw OperationException("copyMultiAttachment.failed", "Sao chép file kết quả mẫu thất bại.")
+            }
+        } catch (ex: FeignException) {
+            ex.printStackTrace()
         }
     }
 }

@@ -28,7 +28,16 @@ interface SpecimenTestRepository : JpaRepository<SpecimenTest, UUID> {
         """
             FROM SpecimenTest st 
             WHERE COALESCE(CAST(st.sid AS string),'')|| COALESCE(CAST(st.serviceId AS string),'') IN :sidServiceIdList
+                AND st.isActive = true AND st.isDeleted = false
         """
     )
     fun findAllByConcatSidAndServiceIdIn(sidServiceIdList: List<String>): List<SpecimenTest>
+
+    @Query("""
+        SELECT st FROM SpecimenTest st
+            JOIN Specimen s ON st.sid = s.sid AND s.isDeleted = false AND s.isActive = true
+            JOIN ServiceResultHeader srh ON s.registerOrderId = srh.registerOrderId AND srh.isActive = true AND srh.isDeleted = false
+        WHERE srh.id IN (:serviceResultHeaderIds)
+    """)
+    fun findAllByServiceResultHeaderIdIn(serviceResultHeaderIds: List<UUID>): List<SpecimenTest>
 }
