@@ -263,6 +263,10 @@ WHERE 1 = 1
             coalesce(:#{#searchModel.transactionToDate}, null) IS NULL
             OR transactionDate < TO_TIMESTAMP(:#{#searchModel.transactionToDate}, 'YYYY-MM-DD') + interval '1 day'
             )
+            AND (
+            coalesce(:#{#searchModel.transactionType}, null) IS NULL
+            OR lower(t.transactionType) LIKE concat('%', lower(:#{#searchModel.transactionType}), '%')
+            )
         
         """,
         countQuery = """
@@ -414,6 +418,10 @@ WHERE 1 = 1
             AND (
             coalesce(:#{#searchModel.transactionToDate}, null) IS NULL
             OR transactionDate < TO_TIMESTAMP(:#{#searchModel.transactionToDate}, 'YYYY-MM-DD') + interval '1 day'
+            )
+            AND (
+            coalesce(:#{#searchModel.transactionType}, null) IS NULL
+            OR lower(t.transactionType) LIKE concat('%', lower(:#{#searchModel.transactionType}), '%')
             )
         """,
         nativeQuery = true
