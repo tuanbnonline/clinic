@@ -38,10 +38,118 @@
 	<field name="priceBase" class="java.math.BigDecimal"/>
 	<field name="totalRevenue" class="java.math.BigDecimal"/>
 	<sortField name="totalRevenue"/>
-	<group name="ServiceGroup">
+	<group name="ServiceGroup" minDetailsToStartFromTop="1">
 		<expression><![CDATA[$F{totalRevenue}]]></expression>
+		<groupHeader>
+			<band height="15">
+				<element kind="staticText" uuid="4a085e6b-8b76-43ab-91f0-5b4fa7791afa" x="0" y="0" width="25"
+						 height="15" hTextAlign="Center" vTextAlign="Middle" style="cell">
+					<text><![CDATA[STT]]></text>
+					<box style="cell">
+						<pen lineWidth="0.5" lineColor="#000000"/>
+					</box>
+				</element>
+				<element kind="staticText" uuid="761338bf-2519-48a2-932e-b538fa1969d4" x="25" y="0" width="150"
+						 height="15" hTextAlign="Center" vTextAlign="Middle" style="cell">
+					<text><![CDATA[Tên thuốc]]></text>
+					<box style="cell">
+						<pen lineWidth="0.5" lineColor="#000000"/>
+					</box>
+				</element>
+				<element kind="staticText" uuid="f457a595-53c6-4f68-a6c8-5233239cabdd" x="175" y="0" width="35"
+						 height="15" hTextAlign="Center" vTextAlign="Middle" style="cell">
+					<text><![CDATA[SL]]></text>
+					<box style="cell">
+						<pen lineWidth="0.5" lineColor="#000000"/>
+					</box>
+				</element>
+				<element kind="staticText" uuid="e15ce439-8209-4d49-a1db-b33a75957ed4" x="210" y="0" width="70"
+						 height="15" hTextAlign="Center" vTextAlign="Middle" style="cell">
+					<text><![CDATA[Đơn giá]]></text>
+					<box style="cell">
+						<pen lineWidth="0.5" lineColor="#000000"/>
+					</box>
+				</element>
+				<element kind="staticText" uuid="ec0a5f22-f67d-4f85-84f1-bed16cffdd42" x="280" y="0" width="100"
+						 height="15" hTextAlign="Center" vTextAlign="Middle" style="cell">
+					<text><![CDATA[Thành tiền]]></text>
+					<box style="cell">
+						<pen lineWidth="0.5" lineColor="#000000"/>
+					</box>
+				</element>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="244">
+				<element kind="textField" uuid="d86eda5f-39c6-4286-aa64-691d128c70ab" positionType="Float" x="0" y="14"
+						 width="380" height="15" fontSize="9.0" blankWhenNull="true" bold="true" hTextAlign="Left">
+					<expression><![CDATA["Tổng thành tiền: " + $P{PAYMENT_TOTAL}]]></expression>
+				</element>
+				<element kind="textField" uuid="d86eda5f-39c6-4286-aa64-691d128c70ab" positionType="Float" x="0" y="29"
+						 width="380" height="15" fontSize="9.0" blankWhenNull="true" bold="true" hTextAlign="Left">
+					<expression><![CDATA["Thành tiền VAT: " + $P{PAYMENT_VAT}]]></expression>
+				</element>
+				<element kind="textField" uuid="d86eda5f-39c6-4286-aa64-691d128c70ab" positionType="Float" x="0" y="44"
+						 width="380" height="15" fontSize="9.0" blankWhenNull="true" bold="true" hTextAlign="Left">
+					<expression><![CDATA["Giảm giá: " + $P{DISCOUNT}]]></expression>
+				</element>
+				<element kind="textField" uuid="1ed08106-2abe-4c5b-9699-68ca4c14df7e" x="0" y="59" width="380"
+						 height="15" fontSize="9.0" blankWhenNull="true" bold="true" hTextAlign="Left">
+					<expression><![CDATA["Số phải thu: " + $P{PAYMENT}]]></expression>
+				</element>
+				<element kind="textField" uuid="1f25bb08-316d-4ccf-8adc-4acee50df514" x="0" y="74" width="380"
+						 height="15" fontSize="9.0" blankWhenNull="true" bold="true" italic="true">
+					<expression><![CDATA["Bằng chữ: " + $P{PAYMENT_STRING}]]></expression>
+				</element>
+				<element kind="textField" uuid="b3e15836-d307-487a-a60e-942b992a5d7d" x="280" y="104" width="100"
+						 height="15" fontSize="9.0" blankWhenNull="true" bold="true" hTextAlign="Center">
+					<expression><![CDATA[$P{PAYMENT_DATE}]]></expression>
+				</element>
+				<element kind="staticText" uuid="11152922-ec6b-4d09-a1cc-dd31ca855bf7" x="0" y="119" width="127"
+						 height="15" fontSize="9.0" bold="true" hTextAlign="Left">
+					<text><![CDATA[Người nộp tiền]]></text>
+				</element>
+				<element kind="staticText" uuid="bc2ea229-9fd6-4b7c-a886-6fb058f7e277" x="280" y="119" width="100"
+						 height="15" fontSize="9.0" bold="true" hTextAlign="Center">
+					<text><![CDATA[Người nhận tiền]]></text>
+				</element>
+				<element kind="staticText" uuid="a20ff0a3-c1a1-4383-b668-5e009ed03e6d" x="0" y="134" width="127"
+						 height="12" fontSize="9.0" italic="true" hTextAlign="Left">
+					<text><![CDATA[(Ký, ghi rõ họ tên)]]></text>
+				</element>
+				<element kind="staticText" uuid="908606a2-c8ca-46d1-9447-ab9a9d6548ff" x="280" y="134" width="100"
+						 height="12" fontSize="9.0" italic="true" hTextAlign="Center">
+					<text><![CDATA[(Ký, ghi rõ họ tên)]]></text>
+				</element>
+				<element kind="staticText" uuid="e8920dc0-f3c3-4fe4-9409-cf7399a7e773" x="0" y="184" width="100"
+						 height="12" fontSize="8.0" italic="true">
+					<text><![CDATA[(*)Ghi chú:]]></text>
+				</element>
+				<element kind="staticText" uuid="b82090e2-55e2-4a63-95b1-491c3ed537f0" x="0" y="196" width="65"
+						 height="12" fontSize="8.0" italic="true" hTextAlign="Left">
+					<text><![CDATA[Nhận tiền mặt: ]]></text>
+				</element>
+				<element kind="staticText" uuid="1d8a2a39-4d18-47a2-b04a-f0af6a2ee2df" x="165" y="196" width="35"
+						 height="12" fontSize="8.0" italic="true" hTextAlign="Left">
+					<text><![CDATA[Trả lại:]]></text>
+				</element>
+				<element kind="staticText" uuid="f772413c-bbfc-4a5a-86de-292fe0457223" x="0" y="209" width="400"
+						 height="15" fontSize="8.0" bold="true" hTextAlign="Center">
+					<text><![CDATA[Chi xuất hóa đơn trong ngày]]></text>
+				</element>
+				<element kind="staticText" uuid="f772413c-bbfc-4a5a-86de-292fe0457223" x="0" y="224" width="400"
+						 height="12" fontSize="8.0" hTextAlign="Center">
+					<text><![CDATA[Tax invoice will be issued within same day ]]></text>
+				</element>
+				<element kind="textField" uuid="a87f7730-11b8-4d44-bb1a-6b3f27da848d" x="280" y="174" width="100"
+						 height="15" fontSize="9.0" blankWhenNull="true" bold="true" hTextAlign="Center">
+					<expression><![CDATA[$P{PAYMENT_EMP}]]></expression>
+				</element>
+			</band>
+		</groupFooter>
 	</group>
-	<pageHeader height="230">
+	<title height="230">
 		<element kind="image" uuid="410d1125-ee9a-4c5c-83ac-a11c2f1bfce8" x="0" y="0" width="380" height="60" scaleImage="FillFrame" onErrorType="Blank">
 			<expression><![CDATA[$P{A5_PORTRAIT_HEADER}]]></expression>
 		</element>
@@ -129,39 +237,7 @@
 			</element>
 		</element>
 		<property name="com.jaspersoft.studio.unit.height" value="px"/>
-	</pageHeader>
-	<columnHeader height="15">
-		<element kind="staticText" uuid="4a085e6b-8b76-43ab-91f0-5b4fa7791afa" x="0" y="0" width="25" height="15" hTextAlign="Center" vTextAlign="Middle" style="cell">
-			<text><![CDATA[STT]]></text>
-			<box style="cell">
-				<pen lineWidth="0.5" lineColor="#000000"/>
-			</box>
-		</element>
-		<element kind="staticText" uuid="761338bf-2519-48a2-932e-b538fa1969d4" x="25" y="0" width="150" height="15" hTextAlign="Center" vTextAlign="Middle" style="cell">
-			<text><![CDATA[Tên thuốc]]></text>
-			<box style="cell">
-				<pen lineWidth="0.5" lineColor="#000000"/>
-			</box>
-		</element>
-		<element kind="staticText" uuid="f457a595-53c6-4f68-a6c8-5233239cabdd" x="175" y="0" width="35" height="15" hTextAlign="Center" vTextAlign="Middle" style="cell">
-			<text><![CDATA[SL]]></text>
-			<box style="cell">
-				<pen lineWidth="0.5" lineColor="#000000"/>
-			</box>
-		</element>
-		<element kind="staticText" uuid="e15ce439-8209-4d49-a1db-b33a75957ed4" x="210" y="0" width="70" height="15" hTextAlign="Center" vTextAlign="Middle" style="cell">
-			<text><![CDATA[Đơn giá]]></text>
-			<box style="cell">
-				<pen lineWidth="0.5" lineColor="#000000"/>
-			</box>
-		</element>
-		<element kind="staticText" uuid="ec0a5f22-f67d-4f85-84f1-bed16cffdd42" x="280" y="0" width="100" height="15" hTextAlign="Center" vTextAlign="Middle" style="cell">
-			<text><![CDATA[Thành tiền]]></text>
-			<box style="cell">
-				<pen lineWidth="0.5" lineColor="#000000"/>
-			</box>
-		</element>
-	</columnHeader>
+	</title>
 	<detail>
 		<band height="15" splitType="Stretch">
 			<element kind="textField" uuid="ba1bcafd-1778-4a43-b067-d7ba828fd762" x="0" y="0" width="25" height="15" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle" style="cell">
@@ -207,54 +283,4 @@
 		</element>
 		<property name="com.jaspersoft.studio.unit.height" value="px"/>
 	</pageFooter>
-	<summary height="250" splitType="Stretch">
-		<element kind="textField" uuid="d86eda5f-39c6-4286-aa64-691d128c70ab" positionType="Float" x="0" y="10" width="380" height="15" fontSize="9.0" blankWhenNull="true" bold="true" hTextAlign="Left">
-			<expression><![CDATA["Tổng thành tiền: " + $P{PAYMENT_TOTAL}]]></expression>
-		</element>
-		<element kind="textField" uuid="d86eda5f-39c6-4286-aa64-691d128c70ab" positionType="Float" x="0" y="25" width="380" height="15" fontSize="9.0" blankWhenNull="true" bold="true" hTextAlign="Left">
-			<expression><![CDATA["Thành tiền VAT: " + $P{PAYMENT_VAT}]]></expression>
-		</element>
-		<element kind="textField" uuid="d86eda5f-39c6-4286-aa64-691d128c70ab" positionType="Float" x="0" y="40" width="380" height="15" fontSize="9.0" blankWhenNull="true" bold="true" hTextAlign="Left">
-			<expression><![CDATA["Giảm giá: " + $P{DISCOUNT}]]></expression>
-		</element>
-		<element kind="textField" uuid="1ed08106-2abe-4c5b-9699-68ca4c14df7e" x="0" y="55" width="380" height="15" fontSize="9.0" blankWhenNull="true" bold="true" hTextAlign="Left">
-			<expression><![CDATA["Số phải thu: " + $P{PAYMENT}]]></expression>
-		</element>
-		<element kind="textField" uuid="1f25bb08-316d-4ccf-8adc-4acee50df514" x="0" y="70" width="380" height="15" fontSize="9.0" blankWhenNull="true" italic="true" bold="true">
-			<expression><![CDATA["Bằng chữ: " + $P{PAYMENT_STRING}]]></expression>
-		</element>
-		<element kind="textField" uuid="b3e15836-d307-487a-a60e-942b992a5d7d" x="280" y="100" width="100" height="15" fontSize="9.0" blankWhenNull="true" bold="true" hTextAlign="Center">
-			<expression><![CDATA[$P{PAYMENT_DATE}]]></expression>
-		</element>
-		<element kind="staticText" uuid="11152922-ec6b-4d09-a1cc-dd31ca855bf7" x="0" y="115" width="127" height="15" fontSize="9.0" bold="true" hTextAlign="Left">
-			<text><![CDATA[Người nộp tiền]]></text>
-		</element>
-		<element kind="staticText" uuid="bc2ea229-9fd6-4b7c-a886-6fb058f7e277" x="280" y="115" width="100" height="15" fontSize="9.0" bold="true" hTextAlign="Center">
-			<text><![CDATA[Người nhận tiền]]></text>
-		</element>
-		<element kind="staticText" uuid="a20ff0a3-c1a1-4383-b668-5e009ed03e6d" x="0" y="130" width="127" height="12" fontSize="9.0" italic="true" hTextAlign="Left">
-			<text><![CDATA[(Ký, ghi rõ họ tên)]]></text>
-		</element>
-		<element kind="staticText" uuid="908606a2-c8ca-46d1-9447-ab9a9d6548ff" x="280" y="130" width="100" height="12" fontSize="9.0" italic="true" hTextAlign="Center">
-			<text><![CDATA[(Ký, ghi rõ họ tên)]]></text>
-		</element>
-		<element kind="staticText" uuid="e8920dc0-f3c3-4fe4-9409-cf7399a7e773" x="0" y="180" width="100" height="12" fontSize="8.0" italic="true">
-			<text><![CDATA[(*)Ghi chú:]]></text>
-		</element>
-		<element kind="staticText" uuid="b82090e2-55e2-4a63-95b1-491c3ed537f0" x="0" y="192" width="65" height="12" fontSize="8.0" italic="true" hTextAlign="Left">
-			<text><![CDATA[Nhận tiền mặt: ]]></text>
-		</element>
-		<element kind="staticText" uuid="1d8a2a39-4d18-47a2-b04a-f0af6a2ee2df" x="165" y="192" width="35" height="12" fontSize="8.0" italic="true" hTextAlign="Left">
-			<text><![CDATA[Trả lại:]]></text>
-		</element>
-		<element kind="staticText" uuid="f772413c-bbfc-4a5a-86de-292fe0457223" x="0" y="205" width="400" height="15" fontSize="8.0" bold="true" hTextAlign="Center">
-			<text><![CDATA[Chi xuất hóa đơn trong ngày]]></text>
-		</element>
-		<element kind="staticText" uuid="f772413c-bbfc-4a5a-86de-292fe0457223" x="0" y="220" width="400" height="12" fontSize="8.0" hTextAlign="Center">
-			<text><![CDATA[Tax invoice will be issued within same day ]]></text>
-		</element>
-		<element kind="textField" uuid="a87f7730-11b8-4d44-bb1a-6b3f27da848d" x="280" y="170" width="100" height="15" fontSize="9.0" blankWhenNull="true" bold="true" hTextAlign="Center">
-			<expression><![CDATA[$P{PAYMENT_EMP}]]></expression>
-		</element>
-	</summary>
 </jasperReport>

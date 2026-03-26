@@ -122,7 +122,7 @@ interface PharmaTransactionLogRepository : JpaRepository<PharmaTransactionLog, S
                                 and (coalesce(:#{#search.toDate},null) is null or l2.created_at::date <= :#{#search.toDate} )
                                 and (coalesce(:#{#search.batchNumber},null) is null or l2.batch_number = :#{#search.batchNumber} )
                                    ),
-                     aggregatedData AS (select pharmaId || batch_number || '80bb309e-fede-4b30-a633-26cb5a0b3c6b'                  as combineId,
+                     aggregatedData AS (select pharmaId || batch_number || #{#search.storageId}                  as combineId,
                                                pharmaId,
                                                batch_number                                                                        as batchNumber,
                                                inRange.receipt_code                                                                as receiptCode,
@@ -135,16 +135,16 @@ interface PharmaTransactionLogRepository : JpaRepository<PharmaTransactionLog, S
                                                coalesce(max(case when first_rn = 1 then price_sell end), 0)                       as priceSell,
                                                coalesce(sum(case when first_rn = 1 then quantity_before end), 0)                   as quantityBefore,
                                                coalesce(sum(case when last_rn = 1 then quantity_after end), 0)                     as quantityAfter,
-                                               coalesce(sum(quantity_transaction) filter (where type = 'RECEIPT'), 0)              as quantityIn,
-                                               coalesce(sum(quantity_transaction) filter (where type = 'ISSUE'), 0)                as quantityOut,
+                                               coalesce(sum(quantity_transaction) filter (where type = cast(:logTypeReceipt as hms.pharma_transaction_log_type)), 0)              as quantityIn,
+                                               coalesce(sum(quantity_transaction) filter (where type = cast(:logTypeIssue as hms.pharma_transaction_log_type)), 0)                as quantityOut,
                 
                                                coalesce(sum(case when first_rn = 1 then price_cost * quantity_before end),
                                                         0)                                                                         as totalAmountBefore,
                                                coalesce(sum(case when last_rn = 1 then price_cost * quantity_after end),
                                                         0)                                                                         as totalAmountAfter,
-                                               coalesce(sum(price_cost * quantity_transaction) filter (where type = 'RECEIPT'),
+                                               coalesce(sum(price_cost * quantity_transaction) filter (where type = cast(:logTypeReceipt as hms.pharma_transaction_log_type)),
                                                         0)                                                                         as totalAmountIn,
-                                               coalesce(sum(price_cost * quantity_transaction) filter (where type = 'ISSUE'),
+                                               coalesce(sum(price_cost * quantity_transaction) filter (where type = cast(:logTypeIssue as hms.pharma_transaction_log_type)),
                                                         0)                                                                         as totalAmountOut
                 
                                         from inRange

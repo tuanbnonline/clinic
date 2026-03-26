@@ -26,6 +26,10 @@ class FeePharmaService(
         })
     }
 
+    fun save(feePharma: FeePharma): FeePharma {
+        return feePharmaRepository.save(feePharma)
+    }
+
     fun generateCode(fixCode: String = "PP"): String {
         val now = LocalDate.now()
         val siteCode = requestUtils.getSiteCode()
@@ -38,7 +42,7 @@ class FeePharmaService(
 
     fun search(
         searchModel: FeePharmaSearchModel,
-        pageable: Pageable
+        pageable: Pageable,
     ): Page<FeePharmaProjection> {
         return feePharmaRepository.search(searchModel, pageable)
     }
