@@ -53,6 +53,15 @@ class MachineService(
     }
 
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable) =
-        repository.searchCommon(searchModel, pageable)
+        repository.searchCommon(searchModel.normalize(), pageable)
+
+    fun SearchModel.normalize(): SearchModel = apply {
+        name = name.nullIfBlank()
+        code = code.nullIfBlank()
+    }
+
+    fun String?.nullIfBlank(): String? {
+        return if (this.isNullOrBlank()) null else this
+    }
 
 }
