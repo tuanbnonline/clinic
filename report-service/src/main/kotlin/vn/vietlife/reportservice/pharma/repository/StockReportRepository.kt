@@ -454,20 +454,23 @@ interface StockReportRepository : JpaRepository<PrintReportEntity, UUID> {
               ss.name as  storageOutName,
               psd.date as  date,
               r.code as  registerCode,
-              p.full_name as  patientName,
-             EXTRACT(YEAR FROM AGE(CURRENT_DATE, p.date_of_birth)) as  patientAge,
-              p.full_address as  patientAddress,
+              psd.customer_name as  patientName,
+             EXTRACT(YEAR FROM AGE(CURRENT_DATE, psd.customer_dob)) as  patientAge,
+              psd.customer_fulladd as  patientAddress,
               (
                 select coalesce(sum(t.total_payment),0)
                 from hms.pharma_stock_document_detail t
                 where t.psd_id = :psdId
                 and t.is_deleted = false
-              ) as  totalFinalPayment
+              ) as  totalFinalPayment,
+              purpose.name as purposeName,
+              '' as storageName
               
         from hms.pharma_stock_document psd
             left join hms.patient p on psd.patient_id = p.id and p.is_deleted = false
             left join system.sys_storage ss on psd.storage_out_id = ss.id and ss.is_deleted = false
             left join hms.register r on psd.register_id = r.id and r.is_deleted = false
+            left join system.sys_category purpose on psd.purpose_id = purpose.id and purpose.is_deleted = false
         where psd.id = :psdId
     """, nativeQuery = true
     )

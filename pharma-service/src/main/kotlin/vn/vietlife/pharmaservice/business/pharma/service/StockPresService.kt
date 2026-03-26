@@ -339,7 +339,8 @@ class StockPresService(
                     guideUserText = item.guideUserText,
                     patientId = item.patientId,
                     note = item.note,
-                    duringDay = item.duringDay
+                    duringDay = item.duringDay,
+                    routeId = item.routeId
                 )
             )
             detail
@@ -414,10 +415,10 @@ class StockPresService(
             customerAddId = request.customerAddId
             customerAddText = request.customerAddText
             customerFulladd = request.customerFulladd
-
             code = generateCode()
             isReceived = true
             storageOutId = requestUtils.getStorageId()
+            date = LocalDate.now()
         }
         //Luu stock document
         return stockDocumentService.save(stockDocument)
@@ -485,7 +486,11 @@ class StockPresService(
             val detail = stockDocumentDetailService.getAllByPsdId(
                 stockDocument.getId()
             )
-
+            feePharmaService.save(fee.apply {
+                registerId = stockDocument.getRegisterId()
+                feePaymentVat = detail.sumOf { it.getVatValue() ?: BigDecimal.ZERO }
+                feeDiscount = detail.sumOf { it.getDiscountValue() ?: BigDecimal.ZERO }
+            })
             val feePharmaDetails = feePharmaDetailService.saveAllDetail(fee.id!!, detail.map { d ->
                 FeePharmaDetail.fromStockDocumentDetailProjection(d)
             })
@@ -556,7 +561,7 @@ class StockPresService(
                     storageId = request.storageId,
                     pharmaId = d.getPharmaId()!!,
                     batchNumber = d.getBatchNumber()!!,
-                    docRef = d.getDocRef()!!,
+                    docRef = d.getDocReceiptId()!!,
                     subtrahend = d.getQuantity()!!,
                 )
                 pharmaTransactionLogService.saveTransactionLogPresByDetail(
@@ -617,7 +622,7 @@ class StockPresService(
         } ?: throw StockDocumentPresException("patientNotFound", "Không tìm thấy bệnh nhân")
 
         val stockDocument = StockDocument(
-            purposeId = getPurposeIdByCode(stockDocPurposeCodeBL),
+            purposeId = getPurposeIdByCode(stockDocPurposeCodeBNNT),
             registerId = exam.registerId,
             patientId = exam.patientId,
             storageOutId = conclusion.storageId,
@@ -632,6 +637,9 @@ class StockPresService(
             customerGender = patient.gender
             customerPhone = patient.phoneNumber
             isReceived = true
+            date = LocalDate.now()
+
+
         })
         //Luu stockDocumentPres
         stockDocumentPresRepository.save(
@@ -786,6 +794,7 @@ class StockPresService(
                         eveningQtyPerDosage = it.eveningQtyPerDosage
                         routeId = it.routeId
                         totalPayment = it.priceSell?.mulMC(BigDecimal.valueOf(quantity ?: 0.0))
+                        duringDay = it.duringDay?.toLong()
                     })
             }
             updateTotalPaymentStockDocument(stockDocument.stockDocument.id!!)
@@ -879,41 +888,6 @@ class StockPresService(
         return stockDocumentDetailRepository.getSummaryDetailByPsdId(psdId)
     }
 
-    fun completePays(psdIds: List<UUID>): Boolean {
-        for (psdId in psdIds) {
-            completePay(psdId)
-        }
-
-        return true
-    }
-
-    fun completePay(psdId: UUID): Boolean {
-
-        return true
-    }
-
-    //New version
-    fun savePres(request: StockPresRequest, presType: PresType = PresType.RETAIL): StockPresResponse {
-        val result = StockPresResponse()
-        //Save general
-        savePatient(request)
-        val stockDocument = saveStockDocument(request, presType)
-        //Save detail
-        /**
-         * Duyệt từng thuốc -> Phân lô -> chiếm tốn
-         * Nếu đủ -> ok
-         * Nếu không đủ -> lấy max //Sẽ để option lấy max hay không
-         *
-         */
-        val details = request.details
-        details.forEach { detail ->
-
-        }
-
-        //Trả về kết quả đã phân lô chiếm tồn rôi
-
-        return result
-    }
 
     private fun savePatient(request: StockPresRequest): UUID? {
         val general = request.general

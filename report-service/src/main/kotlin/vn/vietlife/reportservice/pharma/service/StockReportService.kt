@@ -200,7 +200,6 @@ class StockReportService(
         }
 
         CodeGenerator.generateQrAndBarcode(params, barcodeReportUrl)
-
         val dataSource = JRBeanCollectionDataSource(rs.details)
         val jasperPrint = JasperFillManager.fillReport(jasperReport, params + getEmployee(), dataSource)
         return JasperExportManager.exportReportToPdf(jasperPrint)

@@ -87,7 +87,7 @@ data class ExamPrescriptionDetailEntity(
 
     fun toAddNewPharmaToPres(
         storageId: UUID,
-        prescriptionDetailRequest: ExamPrescriptionDetailRequest?
+        prescriptionDetailRequest: ExamPrescriptionDetailRequest?,
     ): AddNewPharmaToPres {
         return AddNewPharmaToPres(
             pharmaId = this.itemId
@@ -113,7 +113,14 @@ data class ExamPrescriptionDetailEntity(
             docRef = prescriptionDetailRequest?.docRef,
             docDate = prescriptionDetailRequest?.docDate,
 
-            requestQuantity = totalQty?.toDouble() ?: 0.0
+            requestQuantity = totalQty?.toDouble() ?: 0.0,
+            morningQtyPerDosage = prescriptionDetailRequest?.morningQtyPerDosage?.toDouble(),
+            noonQtyPerDosage = prescriptionDetailRequest?.noonQtyPerDosage?.toDouble(),
+            eveningQtyPerDosage = prescriptionDetailRequest?.eveningQtyPerDosage?.toDouble(),
+            morningDosageFrequencyId = prescriptionDetailRequest?.morningDosageFrequencyId,
+            noonDosageFrequencyId = prescriptionDetailRequest?.noonDosageFrequencyId,
+            eveningDosageFrequencyId = prescriptionDetailRequest?.eveningDosageFrequencyId,
+            duringDay = prescriptionDetailRequest?.duringDay?.toDouble(),
         )
     }
 }

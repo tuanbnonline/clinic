@@ -11,9 +11,11 @@ interface StockPresProjection : StockDocumentBaseProjection {
 
     val registerCode: String?
     val patientName: String?
-    val patientAge: Int?
+    val patientAge: String?
     val patientAddress: String?
     val totalFinalPayment: BigDecimal?
+    val purposeName: String?
+    val storageName: String?
 }
 
 interface StockPresItemProjection : StockDocumentDetailBaseProjection {
