@@ -16,16 +16,20 @@ class LabMachineDTO {
     var groupId: UUID? = null
     var groupCode: String? = null
     var groupName: String? = null
+    var codeLis: String? = null
+    var isActive: Boolean = false
 
-    constructor(machine: Machine, siteCode: String?, typeCode: String?, groupCode: String?) {
+    constructor(machine: Machine, siteName: String?, typeCode: String?, groupCode: String?) {
         id = machine.id
         code = machine.code
         name = machine.name
         siteId = machine.siteId
         typeId = machine.typeId
         groupId = machine.groupId
-        this.siteCode = siteCode
         this.typeCode = typeCode
         this.groupCode = groupCode
+        this.siteName = siteName
+        this.codeLis = machine.codeLis
+        this.isActive = machine.isActive
     }
 }
