@@ -108,8 +108,8 @@ class RegisterServiceController(
 
     @PutMapping("update-execute-parachlinical")
     fun updateRegisterServiceWhenExecuteParaclinical(
-        registerServiceId: UUID, registerServiceStatus: RegisterServiceStatus,
-        userService: UUID?, deptService: UUID?, isFilm: Boolean,
+        @RequestParam registerServiceId: UUID, @RequestParam registerServiceStatus: RegisterServiceStatus,
+        @RequestParam userService: UUID?, @RequestParam deptService: UUID?, @RequestParam("isFilm") isFilm: Boolean,
     ) = BaseResponse(
         registerServiceService.updateRegisterServiceWhenExecuteParaclinical(
             registerServiceId, registerServiceStatus,
@@ -228,8 +228,8 @@ class RegisterServiceController(
         BaseResponse(registerServiceService.requestCancel(request))
 
     @GetMapping("/export")
-    fun export(search: SearchRegisterServiceRequest, response: HttpServletResponse)
-        = registerServiceService.exportJdbcStreaming(search, response)
+    fun export(search: SearchRegisterServiceRequest, response: HttpServletResponse) =
+        registerServiceService.exportJdbcStreaming(search, response)
 
     @GetMapping("/coordination/export")
     fun exportCoordination(request: RegisterServiceCoordinationRequest, response: HttpServletResponse) =

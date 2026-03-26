@@ -59,7 +59,7 @@ interface OutpatientClient {
         @RequestParam registerServiceStatus: RegisterServiceStatus?,
         @RequestParam userService: UUID?,
         @RequestParam deptService: UUID?,
-        isFilm: Boolean,
+        @RequestParam("isFilm") isFilm: Boolean,
     ): ResponseEntity<Void>
 
     @PutMapping("/api/v1/register-service/update-cancel-parachlinical")

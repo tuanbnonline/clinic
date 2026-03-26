@@ -109,6 +109,14 @@
 		</element>
 		<property name="com.jaspersoft.studio.unit.height" value="px"/>
 	</title>
+	<detail>
+		<band height="80" splitType="Stretch">
+			<element kind="image" uuid="9784da85-3b7c-44c9-bbca-eec20df4d3eb" x="0" y="0" width="85" height="70" scaleImage="RetainShape" onErrorType="Blank" linkType="None" linkTarget="Self" lazy="true" hImageAlign="Center" vImageAlign="Middle">
+				<expression><![CDATA[new java.net.URL($P{PATH_PREFIX} + $F{storagePath})]]></expression>
+			</element>
+			<property name="com.jaspersoft.studio.layout" value="com.jaspersoft.studio.editor.layout.FreeLayout"/>
+		</band>
+	</detail>
 	<pageFooter height="35">
 		<element kind="textField" uuid="97d912e0-f5e2-4008-a8bd-94a7633d9ec8" x="1" y="15" width="190" height="15" fontSize="8.0" hTextAlign="Left" vTextAlign="Middle">
 			<expression><![CDATA[
