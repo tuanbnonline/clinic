@@ -41,4 +41,11 @@ data class SearchModel(
     var specialityId: UUID? = null,
 
     var categoryId: UUID? = null,
-)
+    //Nhan vien
+    var departmentId: UUID? = null,
+    var positionId: UUID? = null,
+    var hrGroupId: UUID? = null,
+    var hrStatusId: UUID? = null,
+
+
+    )

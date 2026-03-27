@@ -314,6 +314,16 @@ class RegisterOrderService(
 
     }
 
+    fun updateRegisterOrderStatusByRegisterId(registerId: UUID) {
+        registerOrderRepository.findByRegisterIdAndIsDeletedFalseAndIsActiveTrue(registerId).mapTo(mutableSetOf()) {
+            if (it.id == null) throw RegisterOrderException("idNull", "Có phiếu chỉ định của hồ sơ bị null")
+            it.id
+        }.forEach {
+            updateRegisterOrderStatus(it)
+        }
+    }
+
+
     fun updateRegisterOrderStatus(
         registerOrderId: UUID? = null,
         registerOrderNumber: String? = null,

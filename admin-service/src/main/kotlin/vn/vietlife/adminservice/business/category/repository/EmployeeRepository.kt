@@ -35,7 +35,13 @@ interface EmployeeRepository : ICategoryHasCodeRepository<Employee> {
             left join Category c6 ON e.proTitleId = c6.id AND c6.isActive=true AND c6.isDeleted = false
         where (coalesce(:#{#searchModel.fullName},null) is null or unaccent(e.fullName) ilike concat('%',unaccent(:#{#searchModel.fullName}),'%'))
         AND (coalesce(:#{#searchModel.code},null) is null or unaccent(e.code) ilike concat('%',unaccent(:#{#searchModel.code}),'%'))
+        AND (coalesce(:#{#searchModel.siteId},null) is null or e.siteId = :#{#searchModel.siteId} )
+        AND (coalesce(:#{#searchModel.departmentId},null) is null or e.departmentId = :#{#searchModel.departmentId} )
+        AND (coalesce(:#{#searchModel.positionId},null) is null or e.positionId = :#{#searchModel.positionId})
+        AND (coalesce(:#{#searchModel.hrGroupId},null) is null or e.hrGroupId = :#{#searchModel.hrGroupId})
+        AND (coalesce(:#{#searchModel.hrStatusId},null) is null or e.hrStatusId = :#{#searchModel.hrStatusId})
         AND e.isDeleted = false
+        order by e.orderNum
     """
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<EmployeeDTO>
