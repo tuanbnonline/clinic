@@ -30,8 +30,8 @@ import vn.vietlife.utils.exception.OperationException
 import vn.vietlife.utils.feign.common.AdminClient
 import vn.vietlife.utils.feign.common.LisClient
 import vn.vietlife.utils.feign.common.OutpatientClient
-import vn.vietlife.utils.feign.dto.PatientTestResultFeignRequest
 import vn.vietlife.utils.feign.dto.AbnormalFlagTestResultRequest
+import vn.vietlife.utils.feign.dto.PatientTestResultFeignRequest
 import java.time.LocalDateTime
 import java.util.*
 
@@ -86,6 +86,10 @@ class RoutineServiceTestResultService(
         }
         routineServiceTestResultRepository.saveAll(serviceTestResults)
     }
+
+    fun getAllByResultHeaderIdIn(resultHeaderIds: List<UUID>) = routineServiceTestResultRepository.findAllByResultHeaderIdIn(resultHeaderIds)
+    fun saveRoutineServiceTestResults(routineServiceTestResults: List<RoutineServiceTestResult>) =
+        routineServiceTestResultRepository.saveAll(routineServiceTestResults)
 
     @EventListener
     fun onRoutineServiceExecuteEvent(event: RoutineServiceExecuteEvent) {
@@ -203,7 +207,6 @@ class RoutineServiceTestResultService(
     ): AbstractServiceTestResult {
         throw OperationException("method.notSupport", "Không hổ trợ")
     }
-
 
     @Transactional
     fun updateStatusTestResult(
