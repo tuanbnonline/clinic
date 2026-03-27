@@ -32,5 +32,6 @@ data class AppointmentRequestDTO(
 
     var services: List<AppointmentRequestDetailDTO>? = null,
     var customerSocialChannelId: String? = null,
-    var registerPoliciesInfo: RegisterPoliciesRequestDTO = RegisterPoliciesRequestDTO()
+    var resourceBusinessPartnerId: UUID? = null,
+    var registerPoliciesInfo: RegisterPoliciesRequestDTO = RegisterPoliciesRequestDTO(),
 )

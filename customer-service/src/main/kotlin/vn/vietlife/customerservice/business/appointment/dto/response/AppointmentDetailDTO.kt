@@ -13,6 +13,7 @@ data class AppointmentDetailDTO(
     var serviceGroupId: UUID? = null,
     var serviceGroupName: String? = null,
     var serviceId: UUID? = null,
+    var serviceCode: String? = null,
     var serviceName: String? = null,
     var serviceTypeName: String? = null,
     var serviceTypeCode: String? = null,
