@@ -19,44 +19,49 @@ interface MachineRepository : ICategoryHasCodeRepository<Machine> {
     @Query(
         """
         SELECT 
-            c.id,
-            c.code,
-            c.name,
+            manchine.id,
+            manchine.code,
+            manchine.name,
         
-            c.site_id AS siteId,
+            manchine.site_id AS siteId,
             site.code AS siteCode,
             site.full_name AS siteName,
         
-            c.type_id AS typeId,
-            c2.code AS typeCode,
-            c2.name AS typeName,
+            manchine.type_id AS typeId,
+            category.code AS typeCode,
+            category.name AS typeName,
         
-            c.group_id AS groupId,
-            c3.code AS groupCode,
-            c3.name AS groupName,
+            manchine.group_id AS groupId,
+            category_group.code AS groupCode,
+            category_group.name AS groupName,
         
-            c.code_lis AS codeLis,
-            c.is_active AS isActive
+            manchine.code_lis AS codeLis,
+            manchine.is_active AS isActive,
         
-        FROM system.sys_machine c
-        
-        LEFT JOIN system.sys_category c2
-            ON c.type_id = c2.id
-        
-        LEFT JOIN system.sys_category c3
-            ON c.group_id = c3.id 
-        
-        LEFT JOIN system.sys_site site
-            ON site.id = c.site_id
+            manchine.is_lease AS isLease,
+            manchine.code_account AS codeAccount,
+            manchine.manufacture AS manufacture
 
-        WHERE 
-            c.is_deleted = false 
-            AND c.is_active = true
-        AND (coalesce(:#{#searchModel.name}, NULL) IS NULL OR LOWER(c.name) LIKE CONCAT('%', LOWER(:#{#searchModel.name}), '%'))
-        AND (coalesce(:#{#searchModel.code}, NULL) IS NULL OR LOWER(c.code) LIKE CONCAT('%', LOWER(:#{#searchModel.code}), '%'))
-        AND (coalesce(:#{#searchModel.typeId}, NULL) IS NULL OR c.type_id = :#{#searchModel.typeId})
+        FROM system.sys_machine manchine
+
+        LEFT JOIN system.sys_category category
+            ON manchine.type_id = category.id
+
+        LEFT JOIN system.sys_category category_group
+            ON manchine.group_id = category_group.id
+
+        LEFT JOIN system.sys_site site
+            ON site.id = manchine.site_id
+
+        WHERE
+            manchine.is_deleted = false
+            AND manchine.is_active = true
+            
+        AND (coalesce(:#{#searchModel.name}, NULL) IS NULL OR LOWER(manchine.name) LIKE CONCAT('%', LOWER(:#{#searchModel.name}), '%'))
+        AND (coalesce(:#{#searchModel.code}, NULL) IS NULL OR LOWER(manchine.code) LIKE CONCAT('%', LOWER(:#{#searchModel.code}), '%'))
+        AND (coalesce(:#{#searchModel.typeId}, NULL) IS NULL OR manchine.type_id = :#{#searchModel.typeId})
         AND (coalesce(:#{#searchModel.siteId}, NULL) IS NULL OR site.id = :#{#searchModel.siteId})
-        ORDER BY c.order_num DESC 
+        ORDER BY manchine.order_num, manchine.last_updated_at DESC NULLS LAST 
     """,
         nativeQuery = true
     )

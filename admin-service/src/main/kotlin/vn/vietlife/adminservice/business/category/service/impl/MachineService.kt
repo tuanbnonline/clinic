@@ -109,10 +109,12 @@ class MachineService(
 
         savedMachine.code = entity.code
         savedMachine.name = entity.name
-        savedMachine.typeId = entity.typeId
         savedMachine.codeLis = entity.codeLis
         savedMachine.siteId = entity.siteId
         savedMachine.isActive = entity.isActive
+        savedMachine.isLease = entity.isLease
+        savedMachine.codeAccount = entity.codeAccount
+        savedMachine.manufacture = entity.manufacture
 
         return super.update(id, savedMachine)
     }
