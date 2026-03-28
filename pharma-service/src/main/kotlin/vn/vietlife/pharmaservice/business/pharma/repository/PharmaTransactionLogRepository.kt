@@ -122,7 +122,7 @@ interface PharmaTransactionLogRepository : JpaRepository<PharmaTransactionLog, S
                                 and (coalesce(:#{#search.toDate},null) is null or l2.created_at::date <= :#{#search.toDate} )
                                 and (coalesce(:#{#search.batchNumber},null) is null or l2.batch_number = :#{#search.batchNumber} )
                                    ),
-                     aggregatedData AS (select pharmaId || batch_number || #{#search.storageId}                  as combineId,
+                     aggregatedData AS (select pharmaId || batch_number || :#{#search.storageId}                  as combineId,
                                                pharmaId,
                                                batch_number                                                                        as batchNumber,
                                                inRange.receipt_code                                                                as receiptCode,
