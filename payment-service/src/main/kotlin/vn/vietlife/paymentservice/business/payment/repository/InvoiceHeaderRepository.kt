@@ -11,10 +11,11 @@ import vn.vietlife.paymentservice.business.payment.dto.response.BuyerResponse
 import vn.vietlife.paymentservice.business.payment.dto.response.InvoiceHeaderSearchDataModel
 import vn.vietlife.paymentservice.business.payment.dto.response.InvoiceOrgSearchResponse
 import vn.vietlife.paymentservice.business.payment.entity.InvoiceHeader
+import java.time.LocalDateTime
 import java.util.*
 
 @Repository
-interface InvoiceHeaderRepository : JpaRepository<InvoiceHeader, UUID> {
+interface InvoiceHeaderRepository : JpaRepository<InvoiceHeader, UUID>, InvoiceHeaderRepositoryCustom {
 
     @Query(
         """
@@ -41,13 +42,14 @@ WHERE 1 = 1
        lower(ins.symbol) like concat('%', lower(:#{#search.symbol}), '%'))
          AND (coalesce(:#{#search.createdBy}, null) IS NULL OR
        lower(se.full_name) like concat('%', lower(:#{#search.createdBy}), '%'))
-        AND (coalesce(:#{#search.fromDate},null) is null or ih.created_at >= :#{#search.fromDate})
-        AND (coalesce(:#{#search.toDate},null) is null or ih.created_at <= :#{#search.toDate})
+        AND (coalesce(:fromDate,null) is null or ih.created_at >= :fromDate)
+        AND (coalesce(:toDate,null) is null or ih.created_at <= :toDate)
         and (coalesce(:#{#search.status},null) is null or ih.status = cast(:#{#search.status?.name} as hms.invoice_header_status) )
     """,
         nativeQuery = true
     )
-    fun search(search: InvoiceHeaderSearchModel, pageable: Pageable): Page<InvoiceHeaderSearchDataModel>
+    fun search(fromDate: LocalDateTime?,
+               toDate: LocalDateTime?, search: InvoiceHeaderSearchModel, pageable: Pageable): Page<InvoiceHeaderSearchDataModel>
 
     @Query(
         """

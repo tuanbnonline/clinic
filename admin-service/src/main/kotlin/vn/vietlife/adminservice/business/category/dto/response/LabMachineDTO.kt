@@ -21,5 +21,8 @@ class LabMachineDTO(
     val groupName: String?,
 
     val codeLis: String?,
-    val isActive: Boolean?
+    val isActive: Boolean?,
+    val isLease: Boolean?,
+    var codeAccount: String?,
+    var manufacture: String?
 )

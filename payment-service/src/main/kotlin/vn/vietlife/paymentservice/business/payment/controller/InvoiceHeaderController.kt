@@ -1,5 +1,6 @@
 package vn.vietlife.paymentservice.business.payment.controller
 
+import jakarta.servlet.http.HttpServletResponse
 import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpHeaders
 import org.springframework.http.MediaType
@@ -49,4 +50,8 @@ class InvoiceHeaderController(
             .contentType(MediaType.APPLICATION_PDF)
             .body(pdfBytes)
     }
+
+    @GetMapping("export")
+    fun export(searchModel: InvoiceHeaderSearchModel, response: HttpServletResponse) =
+        invoiceHeaderService.exportJdbcStreaming(searchModel, response)
 }
