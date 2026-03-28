@@ -23,7 +23,7 @@ class ServiceResultRequest {
     var reportedBy: UUID? = null
     var signedBy: UUID? = null
     var deptService: UUID? = null
-    var isFilmPrint: Boolean? = false
+    var filmPrint: Boolean? = false
     var storageExternal: Boolean? = false
     var imageCount: Int? = null
     var instructions: String? = null
@@ -69,7 +69,7 @@ class ServiceResultResponse {
     var reportText: String? = null
     var reportTemplateId: UUID? = null
     var studyDatetime: LocalDateTime? = null
-    var isFilmPrint: Boolean? = false
+    var filmPrint: Boolean? = false
     var storageExternal: Boolean? = false
     var machineGroupCode: String? = null
 

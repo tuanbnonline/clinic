@@ -137,7 +137,7 @@ WHERE rs.is_active = TRUE
        srh.reported_at        AS reportedAt,
        srh.description        AS description,
        srh.instructions       AS instructions,
-       srr.is_film_print      AS isFilmPrint
+       srr.film_print      AS filmPrint
 FROM hms.service_result_header srh
          JOIN hms.register_service rs ON srh.register_service_id = rs.id
          JOIN hms.service_result_radiology srr ON srh.id = srr.result_header_id AND rs.id = srr.register_service_id

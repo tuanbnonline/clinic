@@ -47,6 +47,15 @@ object StatusLabelUtils {
         "PENDING_EXECUTION" to "Chờ thực hiện"
     )
 
+    private val INVOICE_STATUS_MAP = mapOf(
+        "DRAFT" to "Nháp",
+        "ISSUED" to "Ban hành",
+        "CANCELLED" to "Hủy",
+        "ADJUSTED" to "Đã điều chỉnh",
+        "REPLACED" to "Đã thay thế",
+        "DELETED" to "Đã xóa"
+    )
+
     fun getRegisterServiceStatusLabel(status: String?): String {
         return REGISTER_SERVICE_STATUS_MAP[status] ?: ""
     }
@@ -65,5 +74,9 @@ object StatusLabelUtils {
 
     fun getClsServiceResultStatusLabel(status: String?): String {
         return CLS_SERVICE_RESULT_STATUS_MAP[status] ?: ""
+    }
+
+    fun getInvoiceStatusLabel(status: String?): String {
+        return INVOICE_STATUS_MAP[status] ?: ""
     }
 }

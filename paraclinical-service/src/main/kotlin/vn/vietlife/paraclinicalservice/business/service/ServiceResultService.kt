@@ -140,7 +140,7 @@ class ServiceResultService(
 
             val userService = serviceResultRequest?.signedBy
             val deptService = serviceResultRequest?.deptService ?: requestUtils.getDepartmentId()
-            val isFilm = serviceResultRequest?.isFilmPrint ?: false
+            val isFilm = serviceResultRequest?.filmPrint ?: false
             outpatientClient.updateRegisterServiceWhenExecuteParaclinical(
                 registerServiceId,
                 registerServiceStatusUpdate,

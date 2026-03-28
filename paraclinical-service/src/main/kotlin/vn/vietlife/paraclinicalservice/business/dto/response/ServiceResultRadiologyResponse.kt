@@ -49,4 +49,5 @@ interface ServiceResultRadiologyDetail {
     val orderAt: String?
     val instructions: String?
     val icdContent: String?
+    val filmPrint: Boolean?
 }

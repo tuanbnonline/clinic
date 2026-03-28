@@ -349,10 +349,7 @@ class RegisterServiceService(
 
         createDiscountFromPromotion(register, newRegisterServices)
 
-        registerServices.mapTo(mutableSetOf()) { it.registerOrderId }
-            .forEach {
-                registerOrderService.updateRegisterOrderStatus(it)
-            }
+        registerOrderService.updateRegisterOrderStatusByRegisterId(registerId)
 
         return getPrescribedServices(register.id!!, examId)
     }
