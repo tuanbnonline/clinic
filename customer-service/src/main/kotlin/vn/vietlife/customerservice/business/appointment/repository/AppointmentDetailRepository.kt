@@ -22,6 +22,7 @@ interface AppointmentDetailRepository : JpaRepository<AppointmentDetail, UUID> {
     @Query(
         """
         select *,s.name as serviceName,
+        s.code as serviceCode,
          sg.name as serviceGroupName,
          st.name as serviceTypeName,
          st.id as serviceTypeId,

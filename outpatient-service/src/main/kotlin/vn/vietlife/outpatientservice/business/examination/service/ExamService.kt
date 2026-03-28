@@ -71,7 +71,7 @@ class ExamService(
     private val examPrescriptionRepository: ExamPrescriptionRepository,
     private val registerOrderService: RegisterOrderService,
     private val jdbcStreamingService: JdbcStreamingService,
-    private val registerServiceService: RegisterServiceService
+    private val registerServiceService: RegisterServiceService,
 ) {
 
     @Autowired(required = false)
@@ -223,24 +223,24 @@ class ExamService(
 
             it.status = when (it.status) {
                 RegisterServiceStatus.CREATED,
-                RegisterServiceStatus.PENDING_EXECUTION -> RegisterServiceStatus.EXECUTING
+                RegisterServiceStatus.PENDING_EXECUTION,
+                    -> RegisterServiceStatus.EXECUTING
 
                 else -> it.status
             }
         }
         registerServiceRepository.saveAll(registerServices)
 
-        registerServices.mapTo(mutableSetOf()) { it.registerOrderId!! }.forEach {
-            registerOrderService.updateRegisterOrderStatus(
-                it
-            )
-        }
 
         val register =
             registerRepository.findById(exam.registerId!!)
                 .orElseThrow { RegisterNotFoundException("registerNotFound", "Không tìm thấy hồ sơ tiếp nhận") }.apply {
                     status = RegisterStatus.IN_EXAMINATION
                 }
+
+        //Update order
+        registerOrderService.updateRegisterOrderStatusByRegisterId(register.id!!)
+
         registerRepository.save(register)
 
         return employee
@@ -547,7 +547,7 @@ class ExamService(
 
     private fun validateRegisterServices(
         services: List<RegisterServiceEntity>,
-        examServiceId: UUID
+        examServiceId: UUID,
     ) {
         val invalid = services.any {
             it.serviceId != examServiceId &&
@@ -615,11 +615,12 @@ class ExamService(
         examRepository.saveAll(updatedExams)
     }
 
-    fun findPrimaryExamByRegister(registerId: UUID) = examRepository.findPrimaryExamByRegister(registerId, ExaminationDocType.PRIMARY)
+    fun findPrimaryExamByRegister(registerId: UUID) =
+        examRepository.findPrimaryExamByRegister(registerId, ExaminationDocType.PRIMARY)
 
     fun exportJdbcStreaming(
         examinationSearch: ExaminationSearch,
-        response: HttpServletResponse
+        response: HttpServletResponse,
     ) {
 
         val (registerDateFrom, registerDateTo) =
@@ -722,7 +723,7 @@ class ExamService(
 
     private fun mapToExportExaminationResponseDTO(
         index: Int,
-        rs: ResultSet
+        rs: ResultSet,
     ): ExportExaminationResponseDTO {
 
         val dateOfBirth = rs.getTimestamp("dateOfBirth")
@@ -794,7 +795,7 @@ class ExamService(
 
     fun exportJdbcStreamingNursingCares(
         searchModel: NursingCareSearch,
-        response: HttpServletResponse
+        response: HttpServletResponse,
     ) {
 
         EasyExcelUtil.validateAndGetFirstPage(
@@ -859,7 +860,7 @@ class ExamService(
 
     private fun mapToExportNursingCareResponseDTO(
         index: Int,
-        rs: ResultSet
+        rs: ResultSet,
     ): ExportNursingCareResponseDTO {
 
         val dateOfBirth = rs.getTimestamp("dateOfBirth")

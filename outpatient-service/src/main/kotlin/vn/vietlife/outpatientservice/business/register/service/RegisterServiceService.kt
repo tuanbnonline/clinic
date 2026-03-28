@@ -48,12 +48,7 @@ import vn.vietlife.outpatientservice.business.register.exception.RegisterNotFoun
 import vn.vietlife.outpatientservice.business.register.exception.RegisterServiceOperationException
 import vn.vietlife.outpatientservice.business.register.repository.*
 import vn.vietlife.service.JdbcStreamingService
-import vn.vietlife.utils.DateFormatUtil
-import vn.vietlife.utils.EasyExcelUtil
-import vn.vietlife.utils.FileUtils
-import vn.vietlife.utils.HttpResponseUtil
-import vn.vietlife.utils.RequestUtils
-import vn.vietlife.utils.StatusLabelUtils
+import vn.vietlife.utils.*
 import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.exception.OperationException
 import vn.vietlife.utils.exception.ValidationException
@@ -354,10 +349,7 @@ class RegisterServiceService(
 
         createDiscountFromPromotion(register, newRegisterServices)
 
-        registerServices.mapTo(mutableSetOf()) { it.registerOrderId }
-            .forEach {
-                registerOrderService.updateRegisterOrderStatus(it)
-            }
+        registerOrderService.updateRegisterOrderStatusByRegisterId(registerId)
 
         return getPrescribedServices(register.id!!, examId)
     }
@@ -507,7 +499,7 @@ class RegisterServiceService(
 
             for (programId in programIds) {
                 val services = promotionServices.filter { it.programId == programId }
-                val tiers = promotionTiers.filter { it.promotionId == programId }
+                val tiers = promotionTiers.filter { it.promotionId == programId }.sortedBy { it.fromItemIndex }
                 val (promoItems, usedByPromo) = collectPromotionServiceDiscounts(registerServices, services)
                 val (tierItems, _) = collectTierDiscounts(registerServices, tiers, usedByPromo)
                 val discountServices = promoItems + tierItems
@@ -578,17 +570,23 @@ class RegisterServiceService(
     ): Pair<List<DiscountServiceRequest>, Set<UUID>> {
         val result = mutableListOf<DiscountServiceRequest>()
         val used = excludedIds.toMutableSet()
-        val remainingByGroup = registerServices
+        // fromItemIndex / toItemIndex are 1-based positions in the full group list (sorted by unit price), not in a shrinking "remaining" list
+        val orderedFullByGroup = registerServices
             .filter { it.id !in excludedIds && it.serviceGroupId != null }
             .groupBy { it.serviceGroupId!! }
+            .mapValues { (_, rows) -> rows.sortedBy { it.price ?: BigDecimal.ZERO } }
 
         for (tier in tierList) {
-            val groupServices = (remainingByGroup[tier.serviceGroupId] ?: continue).filter { it.id !in used }
-            val fromIdx = (tier.fromItemIndex ?: 0).coerceAtLeast(0)
-            val toIdx = (tier.toItemIndex ?: 0).coerceAtLeast(fromIdx)
+            val orderedFull = orderedFullByGroup[tier.serviceGroupId] ?: continue
+            val from1 = (tier.fromItemIndex ?: 1).coerceAtLeast(1)
+            val to1 = (tier.toItemIndex ?: from1).coerceAtLeast(from1)
+            val from0 = from1 - 1
+            if (from0 >= orderedFull.size) continue
+            val to0Inclusive = (to1 - 1).coerceAtMost(orderedFull.size - 1)
+            if (from0 > to0Inclusive) continue
             val discountPercent = (tier.discountPercent ?: 0.0).toBigDecimal()
-            val sublist = groupServices.sortedBy { it.price ?: BigDecimal.ZERO }.drop(fromIdx).take((toIdx - fromIdx + 1).coerceAtLeast(0))
-            for (rs in sublist) {
+            for (rs in orderedFull.subList(from0, to0Inclusive + 1)) {
+                if (rs.id in used) continue
                 used.add(rs.id!!)
                 val qty = (rs.quantity ?: 1).toBigDecimal()
                 val total = (rs.price ?: BigDecimal.ZERO).multiply(qty)
@@ -2131,7 +2129,7 @@ class RegisterServiceService(
             waitingTime = rs.getLong("waitingTime"),
             prioritizeString = if (prioritize) "Có" else "Không",
 
-        )
+            )
     }
 
 }

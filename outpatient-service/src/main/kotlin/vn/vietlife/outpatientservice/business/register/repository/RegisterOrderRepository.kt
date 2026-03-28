@@ -66,7 +66,12 @@ interface RegisterOrderRepository : JpaRepository<RegisterOrderEntity, UUID> {
             COALESCE(NULLIF(split_part(ro.register_order_number, '.', 4), '')::int, 0) DESC
     """, nativeQuery = true
     )
-    fun getRegisterOrderHistories(registerId: UUID, userStatus: String, specialityCategoryCode: String): List<RegisterOrderHistoryProjection>
+    fun getRegisterOrderHistories(
+        registerId: UUID,
+        userStatus: String,
+        specialityCategoryCode: String,
+    ): List<RegisterOrderHistoryProjection>
+
     fun findByRegisterIdAndExamIdAndIsDeletedFalse(registerId: UUID, examId: UUID): List<RegisterOrderEntity>
 
     @Modifying
@@ -132,7 +137,7 @@ interface RegisterOrderRepository : JpaRepository<RegisterOrderEntity, UUID> {
         status: String = RegisterOrderStatus.CANCELED.name,
         serviceTypeCode: String = FixedCategoryGroupCode.SERVICE_TYPE_GROUP_CODE.code,
         examinationCode: String = FixedCategoryCode.EXAMINATION_CODE.code,
-        testServiceTypeCode: String = ServiceType.XN.code
+        testServiceTypeCode: String = ServiceType.XN.code,
     ): List<RegisterOrderTestProjection>
 
     fun findByRegisterIdAndServiceGroupId(registerId: UUID, serviceGroupId: UUID): MutableList<RegisterOrderEntity>
@@ -148,7 +153,10 @@ interface RegisterOrderRepository : JpaRepository<RegisterOrderEntity, UUID> {
 
     fun getAllByRegisterIdAndIsDeleted(registerId: UUID, isDeleted: Boolean = false): MutableList<RegisterOrderEntity>
 
-    fun findByExamIdAndIsDeletedFalseAndIsActiveTrueAndStatusIn(examId: UUID, statuses: List<RegisterOrderStatus>): List<RegisterOrderEntity>
+    fun findByExamIdAndIsDeletedFalseAndIsActiveTrueAndStatusIn(
+        examId: UUID,
+        statuses: List<RegisterOrderStatus>,
+    ): List<RegisterOrderEntity>
 
     @Query(
         """
@@ -167,4 +175,6 @@ interface RegisterOrderRepository : JpaRepository<RegisterOrderEntity, UUID> {
     """
     )
     fun findOrderIdsWithoutService(candidateDeleteOrderIds: List<UUID>): List<RegisterOrderEntity>
+
+    fun findByRegisterIdAndIsDeletedFalseAndIsActiveTrue(registerId: UUID): List<RegisterOrderEntity>
 }
