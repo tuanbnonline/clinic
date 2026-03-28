@@ -1,9 +1,11 @@
 package vn.vietlife.reportservice.utils
 
+import org.springframework.stereotype.Component
 import vn.vietlife.reportservice.constant.Messages
 import vn.vietlife.reportservice.constant.ReportType
 import vn.vietlife.reportservice.exception.ReportExceptionNoDataException
 
+@Component
 object ReportUtils {
 
     /**
@@ -29,5 +31,25 @@ object ReportUtils {
     @JvmStatic
     fun safeText(value: Any?): String {
         return value?.toString()?.takeIf { !it.equals("null", true) } ?: ""
+    }
+
+    @JvmStatic
+    fun cleanMedicalHtml(html: String?): String {
+        if (html == null) return ""
+
+        return html
+            // 1. convert nbsp
+            .replace("&nbsp;", " ")
+
+            // 2. nối chữ bị split bởi tag (gi</em>ới -> giới)
+            .replace(Regex("([\\p{L}])</[^>]+>\\s*<[^>]+>([\\p{L}])"), "$1$2")
+
+            // 3. remove zero-width
+            .replace("\u200B", "")
+
+            // 4. gọn khoảng trắng
+            .replace(Regex("\\s+"), " ")
+
+            .trim()
     }
 }
