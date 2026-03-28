@@ -42,6 +42,7 @@ data class AppointmentDTO(
     var timeAccept: LocalDateTime? = null,
     var isActive: Boolean? = true,
     var customerSocialChannelId: UUID? = null,
+    var resourceBusinessPartnerId: UUID? = null,
     var registerPoliciesInfo: RegisterPoliciesResponseInformation = RegisterPoliciesResponseInformation(),
 
     var services: List<AppointmentDetailDTO>? = null,
@@ -72,6 +73,7 @@ data class AppointmentDTO(
         timeAccept = apm.timeAccept,
         isActive = apm.isActive,
         customerSocialChannelId = apm.customerSocialChannelId,
+        resourceBusinessPartnerId = apm.resourceBusinessPartnerId,
     )
 
     constructor(projection: AppointmentProjection) : this(

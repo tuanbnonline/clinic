@@ -50,5 +50,7 @@ class Appointment(
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
     var customerSocialChannelId: UUID? = null,
+    //Doi tac lien ket
+    var resourceBusinessPartnerId: UUID? = null,
 ) : BaseEntity(), HasSiteIdEntity
 

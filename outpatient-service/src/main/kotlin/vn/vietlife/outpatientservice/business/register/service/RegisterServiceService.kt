@@ -48,12 +48,7 @@ import vn.vietlife.outpatientservice.business.register.exception.RegisterNotFoun
 import vn.vietlife.outpatientservice.business.register.exception.RegisterServiceOperationException
 import vn.vietlife.outpatientservice.business.register.repository.*
 import vn.vietlife.service.JdbcStreamingService
-import vn.vietlife.utils.DateFormatUtil
-import vn.vietlife.utils.EasyExcelUtil
-import vn.vietlife.utils.FileUtils
-import vn.vietlife.utils.HttpResponseUtil
-import vn.vietlife.utils.RequestUtils
-import vn.vietlife.utils.StatusLabelUtils
+import vn.vietlife.utils.*
 import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.exception.OperationException
 import vn.vietlife.utils.exception.ValidationException
@@ -354,10 +349,7 @@ class RegisterServiceService(
 
         createDiscountFromPromotion(register, newRegisterServices)
 
-        registerServices.mapTo(mutableSetOf()) { it.registerOrderId }
-            .forEach {
-                registerOrderService.updateRegisterOrderStatus(it)
-            }
+        registerOrderService.updateRegisterOrderStatusByRegisterId(registerId)
 
         return getPrescribedServices(register.id!!, examId)
     }
