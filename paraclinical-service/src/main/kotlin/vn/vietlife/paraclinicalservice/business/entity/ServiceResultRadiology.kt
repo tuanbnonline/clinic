@@ -31,7 +31,7 @@ class ServiceResultRadiology(
 
     var machineId: UUID? = null,
 
-    var isFilmPrint: Boolean? = false,
+    var filmPrint: Boolean? = false,
 
     var storageExternal: Boolean? = false,
 

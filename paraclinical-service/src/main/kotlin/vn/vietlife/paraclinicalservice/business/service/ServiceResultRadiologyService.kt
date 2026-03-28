@@ -90,7 +90,7 @@ class ServiceResultRadiologyService(
             val radiology = if (serviceResultRadiology != null) {
                 serviceResultRadiology.apply {
                     resultHeaderId = serviceResultHeaderId
-                    this.registerServiceId = registerServiceId
+                    this.registerServiceId = serviceResultRequest.registerServiceId
                     accessionNo = null
 //                    studyDatetime = if (flagCheck) LocalDateTime.now() else serviceResultRadiology.studyDatetime
                     modality = null
@@ -101,7 +101,7 @@ class ServiceResultRadiologyService(
                     pacsStudyUid = serviceResultRequest.pacsStudyUid
                     pacsSeriesInfo = serviceResultRequest.pacsSeriesInfo.toString()
                     note = null
-                    isFilmPrint = serviceResultRequest.isFilmPrint ?: false
+                    filmPrint = serviceResultRequest.filmPrint ?: false
                 }
             } else {
                 // Không tồn tại → tạo mới
@@ -119,7 +119,7 @@ class ServiceResultRadiologyService(
                     pacsStudyUid = serviceResultRequest?.pacsStudyUid
                     pacsSeriesInfo = serviceResultRequest?.pacsSeriesInfo.toString()
                     note = null
-                    isFilmPrint = serviceResultRequest?.isFilmPrint ?: false
+                    filmPrint = serviceResultRequest?.filmPrint ?: false
                 }
             }
 
