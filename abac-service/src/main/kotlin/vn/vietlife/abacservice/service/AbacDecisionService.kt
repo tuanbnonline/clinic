@@ -21,7 +21,9 @@ class AbacDecisionService(
         // 2. Lấy policy từ cache
         val policies = policyCache.get(resourceCode, action)
         if (policies.isEmpty()) {
-            return false // DEFAULT DENY
+            //TODO: Tạm để PERMIT, Check lại vì ưu tiên DENY
+//            return false // DEFAULT PERMIT
+            return true // DEFAULT PERMIT
         }
 
         // 3. Build rulesByPolicy từ policy (KHÔNG DB, KHÔNG repo)
