@@ -5,6 +5,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
+import vn.vietlife.core.constant.ServiceType
 import vn.vietlife.core.constant.outpatient.ExamIcdType
 import vn.vietlife.core.constant.outpatient.ExaminationDocType
 import vn.vietlife.core.constant.outpatient.RegisterServiceSource
@@ -82,7 +83,7 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
         executeStatuses: String,
         servicePendingStatus: String,
         feeStatus: String,
-        currentEmployeeId: UUID
+        currentEmployeeId: UUID,
     ): List<PrescribedServicesProjection>
 
     @Query(
@@ -137,7 +138,7 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
         executeStatuses: String,
         servicePendingStatus: String,
         feeStatus: String,
-        currentEmployeeId: UUID
+        currentEmployeeId: UUID,
     ): List<PrescribedServicesProjection>
 
     fun findAllByRegisterIdAndIsDeletedFalseAndIsActiveTrue(registerId: UUID): List<RegisterServiceEntity>
@@ -159,7 +160,9 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
             service.unit_name as unitName,
             serviceGroup.name as serviceGroupName,
             serviceGroup.code as serviceGroupCode,
-            case when ex.exam_doc_type = cast(:#{#examDocTypePrimary?.name} as hms.examination_doc_type ) then true else false 
+            case when ex.exam_doc_type = cast(:#{#examDocTypePrimary?.name} as hms.examination_doc_type )
+                    and serviceType.code = :#{#serviceTypeKb}
+                then true else false 
             end as isPrimaryExamination,
             rs.user_service as userService,
             emp.full_name as userServiceName,
@@ -189,6 +192,7 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
         examDocTypePrimary: ExaminationDocType = ExaminationDocType.PRIMARY,
         registerServiceSource: RegisterServiceSource = RegisterServiceSource.REGISTER,
         servicePendingStatus: String = RegisterServiceStatus.PENDING_EXECUTION.name,
+        serviceTypeKb: String = ServiceType.KB.name,
     ): List<RegisterServiceProjection>?
 
     @Query(
@@ -587,7 +591,7 @@ ORDER BY rs.created_at DESC
     fun searchSurgeryProcedure(
         search: SearchRegisterServiceRequest,
         servicePendingStatus: String,
-        pageable: Pageable
+        pageable: Pageable,
     ): Page<RegisterServiceProjection>
 
     @Query(
@@ -887,13 +891,13 @@ where rs.is_active = true
 
     fun findByExamIdAndServiceIdAndIsDeletedFalseAndIsActiveTrue(
         examId: UUID,
-        serviceId: UUID
+        serviceId: UUID,
     ): List<RegisterServiceEntity>
 
     fun findAllByRegisterIdAndIsDeletedAndIsActive(
         registerId: UUID,
         isDeleted: Boolean = false,
-        isActive: Boolean = true
+        isActive: Boolean = true,
     ): List<RegisterServiceEntity>
 
     @Query(
@@ -973,7 +977,10 @@ where rs.id = :registerServiceId
         WHERE rs.register_order_id = :registerOrderId AND rs.is_deleted = FALSE AND rs.is_active = TRUE
     """, nativeQuery = true
     )
-    fun findAllPrescribedServiceByRegisterOrderId(registerOrderId: UUID, servicePendingStatus: String): List<PrescribedServiceProjection>
+    fun findAllPrescribedServiceByRegisterOrderId(
+        registerOrderId: UUID,
+        servicePendingStatus: String,
+    ): List<PrescribedServiceProjection>
 
     fun getAllByIdInAndIsDeletedFalse(ids: List<UUID>): MutableList<RegisterServiceEntity>
 
