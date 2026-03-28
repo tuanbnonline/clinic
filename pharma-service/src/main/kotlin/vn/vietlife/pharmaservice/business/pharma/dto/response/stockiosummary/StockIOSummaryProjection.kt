@@ -12,4 +12,9 @@ interface StockIOSummaryProjection {
     fun getTotalIn(): Double?
     fun getTotalOut(): Double?
     fun getEndQuantity(): Double?
+
+    fun getTotalAmountBefore(): Double?
+    fun getTotalAmountIn(): Double?
+    fun getTotalAmountOut(): Double?
+    fun getTotalAmountAfter(): Double?
 }

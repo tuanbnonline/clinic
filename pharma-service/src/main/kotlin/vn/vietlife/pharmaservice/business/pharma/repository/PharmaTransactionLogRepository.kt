@@ -25,6 +25,7 @@ interface PharmaTransactionLogRepository : JpaRepository<PharmaTransactionLog, S
                                         l2.quantity_after,
                                         l2.quantity_before,
                                         l2.quantity_transaction,
+                                        l2.price_cost,
                                         l2.type,
                                         l2.created_at,
                                         ROW_NUMBER()
@@ -46,9 +47,17 @@ interface PharmaTransactionLogRepository : JpaRepository<PharmaTransactionLog, S
                                                unit.id                                                                as unitId,
                                                unit.name                                                              as unitName,
                                                coalesce(sum(case when first_rn = 1 then quantity_before end), 0)      as startQuantity,
+                                               coalesce(sum(case when first_rn = 1 then price_cost * quantity_before end),
+                                                        0)      as totalAmountBefore,
                                                coalesce(sum(case when last_rn = 1 then quantity_after end), 0)        as endQuantity,
-                                               coalesce(sum(quantity_transaction) filter (where type = cast(:logTypeReceipt as hms.pharma_transaction_log_type)), 0) as totalIn,
-                                               coalesce(sum(quantity_transaction) filter (where type = cast(:logTypeIssue as hms.pharma_transaction_log_type)), 0)   as totalOut
+                                               coalesce(sum(case when last_rn = 1 then price_cost * quantity_after end),
+                                                        0)       as totalAmountAfter,
+                                               coalesce(sum(quantity_transaction) filter (where type = 'RECEIPT'), 0) as totalIn,
+                                               coalesce(sum(price_cost * quantity_transaction) filter (where type = cast(:logTypeReceipt as hms.pharma_transaction_log_type)),
+                                                        0) as totalAmountIn,
+                                               coalesce(sum(quantity_transaction) filter (where type = 'ISSUE'), 0)   as totalOut,
+                                               coalesce(sum(price_cost * quantity_transaction) filter (where type = cast(:logTypeIssue as hms.pharma_transaction_log_type)),
+                                                        0)   as totalAmountOut
                                         from inRange
                                                  left join system.sys_pharma p
                                                            on inRange.pharmaId = p.id and p.is_active = true and p.is_deleted = false
@@ -189,6 +198,7 @@ interface PharmaTransactionLogRepository : JpaRepository<PharmaTransactionLog, S
                                         l2.quantity_transaction,
                                         l2.type,
                                         l2.created_at,
+                                        l2.price_cost,
                                         ROW_NUMBER()
                                         OVER (PARTITION BY l2.pharma_id,l2.batch_number,l2.storage_id,l2.receipt_id ORDER BY l2.created_at ASC)  as first_rn,
                                         ROW_NUMBER()
@@ -209,9 +219,17 @@ interface PharmaTransactionLogRepository : JpaRepository<PharmaTransactionLog, S
                                                unit.id                                                                as unitId,
                                                unit.name                                                              as unitName,
                                                coalesce(sum(case when first_rn = 1 then quantity_before end), 0)      as startQuantity,
+                                               coalesce(sum(case when first_rn = 1 then price_cost * quantity_before end),
+                                                        0)      as totalAmountBefore,
                                                coalesce(sum(case when last_rn = 1 then quantity_after end), 0)        as endQuantity,
-                                               coalesce(sum(quantity_transaction) filter (where type = cast(:logTypeReceipt as hms.pharma_transaction_log_type)), 0) as totalIn,
-                                               coalesce(sum(quantity_transaction) filter (where type = cast(:logTypeIssue as hms.pharma_transaction_log_type)), 0)   as totalOut
+                                               coalesce(sum(case when last_rn = 1 then price_cost * quantity_after end),
+                                                        0)       as totalAmountAfter,
+                                               coalesce(sum(quantity_transaction) filter (where type = 'RECEIPT'), 0) as totalIn,
+                                               coalesce(sum(price_cost * quantity_transaction) filter (where type = cast(:logTypeReceipt as hms.pharma_transaction_log_type)),
+                                                        0) as totalAmountIn,
+                                               coalesce(sum(quantity_transaction) filter (where type = 'ISSUE'), 0)   as totalOut,
+                                               coalesce(sum(price_cost * quantity_transaction) filter (where type = cast(:logTypeIssue as hms.pharma_transaction_log_type)),
+                                                        0)   as totalAmountOut
                                         from inRange
                                                  left join system.sys_pharma p
                                                            on inRange.pharmaId = p.id and p.is_active = true and p.is_deleted = false
@@ -226,15 +244,15 @@ interface PharmaTransactionLogRepository : JpaRepository<PharmaTransactionLog, S
                         d.unitName,
                         d.batchNumber,
                         d.startQuantity as quantityBefore,
-                        0 as totalAmountBefore,
+                        d.totalAmountBefore as totalAmountBefore,
                         
                         d.totalIn as quantityIn,
-                        0 as totalAmountIn,
+                        d.totalAmountIn as totalAmountIn,
                         d.totalOut as quantityOut,
-                        0 as totalAmountOut,
+                        d.totalAmountOut as totalAmountOut,
                     
                         d.endQuantity as quantityAfter,
-                        0 as totalAmountAfter
+                        d.totalAmountAfter as totalAmountAfter
                 from aggregatedData d       
     """,
         countQuery = """
