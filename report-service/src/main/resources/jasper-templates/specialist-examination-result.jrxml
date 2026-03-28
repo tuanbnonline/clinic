@@ -193,19 +193,19 @@
 				<property name="com.jaspersoft.studio.unit.firstLineIndent" value="px"/>
 			</element>
 			<element kind="textField" uuid="30b6c0db-0e02-475b-9468-08b93570ed57" stretchType="ContainerHeight" x="390" y="170" width="164" height="15" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="base">
-				<expression><![CDATA["Mạch: " + vn.vietlife.reportservice.utils.ReportUtils.formatNumber($P{PULSE})]]></expression>
+				<expression><![CDATA["Mạch: " + vn.vietlife.reportservice.utils.ReportUtils.formatNumber($P{PULSE}) + " lần/ph "]]></expression>
 			</element>
 			<element kind="textField" uuid="26594d3c-d3c4-41b8-b2f6-b5500a1d979a" stretchType="ContainerHeight" x="390" y="185" width="164" height="15" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="base">
-				<expression><![CDATA["Nhiệt độ : " + vn.vietlife.reportservice.utils.ReportUtils.formatNumber($P{BODY_TEMP})]]></expression>
+				<expression><![CDATA["Nhiệt độ : " + vn.vietlife.reportservice.utils.ReportUtils.formatNumber($P{BODY_TEMP}) + " °C"]]></expression>
 			</element>
 			<element kind="textField" uuid="a7b59178-bd9e-40a4-9c99-ae8616fc970f" stretchType="ContainerHeight" x="390" y="200" width="164" height="15" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="base">
-				<expression><![CDATA["Huyết áp : " + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{BLOOD_PRESSURE})]]></expression>
+				<expression><![CDATA["Huyết áp : " + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{BLOOD_PRESSURE}) + " mm/hg"]]></expression>
 			</element>
 			<element kind="textField" uuid="e3364f34-46da-4b49-894d-226c22befaf5" stretchType="ContainerHeight" x="390" y="215" width="164" height="15" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="base">
-				<expression><![CDATA["Nhịp thở: " + vn.vietlife.reportservice.utils.ReportUtils.formatNumber($P{RESPIRATORY_RATE})]]></expression>
+				<expression><![CDATA["Nhịp thở: " + vn.vietlife.reportservice.utils.ReportUtils.formatNumber($P{RESPIRATORY_RATE}) + " lần/ph"]]></expression>
 			</element>
 			<element kind="textField" uuid="72f1d605-b712-46cb-8dd7-a5202113b708" stretchType="ContainerHeight" x="390" y="230" width="164" height="15" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="base">
-				<expression><![CDATA["Cân nặng: " + vn.vietlife.reportservice.utils.ReportUtils.formatNumber($P{WEIGHT})]]></expression>
+				<expression><![CDATA["Cân nặng: " + vn.vietlife.reportservice.utils.ReportUtils.formatNumber($P{WEIGHT}) + " kg"]]></expression>
 			</element>
 			<property name="com.jaspersoft.studio.unit.height" value="px"/>
 		</band>
