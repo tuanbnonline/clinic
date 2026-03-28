@@ -34,4 +34,10 @@ interface SpecialistExaminationResultProjection {
     var patientPhoneNumber: String?
     var examId: UUID
     var icdSummary: String?
+    var reasonName: String?
+    var pulse: String?
+    var bodyTemp: String?
+    var bloodPressure: String?
+    var respiratoryRate: String?
+    var weight: String?
 }

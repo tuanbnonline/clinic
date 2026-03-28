@@ -146,7 +146,13 @@ ep.prescription_date
                 ec.appointment_date               AS appointmentDate,
                 e.finished_at                     AS examFinishedAt,
                 p.phone_number                    AS patientPhoneNumber,
-                e.id                              AS examId
+                e.id                              AS examId,
+                sys_exam_reason.name              AS reasonName,
+                vs. pulse                         as pulse,
+                vs. body_temp                     as bodyTemp,
+                vs. blood_pressure                as bloodPressure,
+                vs. respiratory_rate              as respiratoryRate,
+                vs. weight                        as weight
             FROM hms.exam e
             LEFT JOIN hms.register r ON e.register_id = r.id
             LEFT JOIN hms.patient_relatives pr ON r.relative_id = pr.id
@@ -156,6 +162,16 @@ ep.prescription_date
             LEFT JOIN system.sys_category c ON p.gender = c.id
             LEFT JOIN system.sys_employee emp ON e.doctor_id = emp.id
             LEFT JOIN system.sys_service s ON e.service_id = s.id
+            LEFT JOIN hms.exam_overview_reason ON e.id = exam_overview_reason.exam_id
+            LEFT JOIN system.sys_exam_reason ON sys_exam_reason.id = exam_overview_reason.reason_id
+            
+            LEFT JOIN (
+                SELECT DISTINCT ON (vs.register_id)
+                       vs.*
+                FROM hms.vital_sign vs
+                ORDER BY vs.register_id, vs.version DESC
+            ) vs ON vs.register_id = r.id
+            
             LEFT JOIN (
                 SELECT
                     ei.exam_id,
