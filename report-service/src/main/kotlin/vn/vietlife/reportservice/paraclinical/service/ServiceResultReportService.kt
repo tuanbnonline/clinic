@@ -39,7 +39,6 @@ class ServiceResultReportService(
         JasperCompileManager.compileReport(stream)
     }
 
-
 //    private fun buildFunctionTestPrint(
 //        serviceResultFunctionTestId: UUID
 //    ): JasperPrint {
@@ -92,7 +91,6 @@ class ServiceResultReportService(
             dataSource
         )
     }
-
 
     private fun getResultFunctionTest(serviceResultFunctionTestId: UUID): ServiceResultFunctionTestData {
         val rs = serviceResultRepository.getServiceResultFunctionTest(serviceResultFunctionTestId)
@@ -215,7 +213,6 @@ class ServiceResultReportService(
         )
     }
 
-
     fun exportPdfResultRadiology(resultRadiologyId: UUID): ByteArray {
         val jasperPrint =
             buildRadiologyPrint(resultRadiologyId)
@@ -257,7 +254,6 @@ class ServiceResultReportService(
         } ?: byteArrayOf()
     }
 
-
     fun exportPdfResultRadiologyByRegisterId(
         registerId: UUID
     ): ByteArray {
@@ -270,7 +266,6 @@ class ServiceResultReportService(
         return exportPdfResultRadiology(resultRadiologyIds)
 
     }
-
 
     private fun getEmployee(): MutableMap<String, Any?> {
         return categoryReportService.findEmployeeById()
