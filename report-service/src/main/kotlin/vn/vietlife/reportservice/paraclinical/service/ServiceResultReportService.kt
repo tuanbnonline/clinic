@@ -13,6 +13,7 @@ import vn.vietlife.reportservice.paraclinical.dto.serviceresult.ServiceResultFun
 import vn.vietlife.reportservice.paraclinical.dto.serviceresult.ServiceResultRadiologyData
 import vn.vietlife.reportservice.paraclinical.repository.ServiceResultRepository
 import vn.vietlife.reportservice.utils.CodeGenerator
+import vn.vietlife.reportservice.utils.ReportUtils
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.FeignException
 import vn.vietlife.utils.feign.common.FileClient
@@ -27,6 +28,7 @@ class ServiceResultReportService(
     private val requestUtils: RequestUtils,
     @param:Value("\${barcode.report.url}")
     private val barcodeReportUrl: String,
+    private val reportUtils: ReportUtils,
 ) {
     private val functionTestReport by lazy {
         val stream = javaClass.getResourceAsStream(
@@ -272,6 +274,5 @@ class ServiceResultReportService(
     private fun getEmployee(): MutableMap<String, Any?> {
         return categoryReportService.findEmployeeById()
     }
-
 
 }

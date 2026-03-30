@@ -1090,10 +1090,9 @@ class RegisterServiceService(
                 it.userService = userService
                 it.deptService = deptService ?: requestUtils.getDepartmentId()
                 it.isFilm = isFilm
-                it.startTime = if (registerServiceStatus == RegisterServiceStatus.EXECUTING)
-                    LocalDateTime.now()
-                else
-                    entity.startTime
+                if (registerServiceStatus == RegisterServiceStatus.EXECUTING && it.startTime == null) {
+                    it.startTime = LocalDateTime.now()
+                }
 
                 registerServiceRepository.save(it)
             }?.also {

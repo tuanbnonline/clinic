@@ -53,4 +53,24 @@ object ReportUtils {
             else -> value.toString()
         }
     }
+
+    @JvmStatic
+    fun cleanMedicalHtml(html: String?): String {
+        if (html == null) return ""
+
+        return html
+            // 1. convert nbsp
+            .replace("&nbsp;", " ")
+
+            // 2. nối chữ bị split bởi tag (gi</em>ới -> giới)
+            .replace(Regex("([\\p{L}])</[^>]+>\\s*<[^>]+>([\\p{L}])"), "$1$2")
+
+            // 3. remove zero-width
+            .replace("\u200B", "")
+
+            // 4. gọn khoảng trắng
+            .replace(Regex("\\s+"), " ")
+
+            .trim()
+    }
 }
