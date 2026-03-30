@@ -32,7 +32,7 @@ interface PaymentRepository: JpaRepository<PrintReportEntity, UUID> {
                 COALESCE(fd.fee_discount, 0)          AS feeDiscount,
                 COALESCE(fd.fee_total_amount, 0)      AS feeTotalAmount,
                 COALESCE(fd.fee_insurance_amount, 0)  AS feeInsuranceAmount,
-                COALESCE(fd.fee_paid, 0)              AS feePaid,
+                COALESCE(fd.fee_total_paid, 0)        AS feePaid,
                 fd.fee_status AS feeStatus
               FROM hms.fee_detail fd
                 LEFT JOIN hms.fee f on f.id = fd.fee_id

@@ -32,6 +32,10 @@ interface ExaminationReportRepository : JpaRepository<PrintReportEntity, UUID> {
                         FROM hms.exam_icd ei
                         WHERE ei.exam_id = e.id
                     ) AS icds,
+                    (SELECT string_agg(ei.icd_code || ' - ' || ei.icd_content, '; ')
+                        FROM hms.exam_icd ei
+                        WHERE ei.exam_id = e.id AND ei.is_primary = true
+                    ) AS icdsIsPrimary,
                    r.full_address          AS patientAddress,
                    ec.definitive_diagnosis AS diagnosis,
                    ep.note                 AS note,
@@ -369,7 +373,11 @@ WHERE e.exam_number = :examNumber
                    ec.definitive_diagnosis AS diagnosis,
                    ep.note                 AS note,
                    ep.created_at           AS orderAt,
-                   emp.full_name           AS orderDoctor
+                   emp.full_name           AS orderDoctor,
+                    (SELECT string_agg(ei.icd_code || ' - ' || ei.icd_content, '; ')
+                        FROM hms.exam_icd ei
+                        WHERE ei.exam_id = e.id AND ei.is_primary = true
+                    ) AS icdsIsPrimary
             FROM hms.exam_prescription ep
                      LEFT JOIN hms.exam e ON ep.exam_id = e.id
                      LEFT JOIN hms.register r ON e.register_id = r.id
@@ -378,6 +386,7 @@ WHERE e.exam_number = :examNumber
                      LEFT JOIN system.sys_site s ON r.site_id = s.id
                      LEFT JOIN system.sys_category c ON p.gender = c.id
                      LEFT JOIN system.sys_employee emp ON ep.doctor_id = emp.id
+                     LEFT JOIN hms.exam_icd ei ON ei.exam_id = e.id
             WHERE e.exam_number = :examCode AND ep.type = CAST(:examPrescriptionType AS hms.exam_prescription_type)
     """, nativeQuery = true
     )
