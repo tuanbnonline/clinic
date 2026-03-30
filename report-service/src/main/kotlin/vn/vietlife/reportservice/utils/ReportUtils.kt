@@ -30,4 +30,27 @@ object ReportUtils {
     fun safeText(value: Any?): String {
         return value?.toString()?.takeIf { !it.equals("null", true) } ?: ""
     }
+
+    @JvmStatic
+    fun formatNumber(value: Any?): String {
+        if (value == null) return ""
+
+        return when (value) {
+            is Number -> {
+                val d = value.toDouble()
+                if (d % 1 == 0.0) d.toInt().toString() else d.toString()
+            }
+
+            is String -> {
+                val num = value.toDoubleOrNull()
+                if (num != null) {
+                    if (num % 1 == 0.0) num.toInt().toString() else num.toString()
+                } else {
+                    value // không phải số → giữ nguyên
+                }
+            }
+
+            else -> value.toString()
+        }
+    }
 }
