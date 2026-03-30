@@ -189,9 +189,9 @@
       { "xslHeader": "Ngày tiếp nhận", "fieldAlias": "registerDate", "tableAlias": "register", "column": "register_date", "isSelected": true },
       { "xslHeader": "Mã phiếu xuất bán lẻ", "fieldAlias": "pharmaStockDocumentCode", "tableAlias": "pharma_stock_document", "column": "code", "isSelected": true },
       { "xslHeader": "Ngày bán", "fieldAlias": "saleDate", "tableAlias": "fee_pharma", "column": "fee_date", "isSelected": true },
-      { "xslHeader": "Người bán", "fieldAlias": "sellerName", "tableAlias": "employee_fee_pharma", "column": "name", "isSelected": true },
+      { "xslHeader": "Người bán", "fieldAlias": "sellerName", "tableAlias": "employee_fee_pharma", "column": "full_name", "isSelected": true },
       { "xslHeader": "Loại đơn thuốc", "isSelected": true ,"fieldAlias": "examPrescriptionType", "expression": "''" },
-      { "xslHeader": "Bác sỹ kê", "fieldAlias": "prescribingDoctorName", "tableAlias": "employee_doctor", "column": "name", "isSelected": true },
+      { "xslHeader": "Bác sỹ kê", "fieldAlias": "prescribingDoctorName", "tableAlias": "employee_doctor", "column": "full_name", "isSelected": true },
       {
         "xslHeader": "Số tiền thu",
         "tableAlias": "fee", "column": "fee_payment_total",

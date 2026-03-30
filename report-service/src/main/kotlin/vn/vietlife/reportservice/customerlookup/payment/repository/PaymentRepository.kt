@@ -18,7 +18,6 @@ interface PaymentRepository: JpaRepository<PrintReportEntity, UUID> {
     @Query(
         value = """
               SELECT
-                DISTINCT on (reg.code, rs.id)
                 f.created_at,
                 reg.code AS registerCode,
                 s.name AS serviceName,
@@ -62,21 +61,6 @@ interface PaymentRepository: JpaRepository<PrintReportEntity, UUID> {
         """,
         countQuery = """
             SELECT COUNT(*) AS totalRecords
-            FROM (
-                SELECT DISTINCT on (rs.id)
-                    f.created_at,
-                    reg.code AS registerCode,
-                    s.name AS serviceName,
-                    priceType.name AS priceTypeName,
-                    fd.is_combo AS isCombo,
-                    fd.fee_price_base AS feePriceBase,
-                    fd.quantity AS quantity,
-                    fd.fee_total_revenue AS feeTotalRevenue,
-                    fd.fee_discount AS feeDiscount,
-                    fd.fee_total_amount AS feeTotalAmount,
-                    fd.fee_insurance_amount AS feeInsuranceAmount,
-                    fd.fee_paid AS feePaid,
-                    fd.fee_status AS feeStatus
                 FROM hms.fee_detail fd
                 LEFT JOIN hms.fee f on f.id = fd.fee_id
                 LEFT JOIN hms.register reg ON reg.id = f.register_id
@@ -97,7 +81,6 @@ interface PaymentRepository: JpaRepository<PrintReportEntity, UUID> {
                   AND (coalesce(:#{#searchParam.customerAddress},null) is null or reg.address_detail ILIKE CONCAT('%', lower(:#{#searchParam.customerAddress}), '%'))
                   AND (coalesce(:#{#searchParam.registerDateStart},null) is null or reg.register_date >= :registerDateStart)
                   AND (coalesce(:#{#searchParam.registerDateEnd},null) is null or reg.register_date <= :registerDateEnd)
-            ) t
     """,
         nativeQuery = true
     )
