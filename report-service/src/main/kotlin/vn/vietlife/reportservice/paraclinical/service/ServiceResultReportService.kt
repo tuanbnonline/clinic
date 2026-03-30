@@ -1,6 +1,9 @@
 package vn.vietlife.reportservice.paraclinical.service
 
-import net.sf.jasperreports.engine.*
+import net.sf.jasperreports.engine.JasperCompileManager
+import net.sf.jasperreports.engine.JasperExportManager
+import net.sf.jasperreports.engine.JasperFillManager
+import net.sf.jasperreports.engine.JasperPrint
 import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.http.HttpStatus
@@ -13,7 +16,6 @@ import vn.vietlife.reportservice.paraclinical.dto.serviceresult.ServiceResultFun
 import vn.vietlife.reportservice.paraclinical.dto.serviceresult.ServiceResultRadiologyData
 import vn.vietlife.reportservice.paraclinical.repository.ServiceResultRepository
 import vn.vietlife.reportservice.utils.CodeGenerator
-import vn.vietlife.reportservice.utils.ReportUtils
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.FeignException
 import vn.vietlife.utils.feign.common.FileClient
@@ -28,7 +30,6 @@ class ServiceResultReportService(
     private val requestUtils: RequestUtils,
     @param:Value("\${barcode.report.url}")
     private val barcodeReportUrl: String,
-    private val reportUtils: ReportUtils,
 ) {
     private val functionTestReport by lazy {
         val stream = javaClass.getResourceAsStream(

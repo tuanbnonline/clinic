@@ -1,5 +1,6 @@
 package vn.vietlife.reportservice.utils
 
+import org.springframework.stereotype.Component
 import vn.vietlife.reportservice.constant.Messages
 import vn.vietlife.reportservice.constant.ReportType
 import vn.vietlife.reportservice.exception.ReportExceptionNoDataException

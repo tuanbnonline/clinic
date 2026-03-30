@@ -174,7 +174,9 @@ class LabTestResultReportService(
             ClsServiceResultHeaderStatus.COMPLETE.name,
             ServiceResultTestStatus.CONFIRM.name
         )
-            .map { it.toMapParams(false) }
+            .map {
+                it.testParameter = it.testParameter ?: false
+                it.toMapParams(false) }
         val dataSource = JRBeanCollectionDataSource(detail)
         resultHeaderParams["ROUTINE_DETAIL"] = dataSource
         return JasperFillManager.fillReport(jasperReport, resultHeaderParams, JREmptyDataSource())
