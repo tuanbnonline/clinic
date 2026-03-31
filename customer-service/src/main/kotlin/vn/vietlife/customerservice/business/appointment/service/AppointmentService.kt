@@ -18,6 +18,7 @@ import vn.vietlife.customerservice.business.appointment.dto.response.projection.
 import vn.vietlife.customerservice.business.appointment.entity.Appointment
 import vn.vietlife.customerservice.business.appointment.entity.AppointmentDetail
 import vn.vietlife.customerservice.business.appointment.exception.AppointmentNotFoundException
+import vn.vietlife.customerservice.business.appointment.repository.AppointmentDetailRepository
 import vn.vietlife.customerservice.business.appointment.repository.AppointmentRepository
 import vn.vietlife.customerservice.ultil.DateFormat
 import vn.vietlife.customerservice.ultil.EasyExcelUtil
@@ -36,7 +37,8 @@ class AppointmentService(
     private val modelMapper: ModelMapper,
     private val requestUtils: RequestUtils,
     private val outpatientClient: OutpatientClient,
-    private val objectMapper: ObjectMapper
+    private val objectMapper: ObjectMapper,
+    private val appointmentDetailRepository: AppointmentDetailRepository,
 ) {
 
     fun search(search: SearchAppointmentRequestDTO, pageable: Pageable): Page<AppointmentProjection> {
@@ -51,7 +53,7 @@ class AppointmentService(
 
     fun getByIdMoreDetail(id: UUID): AppointmentDTO {
         val appointment = getById(id)
-        val services = appointmentDetailService.getAllByAppointmentId(id)
+        val services = appointmentDetailService.getAllDetailByAppointmentId(id)
         val rawData = outpatientClient.getAllByAppointmentId(id).data
 
         val registerPolicyList: List<RegisterPolicyFeignResponse> =
@@ -93,9 +95,10 @@ class AppointmentService(
 
     fun createAppointment(request: AppointmentRequestDTO): Appointment {
         //Update dich vu
-
         return appointmentRepository.save(
-            modelMapper.map(request, Appointment::class.java)
+            modelMapper.map(request, Appointment::class.java).apply {
+                timeBooking = LocalDateTime.now()
+            }
         ).also {
             if (!request.services.isNullOrEmpty()) {
                 createDetailAppointments(it.id!!, request.services!!)
@@ -135,6 +138,7 @@ class AppointmentService(
         return getById(id).apply {
             this.status = AppointmentStatus.CONFIRMED
             this.timeAccept = LocalDateTime.now()
+            this.acceptedBy = requestUtils.getEmployeeId()
             appointmentRepository.save(this)
         }
     }
@@ -143,6 +147,8 @@ class AppointmentService(
         return getById(id).apply {
             this.status = AppointmentStatus.CANCELED
             appointmentRepository.save(this)
+            canceledBy = requestUtils.getEmployeeId()
+            canceledAt = LocalDateTime.now()
         }
     }
 
@@ -157,6 +163,7 @@ class AppointmentService(
         return getById(id).run {
             this.registerId = registerId
             this.status = AppointmentStatus.COMPLETED
+            this.registerAt = LocalDateTime.now()
             appointmentRepository.save(this)
         }
     }
@@ -167,7 +174,7 @@ class AppointmentService(
 
     fun downloadImportTemplate(
         searchModel: SearchAppointmentRequestDTO,
-        response: HttpServletResponse
+        response: HttpServletResponse,
     ) {
         val appointmentProjectionList =
             appointmentRepository.search(searchModel, Pageable.unpaged()).content
@@ -189,7 +196,7 @@ class AppointmentService(
     }
 
     fun mapToDTOList(
-        list: List<AppointmentProjection>
+        list: List<AppointmentProjection>,
     ): List<AppointmentListDTO> {
 
         return GenericMapper.mapList(list) { projection, index ->
@@ -247,6 +254,25 @@ class AppointmentService(
             combos = combos.map { it.toFeignRequest() }.toMutableList(),
             pricePolicies = pricePolicies.map { it.toFeignRequest() }.toMutableList()
         )
+    }
+
+    fun cloneNew(targetAppointmentId: UUID): Appointment {
+        val targetAppointment = getById(targetAppointmentId)
+        val details = appointmentDetailService.getAllByAppointmentId(targetAppointmentId)
+        val newAppointment = targetAppointment.clone().apply {
+            status = AppointmentStatus.CREATING
+            id = null
+
+        }
+        appointmentRepository.save(newAppointment)
+        val newDetails = details.map {
+            it.clone().apply {
+                id = null
+                appointmentId = newAppointment.id
+            }
+        }
+        appointmentDetailRepository.saveAll(newDetails)
+        return newAppointment
     }
 
 }

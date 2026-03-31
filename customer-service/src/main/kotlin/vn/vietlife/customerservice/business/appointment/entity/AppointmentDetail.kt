@@ -15,4 +15,16 @@ class AppointmentDetail(
     var empService: UUID? = null,
     var isDeleted: Boolean? = false,
     var isActive: Boolean? = true,
-)
+) {
+    fun clone(): AppointmentDetail {
+        return AppointmentDetail(
+            id = this.id,
+            appointmentId = this.appointmentId,
+            serviceGroupId = this.serviceGroupId,
+            serviceId = this.serviceId,
+            empService = this.empService,
+            isDeleted = this.isDeleted,
+            isActive = this.isActive,
+        )
+    }
+}

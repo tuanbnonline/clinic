@@ -43,4 +43,9 @@ interface AppointmentProjection {
     fun getAppointmentResult(): Boolean?
     fun getDoctorNames(): String?
     fun getCustomerSocialChannelId(): UUID?
+    fun getAcceptedByName(): String?
+    fun getAcceptedBy(): UUID?
+    fun getCanceledByName(): String?
+    fun getCanceledBy(): UUID?
+    fun getCanceledAt(): LocalDateTime?
 }
