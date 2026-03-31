@@ -7,6 +7,7 @@ import java.util.*
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 interface CollaboratingDoctorProjection {
+    var id: UUID?
     var employeeId: UUID?
     var employeeCode: String?
     var employeeName: String?
