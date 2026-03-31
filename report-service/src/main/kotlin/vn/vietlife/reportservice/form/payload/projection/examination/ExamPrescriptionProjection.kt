@@ -25,6 +25,7 @@ interface ExamPrescriptionProjection {
     val icdCode: String
     val icdContent: String
     val appointmentDate: LocalDate
+    val icdsIsPrimary: String
 }
 
 interface ExamPrescriptionDetailProjection {
