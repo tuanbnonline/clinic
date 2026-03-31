@@ -386,7 +386,6 @@ WHERE e.exam_number = :examNumber
                      LEFT JOIN system.sys_site s ON r.site_id = s.id
                      LEFT JOIN system.sys_category c ON p.gender = c.id
                      LEFT JOIN system.sys_employee emp ON ep.doctor_id = emp.id
-                     LEFT JOIN hms.exam_icd ei ON ei.exam_id = e.id
             WHERE e.exam_number = :examCode AND ep.type = CAST(:examPrescriptionType AS hms.exam_prescription_type)
     """, nativeQuery = true
     )
