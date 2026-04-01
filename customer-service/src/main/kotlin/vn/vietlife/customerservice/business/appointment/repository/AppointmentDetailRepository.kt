@@ -38,4 +38,9 @@ interface AppointmentDetailRepository : JpaRepository<AppointmentDetail, UUID> {
     """, nativeQuery = true
     )
     fun getAllByAppointmentId(appointmentId: UUID): List<AppointmentDetailProjection>
+    fun getAppointmentDetailsByAppointmentId(appointmentId: UUID): List<AppointmentDetail>
+    fun getAppointmentDetailsByAppointmentIdAndIsDeleted(
+        appointmentId: UUID,
+        isDeleted: Boolean = false,
+    ): MutableList<AppointmentDetail>
 }

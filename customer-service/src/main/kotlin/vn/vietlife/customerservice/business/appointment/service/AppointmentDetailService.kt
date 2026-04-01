@@ -28,8 +28,12 @@ class AppointmentDetailService(
 
     }
 
-    fun getAllByAppointmentId(appointmentId: UUID): List<AppointmentDetailProjection> {
+    fun getAllDetailByAppointmentId(appointmentId: UUID): List<AppointmentDetailProjection> {
         return appointmentDetailRepository.getAllByAppointmentId(appointmentId)
+    }
+
+    fun getAllByAppointmentId(appointmentId: UUID): List<AppointmentDetail> {
+        return appointmentDetailRepository.getAppointmentDetailsByAppointmentIdAndIsDeleted(appointmentId)
     }
 
     fun getById(id: UUID): AppointmentDetail {

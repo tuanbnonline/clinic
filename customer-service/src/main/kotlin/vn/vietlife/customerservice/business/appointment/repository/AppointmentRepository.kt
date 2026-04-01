@@ -55,7 +55,12 @@ interface AppointmentRepository : JpaRepository<Appointment, UUID> {
                      left join system.sys_service ss on ad.service_id = ss.id and ss.is_deleted = false and ss.is_active = true
                      left join system.sys_employee doctor on ad.emp_service = doctor.id and doctor.is_deleted = false and doctor.is_active = true
                      where  apm.id = ad.appointment_id and ad.is_deleted = false and ad.is_active = true
-                )                   as serviceDoctor
+                )                   as serviceDoctor,
+                apm.canceled_at as canceledAt,
+                apm.canceled_by as canceledById,
+                apm.accepted_by as acceptedById,
+                cancelEmployee.full_name as canceledByName,
+                acceptEmployee.full_name as acceptedByName
         from hms.appointments apm
              left join system.sys_category gender
                        on apm.gender_id = gender.id and gender.is_active = true and gender.is_deleted = false
@@ -64,6 +69,8 @@ interface AppointmentRepository : JpaRepository<Appointment, UUID> {
              left join system.sys_category social
                        on apm.customer_social = social.id and social.is_active = true and social.is_deleted = false
              left join system.sys_employee employee on apm.emp_received_id = employee.id
+             left join system.sys_employee cancelEmployee on apm.canceled_by = cancelEmployee.id
+             left join system.sys_employee acceptEmployee on apm.accepted_by = acceptEmployee.id
         where apm.is_deleted = false
         and (coalesce(:#{#search.resourceId},null) is null or apm.resource_id = :#{#search.resourceId})
         and (coalesce(:#{#search.empReceivedId},null) is null or apm.emp_received_id = :#{#search.empReceivedId})

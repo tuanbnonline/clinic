@@ -39,6 +39,11 @@ class EmployeeController(
         return BaseResponse(employeeService.getCollaboratingDoctors(codeQuery, nameQuery, pageable))
     }
 
+    @GetMapping("/collaborating-doctors-simple")
+    fun getCollaboratingDoctorsSimple(
+        search: SearchEmployeeRequestDTO, pageable: Pageable,
+    ) = BaseResponse(employeeService.getEmployeeCollaboratingDoctor(search, pageable))
+
     @GetMapping("/collaborating-doctors/{id}")
     fun getCollaboratingDoctorById(
         @PathVariable id: UUID,
