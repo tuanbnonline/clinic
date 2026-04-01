@@ -50,9 +50,9 @@ class ServiceInsuranceService(
 
             val insurancePayment = InsurancePayment().apply{
                 id = null
-                patientId = request.patientId
-                registerId = request.registerId
+                siteId = requestUtils.getSiteId()
                 insuranceId = request.insuranceId
+                serviceInsuranceId = serviceInsurance.id
                 totalInsuranceAmount = serviceInsurance.totalInsuranceAmount
                 paidAmount = BigDecimal.ZERO
                 leftOver = serviceInsurance.totalInsuranceAmount

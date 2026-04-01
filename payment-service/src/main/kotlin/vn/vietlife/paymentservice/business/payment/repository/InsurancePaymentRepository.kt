@@ -16,10 +16,12 @@ interface InsurancePaymentRepository : JpaRepository<InsurancePayment, UUID> {
     @Query(
         value = """
        SELECT i.id              AS insurancePaymentId,
+       i.service_insurance_id   AS serviceInsuranceId,
        hp.code                  AS patientCode,
        hr.code                  AS registerCode,
        hp.full_name             AS patientName,
        hp.date_of_birth         AS dateOfBirth,
+       gender.name              AS gender,
        i.total_insurance_amount AS totalInsuranceAmount,
        i.status                 AS status,
        i.paid_amount            AS paidAmount,
@@ -28,8 +30,9 @@ interface InsurancePaymentRepository : JpaRepository<InsurancePayment, UUID> {
        i.note                   AS note
 
 FROM hms.insurance_payment i
-         LEFT JOIN hms.register hr ON i.register_id = hr.id
-         LEFT JOIN hms.patient hp ON i.patient_id = hp.id
+         LEFT JOIN hms.service_insurance si ON i.service_insurance_id = si.id
+         LEFT JOIN hms.register hr ON si.register_id = hr.id
+         LEFT JOIN hms.patient hp ON si.patient_id = hp.id
          LEFT JOIN system.sys_category gender on hp.gender = gender.id
          LEFT JOIN system.sys_category payment_method on i.payment_method = payment_method.id
   
@@ -42,10 +45,10 @@ WHERE hr.is_deleted = FALSE
   AND (coalesce(:#{#searchModel.gender}, null) IS NULL OR hp.gender = :#{#searchModel.gender})
   AND (coalesce(:#{#siteId}, null) IS NULL OR i.site_id = :#{#siteId})
   AND (coalesce(:#{#searchModel.status}, null) IS NULL OR i.status = :#{#searchModel.status})
-  AND (coalesce(:#{#searchModel.fromDateOfBirth}, null) IS NULL OR hp.date_of_birth >= TO_TIMESTAMP(:#{#searchModel.fromDateOfBirth}, 'YYYY-MM-DD HH24:MI:SS'))
-  AND (coalesce(:#{#searchModel.toDateOfBirth}, null) IS NULL OR hp.date_of_birth <= TO_TIMESTAMP(:#{#searchModel.toDateOfBirth}, 'YYYY-MM-DD HH24:MI:SS'))
-  AND (coalesce(:#{#searchModel.fromDatePayment}, null) IS NULL OR i.payment_date >= TO_TIMESTAMP(:#{#searchModel.fromDatePayment}, 'YYYY-MM-DD HH24:MI:SS'))
-  AND (coalesce(:#{#searchModel.toDatePayment}, null) IS NULL OR i.payment_date <= TO_TIMESTAMP(:#{#searchModel.toDatePayment}, 'YYYY-MM-DD HH24:MI:SS'))
+  AND (coalesce(:#{#searchModel.fromDateOfBirth}, null) IS NULL OR hp.date_of_birth >= TO_TIMESTAMP(:#{#searchModel.fromDateOfBirth}, 'YYYY-MM-DD'))
+  AND (coalesce(:#{#searchModel.toDateOfBirth}, null) IS NULL OR hp.date_of_birth < TO_TIMESTAMP(:#{#searchModel.toDateOfBirth}, 'YYYY-MM-DD') + interval '1 day')
+  AND (coalesce(:#{#searchModel.fromDatePayment}, null) IS NULL OR i.payment_date >= TO_TIMESTAMP(:#{#searchModel.fromDatePayment}, 'YYYY-MM-DD'))
+  AND (coalesce(:#{#searchModel.toDatePayment}, null) IS NULL OR i.payment_date < TO_TIMESTAMP(:#{#searchModel.toDatePayment}, 'YYYY-MM-DD') + interval '1 day')
 
 ORDER BY i.payment_date DESC;
     """,
