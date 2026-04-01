@@ -164,7 +164,8 @@ class RegisterService(
             //Ktra docType
             setPersonalDocType(this, dto)
             relativeId = dto.relativeInfo?.relation
-
+            internalDoctorId = dto.registerInfo?.internalDoctorId
+            internalSiteId = dto.registerInfo?.internalSiteId
             registerRepository.save(this)
 
         }
@@ -357,7 +358,8 @@ class RegisterService(
             registerEmpId = requestUtils.getUserId()?.let { jpaUtils.getEmployeeByUserId(it)?.id }
             diagnosis = dto.registerInfo?.diagnosis
             resourceCooperate = dto.registerInfo?.resourceCooperate
-
+            internalSiteId = dto.registerInfo?.internalSiteId
+            internalDoctorId = dto.registerInfo?.internalDoctorId
 
             registerRepository.save(this)
         }
