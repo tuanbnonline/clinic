@@ -9,6 +9,7 @@ import org.springframework.stereotype.Component
 import org.springframework.util.AntPathMatcher
 import org.springframework.web.server.ServerWebExchange
 import reactor.core.publisher.Mono
+import vn.vietlife.gateway.constant.ExcludedPaths
 import vn.vietlife.gateway.service.JwtService
 import java.util.UUID
 
@@ -24,8 +25,8 @@ class JwtAuthenticationFilter(
             "/auth-service/api/v1/auth/**",
             "/**/v1/api-docs",
             "/admin-service/api/v1/public/**",
-            "/file-service/api/v1/public/**"
-        )
+            "/file-service/api/v1/public/**",
+        ) + ExcludedPaths.MobilePath.all()
     private val matcher = AntPathMatcher()
 
     override fun filter(exchange: ServerWebExchange, chain: GatewayFilterChain): Mono<Void> {
