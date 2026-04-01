@@ -52,5 +52,45 @@ class Appointment(
     var customerSocialChannelId: UUID? = null,
     //Doi tac lien ket
     var resourceBusinessPartnerId: UUID? = null,
-) : BaseEntity(), HasSiteIdEntity
+    //
+    var acceptedBy: UUID? = null,
+    var canceledBy: UUID? = null,
+    var canceledAt: LocalDateTime? = null,
+    var registerAt: LocalDateTime? = null,
+) : BaseEntity(), HasSiteIdEntity {
+    fun clone(): Appointment {
+        return Appointment(
+            id = this.id,
+            siteId = this.siteId,
+            empReceivedId = this.empReceivedId,
+            resourceId = this.resourceId,
+            referrer = this.referrer,
+            phoneBooking = this.phoneBooking,
+            timeBooking = this.timeBooking,
+            customerId = this.customerId,
+            customerName = this.customerName,
+            dateOfBirth = this.dateOfBirth,
+            yearOfBirth = this.yearOfBirth,
+            age = this.age,
+            monthOld = this.monthOld,
+            genderId = this.genderId,
+            customerPhone = this.customerPhone,
+            customerEmail = this.customerEmail,
+            customerSocial = this.customerSocial,
+            customerAdd = this.customerAdd,
+            customerAddId = this.customerAddId,
+            customerFullAdd = this.customerFullAdd,
+            registerType = this.registerType,
+            timeAppointment = this.timeAppointment,
+            note = this.note,
+            status = this.status,
+            timeAccept = this.timeAccept,
+            registerId = this.registerId,
+            isActive = this.isActive,
+            isDeleted = this.isDeleted,
+            customerSocialChannelId = this.customerSocialChannelId,
+            resourceBusinessPartnerId = this.resourceBusinessPartnerId,
+        )
+    }
+}
 

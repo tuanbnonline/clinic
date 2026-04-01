@@ -41,6 +41,8 @@ class EmployeeService(
             "doctorColabNotFound",
             "Không tìm thấy bác sĩ hợp tác"
         )
+    fun getEmployeeCollaboratingDoctor(search: SearchEmployeeRequestDTO, pageable: Pageable) =
+        repository.getEmployeeCollaboratingDoctor(search, pageable)
 
     fun getDoctors() =
         repository.findDoctors(FixedCategoryCode.EMPLOYEE_DOCTOR_TITLE_CODE.code)

@@ -10,7 +10,6 @@ data class AppointmentRequestDTO(
     var resourceId: UUID? = null,
     var referrer: String? = null,
     var phoneBooking: String? = null,
-    var timeBooking: LocalDateTime? = null,
     var customerId: UUID? = null,
     var customerName: String? = null,
     var dateOfBirth: LocalDate? = null,

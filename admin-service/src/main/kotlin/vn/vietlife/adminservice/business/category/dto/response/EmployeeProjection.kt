@@ -1,8 +1,10 @@
 package vn.vietlife.adminservice.business.category.dto.response
 
+import com.fasterxml.jackson.annotation.JsonInclude
 import java.time.LocalDate
 import java.util.*
 
+@JsonInclude(JsonInclude.Include.NON_NULL)
 interface EmployeeProjection {
     fun getId(): UUID?
     fun getCode(): String?

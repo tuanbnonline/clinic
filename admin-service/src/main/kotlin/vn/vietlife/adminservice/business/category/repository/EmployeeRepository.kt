@@ -351,4 +351,48 @@ order by e.name asc
     """, nativeQuery = true
     )
     fun getBySiteIdLogin(siteId: UUID): List<EmployeeProjection>
+
+    @Query(
+        """
+        SELECT      e.id               AS id,
+                      e.id               AS employeeId,
+                   e.code             AS employeeCode,
+                   e.full_name        AS employeeName,
+                   e.date_of_birth    AS dateOfBirth,
+                   e.gender_id        AS genderId,
+                   e.department_id    AS departmentId,
+                   e.site_id          AS siteId,
+                   e.phone            AS phone,
+                   e.email_work       AS email,
+                   e.date_of_work     AS dateOfWork,
+                   e.end_date_of_work AS endDateOfWork,
+                   string_agg(distinct specCate.name,', ')      AS speciality,
+                   string_agg(distinct edu.name,', ')           as educationLevel,
+                   string_agg(distinct facility.name,', ') as orgName,
+                   string_agg(distinct specPartner.name,', ') as specPartnerName
+            FROM system.sys_employee e
+                      JOIN system.sys_category hrGroup
+                          ON e.hr_group_id = hrGroup.id AND hrGroup.is_deleted = false AND hrGroup.is_active = true and hrGroup.code = :hrGroupCode
+                     JOIN system.sys_category proTitle ON e.pro_title_id = proTitle.id AND proTitle.is_deleted = false AND proTitle.is_active = true and proTitle.code = :proTitleCode
+                     LEFT JOIN system.sys_employee_specialty spec
+                          ON e.id = spec.employee_id
+                     LEFT JOIN system.sys_category specCate on spec.specialty_id = specCate.id and specCate.is_deleted = false and specCate.is_active = true
+                     LEFT JOIN system.sys_category edu ON e.education_level_id = edu.id AND edu.is_deleted = false AND edu.is_active = true
+                     LEFT JOIN system.sys_employee_partner_org org
+                            ON org.partner_id = e.id and org.is_deleted = false
+                     LEFT JOIN system.sys_business_partner facility on org.org_id = facility.id and facility.is_deleted = false
+                     LEFT JOIN system.sys_specs_partner specPartner on org.spec_id = specPartner.id and specPartner.is_deleted = false
+            where (coalesce(:#{#search.fullName},null) is null or unaccent(e.full_name) ilike concat('%',unaccent(:#{#search.fullName}),'%'))
+            and (coalesce(:#{#search.isActive},null) is null or e.is_active=:#{#search.isActive})
+            and (coalesce(:#{#search.id},null) is null or e.id = :#{#search.id})
+            and (coalesce(:#{#search.siteId},null) is null or e.site_id = :#{#search.siteId})
+            and (coalesce(:#{#search.departmentId},null) is null or e.department_id = :#{#search.departmentId})
+            group by e.id
+    """, nativeQuery = true
+    )
+    fun getEmployeeCollaboratingDoctor(
+        search: SearchEmployeeRequestDTO, pageable: Pageable,
+        hrGroupCode: String = FixedCategoryCode.HR_GROUP_COLLABORATING_CODE.code,
+        proTitleCode: String = FixedCategoryCode.EMPLOYEE_DOCTOR_TITLE_CODE.code,
+    ): Page<CollaboratingDoctorProjection>
 }
