@@ -4,6 +4,7 @@ import jakarta.persistence.*
 import org.hibernate.annotations.Type
 import vn.vietlife.core.config.enum.EInvoiceStatusEnum
 import vn.vietlife.core.constant.payment.EInvoiceStatus
+import vn.vietlife.utils.feign.dto.request.payment.InvoiceLogPublishResponse
 import java.time.LocalDateTime
 import java.util.*
 
@@ -24,4 +25,15 @@ class InvoiceLog(
     var errorCode: String? = null,
     var errorMessage: String? = null,
 ) {
+    constructor(invoiceId: UUID?, invoiceLogPublish: InvoiceLogPublishResponse) : this(
+        null,
+        invoiceId,
+        invoiceLogPublish.eInvoiceStatus,
+        invoiceLogPublish.eInvoiceCode,
+        invoiceLogPublish.eInvoiceIssueDate,
+        invoiceLogPublish.eInvoiceLink,
+        invoiceLogPublish.eInvoiceFile,
+        invoiceLogPublish.errorCode,
+        invoiceLogPublish.errorMessage,
+    )
 }
