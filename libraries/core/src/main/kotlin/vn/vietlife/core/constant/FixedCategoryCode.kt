@@ -29,4 +29,6 @@ enum class FixedCategoryCode(
     //Loại phòng ban
     DEPARTMENT_TYPE_SERVICE_AREA("KV"),
     DEPARTMENT_TYPE_SERVICE_DEPARTMENT("PTH"),
+
+    SATELLITE_CLINIC("S03")
 }
