@@ -22,27 +22,47 @@ class InvoiceDetailService(
         listRegisterService: List<RegisterServiceResponseDTO>?,
         invoiceHeaderId: UUID?,
     ): List<InvoiceDetail> {
+
+        val serviceIds = listRegisterService
+            ?.mapNotNull { it.sId }
+            ?.toSet()
+            ?: emptySet()
+
+        val lstServiceEntity = adminClient
+            .findAllServiceDetailByIdIn(serviceIds)
+            .data ?: emptyList()
+
+        // 🔥 Map id -> service để lookup O(1)
+        val serviceMap = lstServiceEntity.associateBy { it.id }
+
         val lstInvoiceDetail = listRegisterService?.map { dto ->
-            val sysService = dto.sId?.let { adminClient.getServiceById(it).data }
+
+            val service = dto.sId?.let { serviceMap[it] }
+
             InvoiceDetail().apply {
                 id = null
                 invoiceId = invoiceHeaderId
                 itemId = dto.sId
-                itemCode = sysService?.code
-                itemName = sysService?.name
+                itemCode = service?.code
+                itemName = service?.name
                 unit = null
                 quantity = dto.quantity
-                price = dto.price
+                price = dto.price ?: BigDecimal.ZERO
+
                 amount = (dto.price ?: BigDecimal.ZERO)
                     .multiply(BigDecimal(dto.quantity ?: 0))
-                vatRate = null
-                vatAmount = null
-                discount = dto.discount
+
+                vatRate = BigDecimal.ZERO
+                vatAmount = BigDecimal.ZERO
+                discount = dto.discount ?: BigDecimal.ZERO
+
                 totalLineAmount = (amount ?: BigDecimal.ZERO)
                     .add(vatAmount ?: BigDecimal.ZERO)
                     .subtract(discount ?: BigDecimal.ZERO)
             }
+
         } ?: emptyList()
+
         invoiceDetailRepository.saveAll(lstInvoiceDetail)
 
         return lstInvoiceDetail

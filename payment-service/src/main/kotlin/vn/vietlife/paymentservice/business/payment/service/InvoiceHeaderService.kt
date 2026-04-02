@@ -14,6 +14,7 @@ import org.springframework.validation.annotation.Validated
 import vn.vietlife.constant.BATCH_SIZE
 import vn.vietlife.constant.MAX_PAGE_SIZE_EXPORT
 import vn.vietlife.constant.MIN_PAGE_SIZE_EXPORT
+import vn.vietlife.core.constant.admin.InvoiceType
 import vn.vietlife.core.constant.payment.InvoiceHeaderStatus
 import vn.vietlife.paymentservice.business.payment.constant.CURRENCY_VND
 import vn.vietlife.paymentservice.business.payment.constant.INVOICE_TYPE_ADD_VALUE
@@ -79,6 +80,7 @@ class InvoiceHeaderService(
             invoiceHeader = InvoiceHeader().apply {
 //            invoiceSerial = "${invoiceSeries.data?.invoiceType?.value.orEmpty()}_${invoiceSeries.data?.symbol.orEmpty()}"
                 invoiceSerial = feeModel.invoiceSeriesSymbol
+                invoicePattern = InvoiceType.getValue(InvoiceType.ADDED_VALUE).toString()
                 seriesId = invoiceSeries.data?.seriesId
                 invoiceType = INVOICE_TYPE_ADD_VALUE
                 currency = CURRENCY_VND
@@ -250,7 +252,10 @@ class InvoiceHeaderService(
         //phát hành hóa đơn
         try {
             val invoiceLogPublish = feeInvoiceClient.publishInvoice(invoiceHeader.id!!)
-            invoiceLogService.create(invoiceHeader.id!!, invoiceLogPublish)
+            if (invoiceLogPublish.status == 200 && invoiceLogPublish.data != null && (invoiceLogPublish.data as List).isNotEmpty()) {
+                invoiceLogService.create(invoiceHeader.id!!, invoiceLogPublish.data as List)
+            }
+
             model.invoiceHeader.lstFeeIds
                 .takeIf { it.isNotEmpty() }
                 ?.let { ids ->
@@ -311,7 +316,10 @@ class InvoiceHeaderService(
         //phát hành hóa đơn
         try {
             val invoiceLogPublish = feeInvoiceClient.publishInvoice(invoiceHeader.id!!)
-            invoiceLogService.create(invoiceHeader.id!!, invoiceLogPublish)
+            if (invoiceLogPublish.status == 200 && invoiceLogPublish.data != null && (invoiceLogPublish.data as List).isNotEmpty()) {
+                invoiceLogService.create(invoiceHeader.id!!, invoiceLogPublish.data as List)
+            }
+
             model.invoiceHeader.lstFeeIds
                 .takeIf { it.isNotEmpty() }
                 ?.let { ids ->

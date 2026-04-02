@@ -5,11 +5,22 @@ enum class InvoiceType(val value: String) {
     SELL("Bán hàng"),
     SALE_PUBLIC_ASSETS("Bán tài sản công"),
     SALE_NATIONAL_RESERVE("Bán hàng dữ trữ quốc gia"),
-    ELECTRONIC_WAREHOUSE_RELEASE("Chứng từ điện tử xuất kho"),
-    OTHER("Khác");
+    OTHER("Khác"),
+    ELECTRONIC_WAREHOUSE_RELEASE("Chứng từ điện tử xuất kho");
     companion object {
         fun toMap(): Map<String, String> {
             return InvoiceType.entries.associate { it.name to it.value }
+        }
+
+        fun getValue(invoiceType: InvoiceType): Int {
+            return when(invoiceType) {
+                ADDED_VALUE-> 1
+                SELL -> 2
+                SALE_PUBLIC_ASSETS -> 3
+                SALE_NATIONAL_RESERVE -> 4
+                OTHER -> 5
+                ELECTRONIC_WAREHOUSE_RELEASE -> 6
+            }
         }
     }
 

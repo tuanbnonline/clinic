@@ -8,8 +8,10 @@ import org.springframework.stereotype.Service
 import vn.vietlife.paymentservice.business.payment.dto.request.InsuranceRequest
 import vn.vietlife.paymentservice.business.payment.dto.request.ServiceInsuranceSearchModel
 import vn.vietlife.paymentservice.business.payment.dto.response.ServiceInsuranceSearchDataModel
+import vn.vietlife.paymentservice.business.payment.entity.InsurancePayment
 import vn.vietlife.paymentservice.business.payment.entity.ServiceInsurance
 import vn.vietlife.paymentservice.business.payment.entity.ServiceInsuranceDetail
+import vn.vietlife.paymentservice.business.payment.repository.InsurancePaymentRepository
 import vn.vietlife.paymentservice.business.payment.repository.ServiceInsuranceDetailRepository
 import vn.vietlife.paymentservice.business.payment.repository.ServiceInsuranceRepository
 import vn.vietlife.utils.RequestUtils
@@ -24,6 +26,7 @@ class ServiceInsuranceService(
     val serviceInsuranceDetailService: ServiceInsuranceDetailService,
     val requestUtils: RequestUtils,
     private val outpatientClient: OutpatientClient,
+    private val insurancePaymentRepository: InsurancePaymentRepository,
 ) {
 
     @Transactional
@@ -44,6 +47,19 @@ class ServiceInsuranceService(
                     .sumOf { it.insuranceAmount ?: BigDecimal.ZERO }
             }
             serviceInsuranceRepository.save(serviceInsurance)
+
+            val insurancePayment = InsurancePayment().apply{
+                id = null
+                siteId = requestUtils.getSiteId()
+                insuranceId = request.insuranceId
+                serviceInsuranceId = serviceInsurance.id
+                totalInsuranceAmount = serviceInsurance.totalInsuranceAmount
+                paidAmount = BigDecimal.ZERO
+                leftOver = serviceInsurance.totalInsuranceAmount
+                status = false
+            }
+            insurancePaymentRepository.save(insurancePayment)
+
             serviceInsurance.id?.let {
                 serviceInsuranceDetailService.createLstInsuranceDetail(
                     request.lstServiceInsuranceDetailRequest,
