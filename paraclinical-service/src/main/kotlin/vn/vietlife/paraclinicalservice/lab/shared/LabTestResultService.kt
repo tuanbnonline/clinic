@@ -211,7 +211,7 @@ class LabTestResultService(
 
         specimenTestRepository.saveAll(specimenTests)
 
-        val prescribedServicesMap = prescribedServices.associate { it.serviceId!! to it.isLis!! }
+        val prescribedServicesMap = prescribedServices.associate { it.serviceId!! to (it.isLis == true) }
         specimenTests.filter { prescribedServicesMap[it.serviceId] == true }
             .map { it.id!! }
             .takeIf { it.isNotEmpty() }?.let {

@@ -533,7 +533,7 @@ WHERE e.exam_number = :examNumber
 
     @Query(
         """
-        SELECT e.*
+         SELECT e.*, 'EXAMINATION' AS type 
         FROM hms.exam e
                  JOIN hms.register r ON e.register_id = r.id
         WHERE r.code = :registerCode AND e.exam_doc_type = CAST(:examDocType AS hms.examination_doc_type)
@@ -543,7 +543,7 @@ WHERE e.exam_number = :examNumber
 
     @Query(
         """
-        SELECT e.*
+        SELECT e.*, 'EXAMINATION' AS type 
         FROM hms.exam e
                  JOIN hms.register r ON e.register_id = r.id
                  JOIN hms.exam_prescription ep ON e.id = ep.exam_id
@@ -554,7 +554,7 @@ WHERE e.exam_number = :examNumber
 
     @Query(
         """
-        SELECT e.* FROM hms.exam e
+        SELECT e.*, 'EXAMINATION' AS type FROM hms.exam e
         WHERE e.id = :examId AND e.exam_doc_type = CAST(:examDocType AS hms.examination_doc_type)
     """, nativeQuery = true
     )
