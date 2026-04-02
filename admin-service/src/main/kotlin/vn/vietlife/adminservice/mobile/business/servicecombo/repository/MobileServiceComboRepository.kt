@@ -4,11 +4,13 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
+import org.springframework.stereotype.Repository
 import vn.vietlife.adminservice.business.protocol.entity.ServiceCombo
 import vn.vietlife.adminservice.mobile.business.servicecombo.dto.response.SearchServiceComboProjection
 import vn.vietlife.core.constant.FixedCategoryCode
 import java.util.UUID
 
+@Repository
 interface MobileServiceComboRepository : JpaRepository<ServiceCombo, UUID> {
 
     @Query(

@@ -4,11 +4,13 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
+import org.springframework.stereotype.Repository
 import vn.vietlife.adminservice.business.category.entity.Employee
 import vn.vietlife.adminservice.mobile.business.doctor.dto.response.SearchDoctorProjection
 import vn.vietlife.core.constant.FixedCategoryCode
 import java.util.UUID
 
+@Repository
 interface MobileDoctorRepository : JpaRepository<Employee, UUID> {
 
     @Query(

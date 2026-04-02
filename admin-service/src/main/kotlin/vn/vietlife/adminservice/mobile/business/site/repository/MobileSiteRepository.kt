@@ -4,11 +4,13 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
+import org.springframework.stereotype.Repository
 import vn.vietlife.adminservice.business.category.entity.Site
 import vn.vietlife.adminservice.mobile.business.site.dto.response.SearchSiteProjection
 import vn.vietlife.core.constant.FixedCategoryCode
 import java.util.UUID
 
+@Repository
 interface MobileSiteRepository : JpaRepository<Site, UUID> {
 
     @Query(
@@ -24,6 +26,7 @@ interface MobileSiteRepository : JpaRepository<Site, UUID> {
              WHERE site.is_deleted = false
              AND site.is_active = true
              AND site_type.code = :siteType
+             ORDER BY site.order_num DESC, site.full_name ASC
         """,
         nativeQuery = true
     )
