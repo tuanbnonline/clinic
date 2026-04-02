@@ -113,6 +113,14 @@
 	</title>
 	<detail>
 		<band height="450" splitType="Stretch">
+			<element kind="staticText" uuid="a3c9a05c-5687-43ff-b579-930a4836918f" positionType="Float" x="0" y="10" width="555" height="15" bold="true" vTextAlign="Middle">
+				<text><![CDATA[II. LÝ DO KHÁM ]]></text>
+			</element>
+			<element kind="textField" uuid="1a63cd33-d702-4b93-ae6f-ea5524b51f01" positionType="Float" x="0" y="30" width="555" height="15" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="base">
+				<paragraph firstLineIndent="6"/>
+				<expression><![CDATA[$P{REASON_NAME}]]></expression>
+				<property name="com.jaspersoft.studio.unit.firstLineIndent" value="px"/>
+			</element>
 			<element kind="staticText" uuid="8aab5d79-d94e-4e29-8c1f-c0c286231cc1" positionType="Float" stretchType="ContainerHeight" x="0" y="50" width="555" height="15" bold="true" vTextAlign="Middle">
 				<text><![CDATA[III. HỎI BỆNH ]]></text>
 			</element>
@@ -162,35 +170,6 @@
 			<element kind="staticText" uuid="39dbdf30-c6e2-4d24-8a4b-e4cede80c547" positionType="Float" x="0" y="300" width="380" height="15" bold="true" vTextAlign="Middle">
 				<text><![CDATA[4. Kết luận]]></text>
 			</element>
-			<element kind="textField" uuid="cf521305-a583-4a73-9a08-69637ccaac3a" positionType="Float" x="0" y="315" width="554" height="15" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="base">
-				<printWhenExpression><![CDATA[$P{ICD_SUMMARY} != null]]></printWhenExpression>
-				<paragraph firstLineIndent="6"/>
-				<expression><![CDATA["ICD: " + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{ICD_SUMMARY})]]></expression>
-				<property name="com.jaspersoft.studio.unit.firstLineIndent" value="px"/>
-			</element>
-			<element kind="textField" uuid="e4bf0bd1-89ca-4662-81bb-5d20e15bf78d" positionType="Float" x="0" y="340" width="555" height="15" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="base">
-				<paragraph firstLineIndent="6"/>
-				<expression><![CDATA["Hướng xử trí: " + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{TREATMENT_PLAN})]]></expression>
-				<property name="com.jaspersoft.studio.unit.firstLineIndent" value="px"/>
-			</element>
-			<element kind="textField" uuid="ae58bc71-bb62-4f71-8f40-4b106f049d5e" positionType="Float" x="0" y="355" width="555" height="15" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="base">
-				<paragraph firstLineIndent="6"/>
-				<expression><![CDATA["Lời khuyên: " + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{TREATMENT_CONSULTATION})]]></expression>
-				<property name="com.jaspersoft.studio.unit.firstLineIndent" value="px"/>
-			</element>
-			<element kind="textField" uuid="838c122d-bb9b-4f6f-aea2-adb15497d9d3" positionType="Float" x="0" y="370" width="555" height="15" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="base">
-				<paragraph firstLineIndent="6"/>
-				<expression><![CDATA["Ngày hẹn khám: " + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{APPOINTMENT_DATE})]]></expression>
-				<property name="com.jaspersoft.studio.unit.firstLineIndent" value="px"/>
-			</element>
-			<element kind="staticText" uuid="a3c9a05c-5687-43ff-b579-930a4836918f" positionType="Float" x="0" y="10" width="555" height="15" bold="true" vTextAlign="Middle">
-				<text><![CDATA[II. LÝ DO KHÁM ]]></text>
-			</element>
-			<element kind="textField" uuid="1a63cd33-d702-4b93-ae6f-ea5524b51f01" positionType="Float" x="0" y="30" width="555" height="15" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="base">
-				<paragraph firstLineIndent="6"/>
-				<expression><![CDATA[$P{REASON_NAME}]]></expression>
-				<property name="com.jaspersoft.studio.unit.firstLineIndent" value="px"/>
-			</element>
 			<element kind="frame" uuid="f53a9637-7d6a-42f7-8442-b6b5321ff0ac" positionType="Float" x="390" y="180" width="164" height="75">
 				<element kind="textField" uuid="30b6c0db-0e02-475b-9468-08b93570ed57" stretchType="NoStretch" x="0" y="0" width="164" height="15" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="base">
 					<expression><![CDATA["Mạch: " + vn.vietlife.reportservice.utils.ReportUtils.formatNumber($P{PULSE}) + " lần/ph "]]></expression>
@@ -206,6 +185,29 @@
 				</element>
 				<element kind="textField" uuid="72f1d605-b712-46cb-8dd7-a5202113b708" stretchType="NoStretch" x="0" y="60" width="164" height="15" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="base">
 					<expression><![CDATA["Cân nặng: " + vn.vietlife.reportservice.utils.ReportUtils.formatNumber($P{WEIGHT}) + " kg"]]></expression>
+				</element>
+			</element>
+			<element kind="frame" uuid="08cbb92d-1e94-4c95-ae5f-c21935c8c3a2" positionType="Float" x="0" y="320" width="555" height="75">
+				<element kind="textField" uuid="cf521305-a583-4a73-9a08-69637ccaac3a" x="0" y="0" width="554" height="15" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="base">
+					<printWhenExpression><![CDATA[$P{ICD_SUMMARY} != null]]></printWhenExpression>
+					<paragraph firstLineIndent="6"/>
+					<expression><![CDATA["ICD: " + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{ICD_SUMMARY})]]></expression>
+					<property name="com.jaspersoft.studio.unit.firstLineIndent" value="px"/>
+				</element>
+				<element kind="textField" uuid="e4bf0bd1-89ca-4662-81bb-5d20e15bf78d" x="0" y="20" width="555" height="15" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="base">
+					<paragraph firstLineIndent="6"/>
+					<expression><![CDATA["Hướng xử trí: " + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{TREATMENT_PLAN})]]></expression>
+					<property name="com.jaspersoft.studio.unit.firstLineIndent" value="px"/>
+				</element>
+				<element kind="textField" uuid="ae58bc71-bb62-4f71-8f40-4b106f049d5e" x="0" y="40" width="555" height="15" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="base">
+					<paragraph firstLineIndent="6"/>
+					<expression><![CDATA["Lời khuyên: " + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{TREATMENT_CONSULTATION})]]></expression>
+					<property name="com.jaspersoft.studio.unit.firstLineIndent" value="px"/>
+				</element>
+				<element kind="textField" uuid="838c122d-bb9b-4f6f-aea2-adb15497d9d3" stretchType="NoStretch" x="0" y="60" width="555" height="15" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="base">
+					<paragraph firstLineIndent="6"/>
+					<expression><![CDATA["Ngày hẹn khám: " + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{APPOINTMENT_DATE})]]></expression>
+					<property name="com.jaspersoft.studio.unit.firstLineIndent" value="px"/>
 				</element>
 			</element>
 			<property name="com.jaspersoft.studio.unit.height" value="px"/>
