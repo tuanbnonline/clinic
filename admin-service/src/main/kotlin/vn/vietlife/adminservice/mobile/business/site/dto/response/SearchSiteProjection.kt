@@ -1,4 +1,4 @@
-package vn.vietlife.adminservice.mobile.business.dto.response
+package vn.vietlife.adminservice.mobile.business.site.dto.response
 
 import java.util.UUID
 

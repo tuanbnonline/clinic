@@ -1,11 +1,11 @@
-package vn.vietlife.adminservice.mobile.business.service
+package vn.vietlife.adminservice.mobile.business.site.service
 
 import jakarta.transaction.Transactional
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
-import vn.vietlife.adminservice.mobile.business.dto.response.SearchSiteResponse
-import vn.vietlife.adminservice.mobile.business.repository.MobileSiteRepository
+import vn.vietlife.adminservice.mobile.business.site.repository.MobileSiteRepository
+import vn.vietlife.adminservice.mobile.business.site.dto.response.SearchSiteResponse
 
 @Service
 @Transactional

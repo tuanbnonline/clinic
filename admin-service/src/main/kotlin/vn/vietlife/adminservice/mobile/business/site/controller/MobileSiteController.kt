@@ -1,8 +1,8 @@
-package vn.vietlife.adminservice.mobile.business.controller
+package vn.vietlife.adminservice.mobile.business.site.controller
 
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.*
-import vn.vietlife.adminservice.mobile.business.service.MobileSiteService
+import vn.vietlife.adminservice.mobile.business.site.service.MobileSiteService
 import vn.vietlife.utils.payload.BaseResponse
 
 @RestController

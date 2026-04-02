@@ -1,11 +1,11 @@
-package vn.vietlife.adminservice.mobile.business.repository
+package vn.vietlife.adminservice.mobile.business.site.repository
 
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.adminservice.business.category.entity.Site
-import vn.vietlife.adminservice.mobile.business.dto.response.SearchSiteProjection
+import vn.vietlife.adminservice.mobile.business.site.dto.response.SearchSiteProjection
 import vn.vietlife.core.constant.FixedCategoryCode
 import java.util.UUID
 
