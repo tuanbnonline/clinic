@@ -34,7 +34,7 @@ interface ExaminationReportRepository : JpaRepository<PrintReportEntity, UUID> {
                     ) AS icds,
                     (SELECT string_agg(ei.icd_code || ' - ' || ei.icd_content, '; ')
                         FROM hms.exam_icd ei
-                        WHERE ei.exam_id = e.id AND ei.is_primary = true
+                        WHERE ei.exam_id = e.id AND ei.type = CAST('DEFINITIVE' AS hms.exam_icd_type) AND ei.is_primary = true
                     ) AS icdsIsPrimary,
                    r.full_address          AS patientAddress,
                    ec.definitive_diagnosis AS diagnosis,
@@ -376,7 +376,7 @@ WHERE e.exam_number = :examNumber
                    emp.full_name           AS orderDoctor,
                     (SELECT string_agg(ei.icd_code || ' - ' || ei.icd_content, '; ')
                         FROM hms.exam_icd ei
-                        WHERE ei.exam_id = e.id AND ei.is_primary = true
+                        WHERE ei.exam_id = e.id AND ei.type = CAST('DEFINITIVE' AS hms.exam_icd_type) AND ei.is_primary = true
                     ) AS icdsIsPrimary
             FROM hms.exam_prescription ep
                      LEFT JOIN hms.exam e ON ep.exam_id = e.id
