@@ -146,7 +146,10 @@ data class RegisterInformation(
     var insuranceInfo: PatientInsuranceInformation? = PatientInsuranceInformation(),
     var visitType: UUID? = null,
     var status: RegisterStatus? = null,
-)
+    var internalSiteId: UUID? = null,
+    var internalDoctorId: UUID? = null,
+
+    )
 
 
 data class RegisterServiceInformation(

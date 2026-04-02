@@ -29,6 +29,8 @@ open class BaseCategory(
     var treePath: String? = null,
     var component: String? = null,
     var menuGroupId: UUID? = null,
+
+    var phone: String? = null,
 ) {
     constructor(category: Category) : this(
         id = category.id,
@@ -95,6 +97,7 @@ open class BaseCategory(
 
             is Employee -> {
                 name = category.fullName
+                phone = category.phone
             }
         }
     }

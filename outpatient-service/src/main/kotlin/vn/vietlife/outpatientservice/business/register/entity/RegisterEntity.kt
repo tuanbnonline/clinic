@@ -81,6 +81,9 @@ class RegisterEntity(
     var diagnosis: String? = null,
     var resourceCooperate: UUID? = null,
     var visitType: UUID? = null,
+    //Chỉ định nội bộ
+    var internalSiteId: UUID? = null,
+    var internalDoctorId: UUID? = null,
 ) : BaseEntity(), HasSiteIdEntity {
 
 
