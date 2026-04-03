@@ -23,6 +23,7 @@ dependencies {
     implementation(project(":libraries:utils"))
     implementation(project(":libraries:core"))
     implementation(project(":libraries:audit-util"))
+    implementation(project(":libraries:cache-redis"))
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-web"){
         exclude(group = "org.springframework.boot", module = "spring-boot-starter-logging")
