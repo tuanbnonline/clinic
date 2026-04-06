@@ -858,14 +858,44 @@ class FeeService(
     private fun publishInvoiceWithRetry(invoiceHeader: InvoiceHeader?, hmsFee: Fee) {
         try {
             val invoiceLogPublish = feeInvoiceClient.publishInvoice(invoiceHeader?.id!!)
-            if (invoiceLogPublish.status == 200 && invoiceLogPublish.data != null && (invoiceLogPublish.data as List).isNotEmpty()) {
-                invoiceLogService.create(invoiceHeader.id!!, (invoiceLogPublish.data as List<InvoiceLogPublishResponse>))
-                //update lại trạng thái invoice header
-                invoiceHeader.status = InvoiceHeaderStatus.ISSUED
-                invoiceHeaderRepository.save(invoiceHeader)
+//            if (invoiceLogPublish.status == 200 && invoiceLogPublish.data != null && (invoiceLogPublish.data as List).isNotEmpty()) {
+//                invoiceLogService.create(invoiceHeader.id!!, (invoiceLogPublish.data as List<InvoiceLogPublishResponse>))
+//                //update lại trạng thái invoice header
+//                invoiceHeader.status = InvoiceHeaderStatus.ISSUED
+//                invoiceHeaderRepository.save(invoiceHeader)
+//
+//                hmsFee.feeStatus = 1
+//                feeRepository.save(hmsFee)
+//            }
 
-                hmsFee.feeStatus = 1
-                feeRepository.save(hmsFee)
+            if (
+                invoiceLogPublish.status == 200 &&
+                invoiceLogPublish.data != null &&
+                (invoiceLogPublish.data as List<*>).isNotEmpty()
+            ) {
+                val response = invoiceLogPublish.data as List<InvoiceLogPublishResponse>
+
+                invoiceLogService.create(invoiceHeader.id!!, response)
+
+
+                val issuedItem = response.find { it.eInvoiceStatus == EInvoiceStatus.ISSUED }
+                if (issuedItem != null) {
+                    val invoiceCode = issuedItem.eInvoiceCode
+
+                    val invoiceNumber = invoiceCode
+                        ?.substringAfter("-")
+                        ?.trim()
+
+                    // set invoice number
+                    invoiceHeader.invoiceNumber = invoiceNumber
+
+                    // update lại trạng thái invoice header
+                    invoiceHeader.status = InvoiceHeaderStatus.ISSUED
+                    invoiceHeaderRepository.save(invoiceHeader)
+
+                    hmsFee.feeStatus = 1
+                    feeRepository.save(hmsFee)
+                }
             }
 
         } catch (ex: Exception) {
