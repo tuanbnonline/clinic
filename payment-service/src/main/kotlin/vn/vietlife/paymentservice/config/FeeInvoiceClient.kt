@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.RequestBody
 import vn.vietlife.paymentservice.business.payment.dto.request.invoices.InvoiceRequest
 import vn.vietlife.utils.feign.config.FeignInvoiceConfig
 import vn.vietlife.utils.feign.dto.request.payment.InvoiceLogPublishResponse
+import vn.vietlife.utils.payload.FeignResponse
 import java.util.*
 
 @FeignClient(
@@ -20,7 +21,7 @@ interface FeeInvoiceClient {
     fun createInvoice(@RequestBody request: InvoiceRequest)
 
     @PostMapping("/invoices/{invoiceHeaderId}/publish")
-    fun publishInvoice(@PathVariable invoiceHeaderId: UUID): InvoiceLogPublishResponse
+    fun publishInvoice(@PathVariable invoiceHeaderId: UUID): FeignResponse<List<InvoiceLogPublishResponse>>
 
     @PostMapping("/invoices/{invoiceHeaderId}/pdf")
     fun viewInvoiceHeader(@PathVariable invoiceHeaderId: UUID): ByteArray

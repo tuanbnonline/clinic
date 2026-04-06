@@ -122,7 +122,7 @@
 				<text><![CDATA[MÔ TẢ:]]></text>
 			</element>
 			<element kind="textField" uuid="ed413978-c2af-44df-b4ee-10486c470915" stretchType="NoStretch" x="60" y="0" width="320" height="30" markup="html" textAdjust="StretchHeight" blankWhenNull="true" style="base">
-				<expression><![CDATA[$P{DESCRIPTION}]]></expression>
+				<expression><![CDATA[vn.vietlife.reportservice.utils.ReportUtils.cleanMedicalHtml($P{DESCRIPTION})]]></expression>
 			</element>
 		</element>
 		<element kind="frame" uuid="be87c4fd-e74e-407f-a98e-1b9ee28b7175" positionType="Float" x="0" y="50" width="380" height="30">
@@ -130,8 +130,9 @@
 			<element kind="staticText" uuid="3f13aa3a-d65f-4deb-ad1b-52b2b0d18dbe" positionType="Float" x="0" y="0" width="60" height="30" bold="true" vTextAlign="Top" style="base">
 				<text><![CDATA[KẾT LUẬN:]]></text>
 			</element>
-			<element kind="textField" uuid="5ee8e046-2140-4430-a8e4-1d4d3a4c22da" positionType="Float" x="60" y="0" width="320" height="30" textAdjust="StretchHeight" linkTarget="Self" blankWhenNull="true" style="base">
-				<expression><![CDATA[$P{CONCLUSION}]]></expression>
+			<element kind="textField" uuid="5ee8e046-2140-4430-a8e4-1d4d3a4c22da" stretchType="NoStretch" x="60" y="0"
+					 width="320" height="20" markup="html" textAdjust="StretchHeight" blankWhenNull="true" style="base">
+				<expression><![CDATA[vn.vietlife.reportservice.utils.ReportUtils.cleanMedicalHtml($P{CONCLUSION})]]></expression>
 			</element>
 		</element>
 		<element kind="frame" uuid="31595171-72a1-42ff-a41f-494af689f903" positionType="Float" x="250" y="90" width="130" height="90">

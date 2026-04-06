@@ -1,5 +1,6 @@
 package vn.vietlife.paraclinicalservice.business.dto.response
 
+import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.utils.feign.dto.response.file.AttachmentFeignResponse
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -49,4 +50,6 @@ interface ServiceResultRadiologyDetail {
     val orderAt: String?
     val instructions: String?
     val icdContent: String?
+    val filmPrint: Boolean?
+    val registerServiceStatus: RegisterServiceStatus?
 }

@@ -678,6 +678,7 @@ ORDER BY TO_DATE(createDate, 'DD/MM/YYYY')
        code,
        guestOrEmployeeCode,
        customerName,
+       departmentCode,
        fullAddress,
        description,
        amount
@@ -696,8 +697,7 @@ FROM hms.fee_return fr
          LEFT JOIN system.sys_employee se ON fr.employee_id = se.id
          LEFT JOIN system.sys_department sd ON se.department_id = sd.id
          LEFT JOIN system.sys_category sc ON fr.fee_return_reason = sc.id
-        WHERE p.is_deleted = FALSE
-        AND (coalesce(:fromDate,null) is null or fr.fee_return_time >= :fromDate)
+        WHERE (coalesce(:fromDate,null) is null or fr.fee_return_time >= :fromDate)
         AND (coalesce(:toDate,null) is null or fr.fee_return_time <= :toDate)
 
 UNION ALL
@@ -719,8 +719,7 @@ FROM hms.fee_expense fe
                    ON fe.type = 'INTERNAL' AND e.id = fe.received_id
          LEFT JOIN system.sys_department d
                    ON fe.type = 'INTERNAL' AND e.department_id = d.id
-        WHERE p.is_deleted = FALSE
-        AND (coalesce(:fromDate,null) is null or fe.date >= :fromDate)
+        WHERE (coalesce(:fromDate,null) is null or fe.date >= :fromDate)
         AND (coalesce(:toDate,null) is null or fe.date <= :toDate)
  ) t
         WHERE (coalesce(:#{#search.siteId},null) is null or siteId = :#{#search.siteId})
@@ -1591,6 +1590,7 @@ where fc.register_id = :registerId
                code,
                guestOrEmployeeCode,
                customerName,
+               departmentCode,
                fullAddress,
                description,
                amount
@@ -1609,8 +1609,7 @@ where fc.register_id = :registerId
                  LEFT JOIN system.sys_employee se ON fr.employee_id = se.id
                  LEFT JOIN system.sys_department sd ON se.department_id = sd.id
                  LEFT JOIN system.sys_category sc ON fr.fee_return_reason = sc.id
-        WHERE p.is_deleted = FALSE
-        AND (coalesce(:fromDate,null) is null or fr.fee_return_time >= :fromDate)
+        WHERE (coalesce(:fromDate,null) is null or fr.fee_return_time >= :fromDate)
         AND (coalesce(:toDate,null) is null or fr.fee_return_time <= :toDate)
         
         UNION ALL
@@ -1632,8 +1631,7 @@ where fc.register_id = :registerId
                            ON fe.type = 'INTERNAL' AND e.id = fe.received_id
                  LEFT JOIN system.sys_department d
                            ON fe.type = 'INTERNAL' AND e.department_id = d.id
-        WHERE p.is_deleted = FALSE
-        AND (coalesce(:fromDate,null) is null or fe.date >= :fromDate)
+        WHERE (coalesce(:fromDate,null) is null or fe.date >= :fromDate)
         AND (coalesce(:toDate,null) is null or fe.date <= :toDate)
 
          ) t
@@ -1650,8 +1648,7 @@ where fc.register_id = :registerId
             SELECT fr.site_id
             FROM hms.fee_return fr
              LEFT JOIN hms.patient p ON fr.patient_id = p.id
-             WHERE p.is_deleted = FALSE
-              AND (coalesce(:fromDate,null) is null or fr.fee_return_time >= :fromDate)
+             WHERE (coalesce(:fromDate,null) is null or fr.fee_return_time >= :fromDate)
               AND (coalesce(:toDate,null) is null or fr.fee_return_time <= :toDate)
               AND (coalesce(:#{#search.siteId},null) is null or fr.site_id = :#{#search.siteId})
               AND (coalesce(:#{#search.code},null) is null or fr.return_no ILIKE CONCAT('%', lower(:#{#search.code}), '%'))

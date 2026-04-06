@@ -1,6 +1,9 @@
 package vn.vietlife.reportservice.paraclinical.service
 
-import net.sf.jasperreports.engine.*
+import net.sf.jasperreports.engine.JasperCompileManager
+import net.sf.jasperreports.engine.JasperExportManager
+import net.sf.jasperreports.engine.JasperFillManager
+import net.sf.jasperreports.engine.JasperPrint
 import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.http.HttpStatus
@@ -35,7 +38,6 @@ class ServiceResultReportService(
 
         JasperCompileManager.compileReport(stream)
     }
-
 
 //    private fun buildFunctionTestPrint(
 //        serviceResultFunctionTestId: UUID
@@ -89,7 +91,6 @@ class ServiceResultReportService(
             dataSource
         )
     }
-
 
     private fun getResultFunctionTest(serviceResultFunctionTestId: UUID): ServiceResultFunctionTestData {
         val rs = serviceResultRepository.getServiceResultFunctionTest(serviceResultFunctionTestId)
@@ -212,7 +213,6 @@ class ServiceResultReportService(
         )
     }
 
-
     fun exportPdfResultRadiology(resultRadiologyId: UUID): ByteArray {
         val jasperPrint =
             buildRadiologyPrint(resultRadiologyId)
@@ -254,7 +254,6 @@ class ServiceResultReportService(
         } ?: byteArrayOf()
     }
 
-
     fun exportPdfResultRadiologyByRegisterId(
         registerId: UUID
     ): ByteArray {
@@ -268,10 +267,8 @@ class ServiceResultReportService(
 
     }
 
-
     private fun getEmployee(): MutableMap<String, Any?> {
         return categoryReportService.findEmployeeById()
     }
-
 
 }

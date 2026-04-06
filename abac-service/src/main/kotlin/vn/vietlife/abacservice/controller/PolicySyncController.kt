@@ -23,6 +23,7 @@ class PolicySyncController(
 
     @PostMapping("/policies/batch")
     fun syncBatch(@RequestBody requests: List<SyncPolicyRequest>) {
+        policyCache.clear()
 
         if (requests.isEmpty()) return
 

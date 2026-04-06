@@ -57,6 +57,8 @@ class ExaminationReportService(
             .toMutableMap()
         CodeGenerator.generateQrAndBarcode(prescriptionParams, barcodeReportUrl)
 
+        val qrParams = categoryReportService.qr()
+
         val prescriptionDetail = examinationReportRepository.findExamPrescriptionDetail(prescriptionCode)
 
         val functionalFoods =
@@ -121,7 +123,7 @@ class ExaminationReportService(
             pharmaJasperPrint =
                 JasperFillManager.fillReport(
                     pharmaJasperReport,
-                    (siteParams + prescriptionParams + getEmployee()),
+                    (siteParams + prescriptionParams + qrParams + getEmployee()),
                     pharmaDataSource
                 )
         }
@@ -365,6 +367,8 @@ class ExaminationReportService(
 
         CodeGenerator.generateQrAndBarcode(prescriptionParams, barcodeReportUrl)
 
+        val qrParams = categoryReportService.qr()
+
         val prescriptionDetail = examinationReportRepository.findPrescriptionDetail(examCode)
 
         val functionalFoods =
@@ -429,7 +433,7 @@ class ExaminationReportService(
             pharmaJasperPrint =
                 JasperFillManager.fillReport(
                     pharmaJasperReport,
-                    (siteParams + prescriptionParams + getEmployee()),
+                    (siteParams + prescriptionParams + qrParams + getEmployee()),
                     pharmaDataSource
                 )
         }

@@ -17,6 +17,16 @@ object DateRangeUtils {
         return from to to
     }
 
+    fun toDateTimeRange(
+        start: LocalDateTime?,
+        end: LocalDateTime?
+    ): Pair<LocalDateTime?, LocalDateTime?> {
+
+        val to = end?.plusDays(1)
+
+        return start to to
+    }
+
     fun toDateRangeString(
         start: String?,
         end: String?

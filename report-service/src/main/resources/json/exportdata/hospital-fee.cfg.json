@@ -137,7 +137,7 @@
 
       { "xslHeader": "Loại chi phí", "fieldAlias": "feeType", "expression": "max('')", "isSelected": true },
       { "xslHeader": "Quầy/ phòng ban", "fieldAlias": "department", "expression": "max('')", "isSelected": true },
-      { "xslHeader": "Người thu", "fieldAlias": "collectorName", "expression": "max(employee_fee.name)", "isSelected": true },
+      { "xslHeader": "Người thu", "fieldAlias": "collectorName", "expression": "max(employee_fee.full_name)", "isSelected": true },
       { "xslHeader": "Trạng thái hóa đơn", "fieldAlias": "feeStatus", "expression": "max(fee.fee_status)", "isSelected": true },
       { "xslHeader": "Số hóa đơn", "fieldAlias": "invoiceNumber", "expression": "max(invoice_header.invoice_number)", "isSelected": true },
       { "xslHeader": "Thời gian xuất", "fieldAlias": "issueDate", "expression": "max(invoice_header.issue_date)", "isSelected": true },

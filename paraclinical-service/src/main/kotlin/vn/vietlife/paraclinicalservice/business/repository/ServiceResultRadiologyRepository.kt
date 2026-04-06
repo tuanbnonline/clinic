@@ -85,6 +85,9 @@ ORDER BY srh.signed_at DESC
        srh.id                   AS serviceResultHeaderId,
        srr.id                   AS serviceResultRadiologyId,
        rs.register_order_number AS registerOrderNumber,
+       user_order.full_name     AS userOrder,
+       rs.created_at            AS orderAt,
+       rs.status                AS registerServiceStatus,
        r.code                   AS registerCode,
        p.full_name              AS patientName,
        gender.name              AS gender,
@@ -98,6 +101,7 @@ ORDER BY srh.signed_at DESC
        srr.report_template_id   AS reportTemplateId,
        srh.reported_by          AS reportedBy,
        srh.reported_at          AS reportedAt,
+       srr.study_datetime       AS studyDateTime,
        srh.description          AS description,
        srh.instructions         AS instructions,
        (ei.icd_code || '-' || ei.icd_content) AS icdContent
@@ -114,6 +118,7 @@ FROM hms.service_result_radiology srr
          LEFT JOIN system.sys_category gender
                    ON p.gender = gender.id AND gender.is_deleted = FALSE AND gender.is_active = TRUE
          LEFT JOIN system.sys_employee se ON srh.signed_by = se.id
+         LEFT JOIN system.sys_employee user_order ON rs.user_order = user_order.id
          LEFT JOIN hms.exam ex ON rs.register_id = ex.register_id AND rs.service_id = ex.service_id
          LEFT JOIN hms.exam_icd ei ON ei.exam_id = ex.id AND ei.type = cast(:#{#examIcdType.name} as hms.exam_icd_type)
 WHERE rs.is_active = TRUE
@@ -137,7 +142,7 @@ WHERE rs.is_active = TRUE
        srh.reported_at        AS reportedAt,
        srh.description        AS description,
        srh.instructions       AS instructions,
-       srr.is_film_print      AS isFilmPrint
+       srr.film_print      AS filmPrint
 FROM hms.service_result_header srh
          JOIN hms.register_service rs ON srh.register_service_id = rs.id
          JOIN hms.service_result_radiology srr ON srh.id = srr.result_header_id AND rs.id = srr.register_service_id

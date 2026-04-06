@@ -28,10 +28,7 @@ import vn.vietlife.paymentservice.business.payment.dto.request.fee.FeeRequest
 import vn.vietlife.paymentservice.business.payment.dto.request.invoices.InvoiceRequest
 import vn.vietlife.paymentservice.business.payment.dto.response.*
 import vn.vietlife.paymentservice.business.payment.entity.*
-import vn.vietlife.paymentservice.business.payment.repository.FeeDetailRepository
-import vn.vietlife.paymentservice.business.payment.repository.FeeDiscountRepository
-import vn.vietlife.paymentservice.business.payment.repository.FeeMethodRepository
-import vn.vietlife.paymentservice.business.payment.repository.FeeRepository
+import vn.vietlife.paymentservice.business.payment.repository.*
 import vn.vietlife.paymentservice.config.FeeInvoiceClient
 import vn.vietlife.service.JdbcStreamingService
 import vn.vietlife.utils.*
@@ -44,6 +41,7 @@ import vn.vietlife.utils.feign.dto.response.customer.VoucherSerialEntityFeignRes
 import vn.vietlife.utils.feign.dto.response.customer.VoucherSerialFeignResponse
 import vn.vietlife.utils.feign.dto.response.feign.RegisterServiceFeignResponse
 import vn.vietlife.utils.jpa.JpaUtils
+import vn.vietlife.utils.payload.FeignResponse
 import java.io.ByteArrayOutputStream
 import java.math.BigDecimal
 import java.sql.ResultSet
@@ -76,6 +74,7 @@ class FeeService(
     private val promotionUsageLogService: PromotionUsageLogService,
     private val jdbcStreamingService: JdbcStreamingService,
     private val paymentTransactionService: PaymentTransactionService,
+    private val invoiceHeaderRepository: InvoiceHeaderRepository,
 ) {
 
     val logger = LoggerFactory.getLogger(this::class.java)
@@ -557,8 +556,8 @@ class FeeService(
                     registerOrderNumber = registerService?.registerOrderNumber
 //                    feeItemId = feeItemIdCheck
                     feeItemId = dto.serviceId
-                    isCombo = dto.isCombo!!
-                    comboId = if (dto.isCombo) dto.comboId else null
+                    isCombo = if (dto.isCombo == true) dto.isCombo else false
+                    comboId = if (dto.isCombo == true) dto.comboId else null
                     feeItemPriceType = registerService?.typePriceId
                     feeCurrencyId = null
                     feeCurrencyExcRate = null
@@ -859,16 +858,26 @@ class FeeService(
     private fun publishInvoiceWithRetry(invoiceHeader: InvoiceHeader?, hmsFee: Fee) {
         try {
             val invoiceLogPublish = feeInvoiceClient.publishInvoice(invoiceHeader?.id!!)
-            invoiceLogService.create(invoiceHeader.id!!, invoiceLogPublish)
-            hmsFee.feeStatus = 1
-            feeRepository.save(hmsFee)
+            if (invoiceLogPublish.status == 200 && invoiceLogPublish.data != null && (invoiceLogPublish.data as List).isNotEmpty()) {
+                invoiceLogService.create(invoiceHeader.id!!, (invoiceLogPublish.data as List<InvoiceLogPublishResponse>))
+                //update lại trạng thái invoice header
+                invoiceHeader.status = InvoiceHeaderStatus.ISSUED
+                invoiceHeaderRepository.save(invoiceHeader)
+
+                hmsFee.feeStatus = 1
+                feeRepository.save(hmsFee)
+            }
+
         } catch (ex: Exception) {
             logger.warn("Publish invoice failed, retrying... invoiceHeaderId=${invoiceHeader?.id}", ex)
             try {
                 val invoiceLogPublish = feeInvoiceClient.publishInvoice(invoiceHeader?.id!!)
-                invoiceLogService.create(invoiceHeader.id!!, invoiceLogPublish)
-                hmsFee.feeStatus = 1
-                feeRepository.save(hmsFee)
+                if (invoiceLogPublish.status == 200 && invoiceLogPublish.data != null && (invoiceLogPublish.data as List).isNotEmpty()) {
+                    invoiceLogService.create(invoiceHeader.id!!, (invoiceLogPublish.data as List<InvoiceLogPublishResponse>))
+
+                    hmsFee.feeStatus = 1
+                    feeRepository.save(hmsFee)
+                }
             } catch (retryEx: Exception) {
                 logger.error("Publish invoice failed after retry invoiceHeaderId=${invoiceHeader?.id}", retryEx)
             }
@@ -1047,8 +1056,10 @@ class FeeService(
                     feeInsuranceAmount = null //Tiền được bảo lãnh viện phí (Bảo hiểm tư nhân)
                     feeTotalPaid =
                         request.feeModel?.moneyPay //tiền bệnh nhân phải thanh toán = tiền thực thu - Tiền được bảo lãnh viện phí
+//                    feePaid =
+//                        request.feeModel?.patientPay //Tiền bệnh nhân đã thanh toán (Là số tiền thu ngân nhập trên giao diện hoặc do BN quét mã CK lưu xuống)
                     feePaid =
-                        request.feeModel?.patientPay //Tiền bệnh nhân đã thanh toán (Là số tiền thu ngân nhập trên giao diện hoặc do BN quét mã CK lưu xuống)
+                        request.feeModel?.moneyPay
                     feeOutstandingAmount = request.feeModel?.remaining //Số tiền còn phải thanh toán
                     feeStatus = 0 //trạng thái xuất hóa đơn, 0: chưa - 1: đã
                     feeRefDoc =
@@ -1308,7 +1319,7 @@ class FeeService(
     }
 
     @Transactional
-    fun publishInvoice(invoiceHeaderId: UUID): InvoiceLogPublishResponse {
+    fun publishInvoice(invoiceHeaderId: UUID): FeignResponse<List<InvoiceLogPublishResponse>> {
         return feeInvoiceClient.publishInvoice(invoiceHeaderId)
     }
 

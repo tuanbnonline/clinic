@@ -12,16 +12,12 @@ class InvoiceLogService(
 ) {
 
     fun create(invoiceHeaderId: UUID, invoiceLogPublish: InvoiceLogPublishResponse): InvoiceLog {
-        val invoiceLog = InvoiceLog().apply {
-            invoiceId = invoiceHeaderId
-            eInvoiceStatus = invoiceLogPublish.eInvoiceStatus
-            eInvoiceCode = invoiceLogPublish.eInvoiceCode
-            eInvoiceIssueDate = invoiceLogPublish.eInvoiceIssueDate
-            eInvoiceLink = invoiceLogPublish.eInvoiceLink
-            eInvoiceFile = invoiceLogPublish.eInvoiceFile
-            errorCode = invoiceLogPublish.errorCode
-            errorMessage = invoiceLogPublish.errorMessage
-        }
+        val invoiceLog = InvoiceLog(invoiceHeaderId, invoiceLogPublish)
         return invoiceLogRepository.save(invoiceLog)
+    }
+
+    fun create(invoiceHeaderId: UUID, invoiceLogPublishes: List<InvoiceLogPublishResponse>): List<InvoiceLog> {
+        val invoiceLogs = invoiceLogPublishes.map { InvoiceLog(invoiceHeaderId, it) }
+        return invoiceLogRepository.saveAll(invoiceLogs)
     }
 }

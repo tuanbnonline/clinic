@@ -30,3 +30,14 @@ data class ServiceInsuranceSearchModel(
     var fromDatePayment: LocalDate? = null,
     var toDatePayment: LocalDate? = null,
 )
+
+data class InsurancePaymentSearchModel(
+    var registerCode: String?,
+    var patientName: String?,
+    var gender: UUID?,
+    var fromDateOfBirth: LocalDate? = null,
+    var toDateOfBirth: LocalDate? = null,
+    var fromDatePayment: LocalDate? = null,
+    var toDatePayment: LocalDate? = null,
+    var status: Boolean? = null,
+)

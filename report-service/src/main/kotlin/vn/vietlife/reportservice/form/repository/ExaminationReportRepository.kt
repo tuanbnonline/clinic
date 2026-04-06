@@ -32,6 +32,10 @@ interface ExaminationReportRepository : JpaRepository<PrintReportEntity, UUID> {
                         FROM hms.exam_icd ei
                         WHERE ei.exam_id = e.id
                     ) AS icds,
+                    (SELECT string_agg(ei.icd_code || ' - ' || ei.icd_content, '; ')
+                        FROM hms.exam_icd ei
+                        WHERE ei.exam_id = e.id AND ei.type = CAST('DEFINITIVE' AS hms.exam_icd_type) AND ei.is_primary = true
+                    ) AS icdsIsPrimary,
                    r.full_address          AS patientAddress,
                    ec.definitive_diagnosis AS diagnosis,
                    ep.note                 AS note,
@@ -146,7 +150,13 @@ ep.prescription_date
                 ec.appointment_date               AS appointmentDate,
                 e.finished_at                     AS examFinishedAt,
                 p.phone_number                    AS patientPhoneNumber,
-                e.id                              AS examId
+                e.id                              AS examId,
+                sys_exam_reason.name              AS reasonName,
+                vs. pulse                         as pulse,
+                vs. body_temp                     as bodyTemp,
+                vs. blood_pressure                as bloodPressure,
+                vs. respiratory_rate              as respiratoryRate,
+                vs. weight                        as weight
             FROM hms.exam e
             LEFT JOIN hms.register r ON e.register_id = r.id
             LEFT JOIN hms.patient_relatives pr ON r.relative_id = pr.id
@@ -156,6 +166,16 @@ ep.prescription_date
             LEFT JOIN system.sys_category c ON p.gender = c.id
             LEFT JOIN system.sys_employee emp ON e.doctor_id = emp.id
             LEFT JOIN system.sys_service s ON e.service_id = s.id
+            LEFT JOIN hms.exam_overview_reason ON e.id = exam_overview_reason.exam_id
+            LEFT JOIN system.sys_exam_reason ON sys_exam_reason.id = exam_overview_reason.reason_id
+            
+            LEFT JOIN (
+                SELECT DISTINCT ON (vs.register_id)
+                       vs.*
+                FROM hms.vital_sign vs
+                ORDER BY vs.register_id, vs.version DESC
+            ) vs ON vs.register_id = r.id
+            
             LEFT JOIN (
                 SELECT
                     ei.exam_id,
@@ -353,7 +373,11 @@ WHERE e.exam_number = :examNumber
                    ec.definitive_diagnosis AS diagnosis,
                    ep.note                 AS note,
                    ep.created_at           AS orderAt,
-                   emp.full_name           AS orderDoctor
+                   emp.full_name           AS orderDoctor,
+                    (SELECT string_agg(ei.icd_code || ' - ' || ei.icd_content, '; ')
+                        FROM hms.exam_icd ei
+                        WHERE ei.exam_id = e.id AND ei.type = CAST('DEFINITIVE' AS hms.exam_icd_type) AND ei.is_primary = true
+                    ) AS icdsIsPrimary
             FROM hms.exam_prescription ep
                      LEFT JOIN hms.exam e ON ep.exam_id = e.id
                      LEFT JOIN hms.register r ON e.register_id = r.id
@@ -509,7 +533,7 @@ WHERE e.exam_number = :examNumber
 
     @Query(
         """
-        SELECT e.*
+         SELECT e.*, 'EXAMINATION' AS type 
         FROM hms.exam e
                  JOIN hms.register r ON e.register_id = r.id
         WHERE r.code = :registerCode AND e.exam_doc_type = CAST(:examDocType AS hms.examination_doc_type)
@@ -519,7 +543,7 @@ WHERE e.exam_number = :examNumber
 
     @Query(
         """
-        SELECT e.*
+        SELECT e.*, 'EXAMINATION' AS type 
         FROM hms.exam e
                  JOIN hms.register r ON e.register_id = r.id
                  JOIN hms.exam_prescription ep ON e.id = ep.exam_id
@@ -530,7 +554,7 @@ WHERE e.exam_number = :examNumber
 
     @Query(
         """
-        SELECT e.* FROM hms.exam e
+        SELECT e.*, 'EXAMINATION' AS type FROM hms.exam e
         WHERE e.id = :examId AND e.exam_doc_type = CAST(:examDocType AS hms.examination_doc_type)
     """, nativeQuery = true
     )

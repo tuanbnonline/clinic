@@ -30,6 +30,7 @@ configurations.all {
 dependencies {
     implementation(project(":libraries:utils"))
     implementation(project(":libraries:audit-util"))
+    implementation(project(":libraries:cache-redis"))
 
     implementation("org.jetbrains.kotlin:kotlin-reflect")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")

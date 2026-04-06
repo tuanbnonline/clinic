@@ -1,14 +1,20 @@
 package vn.vietlife.paymentservice.business.payment.service
 
+import jakarta.servlet.http.HttpServletResponse
 import org.apache.commons.lang3.StringUtils
 import org.modelmapper.ModelMapper
 import org.slf4j.LoggerFactory
 import org.springframework.data.domain.Page
+import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.validation.annotation.Validated
+import vn.vietlife.constant.BATCH_SIZE
+import vn.vietlife.constant.MAX_PAGE_SIZE_EXPORT
+import vn.vietlife.constant.MIN_PAGE_SIZE_EXPORT
+import vn.vietlife.core.constant.admin.InvoiceType
 import vn.vietlife.core.constant.payment.InvoiceHeaderStatus
 import vn.vietlife.paymentservice.business.payment.constant.CURRENCY_VND
 import vn.vietlife.paymentservice.business.payment.constant.INVOICE_TYPE_ADD_VALUE
@@ -19,12 +25,15 @@ import vn.vietlife.paymentservice.business.payment.dto.request.invoices.InvoiceH
 import vn.vietlife.paymentservice.business.payment.dto.request.invoices.InvoiceRequest
 import vn.vietlife.paymentservice.business.payment.dto.request.invoices.InvoiceRequestModel
 import vn.vietlife.paymentservice.business.payment.dto.response.BuyerResponse
+import vn.vietlife.paymentservice.business.payment.dto.response.ExportInvoiceHeaderDTO
 import vn.vietlife.paymentservice.business.payment.dto.response.InvoiceHeaderSearchDataModel
 import vn.vietlife.paymentservice.business.payment.entity.InvoiceHeader
 import vn.vietlife.paymentservice.business.payment.repository.FeeRepository
 import vn.vietlife.paymentservice.business.payment.repository.InvoiceHeaderRepository
 import vn.vietlife.paymentservice.business.payment.repository.InvoiceOrgRepository
 import vn.vietlife.paymentservice.config.FeeInvoiceClient
+import vn.vietlife.service.JdbcStreamingService
+import vn.vietlife.utils.*
 import vn.vietlife.utils.feign.common.AdminClient
 import vn.vietlife.utils.feign.common.PharmaClient
 import vn.vietlife.utils.feign.dto.request.payment.InvoiceDetailFeignRequest
@@ -39,6 +48,7 @@ import vn.vietlife.utils.number.addMC
 import vn.vietlife.utils.number.subtractMC
 import vn.vietlife.utils.payload.FeignResponse
 import java.math.BigDecimal
+import java.sql.ResultSet
 import java.util.*
 
 @Validated
@@ -55,6 +65,7 @@ class InvoiceHeaderService(
     private val pharmaClient: PharmaClient,
     private val invoiceClient: InvoiceClient,
     private val modelMapper: ModelMapper,
+    private val jdbcStreamingService: JdbcStreamingService
 
     ) {
 
@@ -69,6 +80,7 @@ class InvoiceHeaderService(
             invoiceHeader = InvoiceHeader().apply {
 //            invoiceSerial = "${invoiceSeries.data?.invoiceType?.value.orEmpty()}_${invoiceSeries.data?.symbol.orEmpty()}"
                 invoiceSerial = feeModel.invoiceSeriesSymbol
+                invoicePattern = InvoiceType.getValue(InvoiceType.ADDED_VALUE).toString()
                 seriesId = invoiceSeries.data?.seriesId
                 invoiceType = INVOICE_TYPE_ADD_VALUE
                 currency = CURRENCY_VND
@@ -115,7 +127,12 @@ class InvoiceHeaderService(
         if (StringUtils.isBlank(search.createdBy)) {
             search.createdBy = null
         }
-        return invoiceHeaderRepository.search(search, pageable)
+        val (fromDate, toDate) =
+            DateRangeUtils.toDateTimeRange(
+                search.fromDate,
+                search.toDate
+            )
+        return invoiceHeaderRepository.search(fromDate, toDate, search, pageable)
     }
 
     fun createOrUpdate(model: InvoiceRequestModel): InvoiceHeader {
@@ -235,7 +252,10 @@ class InvoiceHeaderService(
         //phát hành hóa đơn
         try {
             val invoiceLogPublish = feeInvoiceClient.publishInvoice(invoiceHeader.id!!)
-            invoiceLogService.create(invoiceHeader.id!!, invoiceLogPublish)
+            if (invoiceLogPublish.status == 200 && invoiceLogPublish.data != null && (invoiceLogPublish.data as List).isNotEmpty()) {
+                invoiceLogService.create(invoiceHeader.id!!, invoiceLogPublish.data as List)
+            }
+
             model.invoiceHeader.lstFeeIds
                 .takeIf { it.isNotEmpty() }
                 ?.let { ids ->
@@ -296,7 +316,10 @@ class InvoiceHeaderService(
         //phát hành hóa đơn
         try {
             val invoiceLogPublish = feeInvoiceClient.publishInvoice(invoiceHeader.id!!)
-            invoiceLogService.create(invoiceHeader.id!!, invoiceLogPublish)
+            if (invoiceLogPublish.status == 200 && invoiceLogPublish.data != null && (invoiceLogPublish.data as List).isNotEmpty()) {
+                invoiceLogService.create(invoiceHeader.id!!, invoiceLogPublish.data as List)
+            }
+
             model.invoiceHeader.lstFeeIds
                 .takeIf { it.isNotEmpty() }
                 ?.let { ids ->
@@ -397,5 +420,107 @@ class InvoiceHeaderService(
     fun printInvoice(invoiceHeaderId: UUID): ByteArray? {
         val result = feeInvoiceClient.viewInvoiceHeader(invoiceHeaderId)
         return result
+    }
+
+    fun exportJdbcStreaming(
+        searchModel: InvoiceHeaderSearchModel,
+        response: HttpServletResponse
+    ) {
+
+        EasyExcelUtil.validateAndGetFirstPage(
+            pageSize = MIN_PAGE_SIZE_EXPORT
+        ) { page, size ->
+            search(
+                searchModel,
+                PageRequest.of(page, size)
+            )
+        }
+
+        val templateStream =
+            FileUtils.loadExcelTemplate("/template/export/invoice-header-template.xlsx")
+
+        HttpResponseUtil.prepareExcelDownloadWithUrlEncoding(
+            response,
+            "invoice-header-template.xlsx"
+        )
+
+        val (fromDate, toDate) =
+            DateRangeUtils.toDateTimeRange(
+                searchModel.fromDate,
+                searchModel.toDate
+            )
+
+        templateStream.use { template ->
+
+            val ctx = EasyExcelUtil.openStreamingContextNoMemory(
+                response.outputStream,
+                template,
+                "Sheet1"
+            )
+
+            val params = mutableListOf<Any>()
+            val batchSize = BATCH_SIZE
+            val buffer = mutableListOf<ExportInvoiceHeaderDTO>()
+
+            val sql = invoiceHeaderRepository.buildExportSql(
+                fromDate,
+                toDate,
+                searchModel,
+                params
+            )
+
+            try {
+                jdbcStreamingService.validateAndStream(
+                    sql = sql,
+                    fetchSize = MAX_PAGE_SIZE_EXPORT,
+                    binder = { ps ->
+                        params.forEachIndexed { index, value ->
+                            ps.setObject(index + 1, value)
+                        }
+                    },
+                    mapper = { index, rs -> mapToExportInvoiceHeaderDTO(index, rs) }
+                ) { dto ->
+                    buffer.add(dto)
+
+                    if (buffer.size >= batchSize) {
+                        ctx.fillRows(buffer)
+                        buffer.clear()
+                    }
+                }
+                if (buffer.isNotEmpty()) {
+                    ctx.fillRows(buffer)
+                }
+            } finally {
+                ctx.finish()
+            }
+        }
+    }
+
+    private fun mapToExportInvoiceHeaderDTO(
+        index: Int,
+        rs: ResultSet
+    ): ExportInvoiceHeaderDTO {
+
+        val createdAt = rs.getTimestamp("createdAt")
+        val status = rs.getString("status")
+
+        return ExportInvoiceHeaderDTO(
+
+            index = index,
+
+            invoiceHeaderId = rs.getObject("invoiceHeaderId", UUID::class.java),
+            invoiceNumber = rs.getString("invoiceNumber"),
+
+            buyerName = rs.getString("buyerName"),
+            buyerCompany = rs.getString("buyerCompany"),
+            buyerAddress = rs.getString("buyerAddress"),
+            buyerTaxCode = rs.getString("buyerTaxCode"),
+            buyerBank = rs.getString("buyerBank"),
+
+            createdBy = rs.getString("createdBy"),
+            statusString = StatusLabelUtils.getInvoiceStatusLabel(status),
+            symbol = rs.getString("symbol"),
+            createdAtString = DateFormatUtil.formatDateTimeString(createdAt, "dd/MM/yyyy HH:mm"),
+        )
     }
 }

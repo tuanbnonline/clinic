@@ -828,10 +828,20 @@
 						</detailCell>
 						<groupHeader groupName="Group1">
 							<cell height="15" rowSpan="1">
+<!--								<element kind="frame" uuid="adebde86-bcce-4092-95fa-bd1f3ae6999d" x="0" y="0" width="60" height="15">-->
+<!--									<printWhenExpression><![CDATA[$F{testParameter} == true]]></printWhenExpression>-->
+<!--									<element kind="textField" uuid="67fda22a-3083-4d81-ab6c-017c709a1cc7" x="-320" y="0" width="380" height="15" fontSize="7.0" hTextAlign="Left" vTextAlign="Middle" style="base">-->
+<!--										<printWhenExpression><![CDATA[$F{testParameter} == true]]></printWhenExpression>-->
+<!--										<expression><![CDATA[$F{serviceName}]]></expression>-->
+<!--										<box leftPadding="2" style="base">-->
+<!--											<pen lineWidth="0.5"/>-->
+<!--										</box>-->
+<!--									</element>-->
+<!--								</element>-->
 								<element kind="frame" uuid="adebde86-bcce-4092-95fa-bd1f3ae6999d" x="0" y="0" width="60" height="15">
-									<printWhenExpression><![CDATA[$F{testParameter} == true]]></printWhenExpression>
+									<printWhenExpression><![CDATA[Boolean.TRUE.equals($F{testParameter})]]></printWhenExpression>
 									<element kind="textField" uuid="67fda22a-3083-4d81-ab6c-017c709a1cc7" x="-320" y="0" width="380" height="15" fontSize="7.0" hTextAlign="Left" vTextAlign="Middle" style="base">
-										<printWhenExpression><![CDATA[$F{testParameter} == true]]></printWhenExpression>
+										<printWhenExpression><![CDATA[Boolean.TRUE.equals($F{testParameter})]]></printWhenExpression>
 										<expression><![CDATA[$F{serviceName}]]></expression>
 										<box leftPadding="2" style="base">
 											<pen lineWidth="0.5"/>
@@ -850,7 +860,8 @@
 					</column>
 					<groupHeader groupName="Group1">
 						<row>
-							<printWhenExpression><![CDATA[$F{testParameter} == true]]></printWhenExpression>
+<!--							<printWhenExpression><![CDATA[$F{testParameter} == true]]></printWhenExpression>-->
+							<printWhenExpression><![CDATA[Boolean.TRUE.equals($F{testParameter})]]></printWhenExpression>
 						</row>
 					</groupHeader>
 				</component>

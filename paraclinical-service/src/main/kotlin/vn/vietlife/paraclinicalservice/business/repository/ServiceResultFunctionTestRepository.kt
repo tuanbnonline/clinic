@@ -90,6 +90,9 @@ ORDER BY srh.signed_at DESC
        p.date_of_birth          AS dateOfBirth,
        g.name                   AS groupService,
        s.name                   AS serviceName,
+       user_order.full_name     AS userOrder,
+       rs.created_at            AS orderAt,
+       rs.status                AS registerServiceStatus,
        sft.machine_id           AS machineId,
        srh.signed_at            AS signedAt,
        srh.signed_by            AS signedBy,
@@ -97,6 +100,7 @@ ORDER BY srh.signed_at DESC
        sft.template_id          AS reportTemplateId,
        srh.reported_by          AS reportedBy,
        sft.test_datetime        AS reportedAt,
+       sft.test_datetime        AS studyDateTime,
        sft.description          AS description,
        srh.instructions         AS instructions
 FROM hms.service_result_function_test sft
@@ -112,6 +116,7 @@ FROM hms.service_result_function_test sft
          LEFT JOIN system.sys_category gender
                    ON p.gender = gender.id AND gender.is_deleted = FALSE AND gender.is_active = TRUE
          LEFT JOIN system.sys_employee se ON srh.signed_by = se.id
+         LEFT JOIN system.sys_employee user_order ON rs.user_order = user_order.id
 WHERE rs.is_active = TRUE
   AND rs.is_deleted = FALSE
   AND sft.id = :#{#serviceResultFunctionTestId}

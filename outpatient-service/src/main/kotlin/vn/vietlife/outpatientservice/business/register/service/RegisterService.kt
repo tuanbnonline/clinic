@@ -243,7 +243,7 @@ class RegisterService(
             )
         }
 
-        registerServiceService.createDiscountFromPromotion(registerEntity, registerServiceEntitis)
+        registerServiceService.createDiscountFromPromotion(registerEntity, registerServiceService.getAllByRegisterId(registerEntity.id!!))
 
         return registerEntity
     }

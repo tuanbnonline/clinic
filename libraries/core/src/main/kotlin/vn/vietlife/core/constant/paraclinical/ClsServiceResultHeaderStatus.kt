@@ -19,7 +19,7 @@ enum class ClsServiceResultHeaderStatus {
     /** Khi người dùng lưu lại */
     PENDING_CONFIRMATION,
 
-    /** Khi người dùng Lưu kết quả hoặc xác nhận */
+     /** Khi người dùng Lưu kết quả hoặc xác nhận */ //không dùng
     CONFIRMED,
 
     /** Khi người dùng Lưu kết quả hoặc xác nhận */

@@ -134,13 +134,13 @@ class ServiceResultService(
                 ParaclinicalAction.EXECUTED to RegisterServiceStatus.EXECUTING,
                 ParaclinicalAction.SAVE to RegisterServiceStatus.PENDING_CONFIRMATION,
                 ParaclinicalAction.CONFIRM to RegisterServiceStatus.PENDING_RESULT,
-                ParaclinicalAction.RELEASE_RESULT to RegisterServiceStatus.EXECUTED
+                ParaclinicalAction.RELEASE_RESULT to RegisterServiceStatus.RELEASE_RESULTS
             )
             val registerServiceStatusUpdate: RegisterServiceStatus? = registerServiceStatusMapping[action]
 
             val userService = serviceResultRequest?.signedBy
             val deptService = serviceResultRequest?.deptService ?: requestUtils.getDepartmentId()
-            val isFilm = serviceResultRequest?.isFilmPrint ?: false
+            val isFilm = serviceResultRequest?.filmPrint ?: false
             outpatientClient.updateRegisterServiceWhenExecuteParaclinical(
                 registerServiceId,
                 registerServiceStatusUpdate,
