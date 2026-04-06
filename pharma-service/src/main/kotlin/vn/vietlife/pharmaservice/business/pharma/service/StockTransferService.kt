@@ -50,6 +50,7 @@ class StockTransferService(
     private val stockForecastingService: StockForecastingService,
     private val stockIssueService: StockIssueService,
     private val stockForecastingDetailService: StockForecastingDetailService,
+    private val storageHelper: StorageHelper,
 ) : StockDocumentService(
     stockDocumentRepository = stockDocumentRepository,
     modelMapper = modelMapper,
@@ -59,7 +60,7 @@ class StockTransferService(
     stockDocumentDetailService = stockDocumentDetailService,
     i18n = i18n
 
-    ) {
+) {
     private final val stockDocPurposeCode = StockDocPurpose.XNB
 
     fun searchStockTransfer(search: SearchStockTransferRequest, pageable: Pageable): Page<StockDocumentProjection> {
@@ -67,6 +68,9 @@ class StockTransferService(
         return stockDocumentRepository.searchStockTransfer(search.apply {
             this.purposeId = purposeId
             this.siteId = requestUtils.getSiteId()
+            val storageIds = storageHelper.getStorageIds()
+            this.storageOutIds = storageIds
+            this.storageInIds = storageIds
         }, pageable)
     }
 
@@ -152,6 +156,7 @@ class StockTransferService(
                 StockDocumentStatus.WAITING_RECEIVE -> {
                     forecasting.status = StockForecastStatus.WAITING_EXPORT
                 }
+
                 StockDocumentStatus.COMPLETED -> {
                     val lackPharmaSize = getLackPharma(stockTransfer.id!!).size
                     forecasting.status =
@@ -160,6 +165,7 @@ class StockTransferService(
                         else
                             StockForecastStatus.COMPLETED
                 }
+
                 else -> return
             }
 

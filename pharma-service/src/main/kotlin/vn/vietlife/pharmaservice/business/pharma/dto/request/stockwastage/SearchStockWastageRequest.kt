@@ -16,5 +16,12 @@ data class SearchStockWastageRequest(
     var status: StockDocumentStatus? = null,
     var serviceId: UUID? = null,
     var userOrderId: UUID? = null,
+    @JsonIgnore
+    var storageOutIds: List<UUID>? = emptyList(),
+    @JsonIgnore
+    var storageOrderIds: List<UUID>? = emptyList(),
+
+    @JsonIgnore
+    var siteId: UUID? = null,
 
     )

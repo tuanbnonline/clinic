@@ -82,7 +82,7 @@ class StorageUserService(
         pageable: Pageable,
     ): Page<StorageUserProjection> {
         if (search.includeParent) {
-            return searchStorageUserNoParent(
+            return searchStorageUserWithParent(
                 search,
                 pageable,
             )
@@ -95,7 +95,7 @@ class StorageUserService(
         }, pageable)
     }
 
-    fun searchStorageUserNoParent(
+    fun searchStorageUserWithParent(
         search: SearchStorageUserRequest,
         pageable: Pageable,
     ): Page<StorageUserProjection> {

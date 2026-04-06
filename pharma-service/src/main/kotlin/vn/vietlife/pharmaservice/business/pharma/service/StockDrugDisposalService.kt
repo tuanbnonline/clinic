@@ -51,6 +51,7 @@ class StockDrugDisposalService(
     jpaUtils: JpaUtils,
     private val fileClient: FileClient,
     private val pharmaConversionRateHelper: PharmaConversionRateHelper,
+    private val storageHelper: StorageHelper,
 ) : StockDocumentService(
     stockDocumentRepository = stockDocumentRepository,
     modelMapper = modelMapper,
@@ -70,7 +71,8 @@ class StockDrugDisposalService(
         val purposeId = getPurposeIdByCode(stockDocPurposeCode)
         return stockDocumentRepository.searchStockDrugDisposal(search.apply {
             this.purposeId = purposeId
-            this.storageOutId = requestUtils.getStorageId()
+            this.storageOutIds = storageHelper.getStorageIds()
+            this.siteId = requestUtils.getSiteId()
         }, pageable)
     }
 

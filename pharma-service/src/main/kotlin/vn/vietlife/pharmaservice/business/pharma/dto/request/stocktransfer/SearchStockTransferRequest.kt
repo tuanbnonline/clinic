@@ -15,4 +15,8 @@ data class SearchStockTransferRequest(
     var status: StockDocumentStatus? = null,
     @JsonIgnore
     var siteId: UUID? = null,
+    @JsonIgnore
+    var storageInIds: List<UUID> = emptyList(),
+    @JsonIgnore
+    var storageOutIds: List<UUID> = emptyList(),
 )

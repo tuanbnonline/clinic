@@ -1,5 +1,6 @@
 package vn.vietlife.pharmaservice.business.pharma.dto.request.stockissue
 
+import com.fasterxml.jackson.annotation.JsonIgnore
 import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import java.time.LocalDate
 import java.util.*
@@ -14,4 +15,10 @@ data class SearchStockIssueRequest(
     var purposeId: UUID? = null,
     var status: StockDocumentStatus? = null,
 
-    )
+    @JsonIgnore
+    var storageOutIds: List<UUID>? = emptyList(),
+    @JsonIgnore
+    var storageInIds: List<UUID>? = emptyList(),
+    @JsonIgnore
+    var siteId: UUID? = null,
+)

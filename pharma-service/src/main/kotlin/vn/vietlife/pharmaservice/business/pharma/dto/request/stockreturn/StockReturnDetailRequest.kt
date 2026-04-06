@@ -65,6 +65,7 @@ data class StockReturnDetailItemRequest(
     var unitId: UUID? = null,
     @field:Min(0)
     var returnQuantity: Int? = null,
-
+    var docReceiptId: UUID? = null,
+    var psdId: UUID? = null,
 
     )

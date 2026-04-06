@@ -36,10 +36,7 @@ import vn.vietlife.service.JdbcStreamingService
 import vn.vietlife.utils.*
 import vn.vietlife.utils.feign.common.AdminClient
 import vn.vietlife.utils.feign.common.PharmaClient
-import vn.vietlife.utils.feign.dto.request.payment.InvoiceDetailFeignRequest
-import vn.vietlife.utils.feign.dto.request.payment.InvoiceFeeFeignRequest
-import vn.vietlife.utils.feign.dto.request.payment.InvoiceFeignRequest
-import vn.vietlife.utils.feign.dto.request.payment.InvoiceHeaderFeignRequest
+import vn.vietlife.utils.feign.dto.request.payment.*
 import vn.vietlife.utils.feign.dto.request.payment.feepharma.FeePharmaInvoicerHeaderRequest
 import vn.vietlife.utils.feign.dto.response.admin.InvoiceSeriesDetailFeignResponse
 import vn.vietlife.utils.feign.invoice.InvoiceClient
@@ -336,7 +333,7 @@ class InvoiceHeaderService(
     }
 
     @Transactional
-    fun saveFromFeePharma(@Validated request: FeePharmaInvoicerHeaderRequest): InvoiceFeignRequest {
+    fun saveFromFeePharma(@Validated request: FeePharmaInvoicerHeaderRequest): InvoiceLogPublishResponse? {
         val invoiceSeries = getInvoiceSeries(request.invoiceHeader.seriesId!!)
             .takeIf { it.status == HttpStatus.OK.value() }
             ?.data ?: throw Exception("Không tìm thấy ký hiệu hóa đơn")
@@ -390,7 +387,7 @@ class InvoiceHeaderService(
             invoiceItems.map {
                 modelMapper.map(it, InvoiceDetailFeignRequest::class.java)
             }
-        ).also {
+        ).let {
             if (request.isIssueInvoice) {
                 try {
                     //Phát hành và lưu log
@@ -398,12 +395,12 @@ class InvoiceHeaderService(
                     val invoiceLogPublish = invoiceClient.publishInvoice(header.id!!)
                     //Lưu log
                     invoiceLogService.create(header.id!!, invoiceLogPublish)
-
+                    invoiceLogPublish
                 } catch (e: Exception) {
                     logger.error("Lỗi phát hành hóa đơn thu thuốc khi cấp hóa đơn: ${e.message}", e)
                     throw e
                 }
-            }
+            } else null
         }
 
     }

@@ -42,6 +42,7 @@ interface InventoryCheckRepository : JpaRepository<InventoryCheck, UUID> {
                 ) d on d.inventory_check_id = ic.id
         where ic.is_deleted = false
         and (coalesce(:#{#search.storageId},null) is null or ic.storage_id = :#{#search.storageId})
+        and ( ic.storage_id in (:#{#search.storageIds}))
         and (coalesce(:#{#search.code},null) is null or ic.code ilike concat('%',lower(:#{#search.code}),'%'))
         and (coalesce(:#{#search.actualDateFrom},null) is null or ic.actual_date >= :#{#search.actualDateFrom})
         and (coalesce(:#{#search.actualDateTo},null) is null or ic.actual_date <= :#{#search.actualDateTo})
@@ -54,6 +55,7 @@ interface InventoryCheckRepository : JpaRepository<InventoryCheck, UUID> {
         from hms.inventory_check ic
         where ic.is_deleted = false
         and (coalesce(:#{#search.storageId},null) is null or ic.storage_id = :#{#search.storageId})
+        and ( ic.storage_id in (:#{#search.storageIds}))
         and (coalesce(:#{#search.code},null) is null or ic.code ilike concat('%',lower(:#{#search.code}),'%'))
         and (coalesce(:#{#search.actualDateFrom},null) is null or ic.actual_date >= :#{#search.actualDateFrom})
         and (coalesce(:#{#search.actualDateTo},null) is null or ic.actual_date <= :#{#search.actualDateTo})
