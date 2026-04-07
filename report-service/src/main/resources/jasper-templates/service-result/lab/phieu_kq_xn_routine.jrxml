@@ -577,7 +577,7 @@
             ]]></expression>
 		</element>
 		<element kind="textField" uuid="7aa80d82-06f0-48fc-b453-5f44d177bff3" x="70" y="76" width="250" height="14" fontSize="12.0" textAdjust="StretchHeight" bold="true" hTextAlign="Center" vTextAlign="Middle" style="base">
-			<expression><![CDATA["KẾT QUẢ GIẢI PHẨU BỆNH"]]></expression>
+			<expression><![CDATA["KẾT QUẢ XÉT NGHIỆM"]]></expression>
 		</element>
 		<element kind="image" uuid="8dcbf23b-fbac-44b3-82d2-02e941c21dd5" x="126" y="100" width="110" height="29" scaleImage="RetainShape" onErrorType="Blank">
 			<printWhenExpression><![CDATA[$P{BARCODE_BASE64} != null && !$P{BARCODE_BASE64}.isEmpty()]]></printWhenExpression>
