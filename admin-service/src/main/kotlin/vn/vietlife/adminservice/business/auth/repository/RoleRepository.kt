@@ -5,9 +5,12 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.adminservice.business.auth.dto.response.RoleDTO
+import vn.vietlife.adminservice.business.auth.dto.response.RoleProjection
 import vn.vietlife.adminservice.business.auth.entity.Role
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.repository.ICategoryHasCodeRepository
+import vn.vietlife.core.constant.user.UserStatus
+import java.util.UUID
 
 @Repository
 interface RoleRepository : ICategoryHasCodeRepository<Role> {
@@ -25,4 +28,69 @@ interface RoleRepository : ICategoryHasCodeRepository<Role> {
     """
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<RoleDTO>
+
+    @Query(
+        """
+        SELECT
+            r.id              AS id,
+            r.code            AS code,
+            r.name            AS name,
+            r.description     AS description,
+            r.is_active       AS isActive,
+            r.is_deleted      AS isDeleted,
+            r.order_num       AS orderNum,
+        
+            s.id              AS siteId,
+            s.name            AS siteName
+        
+        FROM system.sys_role r
+        LEFT JOIN system.sys_site s
+            ON r.site_id = s.id
+            AND s.is_active = TRUE
+            AND s.is_deleted = FALSE
+        
+        WHERE r.is_deleted = FALSE
+        AND (coalesce(:#{#searchModel.name},null) is null or lower(r.name) like concat('%',lower(:#{#searchModel.name}),'%'))
+        AND (coalesce(:#{#searchModel.code},null) is null or lower(r.code) like concat('%',lower(:#{#searchModel.code}),'%'))
+        AND (coalesce(:#{#searchModel.siteId},null) is null or s.id = :#{#searchModel.siteId})
+        AND (
+            r.id IN (
+                SELECT ur.role_id
+                FROM system.sys_user_role ur
+                WHERE ur.user_id = :userId
+            )
+            OR :isSystemAdmin = TRUE
+        )
+        
+    """,
+        countQuery = """
+            SELECT
+                count(*)
+            FROM system.sys_role r
+            LEFT JOIN system.sys_site s
+                ON r.site_id = s.id
+                AND s.is_active = TRUE
+                AND s.is_deleted = FALSE
+            
+            WHERE r.is_deleted = FALSE
+            AND (coalesce(:#{#searchModel.name},null) is null or lower(r.name) like concat('%',lower(:#{#searchModel.name}),'%'))
+            AND (coalesce(:#{#searchModel.code},null) is null or lower(r.code) like concat('%',lower(:#{#searchModel.code}),'%'))
+            AND (coalesce(:#{#searchModel.siteId},null) is null or s.id = :#{#searchModel.siteId})
+            AND (
+                r.id IN (
+                    SELECT ur.role_id
+                    FROM system.sys_user_role ur
+                    WHERE ur.user_id = :userId
+                )
+                OR :isSystemAdmin = TRUE
+            )
+        """,
+        nativeQuery = true
+    )
+    fun searchCommonCustom(
+        userId: UUID?,
+        isSystemAdmin: Boolean? = false,
+        searchModel: SearchModel,
+        pageable: Pageable,
+        userStatus: String = UserStatus.ACTIVE.name): Page<RoleProjection>
 }
