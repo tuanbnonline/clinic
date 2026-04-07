@@ -52,6 +52,7 @@ class InventoryCheckServiceImpl(
     private val stockDocumentService: StockDocumentService,
     private val stockDocumentDetailService: StockDocumentDetailService,
     private val pharmaTransactionLogService: PharmaTransactionLogService,
+    private val storageHelper: StorageHelper,
 ) : InventoryCheckService {
     //Phieu điều chỉnh giảm kiểm kê
     private final val stockDocPurposeKKGCode = StockDocPurpose.KKG
@@ -60,7 +61,9 @@ class InventoryCheckServiceImpl(
     private final val stockDocPurposeKKTCode = StockDocPurpose.KKT
 
     override fun search(search: SearchInventoryCheckRequest, pageable: Pageable): Page<InventoryCheckProjection> {
-        return inventoryCheckRepository.search(search, pageable)
+        return inventoryCheckRepository.search(search.apply {
+            this.storageIds = storageHelper.getStorageIds()
+        }, pageable)
     }
 
     override fun startInventoryCheck(id: UUID): InventoryCheck? {

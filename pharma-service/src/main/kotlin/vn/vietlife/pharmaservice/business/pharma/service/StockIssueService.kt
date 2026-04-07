@@ -43,6 +43,7 @@ class StockIssueService(
     requestUtils: RequestUtils,
     jpaUtils: JpaUtils,
     private val storageStockQuantityService: StorageStockQuantityService,
+    private val storageHelper: StorageHelper,
 ) : StockDocumentService(
     stockDocumentRepository = stockDocumentRepository,
     modelMapper = modelMapper,
@@ -52,7 +53,7 @@ class StockIssueService(
     stockDocumentDetailService = stockDocumentDetailService,
     i18n = i18n
 
-    ) {
+) {
     fun searchStockIssue(search: SearchStockIssueRequest, pageable: Pageable): Page<StockDocumentProjection> {
         val purposeIds = if (search.purposeId == null) {
             getPurposeOptions().mapNotNull { it.getId() }
@@ -60,7 +61,11 @@ class StockIssueService(
             listOf(search.purposeId!!)
         }
 
-        return stockDocumentRepository.searchStockIssue(search, purposeIds, pageable)
+        return stockDocumentRepository.searchStockIssue(search.apply {
+            storageOutIds = storageHelper.getStorageIds()
+            storageInIds = storageHelper.getStorageIds()
+            siteId = requestUtils.getSiteId()
+        }, purposeIds, pageable)
     }
 
     fun createStockIssue(request: StockIssueRequest): StockDocument {
@@ -272,7 +277,7 @@ class StockIssueService(
     private fun bookByApproveItem(
         stockDocument: StockDocument,
         item: StockDocumentDetail,
-        approvedQuantity: Double
+        approvedQuantity: Double,
     ): List<DistributedBatchPharma> {
         val distributed = storageStockBookingService.distributeBatchByPharmaIdAndStorageId(
             pharmaId = item.pharmaId!!,

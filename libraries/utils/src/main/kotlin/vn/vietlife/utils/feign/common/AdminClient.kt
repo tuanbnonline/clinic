@@ -13,6 +13,7 @@ import vn.vietlife.utils.feign.dto.response.*
 import vn.vietlife.utils.feign.dto.response.admin.InvoiceSeriesDetailFeignResponse
 import vn.vietlife.utils.feign.dto.response.admin.InvoiceSeriesFeignResponse
 import vn.vietlife.utils.feign.dto.response.admin.PharmaFeignResponse
+import vn.vietlife.utils.feign.dto.response.admin.StorageFeignResponse
 import vn.vietlife.utils.payload.FeignResponse
 import vn.vietlife.utils.payload.FeignResponsePage
 import java.math.BigDecimal
@@ -111,7 +112,7 @@ interface AdminClient {
 
     @PostMapping("/api/v1/service-parameters/type-data")
     fun getAllTypeDataByUnnestParameterIdAndServiceIdIn(
-        @RequestBody param: ServiceParameterTypeDataFeignRequest
+        @RequestBody param: ServiceParameterTypeDataFeignRequest,
     ): FeignResponse<List<ServiceParameterTypeDataFeignResponse>>
 
     @GetMapping("/api/v1/service-parameters")
@@ -193,24 +194,33 @@ interface AdminClient {
 
     @GetMapping("/api/v1/services/check-pacs")
     fun checkServiceToPacs(
-        @RequestParam("serviceId") serviceId: UUID
+        @RequestParam("serviceId") serviceId: UUID,
     ): FeignResponse<Boolean>
 
     @GetMapping("/api/v1/category/group-code/{groupCode}")
     fun getListByGroupCode(
-        @PathVariable groupCode: String
+        @PathVariable groupCode: String,
     ): FeignResponse<List<CategoryFeignResponseDTO>>
 
     @GetMapping("/api/v1/service-price-details/get-price")
-    fun getServicePriceDetail(@RequestParam serviceId: UUID, @RequestParam priceTypeId: UUID) : FeignResponse<Map<String, Any?>>
+    fun getServicePriceDetail(
+        @RequestParam serviceId: UUID,
+        @RequestParam priceTypeId: UUID,
+    ): FeignResponse<Map<String, Any?>>
 
     @GetMapping("/api/v1/category/code/{code}")
     fun getCategoryByCode(
-        @PathVariable code: String
+        @PathVariable code: String,
     ): FeignResponse<CategoryFeignResponseDTO>
 
     @PostMapping("/get-all-by-codes")
     fun getAllPharmaByCodes(
         @RequestBody body: SearchPharmaFeignRequest,
     ): FeignResponse<List<PharmaFeignResponse>>
+
+    @GetMapping("/api/v1/storages/by-site-user")
+    fun getStoragesBySiteUser(
+        @RequestParam siteId: UUID,
+        @RequestParam userId: UUID,
+    ): FeignResponse<List<StorageFeignResponse>>
 }

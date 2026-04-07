@@ -20,6 +20,7 @@ import vn.vietlife.pharmaservice.business.pharma.entity.StorageStockQuantity
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentDetailRepository
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentRepository
 import vn.vietlife.utils.RequestUtils
+import vn.vietlife.utils.feign.common.AdminClient
 import vn.vietlife.utils.feign.common.OutpatientClient
 import vn.vietlife.utils.jpa.JpaUtils
 import java.time.LocalDate
@@ -42,6 +43,8 @@ class StockReturnService(
     requestUtils: RequestUtils,
     jpaUtils: JpaUtils,
     private val pharmaTransactionLogService: PharmaTransactionLogService,
+    private val adminClient: AdminClient,
+    private val storageHelper: StorageHelper,
 ) : StockDocumentService(
     stockDocumentRepository = stockDocumentRepository,
     modelMapper = modelMapper,
@@ -51,12 +54,19 @@ class StockReturnService(
     stockDocumentDetailService = stockDocumentDetailService,
     i18n = i18n
 
-    ) {
+) {
     private final val stockDocPurposeCode = StockDocPurpose.LNTTT
 
     fun searchStockReturn(search: SearchStockReturnRequest, pageable: Pageable): Page<StockDocumentProjection> {
         val purposeId = getPurposeIdByCode(stockDocPurposeCode)
-        return stockDocumentRepository.searchStockReturn(search.apply { this.purposeId = purposeId }, pageable)
+
+        val storageIds = storageHelper.getStorageIds()
+        return stockDocumentRepository.searchStockReturn(search.apply {
+            this.purposeId = purposeId
+            this.storageOutIds = storageIds
+            this.storageInIds = storageIds
+            this.siteId = requestUtils.getSiteId()
+        }, pageable)
     }
 
 

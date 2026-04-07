@@ -43,6 +43,7 @@ class StockConsumptionService(
     private val stockTransactionLogService: PharmaTransactionLogService,
     stockDocumentDetailService: StockDocumentDetailService,
     private val pharmaConversionRateHelper: PharmaConversionRateHelper,
+    private val storageHelper: StorageHelper,
 ) : StockDocumentService(
     stockDocumentRepository = stockDocumentRepository,
     modelMapper = modelMapper,
@@ -66,6 +67,8 @@ class StockConsumptionService(
     ): Page<StockDocumentProjection> {
         return stockDocumentRepository.searchStockConsumption(searchModel.apply {
             purposeId = getPurposeIdByCode(stockDocPurposeCode)
+            storageOutIds = storageHelper.getStorageIds()
+            siteId = requestUtils.getSiteId()
         }, pageable)
     }
 

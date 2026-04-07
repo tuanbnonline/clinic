@@ -99,6 +99,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         where 1=1
         and  (coalesce(:#{#search.storageInId},null) is null or sd.storage_in_id = :#{#search.storageInId} )
         and  (coalesce(:#{#search.storageOutId},null) is null or sd.storage_out_id = :#{#search.storageOutId} )
+        and  (sd.storage_in_id in (:#{#search.storageInIds}) or sd.storage_out_id in (:#{#search.storageOutIds}))
         and  (coalesce(:#{#search.status},null) is null or sd.status = cast(:#{#search.status?.name} as hms.stock_document_status) )
         and  (coalesce(:#{#search.fromDate},null) is null or sd.date >= :#{#search.fromDate} )
         and  (coalesce(:#{#search.toDate},null) is null or sd.date <= :#{#search.toDate} )
@@ -118,6 +119,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         where 1=1
         and  (coalesce(:#{#search.storageInId},null) is null or sd.storage_in_id = :#{#search.storageInId} )
         and  (coalesce(:#{#search.storageOutId},null) is null or sd.storage_out_id = :#{#search.storageOutId} )
+        and  (sd.storage_in_id in (:#{#search.storageInIds}) or sd.storage_out_id in (:#{#search.storageOutIds}))
         and  (coalesce(:#{#search.status},null) is null or sd.status = cast(:#{#search.status?.name} as hms.stock_document_status) )
         and  (coalesce(:#{#search.fromDate},null) is null or sd.date >= :#{#search.fromDate} )
         and  (coalesce(:#{#search.toDate},null) is null or sd.date <= :#{#search.toDate} )
@@ -150,6 +152,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         where 1=1
         and  (coalesce(:#{#search.storageInId},null) is null or sd.storage_in_id = :#{#search.storageInId} )
         and  (coalesce(:#{#search.storageOutId},null) is null or sd.storage_out_id = :#{#search.storageOutId} )
+        and  (sd.storage_in_id in (:#{#search.storageInIds}) or sd.storage_out_id in (:#{#search.storageOutIds}))
         and  (coalesce(:#{#search.status},null) is null or sd.status = cast(:#{#search.status?.name} as hms.stock_document_status) )
         and  (coalesce(:#{#search.fromDate},null) is null or sd.date >= :#{#search.fromDate} )
         and  (coalesce(:#{#search.toDate},null) is null or sd.date <= :#{#search.toDate} )
@@ -176,12 +179,13 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         where sd.purpose_id in (:purposeIds)
         and  (coalesce(:#{#search.storageInId},null) is null or sd.storage_in_id = :#{#search.storageInId} )
         and  (coalesce(:#{#search.storageOutId},null) is null or sd.storage_out_id = :#{#search.storageOutId} )
+        and  (sd.storage_in_id in (:#{#search.storageInIds}) or sd.storage_out_id in (:#{#search.storageOutIds}))
         and  (coalesce(:#{#search.status},null) is null or sd.status = cast(:#{#search.status?.name} as hms.stock_document_status) )
         and  (coalesce(:#{#search.fromDate},null) is null or sd.date >= :#{#search.fromDate} )
         and  (coalesce(:#{#search.toDate},null) is null or sd.date <= :#{#search.toDate} )
         and  (coalesce(:#{#search.code},null) is null or lower(sd.code) like concat('%',lower(:#{#search.code}),'%' )  )
         and sd.is_deleted = false
-        
+        and sd.site_id = :#{#search.siteId}
     """, nativeQuery = true
     )
     fun searchStockIssue(
@@ -207,11 +211,13 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
                 on storageOut.id = sd.storage_out_id and storageOut.is_active = true and storageOut.is_deleted = false
         where (coalesce(:#{#search.purposeId},null) is null or sd.purpose_id = :#{#search.purposeId} )
         and  (coalesce(:#{#search.storageOutId},null) is null or sd.storage_out_id = :#{#search.storageOutId} )
+        and  (sd.storage_out_id in (:#{#search.storageOutIds}))
         and  (coalesce(:#{#search.status},null) is null or sd.status = cast(:#{#search.status?.name} as hms.stock_document_status) )
         and  (coalesce(:#{#search.fromDate},null) is null or sd.date >= :#{#search.fromDate} )
         and  (coalesce(:#{#search.toDate},null) is null or sd.date <= :#{#search.toDate} )
         and  (coalesce(:#{#search.code},null) is null or lower(sd.code) like concat('%',lower(:#{#search.code}),'%' )  )
         and sd.is_deleted = false
+        and sd.site_id = :#{#search.siteId}
         
     """,
         countQuery = """
@@ -219,12 +225,13 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         from hms.pharma_stock_document sd
         where (coalesce(:#{#search.purposeId},null) is null or sd.purpose_id = :#{#search.purposeId} )
         and  (coalesce(:#{#search.storageOutId},null) is null or sd.storage_out_id = :#{#search.storageOutId} )
+        and  (sd.storage_out_id in (:#{#search.storageOutIds}))
         and  (coalesce(:#{#search.status},null) is null or sd.status =cast(:#{#search.status?.name} as hms.stock_document_status) )
         and  (coalesce(:#{#search.fromDate},null) is null or sd.date >= :#{#search.fromDate} )
         and  (coalesce(:#{#search.toDate},null) is null or sd.date <= :#{#search.toDate} )
         and  (coalesce(:#{#search.code},null) is null or lower(sd.code) like concat('%',lower(:#{#search.code}),'%' )  )
         and sd.is_deleted = false
-        
+        and sd.site_id = :#{#search.siteId}
     """,
         nativeQuery = true
     )
@@ -283,11 +290,13 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
                 on storageOut.id = sd.storage_out_id and storageOut.is_active = true and storageOut.is_deleted = false
         where (coalesce(:#{#search.purposeId},null) is null or sd.purpose_id = :#{#search.purposeId} )
         and  (coalesce(:#{#search.storageOutId},null) is null or sd.storage_out_id = :#{#search.storageOutId} )
+        and  (sd.storage_out_id in (:#{#search.storageOutIds}))
         and  (coalesce(:#{#search.status},null) is null or sd.status = cast(:#{#search.status?.name} as hms.stock_document_status) )
         and  (coalesce(:#{#search.fromDate},null) is null or sd.date >= :#{#search.fromDate} )
         and  (coalesce(:#{#search.toDate},null) is null or sd.date <= :#{#search.toDate} )
         and  (coalesce(:#{#search.code},null) is null or lower(sd.code) like concat('%',lower(:#{#search.code}),'%' )  )
         and sd.is_deleted = false
+        and sd.site_id = :#{#search.siteId}
         
     """,
         countQuery = """
@@ -295,12 +304,13 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         from  hms.pharma_stock_document sd
         where (coalesce(:#{#search.purposeId},null) is null or sd.purpose_id = :#{#search.purposeId} )
         and  (coalesce(:#{#search.storageOutId},null) is null or sd.storage_out_id = :#{#search.storageOutId} )
+        and  (sd.storage_out_id in (:#{#search.storageOutIds}))
         and  (coalesce(:#{#search.status},null) is null or sd.status = cast(:#{#search.status?.name} as hms.stock_document_status) )
         and  (coalesce(:#{#search.fromDate},null) is null or sd.date >= :#{#search.fromDate} )
         and  (coalesce(:#{#search.toDate},null) is null or sd.date <= :#{#search.toDate} )
         and  (coalesce(:#{#search.code},null) is null or lower(sd.code) like concat('%',lower(:#{#search.code}),'%' )  )
         and sd.is_deleted = false
-        
+        and sd.site_id = :#{#search.siteId}
     """,
         nativeQuery = true
     )
@@ -325,10 +335,12 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         where (coalesce(:#{#search.purposeId},null) is null or sd.purpose_id = :#{#search.purposeId} )
         and  (coalesce(:#{#search.storageOutId},null) is null or sd.storage_out_id = :#{#search.storageOutId} )
         and  (coalesce(:#{#search.storageInId},null) is null or sd.storage_in_id = :#{#search.storageInId} )
+        and  (sd.storage_out_id in (:#{#search.storageOutIds}) or sd.storage_in_id in (:#{#search.storageInIds}))
         and  (coalesce(:#{#search.status},null) is null or sd.status = cast(:#{#search.status?.name} as hms.stock_document_status) )
         and  (coalesce(:#{#search.fromDate},null) is null or sd.date >= :#{#search.fromDate} )
         and  (coalesce(:#{#search.toDate},null) is null or sd.date <= :#{#search.toDate} )
         and  (coalesce(:#{#search.code},null) is null or lower(sd.code) like concat('%',lower(:#{#search.code}),'%' )  )
+        and sd.site_id = :#{#search.siteId}
         and sd.is_deleted = false
         
     """,
@@ -338,10 +350,12 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         where (coalesce(:#{#search.purposeId},null) is null or sd.purpose_id = :#{#search.purposeId} )
         and  (coalesce(:#{#search.storageOutId},null) is null or sd.storage_out_id = :#{#search.storageOutId} )
         and  (coalesce(:#{#search.storageInId},null) is null or sd.storage_in_id = :#{#search.storageInId} )
+        and  (sd.storage_out_id in (:#{#search.storageOutIds}) or sd.storage_in_id in (:#{#search.storageInIds}))
         and  (coalesce(:#{#search.status},null) is null or sd.status = cast(:#{#search.status?.name} as hms.stock_document_status) )
         and  (coalesce(:#{#search.fromDate},null) is null or sd.date >= :#{#search.fromDate} )
         and  (coalesce(:#{#search.toDate},null) is null or sd.date <= :#{#search.toDate} )
         and  (coalesce(:#{#search.code},null) is null or lower(sd.code) like concat('%',lower(:#{#search.code}),'%' )  )
+        and sd.site_id = :#{#search.siteId}
         and sd.is_deleted = false
         
     """,
@@ -398,6 +412,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         where sd.is_deleted = false
         and(coalesce(:#{#search.purposeId},null) is null or sd.purpose_id = :#{#search.purposeId} )
         and (coalesce(:#{#search.storageOutId},null) is null or sd.storage_out_id = :#{#search.storageOutId} )
+        and (sd.storage_out_id in (:#{#search.storageOutIds}) )
         and (coalesce(:#{#search.code},null) is null or lower(sd.code) like  concat('%',lower(:#{#search.code}),'%' ))
         and  (coalesce(:#{#search.fromDate},null) is null or sd.date >= :#{#search.fromDate} )
         and  (coalesce(:#{#search.toDate},null) is null or sd.date <= :#{#search.toDate} )
@@ -659,7 +674,8 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         AND (coalesce(:#{#search.fromDate}, null) IS NULL OR sd.date >= :#{#search.fromDate})
         AND (coalesce(:#{#search.toDate}, null) IS NULL OR sd.date <= :#{#search.toDate})
         AND (coalesce(:#{#search.status}, null) IS NULL OR sd.status = cast(:#{#search.status?.name} AS hms.stock_document_status))
-    
+        AND sd.site_id = :#{#search.siteId}
+        
     UNION ALL
 
     SELECT
@@ -697,14 +713,13 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         AND (coalesce(:#{#search.fromDate}, null) IS NULL OR sd.date >= :#{#search.fromDate})
         AND (coalesce(:#{#search.toDate}, null) IS NULL OR sd.date <= :#{#search.toDate})
         AND (coalesce(:#{#search.status}, null) IS NULL OR sd.status = cast(:#{#search.status?.name} AS hms.stock_document_status))
-) AS combined_results
-WHERE
-
-    (coalesce(:#{#search.storageOrderId}, null) IS NULL OR storage_order_filter_id = :#{#search.storageOrderId})
-AND
-    (coalesce(:#{#search.serviceId}, null) IS NULL OR service_filter_id = :#{#search.serviceId})
-AND
-    (coalesce(:#{#search.userOrderId}, null) IS NULL OR user_order_filter_id = :#{#search.userOrderId})
+        AND sd.site_id = :#{#search.siteId}
+        
+    ) AS combined_results
+    WHERE (coalesce(:#{#search.storageOrderId}, null) IS NULL OR storage_order_filter_id = :#{#search.storageOrderId})
+    AND (coalesce(:#{#search.serviceId}, null) IS NULL OR service_filter_id = :#{#search.serviceId})
+    AND (coalesce(:#{#search.userOrderId}, null) IS NULL OR user_order_filter_id = :#{#search.userOrderId})
+        
     """,
         countQuery = """
         SELECT COUNT(*) FROM (
@@ -724,6 +739,8 @@ AND
             AND (coalesce(:#{#search.fromDate}, null) IS NULL OR sd.date >= :#{#search.fromDate})
             AND (coalesce(:#{#search.toDate}, null) IS NULL OR sd.date <= :#{#search.toDate})
             AND (coalesce(:#{#search.status}, null) IS NULL OR sd.status = cast(:#{#search.status?.name} AS hms.stock_document_status))
+            AND sd.site_id = :#{#search.siteId}
+            
             UNION ALL
 
             SELECT
@@ -743,6 +760,7 @@ AND
             AND (coalesce(:#{#search.fromDate}, null) IS NULL OR sd.date >= :#{#search.fromDate})
             AND (coalesce(:#{#search.toDate}, null) IS NULL OR sd.date <= :#{#search.toDate})
             AND (coalesce(:#{#search.status}, null) IS NULL OR sd.status = cast(:#{#search.status?.name} AS hms.stock_document_status))
+            AND sd.site_id = :#{#search.siteId}
         ) AS combined_results
         WHERE
             (coalesce(:#{#search.storageOrderId}, null) IS NULL OR storage_order_filter_id = :#{#search.storageOrderId})
@@ -813,7 +831,16 @@ AND
         """
         select psd.*
         from hms.pharma_stock_document psd
-        where psd.purpose_id in (:#{#search.purposeIds})
+        where psd.is_active = true and psd.is_deleted = false
+        and psd.purpose_id in (:#{#search.purposeIds})
+        and  (coalesce(:#{#search.status},null) is null or psd.status = cast(:#{#search.status?.name} as hms.stock_document_status) )
+        and  (coalesce(:#{#search.fromDate},null) is null or psd.date >= :#{#search.fromDate} )
+        and  (coalesce(:#{#search.toDate},null) is null or psd.date <= :#{#search.toDate} )
+        and  (coalesce(:#{#search.storageOutId},null) is null or psd.storage_out_id <= :#{#search.storageOutId} )
+        and  (coalesce(:#{#search.storageId},null) is null or psd.storage_out_id = :#{#search.storageOutId} or psd.storage_in_id = :#{#search.storageId} )
+        and  (coalesce(:#{#search.code},null) is null or lower(psd.code) like concat('%',lower(:#{#search.code}),'%' )  )
+        and (psd.storage_out_id in (:#{#search.storageOutIds}))
+        and psd.site_id = :#{#search.siteId}
     """, nativeQuery = true
     )
     fun searchStockInventoryCheck(

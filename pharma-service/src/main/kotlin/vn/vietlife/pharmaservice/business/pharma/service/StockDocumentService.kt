@@ -46,7 +46,7 @@ open class StockDocumentService(
         return stockDocumentRepository.findFirstByIdAndIsDeletedFalse(id)
             ?: throw StockDocumentNotFoundException(
                 "notFound",
-                i18n.getMessage("Không tìm thấy chứng từ")
+                i18n.getMessage("stockDocument.notFound")
             )
     }
 

@@ -33,6 +33,7 @@ class StockInventoryCheckService(
     jpaUtils: JpaUtils,
     stockDocumentDetailService: StockDocumentDetailService,
     private val pharmaTransactionLogService: PharmaTransactionLogService,
+    private val storageHelper: StorageHelper,
 ) : StockDocumentService(
     stockDocumentRepository = stockDocumentRepository,
     modelMapper = modelMapper,
@@ -56,6 +57,10 @@ class StockInventoryCheckService(
         val purposeIds = getPurposeIdsByCodes(listOf(stockDocPurposeKKGCode, stockDocPurposeKKTCode))
         return stockDocumentRepository.searchStockInventoryCheck(search.apply {
             this.purposeIds = purposeIds
+            val storageIds = storageHelper.getStorageIds()
+            storageOutIds = storageIds
+            storageInIds = storageIds
+            siteId = requestUtils.getSiteId()
         }, pageable)
     }
 

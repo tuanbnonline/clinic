@@ -4,7 +4,7 @@ import org.springframework.cloud.openfeign.FeignClient
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.utils.feign.dto.request.FeeDiscountRequest
 import vn.vietlife.utils.feign.dto.request.payment.DeleteByRegisterPolicy
-import vn.vietlife.utils.feign.dto.request.payment.InvoiceFeignRequest
+import vn.vietlife.utils.feign.dto.request.payment.InvoiceLogPublishResponse
 import vn.vietlife.utils.feign.dto.request.payment.feepharma.FeePharmaInvoicerHeaderRequest
 import vn.vietlife.utils.feign.dto.response.payment.PaymentTransactionFeignResponse
 import vn.vietlife.utils.payload.FeignResponse
@@ -16,7 +16,7 @@ interface PaymentClient {
     fun deleteByDiscountRefIdNotAndRegisterId(@RequestBody request: DeleteByRegisterPolicy): FeignResponse<Any>
 
     @PostMapping("/api/v1/invoice-header/save-from-fee-pharma")
-    fun saveInvoiceHeader(@RequestBody request: FeePharmaInvoicerHeaderRequest): FeignResponse<InvoiceFeignRequest>
+    fun saveInvoiceHeader(@RequestBody request: FeePharmaInvoicerHeaderRequest): FeignResponse<InvoiceLogPublishResponse>
 
     @GetMapping("/api/v1/payment-transaction/get-by-stock-id")
     fun getPaymentTransactionByStockId(@RequestParam stockId: UUID): FeignResponse<PaymentTransactionFeignResponse>

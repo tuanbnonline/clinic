@@ -48,8 +48,9 @@ class StockClearanceService(
     private val fileClient: FileClient,
     private val pharmaConversionRateHelper: PharmaConversionRateHelper,
     private val storageStockQuantityService: StorageStockQuantityService,
+    private val storageHelper: StorageHelper,
 
-) : StockDocumentService(
+    ) : StockDocumentService(
     stockDocumentRepository = stockDocumentRepository,
     modelMapper = modelMapper,
     outpatientClient = outpatientClient,
@@ -67,6 +68,8 @@ class StockClearanceService(
         val purposeId = getPurposeIdByCode(stockDocPurposeCode)
         return stockDocumentRepository.searchStockClearance(search.apply {
             this.purposeId = purposeId
+            this.storageOutIds = storageHelper.getStorageIds()
+            this.siteId = requestUtils.getSiteId()
         }, pageable)
     }
 
