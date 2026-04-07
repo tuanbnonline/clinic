@@ -18,11 +18,11 @@ class InvoiceHelper(
         invoiceClient.createInvoice(request)
     }
 
-    fun publishInvoice(invoiceHeaderId: UUID): InvoiceLogPublishResponse {
+    fun publishInvoice(invoiceHeaderId: UUID): FeignResponse<List<InvoiceLogPublishResponse>> {
         return invoiceClient.publishInvoice(invoiceHeaderId)
     }
 
-    fun createInvoiceHeaderInternalThenPublish(request: FeePharmaInvoicerHeaderRequest): FeignResponse<InvoiceLogPublishResponse> {
+    fun createInvoiceHeaderInternalThenPublish(request: FeePharmaInvoicerHeaderRequest): FeignResponse<List<InvoiceLogPublishResponse>> {
         return paymentClient.saveInvoiceHeader(request)
     }
 

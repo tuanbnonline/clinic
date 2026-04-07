@@ -514,7 +514,7 @@ class StockPresService(
         request: PayPresRequest,
         details: MutableList<FeePharmaDetail>,
     ) {
-        val invoiceFeignResponse = invoiceHelper.createInvoiceHeaderInternalThenPublish(
+        invoiceHelper.createInvoiceHeaderInternalThenPublish(
             FeePharmaInvoicerHeaderRequest(
                 invoiceHeader = InvoiceHeaderFeignRequest(
                     buyerTaxCode = request.buyerTaxCode,
@@ -532,6 +532,9 @@ class StockPresService(
                 feeId = fee.id!!,
             )
         )
+        //Cập nhật đã xuất hóa đơn
+        fee.feeStatus = 1
+        feePharmaService.save(fee)
 
     }
 
