@@ -25,7 +25,7 @@ interface MachineRepository : ICategoryHasCodeRepository<Machine> {
         
             manchine.site_id AS siteId,
             site.code AS siteCode,
-            site.full_name AS siteName,
+            site.name AS siteName,
         
             manchine.type_id AS typeId,
             category.code AS typeCode,

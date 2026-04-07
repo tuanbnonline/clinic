@@ -1,5 +1,5 @@
 <jasperTemplate>
-    <style name="base" default="true" fontName="Times New Roman" fontSize="9.0" pdfEncoding="Identity-H"
+    <style name="base" default="true" fontName="Times New Roman" fontSize="11" pdfEncoding="Identity-H"
            pdfEmbedded="true"/>
     <style name="title" style="base" fontSize="12.0" bold="true"/>
     <style name="bold" style="base" bold="true"/>
