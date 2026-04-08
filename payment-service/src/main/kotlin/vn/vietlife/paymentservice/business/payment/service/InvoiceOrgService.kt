@@ -66,6 +66,14 @@ class InvoiceOrgService(
         invoiceOrgRepository.findByInvoiceSeriesSymbol(symbol)
             ?: throw NotFoundException("Không tìm thấy invoice org với symbol: $symbol")
 
+    fun deletedById(id: UUID): InvoiceOrg {
+        val invoiceOrg = invoiceOrgRepository.findById(id)
+            .orElseThrow { NotFoundException("InvoiceOrg not found: $id") }
+        invoiceOrg.apply {
+            isDeleted = true
+        }
+        invoiceOrgRepository.save(invoiceOrg)
+         return invoiceOrg
 
     fun exportJdbcStreaming(
         searchModel: InvoiceOrgSearchRequest,

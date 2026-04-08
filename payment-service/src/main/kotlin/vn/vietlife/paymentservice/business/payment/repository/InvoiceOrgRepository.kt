@@ -31,7 +31,7 @@ interface InvoiceOrgRepository : JpaRepository<InvoiceOrg, UUID>, InvoiceOrgRepo
 FROM hms.invoice_org io
          LEFT JOIN system.sys_category invoiceType ON io.invoice_type = invoiceType.id
          LEFT JOIN system.sys_category bank ON io.bank_id = bank.id
-WHERE 1=1 AND (coalesce(:#{#searchModel.invoiceType}, null) IS NULL OR io.invoice_type = :#{#searchModel.invoiceType})
+WHERE io.is_deleted = FALSE AND (coalesce(:#{#searchModel.invoiceType}, null) IS NULL OR io.invoice_type = :#{#searchModel.invoiceType})
 AND (coalesce(:#{#searchModel.invoiceOrgName}, null) is null or
     lower(io.name) like concat('%', lower(:#{#searchModel.invoiceOrgName}), '%'))
 AND (coalesce(:#{#searchModel.taxNumber}, null) is null or
