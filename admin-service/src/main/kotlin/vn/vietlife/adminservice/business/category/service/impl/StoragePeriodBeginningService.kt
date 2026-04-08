@@ -21,6 +21,7 @@ import vn.vietlife.adminservice.business.category.ultil.EasyExcel
 import vn.vietlife.adminservice.business.category.ultil.StoragePeriodBeginningMapper
 import vn.vietlife.core.constant.admin.StoragePeriodBeginningStatus
 import vn.vietlife.easyimporter.core.ExcelImport
+import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.common.AdminClient
 import vn.vietlife.utils.feign.common.PharmaClient
 import vn.vietlife.utils.feign.dto.request.pharma.StorageStockQuantityFeignRequest
@@ -38,12 +39,19 @@ class StoragePeriodBeginningService(
     private val pharmaClient: PharmaClient,
     private val adminClient: AdminClient,
     private val pharmaService: PharmaService,
+    private val storageService: StorageService,
+    private val requestUtils: RequestUtils,
 ) {
     fun search(
         searchModel: SearchStoragePeriodBeginningRequestDTO,
         pageable: Pageable,
     ): Page<StoragePeriodBeginningProjection> {
-        return storagePeriodBeginningRepository.search(searchModel, pageable)
+        return storagePeriodBeginningRepository.search(searchModel.apply {
+            storageIds = storageService.getBySiteUser(
+                requestUtils.getSiteId()!!,
+                requestUtils.getUserId()!!
+            ).mapNotNull { it.id }
+        }, pageable)
     }
 
     private fun safeKeyPart(value: Any?): String {
@@ -357,7 +365,7 @@ class StoragePeriodBeginningService(
 
     fun downloadImportTemplate(searchModel: SearchStoragePeriodBeginningRequestDTO): ByteArray? {
         val storagePeriodBeginningProjectionList =
-            this.storagePeriodBeginningRepository.search(searchModel, Pageable.unpaged()).content;
+            search(searchModel, Pageable.unpaged()).content;
         val templateStream =
             this::class.java.getResourceAsStream("/import-template/storage-period-beginning-template.xlsx")
                 ?: throw FileNotFoundException("Không tìm thấy file template.xlsx trong thư mục resources")

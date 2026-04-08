@@ -1,5 +1,6 @@
 package vn.vietlife.adminservice.business.category.service.impl
 
+import org.slf4j.LoggerFactory
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
@@ -21,6 +22,7 @@ import vn.vietlife.adminservice.business.category.repository.UserRoleRepository
 import vn.vietlife.core.constant.admin.StorageRole
 import vn.vietlife.core.constant.user.UserStatus
 import vn.vietlife.utils.RequestUtils
+import vn.vietlife.utils.auth.AuthzUtil
 import vn.vietlife.utils.feign.common.AuthClient
 import vn.vietlife.utils.string.StringFormat
 import java.util.*
@@ -35,12 +37,16 @@ class UserService(
     private val authClient: AuthClient,
     private val requestUtils: RequestUtils,
 ) {
-    fun search(userTitle: String?, username: String?, employeeName: String?, status: UserStatus?, pageable: Pageable): Page<UserProjection> {
+    val logger = LoggerFactory.getLogger(this::class.java)
+
+    fun search(userTitle: String?, username: String?, employeeName: String?, status: UserStatus?, siteId: UUID?, pageable: Pageable): Page<UserProjection> {
         val userTitleQuery = StringFormat.addWildcards(userTitle)
         val usernameQuery = StringFormat.addWildcards(username)
         val employeeNameQuery = StringFormat.addWildcards(employeeName)
-
-        return userRepository.search(userTitleQuery, usernameQuery, employeeNameQuery, status?.name, UserStatus.DELETED.name, pageable)
+        val userId = requestUtils.getUserId()
+        val isAdmin = isCurrentUserAdmin()
+        return userRepository.search(userTitleQuery, usernameQuery, employeeNameQuery, status?.name,
+            siteId, userId, isAdmin, UserStatus.DELETED.name, pageable)
     }
 
     @Transactional
@@ -169,4 +175,15 @@ class UserService(
             roleId,
             requestUtils.getSiteId()!!
         )
+
+    fun isCurrentUserAdmin(): Boolean {
+        return try {
+            val userId = requestUtils.getUserId() ?: return false
+            val user = getById(userId)
+            AuthzUtil.isAdmin(user.userType)
+        } catch (ex: Exception) {
+            logger.error("Lỗi kiểm tra userType là admin isCurrentUserAdmin", ex)
+            false
+        }
+    }
 }

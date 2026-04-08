@@ -27,6 +27,10 @@ object DateRangeUtils {
         return start to to
     }
 
+    fun Pair<LocalDateTime?, LocalDateTime?>.toDateRange() =
+        this.first?.toLocalDate()?.atStartOfDay() to
+                this.second?.toLocalDate()?.plusDays(1)?.atStartOfDay()
+
     fun toDateRangeString(
         start: String?,
         end: String?

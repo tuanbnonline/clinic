@@ -7,7 +7,6 @@ import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.pharmaservice.business.pharma.entity.StockCouncil
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import java.time.LocalDate
-import java.time.LocalDateTime
 import java.util.*
 
 data class StockDrugDisposalRequest(
@@ -45,7 +44,7 @@ data class StockDrugDetailItemRequest(
     var quantity: Double? = null,
     var batchNumber: String? = null,
 
-    var expireDate: LocalDateTime? = null,
+    var expireDate: LocalDate? = null,
 
     var priceCost: Double? = null,
     var reason: UUID? = null,

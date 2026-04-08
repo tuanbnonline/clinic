@@ -14,7 +14,7 @@ import vn.vietlife.core.constant.admin.InvoiceType
 import java.util.*
 
 @Repository
-interface InvoiceSeriesRepository : JpaRepository<InvoiceSeries, UUID> {
+interface InvoiceSeriesRepository : JpaRepository<InvoiceSeries, UUID>, InvoiceSeriesRepositoryCustom {
 
     @Query(
         """

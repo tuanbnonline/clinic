@@ -12,4 +12,5 @@ interface UserProjection {
     var status: String?
     var locale: String?
     var employeeName: String?
+    var siteName: String?
 }

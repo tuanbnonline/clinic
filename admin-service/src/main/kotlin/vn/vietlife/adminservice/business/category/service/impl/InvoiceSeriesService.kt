@@ -1,6 +1,7 @@
 package vn.vietlife.adminservice.business.category.service.impl
 
 import jakarta.persistence.EntityNotFoundException
+import jakarta.servlet.http.HttpServletResponse
 import org.apache.commons.lang3.StringUtils
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
@@ -10,16 +11,21 @@ import vn.vietlife.adminservice.business.category.dto.request.InvoiceSeriesSearc
 import vn.vietlife.adminservice.business.category.dto.response.InvoiceSeriesProjection
 import vn.vietlife.adminservice.business.category.dto.response.InvoiceSeriesSearchDataModel
 import vn.vietlife.adminservice.business.category.entity.InvoiceSeries
+import vn.vietlife.adminservice.business.category.mapper.ExportInvoiceSeriesMapper.mapToExportInvoiceSeriesDTO
 import vn.vietlife.adminservice.business.category.repository.InvoiceSeriesRepository
 import vn.vietlife.core.constant.admin.InvoiceSeriesStatus
 import vn.vietlife.core.constant.admin.InvoiceType
+import vn.vietlife.service.JdbcExcelExportService
+import vn.vietlife.service.JdbcStreamingService
 import vn.vietlife.utils.RequestUtils
 import java.util.*
 
 @Service
 class InvoiceSeriesService(
     private val invoiceSeriesRepository: InvoiceSeriesRepository,
-    private val requestUtils: RequestUtils
+    private val requestUtils: RequestUtils,
+    private val jdbcExcelExportService: JdbcExcelExportService,
+    private val jdbcStreamingService: JdbcStreamingService
 ) {
 
     fun createOrUpdate(request: InvoiceSeriesRequest) {
@@ -106,6 +112,29 @@ class InvoiceSeriesService(
 
     fun getDetailBySymbol(symbol: String): InvoiceSeriesProjection {
         return invoiceSeriesRepository.getDetailBySymbol(symbol)
+    }
+
+    fun exportJdbcStreaming(
+        searchModel: InvoiceSeriesSearchModel,
+        response: HttpServletResponse
+    ) {
+
+        val (sql, params) = invoiceSeriesRepository.buildExportSql(
+            siteId = requestUtils.getSiteId(),
+            searchModel = searchModel,
+        )
+
+        jdbcStreamingService.checkHasData(sql, params)
+
+        jdbcExcelExportService.export(
+            response = response,
+            templatePath = "/export-template/invoice-series-template.xlsx",
+            sheetName = "Sheet1",
+            fileName = "invoice-series-template.xlsx",
+            sql = sql,
+            params = params,
+            mapper = ::mapToExportInvoiceSeriesDTO
+        )
     }
 
 }
