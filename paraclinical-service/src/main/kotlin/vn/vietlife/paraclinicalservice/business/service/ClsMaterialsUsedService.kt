@@ -52,6 +52,8 @@ class ClsMaterialsUsedService(
             registerServiceId = request.registerServiceId,
             stockDocument = request.stockDocumentId,
             storageOutId = request.storageOutId,
+            userOrder = request.userOrder,
+            patientId = request.patientId,
         )
         clsMaterialsUsedRepository.save(entity)
         clsMaterialsUsedDetailService.saveAllClsMaterialUsedDetail(
