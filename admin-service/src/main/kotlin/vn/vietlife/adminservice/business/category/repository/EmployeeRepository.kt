@@ -7,10 +7,7 @@ import org.springframework.stereotype.Repository
 import vn.vietlife.adminservice.business.category.dto.BaseCategory
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.request.SearchEmployeeRequestDTO
-import vn.vietlife.adminservice.business.category.dto.response.CollaboratingDoctorProjection
-import vn.vietlife.adminservice.business.category.dto.response.EmployeeDTO
-import vn.vietlife.adminservice.business.category.dto.response.EmployeeProjection
-import vn.vietlife.adminservice.business.category.dto.response.UserInfo
+import vn.vietlife.adminservice.business.category.dto.response.*
 import vn.vietlife.adminservice.business.category.entity.Employee
 import vn.vietlife.core.constant.FixedCategoryCode
 import vn.vietlife.core.constant.user.UserStatus
@@ -395,4 +392,145 @@ order by e.name asc
         hrGroupCode: String = FixedCategoryCode.HR_GROUP_COLLABORATING_CODE.code,
         proTitleCode: String = FixedCategoryCode.EMPLOYEE_DOCTOR_TITLE_CODE.code,
     ): Page<CollaboratingDoctorProjection>
+
+    @Query(
+        """
+        SELECT
+            e.id AS id,
+            e.code AS code,
+            e.name AS name,
+            e.description AS description,
+            e.is_active AS isActive,
+            e.order_num AS orderNum,
+        
+            e.full_name AS fullName,
+        
+            e.gender_id AS genderId,
+            c1.name AS genderName,
+        
+            e.date_of_birth AS dateOfBirth,
+        
+            e.site_id AS siteId,
+            s.name AS siteName,
+        
+            e.department_id AS departmentId,
+            p.name AS departmentName,
+        
+            e.position_id AS positionId,
+            c2.name AS positionName,
+        
+            e.pro_title_id AS proTitleId,
+            c6.name AS proTitleName,
+        
+            e.education_level_id AS educationLevelId,
+            c3.name AS educationLevelName,
+        
+            e.phone AS phone,
+            e.email_personal AS emailPersonal,
+            e.email_work AS emailWork,
+        
+            e.date_of_work AS dateOfWork,
+            e.end_date_of_work AS endDateOfWork,
+        
+            e.hr_group_id AS hrGroupId,
+            c4.name AS hrGroupName,
+        
+            e.hr_status_id AS hrStatusId,
+            c5.name AS hrStatusName
+        
+            FROM system.sys_employee e
+            LEFT JOIN system.sys_category c1 ON e.gender_id = c1.id AND c1.is_active = true AND c1.is_deleted = false
+            LEFT JOIN system.sys_site s ON e.site_id = s.id AND s.is_active = true AND s.is_deleted = false
+            LEFT JOIN system.sys_department p ON e.department_id = p.id AND p.is_active = true AND p.is_deleted = false
+            LEFT JOIN system.sys_category c2 ON e.position_id = c2.id AND c2.is_active = true AND c2.is_deleted = false
+            LEFT JOIN system.sys_category c3 ON e.education_level_id = c3.id AND c3.is_active = true AND c3.is_deleted = false
+            LEFT JOIN system.sys_category c4 ON e.hr_group_id = c4.id AND c4.is_active = true AND c4.is_deleted = false
+            LEFT JOIN system.sys_category c5 ON e.hr_status_id = c5.id AND c5.is_active = true AND c5.is_deleted = false
+            LEFT JOIN system.sys_category c6 ON e.pro_title_id = c6.id AND c6.is_active = true AND c6.is_deleted = false
+            
+            LEFT JOIN (
+                SELECT DISTINCT ON (employee_id)
+                       id,
+                       employee_id
+                FROM system.sys_user
+                WHERE status = CAST(:userStatus AS system.user_status)
+                ORDER BY employee_id, created_at DESC
+            ) sys_user
+            ON sys_user.employee_id = e.id
+            
+            WHERE e.is_deleted = false
+
+            AND (coalesce(:#{#searchModel.fullName},null) is null or unaccent(e.full_name) ilike concat('%',unaccent(:#{#searchModel.fullName}),'%'))
+            AND (coalesce(:#{#searchModel.code},null) is null or unaccent(e.code) ilike concat('%',unaccent(:#{#searchModel.code}),'%'))
+            AND (coalesce(:#{#searchModel.siteId},null) is null or e.site_id = :#{#searchModel.siteId} )
+            AND (coalesce(:#{#searchModel.departmentId},null) is null or e.department_id = :#{#searchModel.departmentId} )
+            AND (coalesce(:#{#searchModel.positionId},null) is null or e.position_id = :#{#searchModel.positionId})
+            AND (coalesce(:#{#searchModel.hrGroupId},null) is null or e.hr_group_id = :#{#searchModel.hrGroupId})
+            AND (coalesce(:#{#searchModel.hrStatusId},null) is null or e.hr_status_id = :#{#searchModel.hrStatusId})
+            AND (
+                :isSystemAdmin = true
+                OR EXISTS (
+                    SELECT 1
+                    FROM system.sys_user_dept sud
+                    JOIN system.sys_user_dept sud_current
+                        ON sud.site_id = sud_current.site_id
+                    WHERE sud.user_id = sys_user.id
+                      AND sud_current.user_id = :userId
+                )
+            )
+            order by e.order_num
+    """,
+        countQuery = """
+        SELECT
+            COUNT(*)
+            FROM system.sys_employee e
+            LEFT JOIN system.sys_category c1 ON e.gender_id = c1.id AND c1.is_active = true AND c1.is_deleted = false
+            LEFT JOIN system.sys_site s ON e.site_id = s.id AND s.is_active = true AND s.is_deleted = false
+            LEFT JOIN system.sys_department p ON e.department_id = p.id AND p.is_active = true AND p.is_deleted = false
+            LEFT JOIN system.sys_category c2 ON e.position_id = c2.id AND c2.is_active = true AND c2.is_deleted = false
+            LEFT JOIN system.sys_category c3 ON e.education_level_id = c3.id AND c3.is_active = true AND c3.is_deleted = false
+            LEFT JOIN system.sys_category c4 ON e.hr_group_id = c4.id AND c4.is_active = true AND c4.is_deleted = false
+            LEFT JOIN system.sys_category c5 ON e.hr_status_id = c5.id AND c5.is_active = true AND c5.is_deleted = false
+            LEFT JOIN system.sys_category c6 ON e.pro_title_id = c6.id AND c6.is_active = true AND c6.is_deleted = false
+            
+            LEFT JOIN (
+                SELECT DISTINCT ON (employee_id)
+                       id,
+                       employee_id
+                FROM system.sys_user
+                WHERE status = CAST(:userStatus AS system.user_status)
+                ORDER BY employee_id, created_at DESC
+            ) sys_user
+            ON sys_user.employee_id = e.id
+            
+            WHERE e.is_deleted = false
+
+            AND (coalesce(:#{#searchModel.fullName},null) is null or unaccent(e.full_name) ilike concat('%',unaccent(:#{#searchModel.fullName}),'%'))
+            AND (coalesce(:#{#searchModel.code},null) is null or unaccent(e.code) ilike concat('%',unaccent(:#{#searchModel.code}),'%'))
+            AND (coalesce(:#{#searchModel.siteId},null) is null or e.site_id = :#{#searchModel.siteId} )
+            AND (coalesce(:#{#searchModel.departmentId},null) is null or e.department_id = :#{#searchModel.departmentId} )
+            AND (coalesce(:#{#searchModel.positionId},null) is null or e.position_id = :#{#searchModel.positionId})
+            AND (coalesce(:#{#searchModel.hrGroupId},null) is null or e.hr_group_id = :#{#searchModel.hrGroupId})
+            AND (coalesce(:#{#searchModel.hrStatusId},null) is null or e.hr_status_id = :#{#searchModel.hrStatusId})
+            AND (
+                :isSystemAdmin = true
+                OR EXISTS (
+                    SELECT 1
+                    FROM system.sys_user_dept sud
+                    JOIN system.sys_user_dept sud_current
+                        ON sud.site_id = sud_current.site_id
+                    WHERE sud.user_id = sys_user.id
+                      AND sud_current.user_id = :userId
+                )
+            )
+    """,
+        nativeQuery = true
+    )
+    fun searchCommonCustom(
+        userId: UUID?,
+        isSystemAdmin: Boolean? = false,
+        searchModel: SearchModel,
+        pageable: Pageable,
+        userStatus: String = UserStatus.ACTIVE.name
+    ): Page<SearchEmployeeProjection>
 }
