@@ -42,4 +42,15 @@ interface SiteRepository : ICategoryHasCodeRepository<Site> {
     )
     fun getSitePacsCodeBySiteId(siteId: UUID): String?
 
+    @Query(
+        """
+        select new vn.vietlife.adminservice.business.category.dto.response.SiteDTO(s)
+        from Site s
+            join UserDept ud on s.id = ud.siteId and ud.userId = :userId
+        where s.isDeleted = false and s.isActive = true
+        group by s.id
+    """
+    )
+    fun getSitesByUserId(userId: UUID): List<SiteDTO>
+
 }
