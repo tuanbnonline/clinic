@@ -725,6 +725,16 @@ object EasyExcelUtil {
             )
         }
 
+        fun <T> fillRowsGeneric(data: List<T>) {
+            if (data.isEmpty()) return
+
+            writer.fill(
+                data,
+                fillConfigNormal,
+                sheet
+            )
+        }
+
         fun fillRowsForceNewRow(data: List<Any>) {
             if (data.isEmpty()) return
 

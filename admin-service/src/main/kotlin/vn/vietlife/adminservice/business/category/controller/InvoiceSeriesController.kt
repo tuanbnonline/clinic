@@ -1,5 +1,6 @@
 package vn.vietlife.adminservice.business.category.controller
 
+import jakarta.servlet.http.HttpServletResponse
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.adminservice.business.category.dto.request.InvoiceSeriesRequest
@@ -53,4 +54,8 @@ class InvoiceSeriesController(
     fun getInvoiceDetailBySymbol(
         @PathVariable symbol: String,
     ) = BaseResponse(invoiceSeriesService.getDetailBySymbol(symbol))
+
+    @GetMapping("export")
+    fun export(searchModel: InvoiceSeriesSearchModel, response: HttpServletResponse) =
+        invoiceSeriesService.exportJdbcStreaming(searchModel, response)
 }
