@@ -17,6 +17,10 @@ interface PermissionRepository : ICategoryHasCodeRepository<Permission> {
             LEFT JOIN Resource r ON p.resourceId = r.id AND r.isActive = true
         WHERE p.code ILIKE concat('%',lower(:#{#searchModel.code}),'%')
             AND p.name ILIKE concat('%',lower(:#{#searchModel.name}),'%')
+            AND (
+                :#{#searchModel.resourceId} IS NULL 
+                OR r.id = :#{#searchModel.resourceId}
+            )
             AND p.isDeleted = false
     """
     )

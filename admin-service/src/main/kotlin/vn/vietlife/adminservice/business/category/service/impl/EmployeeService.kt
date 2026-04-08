@@ -4,8 +4,10 @@ import com.fasterxml.jackson.databind.ObjectMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
+import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.request.SearchEmployeeRequestDTO
 import vn.vietlife.adminservice.business.category.dto.response.EmployeeProjection
+import vn.vietlife.adminservice.business.category.dto.response.SearchEmployeeProjection
 import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.entity.Employee
 import vn.vietlife.adminservice.business.category.exception.EmployeeNotFoundException
@@ -20,7 +22,8 @@ class EmployeeService(
     override val repository: EmployeeRepository,
     private val requestUtils: RequestUtils,
     objectMapper: ObjectMapper,
-) : ACategoryService<Employee>(repository, objectMapper) {
+    private val userService: UserService,
+    ) : ACategoryService<Employee>(repository, objectMapper) {
     override val categoryType: CategoryType
         get() = CategoryType.EMPLOYEE
 
@@ -52,6 +55,12 @@ class EmployeeService(
 
     fun getBySiteIdLogin(siteId: UUID): List<EmployeeProjection> {
         return repository.getBySiteIdLogin(siteId)
+    }
+
+    override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<SearchEmployeeProjection> {
+        val userId = requestUtils.getUserId()
+        val isAdmin = userService.isCurrentUserAdmin()
+        return repository.searchCommonCustom(userId, isAdmin, searchModel, pageable)
     }
 
 }

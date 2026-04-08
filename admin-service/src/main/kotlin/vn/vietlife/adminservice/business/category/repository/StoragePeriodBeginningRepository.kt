@@ -38,6 +38,7 @@ interface StoragePeriodBeginningRepository : JpaRepository<StoragePeriodBeginnin
             LEFT JOIN hms.storage_stock_quantity ssq ON (ssq.pharma_id = ssp.pharma_id and ssq.storage_id = ssp.storage_id)
             LEFT JOIN hms.pharma_stock_document psd ON (ssq.doc_ref = psd.id AND psd.is_active = true AND psd.is_deleted = false)
             WHERE (coalesce(:#{#searchParam.storageId},null) is null or ssp.storage_id = :#{#searchParam.storageId})
+            AND (ssp.storage_id in (:#{#searchParam.storageIds}))
             ORDER BY sp.name ASC
         """,
 
@@ -66,6 +67,7 @@ interface StoragePeriodBeginningRepository : JpaRepository<StoragePeriodBeginnin
             LEFT JOIN hms.storage_stock_quantity ssq ON (ssq.pharma_id = ssp.pharma_id and ssq.storage_id = ssp.storage_id)
             LEFT JOIN hms.pharma_stock_document psd ON (ssq.doc_ref = psd.id AND psd.is_active = true AND psd.is_deleted = false)
             WHERE (coalesce(:#{#searchParam.storageId},null) is null or ssp.storage_id = :#{#searchParam.storageId})
+            AND (ssp.storage_id in (:#{#searchParam.storageIds}))
             ) x
         """,
         nativeQuery = true

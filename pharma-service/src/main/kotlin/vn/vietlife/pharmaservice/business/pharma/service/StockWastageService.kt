@@ -4,6 +4,7 @@ import jakarta.transaction.Transactional
 import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
+import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.ExamPrescriptionType
@@ -22,12 +23,14 @@ import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.common.OutpatientClient
 import vn.vietlife.utils.feign.common.ParaclinicalClient
 import vn.vietlife.utils.feign.dto.request.outpatient.ExamPrescriptionFeignRequest
+import vn.vietlife.utils.feign.dto.request.outpatient.ExamPrescriptionFeignResponse
 import vn.vietlife.utils.feign.dto.request.paraclinical.ClsMaterialUsedFeignRequest
 import vn.vietlife.utils.jpa.JpaUtils
 import vn.vietlife.utils.number.mulMC
 import vn.vietlife.utils.payload.FeignResponse
 import java.math.BigDecimal
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.*
 
@@ -47,6 +50,7 @@ class StockWastageService(
     private val stockTransactionLogService: PharmaTransactionLogService,
     stockDocumentDetailService: StockDocumentDetailService,
     private val stockPresRepository: StockDocumentPresRepository,
+    private val storageHelper: StorageHelper,
 ) : StockDocumentService(
     stockDocumentRepository = stockDocumentRepository,
     modelMapper = modelMapper,
@@ -121,7 +125,11 @@ class StockWastageService(
 
     fun searchStockWastage(search: SearchStockWastageRequest, pageable: Pageable): Page<StockDocumentProjection> {
         return stockDocumentRepository.searchStockWastage(search.apply {
+            val storageIds = storageHelper.getStorageIds()
             purposeId = getPurposeIdByCode(stockDocPurposeCode)
+            storageOutIds = storageIds
+            storageOrderIds = storageIds
+            siteId = requestUtils.getSiteId()
         }, pageable)
     }
 
@@ -138,8 +146,8 @@ class StockWastageService(
             val stockDocument = saveStockWastageByRegisterService(request, items, registerService)
 
             when (registerService.serviceTypeCode) {
-                "KB" -> saveExamPresDetail(registerService, stockDocument, request.items)
-                else -> saveClsMaterialDetail(registerService, stockDocument, request.items)
+                "KB" -> saveExamPresDetail(registerService, stockDocument, request.items, request)
+                else -> saveClsMaterialDetail(registerService, stockDocument, request.items, request)
             }
         }
         return 1
@@ -149,30 +157,35 @@ class StockWastageService(
         registerServiceInfo: RegisterServiceInfo,
         stockDocument: StockDocument,
         requestItems: List<StockWastageRegisterServicesItem>,
-    ): FeignResponse<Any> {
+        request: StockWastageRegisterServicesRequest,
+    ): ExamPrescriptionFeignResponse? {
         val items = requestItems.mapTo(mutableListOf()) { it.toExamPrescriptionItem() }
         val request = ExamPrescriptionFeignRequest(
             type = ExamPrescriptionType.CONSUMABLE,
             examId = registerServiceInfo.examId,
+            storageId = request.general?.storageId,
+            prescriptionDate = LocalDateTime.now(),
             items = items,
         )
         val responsePres = outpatientClient.createExamPresByRegisterService(request)
+        val pres = responsePres.takeIf { it.status == HttpStatus.OK.value() }?.data
         stockPresRepository.save(
             StockDocumentPres(
                 psdId = stockDocument.id,
-                prescriptionId = null,
+                prescriptionId = pres?.id,
                 registerId = registerServiceInfo.registerId,
                 patientId = registerServiceInfo.patientId,
                 examId = registerServiceInfo.examId,
             )
         )
-        return responsePres
+        return pres
     }
 
     private fun saveClsMaterialDetail(
         registerServiceInfo: RegisterServiceInfo,
         stockDocument: StockDocument,
         requestItems: List<StockWastageRegisterServicesItem>,
+        request1: StockWastageRegisterServicesRequest,
     ): FeignResponse<Any> {
         val items = requestItems.mapTo(mutableListOf()) { it.toClsMaterialsUsedItems() }
         return paraclinicalClient.createByClsMaterialsUsedRegisterService(
@@ -180,8 +193,9 @@ class StockWastageService(
                 items = items,
                 stockDocumentId = stockDocument.id,
                 registerServiceId = registerServiceInfo.registerServiceId,
-                storageOrderId = null,
+                storageOrderId = stockDocument.storageOutId,
                 storageOutId = stockDocument.storageOutId,
+                userOrder = requestUtils.getEmployeeId()
             )
         )
     }

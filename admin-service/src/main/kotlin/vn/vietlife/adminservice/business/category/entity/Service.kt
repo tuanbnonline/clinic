@@ -53,4 +53,6 @@ class Service(
 
     var returnResult: Boolean? = true,
 
+    var notResult: Boolean? = true,
+
     ) : ACategory(), ICategoryCanDelete

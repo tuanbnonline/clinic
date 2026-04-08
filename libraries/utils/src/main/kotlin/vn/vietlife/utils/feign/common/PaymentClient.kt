@@ -16,11 +16,17 @@ interface PaymentClient {
     fun deleteByDiscountRefIdNotAndRegisterId(@RequestBody request: DeleteByRegisterPolicy): FeignResponse<Any>
 
     @PostMapping("/api/v1/invoice-header/save-from-fee-pharma")
-    fun saveInvoiceHeader(@RequestBody request: FeePharmaInvoicerHeaderRequest): FeignResponse<InvoiceLogPublishResponse>
+    fun saveInvoiceHeader(@RequestBody request: FeePharmaInvoicerHeaderRequest): FeignResponse<List<InvoiceLogPublishResponse>>
 
     @GetMapping("/api/v1/payment-transaction/get-by-stock-id")
     fun getPaymentTransactionByStockId(@RequestParam stockId: UUID): FeignResponse<PaymentTransactionFeignResponse>
 
     @PostMapping("/api/v1/fee-discount/save-fee-discounts")
     fun saveFeeDiscounts(@RequestBody request: List<FeeDiscountRequest>): FeignResponse<Void>
+
+    @PostMapping("/api/v1/invoice-log/{invoiceHeaderId}")
+    fun createOrUpdateInvoiceLog(
+        @PathVariable invoiceHeaderId: UUID,
+        @RequestBody invoiceLogPublishes: List<InvoiceLogPublishResponse>,
+    ): FeignResponse<Unit>
 }

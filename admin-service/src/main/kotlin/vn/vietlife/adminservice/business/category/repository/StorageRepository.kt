@@ -30,7 +30,12 @@ interface StorageRepository : ICategoryHasCodeRepository<Storage> {
         and (coalesce(:#{#searchModel.code},null) is null or lower(c.code) like concat('%',lower(:#{#searchModel.code}),'%'))
         and (coalesce(:#{#searchModel.storageType},null) is null or c.storageType = :#{#searchModel.storageType} )
         and (coalesce(:#{#searchModel.isActive},null) is null or c.isActive = :#{#searchModel.isActive} )
+        AND (
+            :#{#searchModel.siteId} IS NULL 
+            OR s.id = :#{#searchModel.siteId}
+        )
         and c.isDeleted = false
+        order by c.orderNum asc 
     """
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<StorageDTO>

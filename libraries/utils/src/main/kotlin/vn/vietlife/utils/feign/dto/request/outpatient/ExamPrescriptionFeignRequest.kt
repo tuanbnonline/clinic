@@ -41,3 +41,14 @@ data class ExamPrescriptionItem(
     var isFree: Boolean? = null,
 ) {
 }
+data class ExamPrescriptionFeignResponse(
+    var id: UUID? = null,
+    var examId: UUID? = null,
+    var code: String? = null,
+    var doctorId: UUID? = null,
+    var type: ExamPrescriptionType? = null,
+    var storageId: UUID? = null,
+    var note: String? = null,
+    var status: ExamPrescriptionStatus? = null,
+    var prescriptionDate: LocalDateTime? = null,
+)

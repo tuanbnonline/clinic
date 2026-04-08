@@ -11,13 +11,14 @@ import vn.vietlife.utils.feign.config.FeignConfig
 import vn.vietlife.utils.feign.config.MultipartFeignConfig
 import vn.vietlife.utils.feign.dto.request.CreatePatientDTO
 import vn.vietlife.utils.feign.dto.request.outpatient.ExamPrescriptionFeignRequest
+import vn.vietlife.utils.feign.dto.request.outpatient.ExamPrescriptionFeignResponse
 import vn.vietlife.utils.feign.dto.request.outpatient.RegisterPoliciesRequestDTO
 import vn.vietlife.utils.feign.dto.response.*
 import vn.vietlife.utils.feign.dto.response.feign.RegisterPolicyFeignResponse
 import vn.vietlife.utils.feign.dto.response.feign.RegisterServiceFeignResponse
-import vn.vietlife.utils.feign.dto.response.register.PrescribedServiceFeignResponse
 import vn.vietlife.utils.feign.dto.response.outpatient.ConclusionPrescriptionFeignResponse
 import vn.vietlife.utils.feign.dto.response.outpatient.RegisterOrderFeignResponse
+import vn.vietlife.utils.feign.dto.response.register.PrescribedServiceFeignResponse
 import vn.vietlife.utils.payload.FeignResponse
 import java.time.LocalDateTime
 import java.util.*
@@ -72,7 +73,7 @@ interface OutpatientClient {
     fun getWaitingPatientServices(@RequestParam serviceIds: List<UUID>): FeignResponse<List<PatientWaitingServiceFeignResponse>>
 
     @PostMapping("/api/v1/exam-prescription/by-register-service")
-    fun createExamPresByRegisterService(@RequestBody request: ExamPrescriptionFeignRequest): FeignResponse<Any>
+    fun createExamPresByRegisterService(@RequestBody request: ExamPrescriptionFeignRequest): FeignResponse<ExamPrescriptionFeignResponse>
 
     @PutMapping("/api/v1/register-service/update-cancel-payment")
     fun updateStatusRegisterServiceWhenCancelPayment(

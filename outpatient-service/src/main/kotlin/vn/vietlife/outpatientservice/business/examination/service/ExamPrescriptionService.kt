@@ -52,7 +52,8 @@ class ExamPrescriptionService(
             note = request.note,
             status = request.status,
             prescriptionDate = LocalDateTime.now(),
-        )
+
+            )
         examPrescriptionRepository.save(entity)
         val items = request.items.map {
             ExamPrescriptionDetailEntity(

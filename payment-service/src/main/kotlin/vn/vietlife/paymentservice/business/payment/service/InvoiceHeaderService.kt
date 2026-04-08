@@ -63,7 +63,7 @@ class InvoiceHeaderService(
     private val pharmaClient: PharmaClient,
     private val invoiceClient: InvoiceClient,
     private val modelMapper: ModelMapper,
-    private val jdbcStreamingService: JdbcStreamingService
+    private val jdbcStreamingService: JdbcStreamingService,
 
 ) {
 
@@ -389,7 +389,7 @@ class InvoiceHeaderService(
     }
 
     @Transactional
-    fun saveFromFeePharma(@Validated request: FeePharmaInvoicerHeaderRequest): InvoiceLogPublishResponse? {
+    fun saveFromFeePharma(@Validated request: FeePharmaInvoicerHeaderRequest): List<InvoiceLogPublishResponse> {
         val invoiceSeries = getInvoiceSeries(request.invoiceHeader.seriesId!!)
             .takeIf { it.status == HttpStatus.OK.value() }
             ?.data ?: throw Exception("Không tìm thấy ký hiệu hóa đơn")
@@ -449,9 +449,11 @@ class InvoiceHeaderService(
                     //Phát hành và lưu log
                     val invoice = invoiceClient.createInvoice(it)
                     val invoiceLogPublish = invoiceClient.publishInvoice(header.id!!)
+                    if (invoiceLogPublish.status == 200 && invoiceLogPublish.data != null && (invoiceLogPublish.data as List).isNotEmpty()) {
+                        invoiceLogService.create(header.id!!, invoiceLogPublish.data as List)
+                    }
                     //Lưu log
-                    invoiceLogService.create(header.id!!, invoiceLogPublish)
-                    invoiceLogPublish
+                    invoiceLogPublish.data ?: emptyList<InvoiceLogPublishResponse>()
                 } catch (e: Exception) {
                     logger.error("Lỗi phát hành hóa đơn thu thuốc khi cấp hóa đơn: ${e.message}", e)
                     throw e
@@ -477,7 +479,7 @@ class InvoiceHeaderService(
 
     fun exportJdbcStreaming(
         searchModel: InvoiceHeaderSearchModel,
-        response: HttpServletResponse
+        response: HttpServletResponse,
     ) {
 
         EasyExcelUtil.validateAndGetFirstPage(
@@ -551,7 +553,7 @@ class InvoiceHeaderService(
 
     private fun mapToExportInvoiceHeaderDTO(
         index: Int,
-        rs: ResultSet
+        rs: ResultSet,
     ): ExportInvoiceHeaderDTO {
 
         val createdAt = rs.getTimestamp("createdAt")
