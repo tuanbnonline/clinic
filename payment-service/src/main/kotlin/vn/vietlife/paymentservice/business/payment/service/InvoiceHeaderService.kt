@@ -458,7 +458,7 @@ class InvoiceHeaderService(
                     logger.error("Lỗi phát hành hóa đơn thu thuốc khi cấp hóa đơn: ${e.message}", e)
                     throw e
                 }
-            } else null
+            } else emptyList()
         }
 
     }
