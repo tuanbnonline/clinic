@@ -34,4 +34,7 @@ class InvoiceOrgController(
     @GetMapping("detail/{symbol}")
     fun getDetailByInvoiceSeriesSymbol(@PathVariable symbol: String) = BaseResponse(invoiceOrgService.getDetailByInvoiceSeriesSymbol(symbol))
 
+    @DeleteMapping("/{id}/deleted")
+    fun deletedById(@PathVariable id: UUID) = BaseResponse(invoiceOrgService.deletedById(id))
+
 }
