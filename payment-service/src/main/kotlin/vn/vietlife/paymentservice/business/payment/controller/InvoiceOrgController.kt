@@ -1,5 +1,6 @@
 package vn.vietlife.paymentservice.business.payment.controller
 
+import jakarta.servlet.http.HttpServletResponse
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.paymentservice.business.payment.dto.request.invoices.InvoiceOrgRequest
@@ -33,5 +34,9 @@ class InvoiceOrgController(
 
     @GetMapping("detail/{symbol}")
     fun getDetailByInvoiceSeriesSymbol(@PathVariable symbol: String) = BaseResponse(invoiceOrgService.getDetailByInvoiceSeriesSymbol(symbol))
+
+    @GetMapping("export")
+    fun export(searchModel: InvoiceOrgSearchRequest, response: HttpServletResponse) =
+        invoiceOrgService.exportJdbcStreaming(searchModel, response)
 
 }

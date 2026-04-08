@@ -12,7 +12,7 @@ import vn.vietlife.paymentservice.business.payment.entity.InvoiceOrg
 import java.util.*
 
 @Repository
-interface InvoiceOrgRepository : JpaRepository<InvoiceOrg, UUID> {
+interface InvoiceOrgRepository : JpaRepository<InvoiceOrg, UUID>, InvoiceOrgRepositoryCustom {
 
     @Query(
         """
