@@ -101,7 +101,7 @@ class RoutineServiceTestResultService(
             val group = entry.value
             val concatSidAndServiceIdList = group.map { "${it.sid}${it.serviceId}" }
             specimenTestRepository.findAllByConcatSidAndServiceIdIn(concatSidAndServiceIdList)
-        }.flatMap { it }.map {
+        }.flatten().map {
             RoutineServiceTestResult().apply {
                 resultHeaderId = resultHeaderIdMap[it.serviceId]
                 serviceId = it.serviceId
@@ -276,6 +276,12 @@ class RoutineServiceTestResultService(
                     SpecimenTestStatus.CONFIRM
                 else SpecimenTestStatus.DRAFT
             }
+        }
+
+        val specimenTests = specimenTestRepository.findAllById(testResults.mapNotNull { it.specimenTestId })
+        val specimenTestMap = testResults.associateBy { it.specimenTestId }
+        specimenTests.forEach {
+            it.labAnalyzerId = specimenTestMap[it.id]?.labAnalyzerId
         }
 
         testResults.forEach {

@@ -113,6 +113,7 @@ class LabTestResultService(
     fun onLabExecuteServiceEvent(event: LabServiceExecuteEvent) {
         val prescribedServices = event.prescribedServices
         val labAnalyzerId = event.labAnalyzerId
+        val practiceMethodId = event.practiceMethod
         val prescribedServiceGroupBy = prescribedServices.groupBy { it.separatePrint!! }
         val serviceResultHeaders = prescribedServiceGroupBy.map { (separatePrint, group) ->
             val resultHeaders = if (separatePrint)
@@ -133,13 +134,12 @@ class LabTestResultService(
                     code = serviceResultHeaderService.generateCode(
                         ServiceType.XN.name
                     )
+                    practiceMethod = practiceMethodId
                     status = ClsServiceResultHeaderStatus.PROCESSING
                 }
             }
             resultHeaders
-        }.flatMap {
-            it
-        }.let {
+        }.flatten().let {
             serviceResultHeaderService.saveAllLab(it)
         }
 
@@ -187,7 +187,7 @@ class LabTestResultService(
                         typeData = refRange.typeData
                         unit = refRange.unit
                         referenceRange = refRange.referenceRange
-
+                        this.labAnalyzerId = labAnalyzerId
                     }
                     specimenTests.add(specimenTest)
                 }
@@ -204,6 +204,7 @@ class LabTestResultService(
                     typeData = refRange?.typeData
                     unit = refRange?.unit
                     referenceRange = refRange?.referenceRange
+                    this.labAnalyzerId = labAnalyzerId
                 }
                 specimenTests.add(specimenTest)
             }

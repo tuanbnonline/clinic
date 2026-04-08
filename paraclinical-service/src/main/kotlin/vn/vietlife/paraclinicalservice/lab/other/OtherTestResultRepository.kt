@@ -6,13 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.paraclinicalservice.business.entity.ServiceResultHeader
-import vn.vietlife.paraclinicalservice.lab.out_service.OutServiceSearch
-import vn.vietlife.paraclinicalservice.lab.out_service.OutServiceSearchResponse
-import vn.vietlife.paraclinicalservice.lab.complete.CompleteServiceSearch
-import vn.vietlife.paraclinicalservice.lab.complete.CompleteServiceSearchResponse
-import vn.vietlife.paraclinicalservice.lab.history.TestResultHistorySearch
-import vn.vietlife.paraclinicalservice.lab.history.TestResultHistorySearchResponse
-import java.util.UUID
+import java.util.*
 
 @Repository
 interface OtherTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
@@ -22,16 +16,19 @@ interface OtherTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
             hcsrh.id AS resultHeaderId,
             hcsrh.code AS resultHeaderCode,
             hcsrh.status AS resultHeaderStatus,
-            hro.register_order_number AS registerOrderNumber,
-            hro.reg_num AS registerCode,
+            hs.sid AS sid,
+            hs.collected_at AS collectedAt,
             hp.code AS pid,
             hp.full_name AS patientName,
-            ss.id AS serviceId,
-            ss.name AS serviceName,
+            hp.phone_number AS phoneNumber,
             ssg.id AS serviceGroupId,
             ssg.code AS serviceGroupCode,
-            hs.collected_at AS collectedAt,
-            hs.sid AS sid
+            ssg.name AS serviceGroupName,
+            ss.id AS serviceId,
+            ss.name AS serviceName,
+            hro.register_order_number AS registerOrderNumber,
+            hro.reg_num AS registerCode,
+            hro.register_id AS registerId
         FROM hms.service_result_header hcsrh
         LEFT JOIN hms.specimen hs ON hs.register_order_id = hcsrh.register_order_id AND hs.is_deleted=FALSE AND hs.is_active=TRUE
         LEFT JOIN hms.register_order hro ON hro.id=hcsrh.register_order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE

@@ -11,15 +11,19 @@ class OtherTestResultSearch(
 interface OtherResultSearchResponse {
     val resultHeaderId: UUID?
     val resultHeaderCode: String?
-    val resultHeaderStatus: ClsServiceResultHeaderStatus
+    val resultHeaderStatus: ClsServiceResultHeaderStatus?
     val sid: String?
-    val serviceId: UUID?
-    var serviceName: String?
     val pid: String?
     var patientName: String?
+    var phoneNumber: String?
+    val serviceId: UUID?
+    var serviceName: String?
     val serviceGroupId: UUID?
     var serviceGroupCode: String?
+    var serviceGroupName: String?
     val registerOrderNumber: String?
+    val registerCode: String?
+    var registerId: UUID?
     val collectedAt: LocalDateTime?
-    val registerCode: String
+    var type: String?
 }

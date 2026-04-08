@@ -19,6 +19,7 @@ import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.exception.OperationException
 import vn.vietlife.utils.exception.ValidationException
 import vn.vietlife.utils.feign.common.AdminClient
+import vn.vietlife.utils.feign.dto.response.MachineFeignResponse
 import vn.vietlife.utils.feign.dto.response.ServiceParameterTypeDataFeignRequest
 import java.util.*
 
@@ -48,13 +49,22 @@ class ServiceAnalyzerRefRangeService(
                 else throw OperationException("serviceParameter.createFailed", "Tạo tham số dịch vụ thất bại")
             }
 
+        var machines = mapOf<UUID?, MachineFeignResponse>()
+
+        if (param.labAnalyzerIds != null && (param.labAnalyzerIds as List<UUID>).isNotEmpty()) {
+            machines = (adminClient.getAllMachineById(param.labAnalyzerIds!!).let { if (it.status == 200) it.data else emptyList() } ?: emptyList())
+                .associateBy {
+                    it.id
+                }
+        }
 
         val refs = if (param.id == null) {
             param.labAnalyzerIds!!.map {
                 modelMapper.map(param, ServiceAnalyzerRefRange::class.java).apply {
                     labAnalyzerId = it
                     parameterId = serviceParameter!!.id!!
-                    siteId = requestUtils.getSiteId()
+
+                    siteId = machines.get(it)?.siteId ?: requestUtils.getSiteId()
                 }
             }
         } else {
@@ -157,7 +167,6 @@ class ServiceAnalyzerRefRangeService(
             LisTypeData.TEXT -> ref.generateValue
         }
     }
-
 
     fun getAllByServiceId(
         serviceId: UUID,
