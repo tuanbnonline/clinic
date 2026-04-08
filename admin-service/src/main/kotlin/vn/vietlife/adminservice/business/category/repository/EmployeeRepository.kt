@@ -449,21 +449,16 @@ order by e.name asc
             LEFT JOIN system.sys_category c6 ON e.pro_title_id = c6.id AND c6.is_active = true AND c6.is_deleted = false
             
             LEFT JOIN (
-                SELECT *
-                FROM (
-                    SELECT *,
-                           ROW_NUMBER() OVER (
-                               PARTITION BY employee_id
-                               ORDER BY created_at DESC
-                           ) rn
-                    FROM system.sys_user
-                    WHERE status = CAST(:userStatus AS system.user_status)
-                ) t
-                WHERE rn = 1
-            ) sys_user ON sys_user.employee_id = e.id
+                SELECT DISTINCT ON (employee_id)
+                       id,
+                       employee_id
+                FROM system.sys_user
+                WHERE status = CAST(:userStatus AS system.user_status)
+                ORDER BY employee_id, created_at DESC
+            ) sys_user
+            ON sys_user.employee_id = e.id
             
-            WHERE
-            e.is_deleted = false
+            WHERE e.is_deleted = false
 
             AND (coalesce(:#{#searchModel.fullName},null) is null or unaccent(e.full_name) ilike concat('%',unaccent(:#{#searchModel.fullName}),'%'))
             AND (coalesce(:#{#searchModel.code},null) is null or unaccent(e.code) ilike concat('%',unaccent(:#{#searchModel.code}),'%'))
@@ -499,21 +494,16 @@ order by e.name asc
             LEFT JOIN system.sys_category c6 ON e.pro_title_id = c6.id AND c6.is_active = true AND c6.is_deleted = false
             
             LEFT JOIN (
-                SELECT *
-                FROM (
-                    SELECT *,
-                           ROW_NUMBER() OVER (
-                               PARTITION BY employee_id
-                               ORDER BY created_at DESC
-                           ) rn
-                    FROM system.sys_user
-                    WHERE status = CAST(:userStatus AS system.user_status)
-                ) t
-                WHERE rn = 1
-            ) sys_user ON sys_user.employee_id = e.id
+                SELECT DISTINCT ON (employee_id)
+                       id,
+                       employee_id
+                FROM system.sys_user
+                WHERE status = CAST(:userStatus AS system.user_status)
+                ORDER BY employee_id, created_at DESC
+            ) sys_user
+            ON sys_user.employee_id = e.id
             
-            WHERE
-            e.is_deleted = false
+            WHERE e.is_deleted = false
 
             AND (coalesce(:#{#searchModel.fullName},null) is null or unaccent(e.full_name) ilike concat('%',unaccent(:#{#searchModel.fullName}),'%'))
             AND (coalesce(:#{#searchModel.code},null) is null or unaccent(e.code) ilike concat('%',unaccent(:#{#searchModel.code}),'%'))
