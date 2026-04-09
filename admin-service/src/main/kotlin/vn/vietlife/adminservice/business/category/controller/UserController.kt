@@ -29,8 +29,9 @@ class UserController(
         username: String?,
         employeeName: String?,
         status: UserStatus?,
+        siteId: UUID?,
         pageable: Pageable = Pageable.unpaged()
-    ) = BaseResponse(userService.search(userTitle, username, employeeName, status, pageable))
+    ) = BaseResponse(userService.search(userTitle, username, employeeName, status, siteId, pageable))
 
 
     @GetMapping("/active")

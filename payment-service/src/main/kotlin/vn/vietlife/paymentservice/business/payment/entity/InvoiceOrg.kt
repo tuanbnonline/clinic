@@ -2,6 +2,7 @@ package vn.vietlife.paymentservice.business.payment.entity
 
 import jakarta.persistence.*
 import vn.vietlife.utils.abac.ResourceDef
+import vn.vietlife.utils.audit.BaseEntity
 import java.util.*
 
 @ResourceDef(code = "INVOICE_ORG", name = "Đơn vị xuất hóa đơn")
@@ -24,5 +25,7 @@ class InvoiceOrg(
     var fax: String? = null,
     var bankNumber: String? = null,
     var bankId: UUID? = null,
+    @Column(nullable = false)
+    open var isDeleted: Boolean = false,
 ) {
 }

@@ -11,17 +11,15 @@ import vn.vietlife.core.config.enum.SpecimenTestStatusEnumType
 import vn.vietlife.core.constant.lis.LisAbnormalFlag
 import vn.vietlife.core.constant.lis.LisTypeData
 import vn.vietlife.core.constant.outpatient.SpecimenTestStatus
-import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.audit.SoftDeletableEntity
 import java.time.LocalDateTime
 import java.util.*
-
 
 @Entity
 //@Immutable
 @Table(schema = "hms", name = "specimen_test")
 @SQLRestriction("is_deleted = FALSE AND is_active = TRUE")
-class SpecimenTest(
+data class SpecimenTest(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     var id: UUID? = null,
@@ -59,4 +57,6 @@ class SpecimenTest(
     @Type(LisAbnormalFlagEnumType::class)
     @Column(columnDefinition = "lis.abnormal_flag")
     var abnormalFlag: LisAbnormalFlag? = null,
+
+    var labAnalyzerId: UUID? = null,
 ) : SoftDeletableEntity()

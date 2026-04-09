@@ -8,48 +8,103 @@ class NativeQueryBuilder {
     private val where = StringBuilder()
     private val orderBy = StringBuilder()
 
-    val params = mutableMapOf<String, Any>()
+    private val params = mutableListOf<Any>()
 
-    fun select(sql: String): NativeQueryBuilder {
-        select.append(sql)
-        return this
+    fun select(sql: String) = apply {
+        select.append(" SELECT ").append(sql)
     }
 
-    fun from(sql: String): NativeQueryBuilder {
-        from.append(sql)
-        return this
+    fun from(sql: String) = apply {
+        from.append(" FROM ").append(sql)
     }
 
-    fun join(sql: String): NativeQueryBuilder {
+    fun join(sql: String) = apply {
         joins.append(" ").append(sql).append(" ")
-        return this
     }
 
-    fun where(sql: String): NativeQueryBuilder {
-        if (where.isEmpty()) {
+    fun where(sql: String) = apply {
+        if (where.isBlank()) {
             where.append(" WHERE ").append(sql)
         } else {
             where.append(" AND ").append(sql)
         }
-        return this
     }
 
-    fun orderBy(sql: String): NativeQueryBuilder {
+    fun orderBy(sql: String) = apply {
         orderBy.clear()
         orderBy.append(" ORDER BY ").append(sql)
-        return this
     }
 
-    fun param(key: String, value: Any): NativeQueryBuilder {
-        params[key] = value
-        return this
+    fun eq(column: String, value: Any?) = apply {
+        if (value != null && value != "") {
+            where("$column = ?")
+            params.add(value)
+        }
     }
 
-    fun buildDataQuery(): String {
-        return "$select $from $joins $where $orderBy"
+    fun eqCast(column: String, value: Any?, dbType: String) = apply {
+        if (value != null && value != "") {
+            where("$column = CAST(? AS $dbType)")
+            params.add(value)
+        }
     }
 
-    fun buildCountQuery(): String {
-        return "SELECT COUNT(*) $from $joins $where"
+    fun ne(column: String, value: Any?) = apply {
+        if (value != null && value != "") {
+            where("$column <> ?")
+            params.add(value)
+        }
     }
+
+    fun neCast(column: String, value: Any?, dbType: String) = apply {
+        if (value != null && value != "") {
+            where("$column <> CAST(? AS $dbType)")
+            params.add(value)
+        }
+    }
+
+    fun like(column: String, value: String?) = apply {
+        if (!value.isNullOrBlank()) {
+            where("$column LIKE ?")
+            params.add("%$value%")
+        }
+    }
+
+    fun iLike(column: String, value: String?) = apply {
+        if (!value.isNullOrBlank()) {
+            where("unaccent($column) ILIKE unaccent(?)")
+            params.add("%$value%")
+        }
+    }
+
+    fun between(column: String, from: Any?, to: Any?) = apply {
+        if (from != null) {
+            where("$column >= ?")
+            params.add(from)
+        }
+        if (to != null) {
+            where("$column < ?")
+            params.add(to)
+        }
+    }
+
+    fun between(column: String, range: Pair<Any?, Any?>?) = apply {
+        if (range?.first != null) {
+            where("$column >= ?")
+            params.add(range.first!!)
+        }
+        if (range?.second != null) {
+            where("$column < ?")
+            params.add(range.second!!)
+        }
+    }
+
+    fun buildDataQuery(): Pair<String, List<Any>> {
+        return "$select $from $joins $where $orderBy" to params
+    }
+
+    fun buildCountQuery(): Pair<String, List<Any>> {
+        return "SELECT COUNT(*) $from $joins $where" to params
+    }
+
 }

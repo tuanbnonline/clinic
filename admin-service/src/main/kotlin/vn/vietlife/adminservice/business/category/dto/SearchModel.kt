@@ -46,6 +46,7 @@ data class SearchModel(
     var positionId: UUID? = null,
     var hrGroupId: UUID? = null,
     var hrStatusId: UUID? = null,
+    var resourceId: UUID? = null,
 
     var alreadyApplied: Boolean? = null,
 

@@ -396,7 +396,22 @@ WHERE e.exam_number = :examNumber
 
     @Query(
         """
-            SELECT p.name             AS pharmaName,
+            SELECT 
+                    COALESCE(
+                        CONCAT_WS(
+                            ' ',
+                            p.name,
+                            CASE
+                                WHEN active_ingredient.name IS NULL AND p.strength IS NULL THEN NULL
+                                ELSE CONCAT(
+                                    '(',
+                                    CONCAT_WS(' ', active_ingredient.name, p.strength),
+                                    ')'
+                                )
+                            END
+                        ),
+                        ''
+                    )                 AS pharmaName,
                    c.name             AS unitName,
                    epd.total_qty      AS quantity,
                    epd.guide_use_text AS guide,
@@ -407,6 +422,14 @@ WHERE e.exam_number = :examNumber
                      LEFT JOIN system.sys_pharma p ON epd.item_id = p.id
                      LEFT JOIN system.sys_category c ON epd.unit_use = c.id
                      LEFT JOIN system.sys_pharma_class pc ON p.pharma_class = pc.id
+                     LEFT JOIN (
+                            SELECT DISTINCT ON (medicine_id) *
+                                FROM system.sys_med_active_ingredient
+                                WHERE major = true
+                            ) med_active_ingredient ON med_active_ingredient.medicine_id = p.id
+
+                     LEFT JOIN system.sys_active_ingredient active_ingredient
+                            ON active_ingredient.id = med_active_ingredient.active_ingredient
             WHERE e.exam_number = :examCode
     """, nativeQuery = true
     )

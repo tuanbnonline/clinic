@@ -15,6 +15,7 @@ import vn.vietlife.constant.BATCH_SIZE
 import vn.vietlife.constant.MAX_PAGE_SIZE_EXPORT
 import vn.vietlife.constant.MIN_PAGE_SIZE_EXPORT
 import vn.vietlife.core.constant.admin.InvoiceType
+import vn.vietlife.core.constant.payment.EInvoiceStatus
 import vn.vietlife.core.constant.payment.InvoiceHeaderStatus
 import vn.vietlife.paymentservice.business.payment.constant.CURRENCY_VND
 import vn.vietlife.paymentservice.business.payment.constant.INVOICE_TYPE_ADD_VALUE
@@ -64,7 +65,7 @@ class InvoiceHeaderService(
     private val modelMapper: ModelMapper,
     private val jdbcStreamingService: JdbcStreamingService,
 
-    ) {
+) {
 
     val logger = LoggerFactory.getLogger(this::class.java)
 
@@ -250,16 +251,35 @@ class InvoiceHeaderService(
         try {
             val invoiceLogPublish = feeInvoiceClient.publishInvoice(invoiceHeader.id!!)
             if (invoiceLogPublish.status == 200 && invoiceLogPublish.data != null && (invoiceLogPublish.data as List).isNotEmpty()) {
-                invoiceLogService.create(invoiceHeader.id!!, invoiceLogPublish.data as List)
+
+                val response = invoiceLogPublish.data as List<InvoiceLogPublishResponse>
+                invoiceLogService.create(invoiceHeader.id!!, response)
+
+                val issuedItem = response.find { it.eInvoiceStatus == EInvoiceStatus.ISSUED }
+                if (issuedItem != null) {
+                    val invoiceCode = issuedItem.eInvoiceCode
+
+                    val invoiceNumber = invoiceCode
+                        ?.substringAfter("-")
+                        ?.trim()
+
+                    // set invoice number
+                    invoiceHeader.invoiceNumber = invoiceNumber
+
+                    // update lại trạng thái invoice header
+                    invoiceHeader.status = InvoiceHeaderStatus.ISSUED
+                    invoiceHeaderRepository.save(invoiceHeader)
+
+                    model.invoiceHeader.lstFeeIds
+                        .takeIf { it.isNotEmpty() }
+                        ?.let { ids ->
+                            val fees = feeRepository.findAllById(ids)
+                            fees.forEach { it.feeStatus = 1 }
+                            feeRepository.saveAll(fees)
+                        }
+                }
             }
 
-            model.invoiceHeader.lstFeeIds
-                .takeIf { it.isNotEmpty() }
-                ?.let { ids ->
-                    val fees = feeRepository.findAllById(ids)
-                    fees.forEach { it.feeStatus = 1 }
-                    feeRepository.saveAll(fees)
-                }
 
         } catch (e: Exception) {
             logger.error("Lỗi phát hành hóa đơn thu phí dịch vụ khi cấp hóa đơn: ${e.message}", e)
@@ -311,19 +331,55 @@ class InvoiceHeaderService(
             }
 
         //phát hành hóa đơn
+//        try {
+//            val invoiceLogPublish = feeInvoiceClient.publishInvoice(invoiceHeader.id!!)
+//            if (invoiceLogPublish.status == 200 && invoiceLogPublish.data != null && (invoiceLogPublish.data as List).isNotEmpty()) {
+//                invoiceLogService.create(invoiceHeader.id!!, invoiceLogPublish.data as List)
+//            }
+//
+//            model.invoiceHeader.lstFeeIds
+//                .takeIf { it.isNotEmpty() }
+//                ?.let { ids ->
+//                    val fees = feeRepository.findAllById(ids)
+//                    fees.forEach { it.feeStatus = 1 }
+//                    feeRepository.saveAll(fees)
+//                }
+//
+//        } catch (e: Exception) {
+//            logger.error("Lỗi phát hành hóa đơn thu thuốc khi cấp hóa đơn: ${e.message}", e)
+//            throw e
+//        }
         try {
             val invoiceLogPublish = feeInvoiceClient.publishInvoice(invoiceHeader.id!!)
             if (invoiceLogPublish.status == 200 && invoiceLogPublish.data != null && (invoiceLogPublish.data as List).isNotEmpty()) {
-                invoiceLogService.create(invoiceHeader.id!!, invoiceLogPublish.data as List)
-            }
 
-            model.invoiceHeader.lstFeeIds
-                .takeIf { it.isNotEmpty() }
-                ?.let { ids ->
-                    val fees = feeRepository.findAllById(ids)
-                    fees.forEach { it.feeStatus = 1 }
-                    feeRepository.saveAll(fees)
+                val response = invoiceLogPublish.data as List<InvoiceLogPublishResponse>
+                invoiceLogService.create(invoiceHeader.id!!, response)
+
+                val issuedItem = response.find { it.eInvoiceStatus == EInvoiceStatus.ISSUED }
+                if (issuedItem != null) {
+                    val invoiceCode = issuedItem.eInvoiceCode
+
+                    val invoiceNumber = invoiceCode
+                        ?.substringAfter("-")
+                        ?.trim()
+
+                    // set invoice number
+                    invoiceHeader.invoiceNumber = invoiceNumber
+
+                    // update lại trạng thái invoice header
+                    invoiceHeader.status = InvoiceHeaderStatus.ISSUED
+                    invoiceHeaderRepository.save(invoiceHeader)
+
+                    model.invoiceHeader.lstFeeIds
+                        .takeIf { it.isNotEmpty() }
+                        ?.let { ids ->
+                            val fees = feeRepository.findAllById(ids)
+                            fees.forEach { it.feeStatus = 1 }
+                            feeRepository.saveAll(fees)
+                        }
                 }
+            }
 
         } catch (e: Exception) {
             logger.error("Lỗi phát hành hóa đơn thu thuốc khi cấp hóa đơn: ${e.message}", e)
@@ -402,7 +458,7 @@ class InvoiceHeaderService(
                     logger.error("Lỗi phát hành hóa đơn thu thuốc khi cấp hóa đơn: ${e.message}", e)
                     throw e
                 }
-            } else null
+            } else emptyList()
         }
 
     }

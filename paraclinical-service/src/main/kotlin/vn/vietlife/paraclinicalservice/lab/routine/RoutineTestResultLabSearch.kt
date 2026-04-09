@@ -16,6 +16,7 @@ interface RoutineTestResultSearchResponse {
     var sid: String?
     var pid: String?
     var patientName: String?
+    var phoneNumber: String?
     var serviceGroupId: UUID?
     var serviceGroupCode: String?
     var serviceGroupName: String?
@@ -23,4 +24,5 @@ interface RoutineTestResultSearchResponse {
     var registerCode: String?
     var registerId: UUID?
     var collectedAt: LocalDateTime?
+
 }
