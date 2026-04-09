@@ -18,9 +18,9 @@ class ServiceTestResultService(
             ServiceGroupCode.XNSH.code,
             ServiceGroupCode.XNNT.code,
             ServiceGroupCode.XNMD.code,
-            ServiceGroupCode.XNDN.code,
         ),
         listOf(
+            ServiceGroupCode.XNDN.code,
             ServiceGroupCode.XNDT.code,
             ServiceGroupCode.XNTT.code,
             ServiceGroupCode.XNVS.code,

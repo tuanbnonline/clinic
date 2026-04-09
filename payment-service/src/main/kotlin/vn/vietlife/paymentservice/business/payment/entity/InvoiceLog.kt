@@ -1,5 +1,6 @@
 package vn.vietlife.paymentservice.business.payment.entity
 
+import io.hypersistence.utils.hibernate.type.json.JsonBinaryType
 import jakarta.persistence.*
 import org.hibernate.annotations.Type
 import vn.vietlife.core.config.enum.EInvoiceStatusEnum
@@ -23,7 +24,9 @@ class InvoiceLog(
     var eInvoiceLink: String? = null,
     var eInvoiceFile: String? = null,
     var errorCode: String? = null,
-    var errorMessage: String? = null,
+    @Type(value = JsonBinaryType::class)
+    @Column(columnDefinition = "jsonb")
+    val errorMessage: Map<String, Any?>? = null,
 ) {
     constructor(invoiceId: UUID?, invoiceLogPublish: InvoiceLogPublishResponse) : this(
         null,
