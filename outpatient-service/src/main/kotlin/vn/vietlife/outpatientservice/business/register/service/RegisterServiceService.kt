@@ -97,7 +97,7 @@ class RegisterServiceService(
     private val registerPolicyService: RegisterPolicyService,
     @Value("\${pacs.ris.ip}")
     private val pacsRisIp: String,
-    private val jdbcStreamingService: JdbcStreamingService
+    private val jdbcStreamingService: JdbcStreamingService,
 ) {
     val logger = LoggerFactory.getLogger(this::class.java)
 
@@ -355,7 +355,13 @@ class RegisterServiceService(
     }
 
     fun creatSID(newRegisterServices: MutableList<RegisterServiceEntity>, deletedServices: List<PrescribedService>) {
-        newRegisterServices.map { it.id!! }.takeIf { it.isNotEmpty() }?.let {
+        val newRegisterServiceIds = newRegisterServices.map { it.id!! }
+        val registerServiceMoreInfo = registerServiceRepository.getResgisterServicesMoreInfoByIds(newRegisterServiceIds)
+        //Những id có trả kết quả
+        val registerServiceIdNotResultFalse =
+            registerServiceMoreInfo.filter { it.getNotResult() == false }.mapNotNull { it.getId() }
+
+        registerServiceIdNotResultFalse.takeIf { it.isNotEmpty() }?.let {
             eventPublisher.publishEvent(RegistrationServicePendingEvent(it))
         }
 
@@ -384,7 +390,7 @@ class RegisterServiceService(
         register: RegisterEntity,
         pacRegisterServices: List<RegisterServiceEntity>,
         deletedRegisterIds: Set<UUID>,
-        updatedRegisterIds: Set<UUID>
+        updatedRegisterIds: Set<UUID>,
     ) {
         if (register.noFees == true) {
             val registerServiceIdSet = pacRegisterServices.mapNotNull { it.id }.toSet()
@@ -488,7 +494,8 @@ class RegisterServiceService(
 
             val promotionServices = registerPolicyService.registerPromotionServices(register.id!!)
             val promotionTiers = registerPolicyService.registerPromotionTiers(register.id!!)
-            val programIds = (promotionServices.mapNotNull { it.programId } + promotionTiers.mapNotNull { it.promotionId }).toSet()
+            val programIds =
+                (promotionServices.mapNotNull { it.programId } + promotionTiers.mapNotNull { it.promotionId }).toSet()
             if (programIds.isEmpty()) return
 
             val discountReason = adminClient.getCategoryByCode(DiscountReasonCode.PROMOTION_PROGRAM.name).let {
@@ -546,7 +553,8 @@ class RegisterServiceService(
                     ps.discountValue!!.min(total)
 
                 ps.discountRate != null && ps.discountRate!! > 0 ->
-                    total.multiply(ps.discountRate!!.toBigDecimal()).divide(BigDecimal(100), 2, java.math.RoundingMode.HALF_UP)
+                    total.multiply(ps.discountRate!!.toBigDecimal())
+                        .divide(BigDecimal(100), 2, java.math.RoundingMode.HALF_UP)
 
                 else -> BigDecimal.ZERO
             }
@@ -590,7 +598,8 @@ class RegisterServiceService(
                 used.add(rs.id!!)
                 val qty = (rs.quantity ?: 1).toBigDecimal()
                 val total = (rs.price ?: BigDecimal.ZERO).multiply(qty)
-                val discountAmount = total.multiply(discountPercent).divide(BigDecimal(100), 2, java.math.RoundingMode.HALF_UP)
+                val discountAmount =
+                    total.multiply(discountPercent).divide(BigDecimal(100), 2, java.math.RoundingMode.HALF_UP)
                 val intoMoney = total.subtract(discountAmount).max(BigDecimal.ZERO)
                 result.add(
                     DiscountServiceRequest(
@@ -757,6 +766,10 @@ class RegisterServiceService(
 
     fun getAllByRegisterId(registerId: UUID): List<RegisterServiceEntity> {
         return registerServiceRepository.findAllByRegisterIdAndIsDeletedAndIsActive(registerId)
+    }
+
+    fun getAllIdByRegisterIdAndNotResultFalse(registerId: UUID): List<RegisterServiceProjection> {
+        return registerServiceRepository.getAllIdByRegisterIdAndNotResultFalse(registerId)
     }
 
     fun findFirstByRegisterIdOrderByCreatedTime(registerId: UUID): RegisterServiceEntity? {
@@ -1692,11 +1705,14 @@ class RegisterServiceService(
         ) {
             throw ValidationException("oldConfirmDate.notFound", "Quá ngày hủy hoàn thành")
         }
+        if (oldStatus == null) {
+            throw ValidationException("oldStatus.invalid", "Trạng thái thực hiện không hợp lệ")
+        }
 
         val newStatus = when (oldStatus) {
             RegisterServiceStatus.EXECUTING -> RegisterServiceStatus.EXECUTED
             RegisterServiceStatus.EXECUTED -> RegisterServiceStatus.EXECUTING
-            else -> throw ValidationException("oldStatus.notFound", "Trạng thái thực hiện không đúng")
+            else -> RegisterServiceStatus.EXECUTED
         }
 
         updateExecutingStatus(newStatus, oldStatus, registerServiceUpdate)
@@ -1724,7 +1740,7 @@ class RegisterServiceService(
     }
 
     fun exportOtherMedicalServiceOrdersList(
-        search: SearchOtherMedicalServiceOrdersListRequest
+        search: SearchOtherMedicalServiceOrdersListRequest,
     ): ByteArray {
         val result = searchOtherMedicalServiceOrdersList(search, Pageable.unpaged()).content
 
@@ -1868,7 +1884,7 @@ class RegisterServiceService(
     }
 
     fun updateIsPayBeforeMultipleRegisterService(
-        lstRegisterServiceId: List<UUID?>
+        lstRegisterServiceId: List<UUID?>,
     ): List<RegisterServiceEntity>? {
         return try {
             val lstRegisterService = registerServiceRepository.findAllById(lstRegisterServiceId)
@@ -1926,7 +1942,10 @@ class RegisterServiceService(
     }
 
     fun getAllPrescribedServiceByRegisterOrderId(registerOrderId: UUID): List<PrescribedServiceProjection> {
-        return registerServiceRepository.findAllPrescribedServiceByRegisterOrderId(registerOrderId, RegisterServiceStatus.PENDING_EXECUTION.name)
+        return registerServiceRepository.findAllPrescribedServiceByRegisterOrderId(
+            registerOrderId,
+            RegisterServiceStatus.PENDING_EXECUTION.name
+        )
     }
 
     fun getLstRSRequestCancel(
@@ -1944,7 +1963,7 @@ class RegisterServiceService(
 
     fun exportJdbcStreaming(
         searchModel: SearchRegisterServiceRequest,
-        response: HttpServletResponse
+        response: HttpServletResponse,
     ) {
 
         EasyExcelUtil.validateAndGetFirstPage(
@@ -2008,7 +2027,7 @@ class RegisterServiceService(
 
     private fun mapToExportMedicalHistoryLookupPrescribedServiceDTO(
         index: Int,
-        rs: ResultSet
+        rs: ResultSet,
     ): ExportMedicalHistoryLookupPrescribedServiceDTO {
 
         val createdAt = rs.getTimestamp("createdAt")
@@ -2030,14 +2049,17 @@ class RegisterServiceService(
             createdAt = createdAt?.toLocalDateTime(),
             createdAtString = DateFormatUtil.formatDateTimeString(createdAt, "dd/MM/yyyy HH:mm"),
             serviceResultSignedAt = serviceResultSignedAt?.toLocalDateTime(),
-            serviceResultSignedAtString = DateFormatUtil.formatDateTimeString(serviceResultSignedAt, "dd/MM/yyyy HH:mm"),
+            serviceResultSignedAtString = DateFormatUtil.formatDateTimeString(
+                serviceResultSignedAt,
+                "dd/MM/yyyy HH:mm"
+            ),
             serviceResultSignedByName = rs.getString("serviceResultSignedByName"),
         )
     }
 
     fun exportJdbcStreamingCoordination(
         searchModel: RegisterServiceCoordinationRequest,
-        response: HttpServletResponse
+        response: HttpServletResponse,
     ) {
 
         EasyExcelUtil.validateAndGetFirstPage(
@@ -2108,7 +2130,7 @@ class RegisterServiceService(
 
     private fun mapToExportCoordinationDTO(
         index: Int,
-        rs: ResultSet
+        rs: ResultSet,
     ): ExportRegisterServiceCoordinationDTO {
 
         val registerDate = rs.getTimestamp("registerDate")
