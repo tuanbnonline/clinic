@@ -2,10 +2,13 @@ package vn.vietlife.adminservice.business.category.service.impl
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import org.modelmapper.ModelMapper
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.request.StorageConfigRequest
 import vn.vietlife.adminservice.business.category.dto.response.StorageConfigResponse
+import vn.vietlife.adminservice.business.category.dto.response.StorageDTO
 import vn.vietlife.adminservice.business.category.dto.response.StorageProjection
 import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.entity.Storage
@@ -110,5 +113,11 @@ class StorageService(
         return repository.searchAllStorages(search.apply {
             if (siteId == null) siteId = requestUtils.getSiteId()
         })
+    }
+
+    override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<StorageDTO> {
+        val siteId = requestUtils.getSiteId()
+        //val isAdmin = userService.isCurrentUserAdmin()
+        return repository.searchCommonCustom(siteId, searchModel, pageable)
     }
 }

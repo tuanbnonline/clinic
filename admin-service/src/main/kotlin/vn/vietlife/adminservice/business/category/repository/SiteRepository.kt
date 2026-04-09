@@ -64,14 +64,16 @@ interface SiteRepository : ICategoryHasCodeRepository<Site> {
                 JOIN UserDept userDeptCurrent 
                     ON userDeptsud.siteId = userDeptCurrent.siteId
                 WHERE userDeptsud.siteId = c.id
-                  AND userDeptCurrent.userId = :userId
+                  AND userDeptCurrent.siteId = :siteId
             )
         )
     """
     )
     fun search(userId: UUID?,
-               isSystemAdmin: Boolean? = false,
+               siteId: UUID?,
                searchModel: SearchModel,
-               pageable: Pageable): Page<SiteDTO>
+               pageable: Pageable,
+               isSystemAdmin: Boolean? = false
+    ): Page<SiteDTO>
 
 }

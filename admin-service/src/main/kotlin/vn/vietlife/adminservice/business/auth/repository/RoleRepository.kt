@@ -57,7 +57,7 @@ interface RoleRepository : ICategoryHasCodeRepository<Role> {
             r.id IN (
                 SELECT ur.role_id
                 FROM system.sys_user_role ur
-                WHERE ur.user_id = :userId
+                WHERE ur.site_id = :siteId
             )
             OR :isSystemAdmin = TRUE
         )
@@ -80,7 +80,7 @@ interface RoleRepository : ICategoryHasCodeRepository<Role> {
                 r.id IN (
                     SELECT ur.role_id
                     FROM system.sys_user_role ur
-                    WHERE ur.user_id = :userId
+                    WHERE ur.site_id = :siteId
                 )
                 OR :isSystemAdmin = TRUE
             )
@@ -89,8 +89,10 @@ interface RoleRepository : ICategoryHasCodeRepository<Role> {
     )
     fun searchCommonCustom(
         userId: UUID?,
-        isSystemAdmin: Boolean? = false,
+        siteId: UUID?,
         searchModel: SearchModel,
         pageable: Pageable,
-        userStatus: String = UserStatus.ACTIVE.name): Page<RoleProjection>
+        userStatus: String = UserStatus.ACTIVE.name,
+        isSystemAdmin: Boolean? = false
+    ): Page<RoleProjection>
 }
