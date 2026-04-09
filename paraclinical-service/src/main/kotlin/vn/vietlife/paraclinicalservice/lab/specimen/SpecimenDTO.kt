@@ -60,6 +60,7 @@ class SpecimenReceptionResponse {
 
 class ExecutionServiceRequest {
     var labAnalyzerId: UUID? = null
+    var practiceMethod: UUID? = null
     var registerServiceIds: List<UUID>? = null
 }
 

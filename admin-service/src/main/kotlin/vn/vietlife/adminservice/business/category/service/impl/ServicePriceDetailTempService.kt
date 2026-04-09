@@ -1,5 +1,6 @@
 package vn.vietlife.adminservice.business.category.service.impl
 
+import jakarta.persistence.EntityManager
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpStatus
@@ -34,6 +35,7 @@ class ServicePriceDetailTempService(
     private val servicePriceRepository: ServicePriceRepository,
     private val requestUtils: RequestUtils,
     private val adminClient: AdminClient,
+    private val entityManager: EntityManager,
 ) {
     fun save(dto: ServicePriceDetailRequestDTO): MutableList<ServicePriceDetailTemp> {
         //Xoa het data ma co cspId = cai dang cap nhat
@@ -164,12 +166,20 @@ class ServicePriceDetailTempService(
 
         //Save tu bang temp vao detail
         //Dong thoi save luon vao bang history
-        getAllDetail.forEach {
-            val detail = detailRepository.save(it.toServicePriceDetail().apply {
-                this.id = null
-                version = csp.version
-            })
-            historyRepository.save(detail.toServicePriceHistory())
+        getAllDetail.chunked(100).forEach { chunk ->
+            val detailsToSave = chunk.map {
+                it.toServicePriceDetail().apply { version = csp.version }
+            }
+
+            // Lưu và giải phóng bộ nhớ ngay sau mỗi đợt
+            val savedDetails = detailRepository.saveAll(detailsToSave)
+
+            val historiesToSave = savedDetails.map { it.toServicePriceHistory() }
+            historyRepository.saveAll(historiesToSave)
+
+            // Xóa cache của Hibernate để tránh tràn bộ nhớ (rất quan trọng)
+            entityManager.flush()
+            entityManager.clear()
         }
         //Xoa bang data bang temp co cspId
         tempRepository.deleteAllByCspId(csp.id!!)

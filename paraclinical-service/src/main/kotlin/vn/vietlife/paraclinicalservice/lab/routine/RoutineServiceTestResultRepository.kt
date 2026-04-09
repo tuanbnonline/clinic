@@ -25,9 +25,12 @@ interface RoutineServiceTestResultRepository : JpaRepository<RoutineServiceTestR
             hs.collected_at AS collectedAt,
             hp.code AS pid,
             hp.full_name AS patientName,
-            hsrh.service_group_id AS serviceGroupId,
+            hp.phone_number AS phoneNumber,
+            ssg.id AS serviceGroupId,
             ssg.code AS serviceGroupCode,
             ssg.name AS serviceGroupName,
+            NULL::uuid AS serviceId,
+            NULL::text AS serviceName,
             hro.register_order_number AS registerOrderNumber,
             hro.reg_num AS registerCode,
             hro.register_id AS registerId
@@ -59,6 +62,7 @@ interface RoutineServiceTestResultRepository : JpaRepository<RoutineServiceTestR
             AND hro.is_out_service = :#{#searchModel.isOutService}
             AND hsrh.is_sent_out = :#{#searchModel.isOutService}
             AND hsrh.is_deleted = FALSE AND hsrh.is_active = TRUE
+        ORDER BY hs.collected_at DESC 
     """, nativeQuery = true
     )
     fun searchTestResult(
@@ -100,12 +104,17 @@ class RoutineServiceTestResultJDBCTemplate(val namedParameterJdbcTemplate: Named
 		 hcstr.type_data AS typeData,
          hcstr.reference_range AS referenceRange,
          hcstr.abnormal_flag AS abnormalFlag,
-		 hcstr.status AS status
+		 hcstr.status AS status,
+         hst.id AS specimenTestId,
+         hst.lab_analyzer_id AS labAnalyzerId
         FROM hms.routine_service_test_result hcstr
         JOIN system.sys_service ss ON ss.id=hcstr.service_id AND ss.is_deleted = FALSE AND ss.is_active = TRUE 
 		JOIN system.sys_service_group ssg ON ssg.id=ss.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE
 		JOIN system.service_parameter ssp ON ssp.id=hcstr.parameter_id AND ssp.is_deleted = FALSE AND ssp.is_active = TRUE
         JOIN hms.service_result_header hcsrh ON hcsrh.id=hcstr.result_header_id AND hcsrh.is_deleted = FALSE AND hcsrh.is_active = TRUE
+        JOIN hms.specimen hs ON hcsrh.register_order_id = hs.register_order_id
+        JOIN hms.specimen_test hst ON hs.sid = hst.sid AND ss.id = hst.service_id AND ssp.id = hst.parameter_id 
+            AND hst.is_active = true and hst.is_deleted = false
 		WHERE hcstr.result_header_id = :resultHeaderId AND hcstr.is_deleted = FALSE AND hcstr.is_active = TRUE
         ORDER BY 
               CASE WHEN ssp.order_num IS NULL THEN 1 ELSE 0 END,

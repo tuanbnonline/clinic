@@ -9,7 +9,6 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.ServiceType
 import vn.vietlife.core.constant.outpatient.SpecimenStatus
-import vn.vietlife.paraclinicalservice.business.service.LabServiceResultHeaderService
 import vn.vietlife.paraclinicalservice.lab.entity.Specimen
 import vn.vietlife.paraclinicalservice.lab.entity.SpecimenBarcode
 import vn.vietlife.paraclinicalservice.lab.event.LabServiceCancelExecuteEvent
@@ -26,7 +25,6 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.*
-
 
 @Service
 class SpecimenService(
@@ -157,7 +155,7 @@ class SpecimenService(
             }
         }.takeIf { it.isNotEmpty() }
             ?.let {
-                eventPublisher.publishEvent(LabServiceExecuteEvent(param.labAnalyzerId, it))
+                eventPublisher.publishEvent(LabServiceExecuteEvent(param.labAnalyzerId, it, param.practiceMethod!!))
             }
     }
     @Transactional

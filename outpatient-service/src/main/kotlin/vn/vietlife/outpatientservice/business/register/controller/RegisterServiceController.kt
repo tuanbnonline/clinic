@@ -46,9 +46,9 @@ class RegisterServiceController(
     ) =
         BaseResponse(registerServiceService.getWaitingPatientService(serviceId, deptType))
 
-    @GetMapping("/waiting-patient-services")
+    @PostMapping("/waiting-patient-services")
     fun getWaitingPatientServices(
-        @RequestParam serviceIds: List<UUID>,
+        @RequestBody serviceIds: List<UUID>,
         @RequestParam(required = false) deptType: UUID? = null
     ) = BaseResponse(registerServiceService.getWaitingPatientServices(serviceIds, deptType))
 

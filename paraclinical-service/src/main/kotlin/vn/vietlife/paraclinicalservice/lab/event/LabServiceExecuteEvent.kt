@@ -17,7 +17,7 @@ class PrescribedService {
     var isSentOut: Boolean? = false
 }
 
-class LabServiceExecuteEvent(val labAnalyzerId: UUID?, val prescribedServices: List<PrescribedService>)
+class LabServiceExecuteEvent(val labAnalyzerId: UUID?, val prescribedServices: List<PrescribedService>, val practiceMethod: UUID)
 class LabServiceCancelExecuteEvent(val labAnalyzerId: UUID?, val prescribedServices: List<PrescribedService>)
 
 open class LabExecuteService(val resultHeaderId: UUID, val serviceId: UUID)
