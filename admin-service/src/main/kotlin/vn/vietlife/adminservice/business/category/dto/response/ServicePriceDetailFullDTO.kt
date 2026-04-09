@@ -17,7 +17,9 @@ data class ServicePriceDetailFullDTO(
     var cspName: String? = null,
     var serviceId: UUID? = null,
     var serviceGroupId: UUID? = null,
+    var serviceGroupName: String? = null,
     var serviceTypeId: UUID? = null,
+    var serviceTypeName: String? = null,
     var serviceCode: String? = null,
     var serviceName: String? = null,
 
@@ -35,6 +37,7 @@ data class ServicePriceDetailFullDTO(
         unit: Category?,
         priceType: Category?,
         serviceGroup: ServiceGroup?,
+        serviceType: Category?,
     ) : this(
         serviceId = priceDetail.serviceId,
         serviceCode = service?.code,
@@ -44,7 +47,9 @@ data class ServicePriceDetailFullDTO(
         typePriceName = priceType?.name,
         price = priceDetail.price,
         serviceGroupId = service?.serviceGroupId,
-        serviceTypeId = serviceGroup?.typeId
+        serviceGroupName = serviceGroup?.name,
+        serviceTypeId = serviceGroup?.typeId,
+        serviceTypeName = serviceType?.name
     )
 }
 
