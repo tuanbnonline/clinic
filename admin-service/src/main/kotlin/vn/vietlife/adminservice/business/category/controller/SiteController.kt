@@ -17,4 +17,9 @@ class SiteController(
     @GetMapping("/get-site-pacs-code")
     fun getSitePacsCodeBySiteId(@RequestParam siteId: UUID) =
         BaseResponse(siteService.getSitePacsCodeBySiteId(siteId))
+
+    @GetMapping("/by-user")
+    fun getSitesByUserId() = BaseResponse(
+        siteService.getSitesByUserId()
+    )
 }
