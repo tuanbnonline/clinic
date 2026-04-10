@@ -48,7 +48,6 @@ class FeeCancelService(
                 cancelNo = code
                 typeCancel = dto?.typeCancel
                 feeCancel = dto?.feeCancel?.toBigDecimal()
-                typeCancel = dto?.typeCancel
                 feeCancelReason = dto?.feeCancelReason
                 feeCancelRef = dto?.feeNumber
                 feeCancelNo = dto?.feeNumberNo
