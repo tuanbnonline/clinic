@@ -5,6 +5,8 @@ import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestBody
+import vn.vietlife.customerservice.mobile.business.appointment.dto.request.CreateAppointmentRequest
 import vn.vietlife.customerservice.mobile.business.appointment.service.MobileAppointmentService
 import vn.vietlife.utils.payload.BaseResponse
 
@@ -18,7 +20,7 @@ class MobileAppointmentController(
         BaseResponse(mobileAppointmentService.search(pageable))
 
     @PostMapping("")
-    fun create(pageable: Pageable) =
-        BaseResponse(mobileAppointmentService.search(pageable))
+    fun create(@RequestBody createAppointmentRequest: CreateAppointmentRequest) =
+        BaseResponse(mobileAppointmentService.create(createAppointmentRequest))
 
 }

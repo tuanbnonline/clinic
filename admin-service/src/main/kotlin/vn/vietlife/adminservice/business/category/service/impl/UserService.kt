@@ -44,9 +44,19 @@ class UserService(
         val usernameQuery = StringFormat.addWildcards(username)
         val employeeNameQuery = StringFormat.addWildcards(employeeName)
         val userId = requestUtils.getUserId()
-        val isAdmin = isCurrentUserAdmin()
-        return userRepository.search(userTitleQuery, usernameQuery, employeeNameQuery, status?.name,
-            siteId, userId, isAdmin, UserStatus.DELETED.name, pageable)
+        val siteIdLogin = requestUtils.getSiteId()
+        //val isAdmin = isCurrentUserAdmin()
+        return userRepository.search(
+            userTitleQuery,
+            usernameQuery,
+            employeeNameQuery,
+            status?.name,
+            siteId,
+            siteIdLogin,
+            userId,
+            UserStatus.DELETED.name,
+            pageable
+        )
     }
 
     @Transactional

@@ -53,7 +53,7 @@ class ServiceComboDetailService(
         val prescribedServices = serviceComboDetailRepository.findPrescribedServiceByCombo(comboId)
 
         val serviceIds = prescribedServices.mapNotNull { it.serviceId }
-        val waitingPatientsResponse = outpatientClient.getWaitingPatientServices(serviceIds)
+        val waitingPatientsResponse = outpatientClient.getWaitingPatientServices(mapOf("serviceIds" to serviceIds))
 
         val groupedServices = prescribedServices.groupBy { it.serviceId }
 

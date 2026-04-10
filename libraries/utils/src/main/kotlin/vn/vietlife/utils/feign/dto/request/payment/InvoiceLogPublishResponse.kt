@@ -18,6 +18,6 @@ class InvoiceLogPublishResponse(
     var eInvoiceLink: String? = null,
     var eInvoiceFile: String? = null,
     var errorCode: String? = null,
-    var errorMessage: String? = null,
+    var errorMessage: Map<String, Any?>? = null,
 ) {
 }

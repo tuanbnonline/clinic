@@ -1,7 +1,9 @@
 package vn.vietlife.paymentservice.business.payment.entity
 
 import jakarta.persistence.*
+import org.hibernate.annotations.JdbcTypeCode
 import org.hibernate.annotations.Type
+import org.hibernate.type.SqlTypes
 import vn.vietlife.core.config.enum.EInvoiceStatusEnum
 import vn.vietlife.core.constant.payment.EInvoiceStatus
 import vn.vietlife.utils.feign.dto.request.payment.InvoiceLogPublishResponse
@@ -23,7 +25,9 @@ class InvoiceLog(
     var eInvoiceLink: String? = null,
     var eInvoiceFile: String? = null,
     var errorCode: String? = null,
-    var errorMessage: String? = null,
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(columnDefinition = "jsonb")
+    val errorMessage: Map<String, Any?>? = null,
 ) {
     constructor(invoiceId: UUID?, invoiceLogPublish: InvoiceLogPublishResponse) : this(
         null,
