@@ -24,5 +24,7 @@ interface ServiceTestResultSearchResponse {
     val registerCode: String?
     var registerId: UUID?
     val collectedAt: LocalDateTime?
+    val orderAt: LocalDateTime?
+    val estimateAt: LocalDateTime?
     var type: String?
 }

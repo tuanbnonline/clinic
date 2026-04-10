@@ -92,6 +92,8 @@ class EnumSyncConfig(
         "hms.payment_transaction_method_status" to PaymentTransactionMethodStatus::class.java,
         "system.service_price_detail_modified_status" to ServicePriceDetailModifiedStatus::class.java,
         "hms.register_type_policy" to RegisterTypePolicy::class.java,
+        "hms.medical_document_type" to MedicalDocumentType::class.java,
+        "hms.medical_document_status" to MedicalDocumentStatus::class.java,
     )
 
 

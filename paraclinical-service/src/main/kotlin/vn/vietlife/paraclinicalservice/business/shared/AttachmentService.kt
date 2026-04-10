@@ -4,7 +4,6 @@ import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Component
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.file.ObjectType
-import vn.vietlife.utils.exception.FeignException
 import vn.vietlife.utils.exception.OperationException
 import vn.vietlife.utils.feign.common.FileClient
 import vn.vietlife.utils.feign.dto.response.file.AttachmentFeignResponse
@@ -31,10 +30,15 @@ class AttachmentService(
     fun updateMultiAttachment(objectId: UUID, objectType: ObjectType, attachmentIds: Set<UUID>?) {
         if (attachmentIds == null)
             return
-        val cloudAttachmentIds = fileClient.getByObjectIdAndObjectType(objectId, objectType).run {
-            if (status != HttpStatus.OK.value())
-                throw OperationException("getByObjectIdAndObjectType.failed", "Lấy thông tin file đính kèm thất bại.")
-            data?.map { it.id!! }?.toSet() ?: emptySet()
+        var cloudAttachmentIds = emptySet<UUID>()
+        try {
+            cloudAttachmentIds = fileClient.getByObjectIdAndObjectType(objectId, objectType).run {
+                if (status != HttpStatus.OK.value())
+                    throw OperationException("getByObjectIdAndObjectType.failed", "Lấy thông tin file đính kèm thất bại.")
+                data?.map { it.id!! }?.toSet() ?: emptySet()
+            }
+        } catch (ex: RuntimeException) {
+            ex.printStackTrace()
         }
 
         val deleteAttachmentIds = cloudAttachmentIds - attachmentIds
@@ -54,7 +58,7 @@ class AttachmentService(
                     throw OperationException("getByObjectIdAndObjectType.failed", "Lấy thông tin file đính kèm thất bại.")
                 data ?: emptyList()
             }
-        } catch (ex: FeignException) {
+        } catch (ex: RuntimeException) {
             ex.printStackTrace()
             return emptyList()
         }
@@ -66,7 +70,7 @@ class AttachmentService(
                 if (status != HttpStatus.OK.value())
                     throw OperationException("copyMultiAttachment.failed", "Sao chép file kết quả mẫu thất bại.")
             }
-        } catch (ex: FeignException) {
+        } catch (ex: RuntimeException) {
             ex.printStackTrace()
         }
     }

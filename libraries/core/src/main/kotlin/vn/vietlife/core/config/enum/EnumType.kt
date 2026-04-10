@@ -225,3 +225,5 @@ class ResourcePolicyOperatorEnumType :
 class ResourcePolicyOperandTypeEnumType :
     PostgreSQLEnumType<ResourcePolicyOperandType>(ResourcePolicyOperandType::class)
 
+class MedicalDocumentTypeEnumType : PostgreSQLEnumType<MedicalDocumentType>(MedicalDocumentType::class)
+class MedicalDocumentStatusEnumType : PostgreSQLEnumType<MedicalDocumentStatus>(MedicalDocumentStatus::class)

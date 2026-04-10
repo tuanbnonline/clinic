@@ -507,6 +507,7 @@ class RegisterService(
             searchParam,
             searchParam.registerDateFrom!!.atStartOfDay(),
             searchParam.registerDateTo!!.plusDays(1).atStartOfDay(),
+            requestUtils.getSiteId()!!,
             pageable
         )
     }

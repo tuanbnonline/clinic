@@ -28,6 +28,8 @@ interface ServiceTestResultRepository : JpaRepository<ServiceResultHeader, UUID>
             hro.register_order_number AS registerOrderNumber,
             hro.reg_num AS registerCode,
             hro.register_id AS registerId,
+            hro.created_at AS orderAt,
+            hs.estimate_at AS estimateAt,
             'ROUTINE' AS type
         FROM hms.service_result_header hsrh
         LEFT JOIN hms.specimen hs ON hs.register_order_id = hsrh.register_order_id AND hs.is_deleted = FALSE AND hs.is_active = TRUE
@@ -77,6 +79,8 @@ interface ServiceTestResultRepository : JpaRepository<ServiceResultHeader, UUID>
             hro.register_order_number AS registerOrderNumber,
             hro.reg_num AS registerCode,
             hro.register_id AS registerId,
+            hro.created_at AS orderAt,
+            hs.estimate_at AS estimateAt,
             'OTHER' AS type
         FROM hms.service_result_header hcsrh
         LEFT JOIN hms.specimen hs ON hs.register_order_id = hcsrh.register_order_id AND hs.is_deleted=FALSE AND hs.is_active=TRUE

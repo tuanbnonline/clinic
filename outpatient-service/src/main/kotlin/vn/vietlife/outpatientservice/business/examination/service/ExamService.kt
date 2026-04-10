@@ -122,6 +122,7 @@ class ExamService(
             requestUtils.getEmployeeId(),
             allowedRegisterIds != null,
             allowedRegisterIds ?: emptyList(),
+            requestUtils.getSiteId()!!,
             pageable
         )
     }
@@ -231,7 +232,6 @@ class ExamService(
         }
         registerServiceRepository.saveAll(registerServices)
 
-
         val register =
             registerRepository.findById(exam.registerId!!)
                 .orElseThrow { RegisterNotFoundException("registerNotFound", "Không tìm thấy hồ sơ tiếp nhận") }.apply {
@@ -332,7 +332,7 @@ class ExamService(
             59
         )
 
-        return examRepository.findNursingExams(filterNursingDate, searchModel, ExamIcdType.DEFINITIVE, pageable)
+        return examRepository.findNursingExams(filterNursingDate, searchModel, ExamIcdType.DEFINITIVE, requestUtils.getSiteId()!!, pageable)
     }
 
     //dvu có type khám bệnh thì tạo phiếu khám
@@ -658,6 +658,7 @@ class ExamService(
                 requestUtils.getEmployeeId(),
                 allowedRegisterIds != null,
                 allowedRegisterIds ?: emptyList(),
+                requestUtils.getSiteId()!!,
                 PageRequest.of(page, size)
             )
         }

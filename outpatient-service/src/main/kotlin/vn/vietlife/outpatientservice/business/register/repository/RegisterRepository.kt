@@ -240,6 +240,7 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID>, RegisterRepo
             AND (:#{#searchParam.requestType} IS NULL OR r.requestType = :#{#searchParam.requestType})
             AND r.isDeleted = false AND r.isActive = true
             AND (r.registerDate >= :fromDate AND r.registerDate < :toDate)
+            AND r.siteId = :siteId
         ORDER BY r.code DESC 
     """,
         countQuery = """
@@ -256,12 +257,14 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID>, RegisterRepo
             AND (:#{#searchParam.requestType} IS NULL OR r.requestType = :#{#searchParam.requestType})
             AND r.isDeleted = false AND r.isActive = true
             AND (r.registerDate >= :fromDate AND r.registerDate < :toDate)
+            AND r.siteId = :siteId
         """
     )
     fun searchRegisterVitalSign(
         searchParam: RegisterVitalSignSearch,
         fromDate: LocalDateTime,
         toDate: LocalDateTime,
+        siteId: UUID,
         pageable: Pageable
     ): Page<RegisterVitalSignResponse>
 

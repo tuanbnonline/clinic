@@ -287,6 +287,7 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID>, ExamRepositoryCustom
             AND e.is_active = TRUE AND e.is_deleted = FALSE
             AND rs.is_active = TRUE AND rs.is_deleted = FALSE
             AND (:hasAllowedIds = FALSE OR e.id IN (:allowedIds))
+            AND e.site_id = :siteId
         ORDER BY r.register_date DESC, rs.created_at DESC, e.created_at DESC, registerServiceStatusOrder, examStatusOrder
     """, countQuery = """
         SELECT DISTINCT COUNT(1)
@@ -324,6 +325,7 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID>, ExamRepositoryCustom
                 END
             AND e.is_active = TRUE AND e.is_deleted = FALSE
             AND (:hasAllowedIds = FALSE OR e.id IN (:allowedIds))
+            AND e.site_id = :siteId
     """, nativeQuery = true
     )
     fun searchScope(
@@ -334,6 +336,7 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID>, ExamRepositoryCustom
         employeeId: UUID?,
         hasAllowedIds: Boolean,
         allowedIds: List<UUID>,
+        siteId: UUID,
         pageable: Pageable,
     ): Page<IOutpatientVisit>
 
@@ -438,6 +441,7 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID>, ExamRepositoryCustom
                                     AND :#{#searchModel.nursingDateTo}
             )
         )
+        AND e.site_id = :siteId
         ORDER BY e.exam_date DESC
     """,
         countQuery = """
@@ -475,6 +479,7 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID>, ExamRepositoryCustom
                                     AND :#{#searchModel.nursingDateTo}
             )
         )
+        AND e.site_id = :siteId
     """,
         nativeQuery = true
     )
@@ -482,6 +487,7 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID>, ExamRepositoryCustom
         filterNursingDate: Boolean,
         searchModel: NursingCareSearch,
         examIdcType: ExamIcdType,
+        siteId: UUID,
         pageable: Pageable,
     ): Page<NursingCareProjection>
 
