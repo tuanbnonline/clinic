@@ -84,7 +84,7 @@ class WorkingShiftCashService(
                 searchModel.staffCloseShiftTo
             )
         val pageResult =
-            workingShiftCashRepository.search(staffCloseShiftFrom, staffCloseShiftTo, searchModel, pageable)
+            workingShiftCashRepository.search(requestUtils.getSiteId(), staffCloseShiftFrom, staffCloseShiftTo, searchModel, pageable)
 
         return WorkingShiftCashMapper.mapToPageDTO(
             pageResult,
@@ -106,7 +106,8 @@ class WorkingShiftCashService(
             status = WorkingShiftCashStatus.OPEN,
             openedAt = LocalDateTime.now(),
             isActive = true,
-            isDeleted = false
+            isDeleted = false,
+            siteId = requestUtils.getSiteId(),
         )
         val saved = workingShiftCashRepository.save(workingShiftCash)
 
@@ -260,6 +261,7 @@ class WorkingShiftCashService(
             pageSize = MIN_PAGE_SIZE_EXPORT
         ) { page, size ->
             workingShiftCashRepository.search(
+                requestUtils.getSiteId(),
                 staffCloseShiftFrom,
                 staffCloseShiftTo,
                 searchModel,
@@ -288,6 +290,7 @@ class WorkingShiftCashService(
             val buffer = mutableListOf<ExportWorkingShiftCashResponseDTO>()
 
             val sql = workingShiftCashRepository.buildExportSqlWorkingShiftCash(
+                requestUtils.getSiteId(),
                 searchModel,
                 staffCloseShiftFrom,
                 staffCloseShiftTo,

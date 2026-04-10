@@ -36,9 +36,8 @@ class SiteService(
     }
 
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<SiteDTO> {
-        val userId = requestUtils.getUserId()
-        val siteId = requestUtils.getSiteId()
+        val siteIdLogin = requestUtils.getSiteId()
         //val isAdmin = userService.isCurrentUserAdmin()
-        return repository.search(userId, siteId, searchModel, pageable)
+        return repository.search(siteIdLogin, searchModel, pageable)
     }
 }

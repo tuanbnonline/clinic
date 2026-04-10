@@ -8,10 +8,12 @@ import vn.vietlife.reportservice.customerlookup.survey.dto.request.CustomerSurve
 import vn.vietlife.reportservice.customerlookup.survey.dto.response.CustomerSurveyProjection
 import vn.vietlife.reportservice.customerlookup.survey.repository.CustomerSurveyRepository
 import vn.vietlife.reportservice.utils.DateRangeUtils
+import vn.vietlife.utils.RequestUtils
 
 @Service
 class CustomerSurveyService(
     val customerSurveyRepository: CustomerSurveyRepository,
+    private val requestUtils: RequestUtils,
 ) {
 
     fun customerSurveySearch(
@@ -23,7 +25,7 @@ class CustomerSurveyService(
                 searchModel.registerDateStart,
                 searchModel.registerDateEnd
             )
-        return customerSurveyRepository.customerSurveySearch(registerDateStart, registerDateEnd, searchModel, pageable)
+        return customerSurveyRepository.customerSurveySearch(requestUtils.getSiteId(), registerDateStart, registerDateEnd, searchModel, pageable)
     }
 
     fun customerSurveyExport(search: CustomerSurveySearchRequest): ByteArray {

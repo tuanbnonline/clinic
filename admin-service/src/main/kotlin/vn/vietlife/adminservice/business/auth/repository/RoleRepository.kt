@@ -53,14 +53,7 @@ interface RoleRepository : ICategoryHasCodeRepository<Role> {
         AND (coalesce(:#{#searchModel.name},null) is null or lower(r.name) like concat('%',lower(:#{#searchModel.name}),'%'))
         AND (coalesce(:#{#searchModel.code},null) is null or lower(r.code) like concat('%',lower(:#{#searchModel.code}),'%'))
         AND (coalesce(:#{#searchModel.siteId},null) is null or s.id = :#{#searchModel.siteId})
-        AND (
-            r.id IN (
-                SELECT ur.role_id
-                FROM system.sys_user_role ur
-                WHERE ur.site_id = :siteId
-            )
-            OR :isSystemAdmin = TRUE
-        )
+        AND r.site_id = :siteIdLogin
         
     """,
         countQuery = """
@@ -76,20 +69,12 @@ interface RoleRepository : ICategoryHasCodeRepository<Role> {
             AND (coalesce(:#{#searchModel.name},null) is null or lower(r.name) like concat('%',lower(:#{#searchModel.name}),'%'))
             AND (coalesce(:#{#searchModel.code},null) is null or lower(r.code) like concat('%',lower(:#{#searchModel.code}),'%'))
             AND (coalesce(:#{#searchModel.siteId},null) is null or s.id = :#{#searchModel.siteId})
-            AND (
-                r.id IN (
-                    SELECT ur.role_id
-                    FROM system.sys_user_role ur
-                    WHERE ur.site_id = :siteId
-                )
-                OR :isSystemAdmin = TRUE
-            )
+            AND r.site_id = :siteIdLogin
         """,
         nativeQuery = true
     )
     fun searchCommonCustom(
-        userId: UUID?,
-        siteId: UUID?,
+        siteIdLogin: UUID?,
         searchModel: SearchModel,
         pageable: Pageable,
         userStatus: String = UserStatus.ACTIVE.name,

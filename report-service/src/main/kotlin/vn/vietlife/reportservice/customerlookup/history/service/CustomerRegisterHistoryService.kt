@@ -8,10 +8,12 @@ import vn.vietlife.reportservice.customerlookup.history.dto.request.CustomerRegi
 import vn.vietlife.reportservice.customerlookup.history.dto.response.CustomerRegisterHistoryProjection
 import vn.vietlife.reportservice.customerlookup.history.repository.CustomerRegisterHistoryRepository
 import vn.vietlife.reportservice.utils.DateRangeUtils
+import vn.vietlife.utils.RequestUtils
 
 @Service
 class CustomerRegisterHistoryService(
     val customerRegisterHistoryRepository: CustomerRegisterHistoryRepository,
+    private val requestUtils: RequestUtils,
 ) {
 
     fun customerRegisterHistorySearch(
@@ -23,7 +25,7 @@ class CustomerRegisterHistoryService(
                 searchModel.registerDateStart,
                 searchModel.registerDateEnd
             )
-        return customerRegisterHistoryRepository.customerRegisterHistorySearch(registerDateStart, registerDateEnd, searchModel, pageable)
+        return customerRegisterHistoryRepository.customerRegisterHistorySearch(requestUtils.getSiteId(), registerDateStart, registerDateEnd, searchModel, pageable)
     }
 
     fun exportCustomerRegisterHistory(search: CustomerRegisterHistorySearchRequest): ByteArray {

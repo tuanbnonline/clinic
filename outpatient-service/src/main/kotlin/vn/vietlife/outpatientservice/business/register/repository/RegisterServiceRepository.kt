@@ -889,9 +889,10 @@ where rs.is_active = true
             AND (coalesce(:#{#search.feeStatus}, null) IS NULL OR rs.fee_status = cast(:#{#search.feeStatus?.name } as hms.fee_status))
             AND (coalesce(:#{#search.fromRegisterServiceCreatedAt},null) is null or rs.created_at >= :#{#search.fromRegisterServiceCreatedAt} )
             AND (coalesce(:#{#search.toRegisterServiceCreatedAt},null) is null or rs.created_at <= :#{#search.toRegisterServiceCreatedAt} )
+            AND r.site_id = :siteIdLogin
     """, nativeQuery = true
     )
-    fun searchOtherMedicalServiceOrdersList(search: SearchOtherMedicalServiceOrdersListRequest, pageable: Pageable):
+    fun searchOtherMedicalServiceOrdersList(siteIdLogin: UUID?, search: SearchOtherMedicalServiceOrdersListRequest, pageable: Pageable):
             Page<OtherMedicalServiceOrdersListProjection>
 
     fun findByExamIdAndServiceIdAndIsDeletedFalseAndIsActiveTrue(
