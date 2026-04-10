@@ -42,9 +42,8 @@ interface MenuRepository : ICategoryHasCodeRepository<Menu> {
         SELECT DISTINCT new vn.vietlife.adminservice.business.category.dto.response.MenuDTO(m, mg, pm, null) 
         FROM UserRoleMenuAction urma
             JOIN Menu m ON urma.menuId = m.id AND m.isDeleted = false AND m.isActive = true
-            JOIN MenuGroup mg ON m.menuGroupId = mg.id AND mg.isDeleted = false AND mg.isActive = true 
-            
-JOIN Menu pm ON m.parentId = pm.id AND pm.isDeleted = false AND pm.isActive = true 
+            JOIN MenuGroup mg ON m.menuGroupId = mg.id AND mg.isDeleted = false AND mg.isActive = true
+            LEFT JOIN Menu pm ON m.parentId = pm.id AND pm.isDeleted = false AND pm.isActive = true 
             JOIN Action a ON urma.actionId = a.id AND a.isDeleted = false AND a.isActive = true
             INNER JOIN UserRole ur ON ur.userId = urma.userId AND ur.roleId = urma.roleId
         WHERE (:userId IS NULL OR urma.userId = :userId) 

@@ -1,6 +1,8 @@
 package vn.vietlife.adminservice.business.category.entity
 
-import jakarta.persistence.*
+import jakarta.persistence.Entity
+import jakarta.persistence.Id
+import jakarta.persistence.Table
 import vn.vietlife.utils.audit.BaseEntity
 import java.math.BigDecimal
 import java.util.*
@@ -9,7 +11,6 @@ import java.util.*
 @Table(schema = "system", name = "sys_service_price_detail")
 class ServicePriceDetail(
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
     var id: UUID? = null,
     var cspId: UUID? = null,
     var serviceId: UUID? = null,

@@ -2,16 +2,13 @@ package vn.vietlife.paymentservice.business.payment.service
 
 import jakarta.servlet.http.HttpServletResponse
 import jakarta.ws.rs.NotFoundException
-import org.apache.commons.lang3.StringUtils
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
-import vn.vietlife.paymentservice.business.payment.dto.request.PaymentWaitingRequestDTO
 import vn.vietlife.paymentservice.business.payment.dto.request.invoices.InvoiceOrgRequest
 import vn.vietlife.paymentservice.business.payment.dto.request.invoices.InvoiceOrgSearchRequest
 import vn.vietlife.paymentservice.business.payment.dto.response.InvoiceOrgSearchResponse
-import vn.vietlife.paymentservice.business.payment.dto.response.PaymentWaitingResponse
 import vn.vietlife.paymentservice.business.payment.entity.InvoiceOrg
 import vn.vietlife.paymentservice.business.payment.mapper.ExportInvoiceOrgMapper.mapToExportInvoiceOrgDTO
 import vn.vietlife.paymentservice.business.payment.repository.InvoiceOrgRepository
@@ -73,7 +70,8 @@ class InvoiceOrgService(
             isDeleted = true
         }
         invoiceOrgRepository.save(invoiceOrg)
-         return invoiceOrg
+        return invoiceOrg
+    }
 
     fun exportJdbcStreaming(
         searchModel: InvoiceOrgSearchRequest,

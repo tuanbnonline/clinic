@@ -26,6 +26,23 @@ data class SiteDTO(
     var phoneNumber: String? = null,
     var provinceName: String? = null,
 ) : Serializable {
+    constructor(s: Site) : this(
+        id = s.id,
+        code = s.code,
+        name = s.name,
+        description = s.description,
+        isActive = s.isActive,
+        orderNum = s.orderNum,
+        siteTypeId = s.siteTypeId,
+        areaId = s.areaId,
+        fullName = s.fullName,
+        documentName = s.documentName,
+        fullAdd = s.fullAdd,
+        email = s.email,
+        faxNumber = s.faxNumber,
+        phoneNumber = s.phoneNumber,
+    )
+
     constructor(c: Site, siteTypeName: String?, areaName: String?, provinceName: String?) : this(
         id = c.id,
         code = c.code,
