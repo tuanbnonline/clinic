@@ -1,6 +1,7 @@
 package vn.vietlife.log_util
 
 import com.fasterxml.jackson.databind.ObjectMapper
+import com.github.benmanes.caffeine.cache.Caffeine
 import org.aspectj.lang.ProceedingJoinPoint
 import org.aspectj.lang.annotation.Around
 import org.aspectj.lang.annotation.Aspect
@@ -23,6 +24,7 @@ import java.time.Instant
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 
 @Aspect
 @Component
@@ -35,6 +37,10 @@ class ActionLogAspect(
 ) {
     private val logger = LoggerFactory.getLogger(ActionLogAspect::class.java)
     val ACTION_LOG_KAFKA_TOPIC = "action-log"
+    private val traceSetCache = Caffeine.newBuilder()
+        .expireAfterWrite(10, TimeUnit.SECONDS)
+        .maximumSize(16)
+        .build<String, Set<String>>()
 
     // Executor riêng cho logging async để không block luồng chính
     private val logExecutor: ExecutorService = Executors.newFixedThreadPool(5)
@@ -64,7 +70,7 @@ class ActionLogAspect(
     fun actionLog(joinPoint: ProceedingJoinPoint): Any? {
         // Log ngay đầu để đảm bảo aspect được gọi
         val methodSignature = joinPoint.signature as MethodSignature
-        val targetClass = joinPoint.target::class.java.name
+//        val targetClass = joinPoint.target::class.java.name
 //        logger.info("ActionLogAspect: Intercepted method - $methodSignature, Target: $targetClass")
 
         val traceId = requestUtils.getTraceId() ?: java.util.UUID.randomUUID()
@@ -84,7 +90,7 @@ class ActionLogAspect(
         val className = AopUtils.getTargetClass(joinPoint.target)
 
         val method = methodSignature.method
-        val methodName = method.name
+//        val methodName = method.name
         val methodGenericString = method.toGenericString()
 
         // Extract action from HTTP method annotation
@@ -95,10 +101,7 @@ class ActionLogAspect(
         val mvcTierMd5Hash: String = DigestUtils.md5DigestAsHex(className.name.toByteArray())
         val methodMd5Hash: String = DigestUtils.md5DigestAsHex(methodGenericString.toByteArray())
 
-        val traceSet: RSet<String> =
-            redissonClient.getSet(LOG_ACTION_CONFIG_SERVICE_NAME_KEY_FORMAT.format(serviceName))
-
-        val traceSetSize = traceSet.size
+        val traceSet = getTraceSet(serviceName)
         val containsTier = traceSet.contains(mvcTierMd5Hash)
         val containsMethod = traceSet.contains(methodMd5Hash)
 
@@ -106,8 +109,8 @@ class ActionLogAspect(
 
         // Mặc định log tất cả nếu traceSet rỗng (chưa có config = mặc định bật)
         // Chỉ skip nếu có config (traceSet không rỗng) và method/controller không có trong traceSet
-        if (traceSetSize > 0 && !containsTier && !containsMethod) {
-            logger.info("Skipping action log - method/controller not in trace set (config exists and method disabled). Class: ${className.name}, Method: $methodName, TierHash: $mvcTierMd5Hash, MethodHash: $methodMd5Hash")
+        if (traceSet.isNotEmpty() && !containsTier && !containsMethod) {
+//            logger.info("Skipping action log - method/controller not in trace set (config exists and method disabled). Class: ${className.name}, Method: $methodName, TierHash: $mvcTierMd5Hash, MethodHash: $methodMd5Hash")
             return joinPoint.proceed()
         }
 
@@ -179,6 +182,20 @@ class ActionLogAspect(
             }
         }
 
+    }
+
+    private fun getTraceSet(serviceName: String): Set<String> {
+        traceSetCache.getIfPresent(serviceName)?.let { return it }
+
+        return try {
+            val traceSet: RSet<String> =
+                redissonClient.getSet(LOG_ACTION_CONFIG_SERVICE_NAME_KEY_FORMAT.format(serviceName))
+            traceSet.readAll().also { traceSetCache.put(serviceName, it) }
+        } catch (ex: Exception) {
+            // Redis unavailable should not break business flow; fallback to default logging behavior.
+            logger.warn("ActionLogAspect: Failed to read traceSet from Redis for service=$serviceName", ex)
+            emptySet()
+        }
     }
 
     private fun extractAction(method: Method): String {

@@ -74,7 +74,7 @@ class ServiceTemplateDetailService(
             }
 
         val serviceIds = groupedServices.mapNotNull { it.serviceId }
-        val waitingPatientsResponse = outpatientClient.getWaitingPatientServices(serviceIds)
+        val waitingPatientsResponse = outpatientClient.getWaitingPatientServices(mapOf("serviceIds" to serviceIds))
 
         if (waitingPatientsResponse.status == 200) {
             val waitingByServiceId = waitingPatientsResponse.data

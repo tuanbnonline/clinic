@@ -115,7 +115,7 @@ interface StorageUserRepository : JpaRepository<StorageUser, UUID> {
     @Query("""
         SELECT su 
         FROM StorageUser su
-            JOIN Storage s ON su.storageId = s.id
+            JOIN Storage s ON su.storageId = s.id AND s.isActive = TRUE AND s.isDeleted = FALSE 
             JOIN User u ON su.userId = u.id
         WHERE u.id = :userId AND s.siteId = :siteId AND su.isActive = TRUE AND su.isDeleted = FALSE
     """)

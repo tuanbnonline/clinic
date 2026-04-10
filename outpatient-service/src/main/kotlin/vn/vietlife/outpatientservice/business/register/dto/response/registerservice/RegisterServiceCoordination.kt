@@ -39,4 +39,5 @@ interface RegisterServiceCoordination {
     val departmentName: String?
     val departmentCode: String?
     val pacsCode: String?
+    val flagCheckResultPacsToHis: Boolean?
 }

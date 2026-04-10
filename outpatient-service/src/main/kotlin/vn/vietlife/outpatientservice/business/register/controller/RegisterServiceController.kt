@@ -48,9 +48,9 @@ class RegisterServiceController(
 
     @PostMapping("/waiting-patient-services")
     fun getWaitingPatientServices(
-        @RequestBody serviceIds: List<UUID>,
+        @RequestBody serviceIdMap: Map<String, List<UUID>>,
         @RequestParam(required = false) deptType: UUID? = null
-    ) = BaseResponse(registerServiceService.getWaitingPatientServices(serviceIds, deptType))
+    ) = BaseResponse(registerServiceService.getWaitingPatientServices(serviceIdMap["serviceIds"] ?: listOf(), deptType))
 
     @GetMapping("/{registerId}/prescribed")
     fun getStandalonePrescribedServices(@PathVariable registerId: UUID) =
