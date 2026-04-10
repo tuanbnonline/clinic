@@ -8,10 +8,12 @@ import vn.vietlife.reportservice.customerlookup.customercard.dto.request.Custome
 import vn.vietlife.reportservice.customerlookup.customercard.dto.response.CustomerCardProjection
 import vn.vietlife.reportservice.customerlookup.customercard.repository.CustomerCardRepository
 import vn.vietlife.reportservice.utils.DateRangeUtils
+import vn.vietlife.utils.RequestUtils
 
 @Service
 class CustomerCardService(
     val customerCardRepository: CustomerCardRepository,
+    private val requestUtils: RequestUtils,
 ) {
 
     fun customerCardSearch(
@@ -23,7 +25,7 @@ class CustomerCardService(
                 searchModel.registerDateStart,
                 searchModel.registerDateEnd
             )
-        return customerCardRepository.customerCardSearch(registerDateStart, registerDateEnd, searchModel, pageable)
+        return customerCardRepository.customerCardSearch(requestUtils.getSiteId(), registerDateStart, registerDateEnd, searchModel, pageable)
     }
 
     fun customerCardExport(search: CustomerCardSearchRequest): ByteArray {

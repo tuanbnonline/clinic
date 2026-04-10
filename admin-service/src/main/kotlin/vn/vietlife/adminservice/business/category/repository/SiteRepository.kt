@@ -56,21 +56,10 @@ interface SiteRepository : ICategoryHasCodeRepository<Site> {
         and (coalesce(:#{#searchModel.code},null) is null or lower(c.code) like concat('%',lower(:#{#searchModel.code}),'%'))
         and (coalesce(:#{#searchModel.isActive},null) is null or c.isActive = :#{#searchModel.isActive})
         and c.isDeleted = false
-        AND (
-            :isSystemAdmin = true
-            OR EXISTS (
-                SELECT 1
-                FROM UserDept userDeptsud
-                JOIN UserDept userDeptCurrent 
-                    ON userDeptsud.siteId = userDeptCurrent.siteId
-                WHERE userDeptsud.siteId = c.id
-                  AND userDeptCurrent.siteId = :siteId
-            )
-        )
+        AND c.id = :siteIdLogin
     """
     )
-    fun search(userId: UUID?,
-               siteId: UUID?,
+    fun search(siteIdLogin: UUID?,
                searchModel: SearchModel,
                pageable: Pageable,
                isSystemAdmin: Boolean? = false

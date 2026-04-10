@@ -176,8 +176,9 @@ class AppointmentService(
         searchModel: SearchAppointmentRequestDTO,
         response: HttpServletResponse,
     ) {
-        val appointmentProjectionList =
-            appointmentRepository.search(searchModel, Pageable.unpaged()).content
+        val appointmentProjectionList = appointmentRepository.search(searchModel.apply {
+            siteId = requestUtils.getSiteId()
+        }, Pageable.unpaged()).content
 
         if (appointmentProjectionList.isEmpty()) {
             throw AppointmentNotFoundException(

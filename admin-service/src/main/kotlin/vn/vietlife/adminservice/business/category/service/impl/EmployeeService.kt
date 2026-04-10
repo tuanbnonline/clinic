@@ -37,7 +37,7 @@ class EmployeeService(
     )
 
     fun getCollaboratingDoctors(code: String, name: String, pageable: Pageable) =
-        repository.findCollaboratingDoctors(code, name, pageable)
+        repository.findCollaboratingDoctors(requestUtils.getSiteId(), code, name, pageable)
 
     fun getCollaboratingDoctorsById(id: UUID) =
         repository.findCollaboratingDoctorDetailById(id) ?: throw EmployeeNotFoundException(
@@ -58,10 +58,9 @@ class EmployeeService(
     }
 
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<SearchEmployeeProjection> {
-        val userId = requestUtils.getUserId()
-        val siteId = requestUtils.getSiteId()
+        val siteIdLogin = requestUtils.getSiteId()
         //val isAdmin = userService.isCurrentUserAdmin()
-        return repository.searchCommonCustom(userId, siteId, searchModel, pageable)
+        return repository.searchCommonCustom(siteIdLogin, searchModel, pageable)
     }
 
 }

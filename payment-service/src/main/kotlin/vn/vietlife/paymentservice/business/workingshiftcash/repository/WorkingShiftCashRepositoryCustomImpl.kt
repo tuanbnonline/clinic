@@ -4,11 +4,13 @@ import org.springframework.stereotype.Repository
 import vn.vietlife.constant.MAX_EXPORT_ROWS
 import vn.vietlife.paymentservice.business.workingshiftcash.dto.request.SearchWorkingShiftCashRequest
 import java.time.LocalDateTime
+import java.util.*
 
 @Repository
 class WorkingShiftCashRepositoryCustomImpl: WorkingShiftCashRepositoryCustom {
 
     override fun buildExportSqlWorkingShiftCash(
+        siteIdLogin: UUID?,
         search: SearchWorkingShiftCashRequest,
         staffCloseShiftFrom: LocalDateTime?,
         staffCloseShiftTo: LocalDateTime?,
@@ -39,6 +41,11 @@ class WorkingShiftCashRepositoryCustomImpl: WorkingShiftCashRepositoryCustom {
           and working_shift_cash.is_active = true
         """.trimIndent()
         )
+
+        if (siteIdLogin != null ) {
+            sql.append(" and working_shift_cash.site_id = ? ")
+            params.add(siteIdLogin)
+        }
 
         if (!search.shiftCode.isNullOrBlank() && search.shiftCode != "null") {
             sql.append(" AND working_shift_cash_category.code ILIKE ? ")

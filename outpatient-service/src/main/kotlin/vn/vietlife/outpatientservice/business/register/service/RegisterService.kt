@@ -802,7 +802,13 @@ class RegisterService(
         EasyExcelUtil.validateAndGetFirstPage(
             pageSize = MIN_PAGE_SIZE_EXPORT
         ) { page, size ->
-            searchAll(searchParam, PageRequest.of(page, size))
+            registerRepository.search(
+                searchParam,
+                PageRequest.of(page, size),
+                ExaminationDocType.PRIMARY,
+                FeeStatus.PAID,
+                requestUtils.getSiteId()
+            )
         }
 
         val templateStream =

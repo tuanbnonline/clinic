@@ -42,9 +42,8 @@ class RoleService(
     }
 
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<RoleProjection> {
-        val userId = requestUtils.getUserId()
-        val siteId = requestUtils.getSiteId()
+        val siteIdLogin = requestUtils.getSiteId()
         //val isAdmin = userService.isCurrentUserAdmin()
-        return repository.searchCommonCustom(userId, siteId, searchModel, pageable)
+        return repository.searchCommonCustom(siteIdLogin, searchModel, pageable)
     }
 }

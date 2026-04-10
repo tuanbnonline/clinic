@@ -8,10 +8,12 @@ import vn.vietlife.reportservice.customerlookup.purchasemedicine.dto.request.Pur
 import vn.vietlife.reportservice.customerlookup.purchasemedicine.dto.response.PurchaseMedicineProjection
 import vn.vietlife.reportservice.customerlookup.purchasemedicine.repository.PurchaseMedicineRepository
 import vn.vietlife.reportservice.utils.DateRangeUtils
+import vn.vietlife.utils.RequestUtils
 
 @Service("customerLookupPurchaseMedicineService")
 class PurchaseMedicineService(
     val purchaseMedicineRepository: PurchaseMedicineRepository,
+    private val requestUtils: RequestUtils,
 ) {
 
     fun purchaseMedicineSearch(
@@ -23,7 +25,7 @@ class PurchaseMedicineService(
                 searchModel.registerDateStart,
                 searchModel.registerDateEnd
             )
-        return purchaseMedicineRepository.purchaseMedicineSearch(registerDateStart, registerDateEnd, searchModel, pageable)
+        return purchaseMedicineRepository.purchaseMedicineSearch(requestUtils.getSiteId(), registerDateStart, registerDateEnd, searchModel, pageable)
     }
 
     fun purchaseMedicineExport(search: PurchaseMedicineSearchRequest): ByteArray {

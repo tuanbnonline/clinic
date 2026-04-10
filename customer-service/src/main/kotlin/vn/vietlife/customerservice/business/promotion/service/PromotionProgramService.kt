@@ -11,19 +11,22 @@ import vn.vietlife.customerservice.business.promotion.entity.PromotionProgram
 import vn.vietlife.customerservice.business.promotion.exception.PromotionProgramDuplicateCodeException
 import vn.vietlife.customerservice.business.promotion.exception.PromotionProgramNotFoundException
 import vn.vietlife.customerservice.business.promotion.repository.PromotionProgramRepository
+import vn.vietlife.utils.RequestUtils
 import java.util.*
 
 @Service
 class PromotionProgramService(
     private val promotionProgramRepository: PromotionProgramRepository,
-    private val modelMapper: ModelMapper
+    private val modelMapper: ModelMapper,
+    private val requestUtils: RequestUtils
 ) {
     fun search(search: SearchPromotionProgramDTO, pageable: Pageable): Page<PromotionProgramProjection> {
         return promotionProgramRepository.search(search, pageable)
     }
 
     fun searchAllDetail(search: SearchPromotionProgramDTO, pageable: Pageable): Page<PromotionProgramProjection> {
-        return promotionProgramRepository.searchDetail(search, pageable)
+        val siteIdLogin = requestUtils.getSiteId()
+        return promotionProgramRepository.searchDetail(siteIdLogin, search, pageable)
     }
 
     fun getById(id: UUID): PromotionProgram {

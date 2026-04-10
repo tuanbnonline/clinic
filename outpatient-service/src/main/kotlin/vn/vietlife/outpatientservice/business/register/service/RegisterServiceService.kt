@@ -1648,7 +1648,7 @@ class RegisterServiceService(
 
     fun searchOtherMedicalServiceOrdersList(search: SearchOtherMedicalServiceOrdersListRequest, pageable: Pageable):
             Page<OtherMedicalServiceOrdersListProjection> {
-        return registerServiceRepository.searchOtherMedicalServiceOrdersList(search, pageable)
+        return registerServiceRepository.searchOtherMedicalServiceOrdersList(requestUtils.getSiteId(), search, pageable)
     }
 
     fun updateOtherMedicalServiceOrdersListStatus(

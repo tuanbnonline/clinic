@@ -177,10 +177,11 @@ interface EmployeeRepository : ICategoryHasCodeRepository<Employee> {
                      LEFT JOIN revenue r ON r.employee_id = e.id
             WHERE hrGroup.code = :hrGroupCode
             AND proTitle.code = :proTitleCode
-              AND e.code ILIKE :code
-              AND e.full_name ILIKE :name
+              AND (:code = '%' OR e.code ILIKE :code)
+              AND (:name = '%' OR e.full_name ILIKE :name)
               AND e.is_deleted = false
               AND e.is_active = true
+              AND e.site_id = :siteIdLogin
     """, countQuery = """
         WITH latest_sale AS (
             SELECT DISTINCT ON (eps.partner_id)
@@ -250,18 +251,21 @@ interface EmployeeRepository : ICategoryHasCodeRepository<Employee> {
                  LEFT JOIN revenue r ON r.employee_id = e.id
         WHERE hrGroup.code = :hrGroupCode
             AND proTitle.code = :proTitleCode
-          AND e.code ILIKE :code
-          AND e.full_name ILIKE :name
+          AND (:code = '%' OR e.code ILIKE :code)
+          AND (:name = '%' OR e.full_name ILIKE :name)
           AND e.is_deleted = false
           AND e.is_active = true
+          AND e.site_id = :siteIdLogin
     """, nativeQuery = true
     )
     fun findCollaboratingDoctors(
+        siteIdLogin: UUID?,
         code: String,
         name: String,
         pageable: Pageable,
         hrGroupCode: String = FixedCategoryCode.HR_GROUP_COLLABORATING_CODE.code,
         proTitleCode: String = FixedCategoryCode.EMPLOYEE_DOCTOR_TITLE_CODE.code,
+        userStatus: String = UserStatus.ACTIVE.name,
     ): Page<CollaboratingDoctorProjection>
 
     @Query(
@@ -448,17 +452,6 @@ order by e.name asc
             LEFT JOIN system.sys_category c5 ON e.hr_status_id = c5.id AND c5.is_active = true AND c5.is_deleted = false
             LEFT JOIN system.sys_category c6 ON e.pro_title_id = c6.id AND c6.is_active = true AND c6.is_deleted = false
             
-            LEFT JOIN (
-                SELECT DISTINCT ON (sys_user.employee_id)
-                       sys_user.id,
-                       sys_user.employee_id
-                FROM system.sys_user
-                JOIN system.sys_user_dept sud ON sud.user_id = sys_user.id AND sud.site_id = :siteId
-                WHERE sys_user.status = CAST(:userStatus AS system.user_status)
-                ORDER BY sys_user.employee_id, sys_user.created_at DESC
-            ) sys_user
-            ON sys_user.employee_id = e.id
-            
             WHERE e.is_deleted = false
 
             AND (coalesce(:#{#searchModel.fullName},null) is null or unaccent(e.full_name) ilike concat('%',unaccent(:#{#searchModel.fullName}),'%'))
@@ -468,17 +461,7 @@ order by e.name asc
             AND (coalesce(:#{#searchModel.positionId},null) is null or e.position_id = :#{#searchModel.positionId})
             AND (coalesce(:#{#searchModel.hrGroupId},null) is null or e.hr_group_id = :#{#searchModel.hrGroupId})
             AND (coalesce(:#{#searchModel.hrStatusId},null) is null or e.hr_status_id = :#{#searchModel.hrStatusId})
-            AND (
-                :isSystemAdmin = true
-                OR EXISTS (
-                    SELECT 1
-                    FROM system.sys_user_dept sud
-                    JOIN system.sys_user_dept sud_current
-                        ON sud.site_id = sud_current.site_id
-                    WHERE sud.user_id = sys_user.id
-                      AND sud_current.site_id = :siteId
-                )
-            )
+            AND e.site_id = :siteIdLogin
             order by e.order_num
     """,
         countQuery = """
@@ -494,17 +477,6 @@ order by e.name asc
             LEFT JOIN system.sys_category c5 ON e.hr_status_id = c5.id AND c5.is_active = true AND c5.is_deleted = false
             LEFT JOIN system.sys_category c6 ON e.pro_title_id = c6.id AND c6.is_active = true AND c6.is_deleted = false
             
-           LEFT JOIN (
-                SELECT DISTINCT ON (sys_user.employee_id)
-                       sys_user.id,
-                       sys_user.employee_id
-                FROM system.sys_user
-                JOIN system.sys_user_dept sud ON sud.user_id = sys_user.id AND sud.site_id = :siteId
-                WHERE sys_user.status = CAST(:userStatus AS system.user_status)
-                ORDER BY sys_user.employee_id, sys_user.created_at DESC
-            ) sys_user
-            ON sys_user.employee_id = e.id
-            
             WHERE e.is_deleted = false
 
             AND (coalesce(:#{#searchModel.fullName},null) is null or unaccent(e.full_name) ilike concat('%',unaccent(:#{#searchModel.fullName}),'%'))
@@ -514,23 +486,12 @@ order by e.name asc
             AND (coalesce(:#{#searchModel.positionId},null) is null or e.position_id = :#{#searchModel.positionId})
             AND (coalesce(:#{#searchModel.hrGroupId},null) is null or e.hr_group_id = :#{#searchModel.hrGroupId})
             AND (coalesce(:#{#searchModel.hrStatusId},null) is null or e.hr_status_id = :#{#searchModel.hrStatusId})
-            AND (
-                :isSystemAdmin = true
-                OR EXISTS (
-                    SELECT 1
-                    FROM system.sys_user_dept sud
-                    JOIN system.sys_user_dept sud_current
-                        ON sud.site_id = sud_current.site_id
-                    WHERE sud.user_id = sys_user.id
-                      AND sud_current.site_id = :siteId
-                )
-            )
+            AND e.site_id = :siteIdLogin
     """,
         nativeQuery = true
     )
     fun searchCommonCustom(
-        userId: UUID?,
-        siteId: UUID?,
+        siteIdLogin: UUID?,
         searchModel: SearchModel,
         pageable: Pageable,
         userStatus: String = UserStatus.ACTIVE.name,

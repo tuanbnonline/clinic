@@ -8,10 +8,12 @@ import vn.vietlife.reportservice.customerlookup.voucher.dto.request.VoucherSearc
 import vn.vietlife.reportservice.customerlookup.voucher.dto.response.VoucherProjection
 import vn.vietlife.reportservice.customerlookup.voucher.repository.VoucherRepository
 import vn.vietlife.reportservice.utils.DateRangeUtils
+import vn.vietlife.utils.RequestUtils
 
 @Service
 class VoucherService(
     val voucherRepository: VoucherRepository,
+    private val requestUtils: RequestUtils,
 ) {
 
     fun voucherSearch(
@@ -23,7 +25,7 @@ class VoucherService(
                 searchModel.registerDateStart,
                 searchModel.registerDateEnd
             )
-        return voucherRepository.voucherSearch(registerDateStart, registerDateEnd, searchModel, pageable)
+        return voucherRepository.voucherSearch(requestUtils.getSiteId(), registerDateStart, registerDateEnd, searchModel, pageable)
     }
 
     fun voucherExport(search: VoucherSearchRequest): ByteArray {

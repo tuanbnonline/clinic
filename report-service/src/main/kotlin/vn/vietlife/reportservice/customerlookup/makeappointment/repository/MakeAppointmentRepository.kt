@@ -50,6 +50,7 @@ interface MakeAppointmentRepository: JpaRepository<PrintReportEntity, UUID> {
           AND (coalesce(:#{#searchParam.customerAddress},null) is null or reg.address_detail ILIKE CONCAT('%', lower(:#{#searchParam.customerAddress}), '%'))
           AND (coalesce(:#{#searchParam.registerDateStart},null) is null or reg.register_date >= :registerDateStart)
           AND (coalesce(:#{#searchParam.registerDateEnd},null) is null or reg.register_date <= :registerDateEnd)
+          AND a.site_id = :siteIdLogin
         ORDER BY a.time_booking DESC
     """,
         countQuery = """
@@ -74,10 +75,12 @@ interface MakeAppointmentRepository: JpaRepository<PrintReportEntity, UUID> {
           AND (coalesce(:#{#searchParam.customerAddress},null) is null or reg.address_detail ILIKE CONCAT('%', lower(:#{#searchParam.customerAddress}), '%'))
           AND (coalesce(:#{#searchParam.registerDateStart},null) is null or reg.register_date >= :registerDateStart)
           AND (coalesce(:#{#searchParam.registerDateEnd},null) is null or reg.register_date <= :registerDateEnd)
+          AND a.site_id = :siteIdLogin
     """,
         nativeQuery = true
     )
     fun makeAppointmentSearch(
+        siteIdLogin: UUID?,
         @Param("registerDateStart") registerDateStart: LocalDateTime?,
         @Param("registerDateEnd") registerDateEnd: LocalDateTime?,
         searchParam: MakeAppointmentSearchRequest,
