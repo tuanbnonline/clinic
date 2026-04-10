@@ -95,8 +95,6 @@ LEFT JOIN (
         FROM hms.fee_cancel_detail fcd
         JOIN hms.register_service rs
              ON fcd.cancel_item = rs.id
-            AND rs.is_deleted = FALSE
-            AND rs.is_active = TRUE
         JOIN system.sys_service ss
              ON rs.service_id = ss.id
         WHERE fcd.is_deleted = FALSE

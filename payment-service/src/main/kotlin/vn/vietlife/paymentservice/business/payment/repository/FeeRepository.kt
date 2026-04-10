@@ -20,8 +20,73 @@ import java.util.*
 @Repository
 interface FeeRepository : JpaRepository<Fee, UUID>, FeeRepositoryCustom {
 
-    @Query(
-        """
+//    @Query(
+//        """
+//    SELECT hrs.id                     AS serviceId,
+//       ss.name                    AS serviceName,
+//       sc.name                    AS priceType,
+//       hrs.is_combo               AS combo,
+//       hrs.price                  AS price,
+//       hrs.quantity               AS quantity,
+//       ((hrs.price + COALESCE(hrs.additional_fee, 0)) * hrs.quantity)   AS intoMoney,
+//       COALESCE(hrs.additional_fee, 0)   AS additionalFee,
+//       (hrs.price * hrs.quantity) AS costAfter,
+//       hrs.status                 AS status,
+//       hrs.fee_status             AS feeStatus,
+//       hr.id                      AS registerId,
+//       hp.id                      AS patientId,
+//       hr.code                    AS registerCode,
+//       hr.register_type           AS registerType,
+//       hrs.combo_id               AS comboId,
+//       hrs.service_id             AS sId,
+//       hrs.type_price_id          AS typePriceId,
+//       f.is_cancel                AS feeIsCancel,
+//       f.fee_number               AS feeNumber,
+//       fc.cancel_no               AS cancelNo,
+//       si.insurance_amount        AS insuranceAmount,
+//       fdd.discount               AS discount,
+//       hrs.is_pay_before          AS payBefore
+//
+//
+//FROM hms.register_service hrs
+//         JOIN hms.register hr ON hrs.register_id = hr.id AND hr.is_deleted = FALSE AND hr.is_active = TRUE
+//         JOIN hms.patient hp ON hrs.patient_id = hp.id AND hp.is_deleted = FALSE AND hp.is_active = TRUE
+//         LEFT JOIN system.sys_service ss ON hrs.service_id = ss.id
+//         LEFT JOIN system.sys_category sc ON hrs.type_price_id = sc.id
+//         LEFT JOIN LATERAL (
+//            SELECT f.*
+//            FROM hms.fee f
+//             JOIN hms.fee_detail fd ON fd.fee_id = f.id
+//            WHERE fd.fee_item_id = hrs.id
+//            LIMIT 1
+//        ) f ON TRUE
+//         LEFT JOIN hms.fee_cancel_detail fcd ON hrs.id = fcd.cancel_item
+//         LEFT JOIN hms.fee_cancel fc ON fcd.cancel_id = fc.id
+//         LEFT JOIN hms.service_insurance_detail si ON hrs.id = si.register_service_id
+//         LEFT JOIN hms.fee_discount fdi ON hrs.register_id = fdi.register_id AND f.id = fdi.pay_id
+//         LEFT JOIN hms.fee_discount_detail fdd ON fdi.id = fdd.discount_id AND hrs.id = fdd.discount_item
+//WHERE hrs.register_id = CAST(:registerId AS uuid)
+//  AND hrs.is_active = TRUE
+//  AND hrs.is_deleted = FALSE
+//  AND hrs.is_contract IS NOT TRUE
+//  AND (
+//  (:statusPayment = FALSE AND (hrs.fee_status IS NULL OR hrs.fee_status = cast(:#{#feeStatusUnPaid.name} as hms.fee_status)))
+//  OR (:statusPayment = TRUE AND (hrs.fee_status IS NULL OR hrs.fee_status = cast(:#{#feeStatusUnPaid.name} as hms.fee_status)
+//   OR hrs.fee_status = cast(:#{#feeStatusPaid.name} as hms.fee_status)))
+//)
+//    """,
+//        nativeQuery = true
+//    )
+//    fun getLstRSForPayment(
+//        registerId: UUID,
+//        statusPayment: Boolean,
+//        pageable: Pageable,
+//        feeStatusUnPaid: FeeStatus = FeeStatus.UNPAID,
+//        feeStatusPaid: FeeStatus = FeeStatus.PAID,
+//    ): Page<RegisterServiceResponse>
+
+@Query(
+    """
     SELECT hrs.id                     AS serviceId,
        ss.name                    AS serviceName,
        sc.name                    AS priceType,
@@ -60,8 +125,7 @@ FROM hms.register_service hrs
             WHERE fd.fee_item_id = hrs.id
             LIMIT 1
         ) f ON TRUE
-         LEFT JOIN hms.fee_cancel_detail fcd ON hrs.id = fcd.cancel_item
-         LEFT JOIN hms.fee_cancel fc ON fcd.cancel_id = fc.id
+         LEFT JOIN hms.fee_cancel fc ON f.fee_number = fc.fee_cancel_no
          LEFT JOIN hms.service_insurance_detail si ON hrs.id = si.register_service_id
          LEFT JOIN hms.fee_discount fdi ON hrs.register_id = fdi.register_id AND f.id = fdi.pay_id
          LEFT JOIN hms.fee_discount_detail fdd ON fdi.id = fdd.discount_id AND hrs.id = fdd.discount_item
@@ -75,15 +139,15 @@ WHERE hrs.register_id = CAST(:registerId AS uuid)
    OR hrs.fee_status = cast(:#{#feeStatusPaid.name} as hms.fee_status)))
 )
     """,
-        nativeQuery = true
-    )
-    fun getLstRSForPayment(
-        registerId: UUID,
-        statusPayment: Boolean,
-        pageable: Pageable,
-        feeStatusUnPaid: FeeStatus = FeeStatus.UNPAID,
-        feeStatusPaid: FeeStatus = FeeStatus.PAID,
-    ): Page<RegisterServiceResponse>
+    nativeQuery = true
+)
+fun getLstRSForPayment(
+    registerId: UUID,
+    statusPayment: Boolean,
+    pageable: Pageable,
+    feeStatusUnPaid: FeeStatus = FeeStatus.UNPAID,
+    feeStatusPaid: FeeStatus = FeeStatus.PAID,
+): Page<RegisterServiceResponse>
 
     @Query(
         """
