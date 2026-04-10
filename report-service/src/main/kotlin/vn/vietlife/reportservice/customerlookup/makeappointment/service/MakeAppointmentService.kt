@@ -8,10 +8,12 @@ import vn.vietlife.reportservice.customerlookup.makeappointment.dto.request.Make
 import vn.vietlife.reportservice.customerlookup.makeappointment.dto.response.MakeAppointmentProjection
 import vn.vietlife.reportservice.customerlookup.makeappointment.repository.MakeAppointmentRepository
 import vn.vietlife.reportservice.utils.DateRangeUtils
+import vn.vietlife.utils.RequestUtils
 
 @Service
 class MakeAppointmentService(
     val makeAppointmentRepository: MakeAppointmentRepository,
+    private val requestUtils: RequestUtils,
 ) {
 
     fun makeAppointmentSearch(
@@ -23,7 +25,7 @@ class MakeAppointmentService(
                 searchModel.registerDateStart,
                 searchModel.registerDateEnd
             )
-        return makeAppointmentRepository.makeAppointmentSearch(registerDateStart, registerDateEnd, searchModel, pageable)
+        return makeAppointmentRepository.makeAppointmentSearch(requestUtils.getSiteId(), registerDateStart, registerDateEnd, searchModel, pageable)
     }
 
     fun makeAppointmentExport(search: MakeAppointmentSearchRequest): ByteArray {

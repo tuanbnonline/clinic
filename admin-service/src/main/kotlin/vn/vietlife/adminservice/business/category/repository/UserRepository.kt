@@ -47,14 +47,7 @@ interface UserRepository : JpaRepository<User, UUID> {
             AND (:employeeName = '%' OR (u.employee_id IS NOT NULL AND unaccent(e.full_name) ILIKE unaccent(:employeeName)))
             AND (:status IS NULL OR u.status = CAST(:status AS system.user_status))
             AND (:siteId IS NULL OR site.id = :siteId)
-            AND (
-                :isSystemAdmin = true
-                OR u.id in (
-                    SELECT sys_user_dept.user_id
-                    FROM system.sys_user_dept sys_user_dept
-                    WHERE  sys_user_dept.site_id = :siteIdLogin
-                )
-            )
+            AND e.site_id = :siteIdLogin
     """, countQuery = """
                 SELECT COUNT(1)
         FROM system.sys_user u
@@ -67,14 +60,7 @@ interface UserRepository : JpaRepository<User, UUID> {
             AND (:employeeName = '%' OR (u.employee_id IS NOT NULL AND unaccent(e.full_name) ILIKE unaccent(:employeeName)))
             AND (:status IS NULL OR u.status = CAST(:status AS system.user_status))
             AND (:siteId IS NULL OR site.id = :siteId)
-            AND (
-                :isSystemAdmin = true
-                OR u.id in (
-                    SELECT sys_user_dept.user_id
-                    FROM system.sys_user_dept sys_user_dept
-                    WHERE  sys_user_dept.site_id = :siteIdLogin
-                )
-            )
+            AND e.site_id = :siteIdLogin
     """, nativeQuery = true)
     fun search(
         userTitle: String,

@@ -59,12 +59,14 @@ interface CustomerRegisterHistoryRepository: JpaRepository<PrintReportEntity, UU
               AND (coalesce(:#{#searchParam.customerAddress},null) is null or reg.address_detail ILIKE CONCAT('%', lower(:#{#searchParam.customerAddress}), '%'))
               AND (coalesce(:#{#searchParam.registerDateStart},null) is null or reg.register_date >= :registerDateStart)
               AND (coalesce(:#{#searchParam.registerDateEnd},null) is null or reg.register_date <= :registerDateEnd)
+              AND reg.site_id = :siteIdLogin
 
             ORDER BY reg.register_date DESC
         """,
         nativeQuery = true
     )
     fun customerRegisterHistorySearch(
+        siteIdLogin: UUID?,
         @Param("registerDateStart") registerDateStart: LocalDateTime?,
         @Param("registerDateEnd") registerDateEnd: LocalDateTime?,
         searchParam: CustomerRegisterHistorySearchRequest,

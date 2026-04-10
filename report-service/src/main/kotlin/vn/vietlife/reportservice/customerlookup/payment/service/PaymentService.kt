@@ -8,10 +8,12 @@ import vn.vietlife.reportservice.customerlookup.payment.dto.request.PaymentSearc
 import vn.vietlife.reportservice.customerlookup.payment.dto.response.PaymentProjection
 import vn.vietlife.reportservice.customerlookup.payment.repository.PaymentRepository
 import vn.vietlife.reportservice.utils.DateRangeUtils
+import vn.vietlife.utils.RequestUtils
 
 @Service("customerLookupPaymentService")
 class PaymentService(
     val paymentRepository: PaymentRepository,
+    private val requestUtils: RequestUtils,
 ) {
 
     fun paymentSearch(
@@ -23,7 +25,7 @@ class PaymentService(
                 searchModel.registerDateStart,
                 searchModel.registerDateEnd
             )
-        return paymentRepository.paymentSearch(registerDateStart, registerDateEnd, searchModel, pageable)
+        return paymentRepository.paymentSearch(requestUtils.getSiteId(), registerDateStart, registerDateEnd, searchModel, pageable)
     }
 
     fun paymentExport(search: PaymentSearchRequest): ByteArray {

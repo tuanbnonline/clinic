@@ -93,7 +93,7 @@ interface ServicePriceRepository : ICategoryHasCodeRepository<ServicePrice> {
     @Query(
         """
         select new vn.vietlife.adminservice.business.category.dto.response.ServicePriceServiceResponse(
-        s,temp.price
+        s,temp.price,sg,st,unit
         )
         from Service s 
             left join (
@@ -101,6 +101,9 @@ interface ServicePriceRepository : ICategoryHasCodeRepository<ServicePrice> {
                 from ServicePriceDetail spd
                 join ServicePrice sp on spd.cspId = sp.id and sp.isActive = true and sp.isDeleted = false and sp.siteId = :#{#search.siteId} and sp.priceType = :#{#search.priceTypeId}
             ) temp on s.id = temp.serviceId
+            left join ServiceGroup sg on sg.id = s.serviceGroupId 
+            left join Category st on st.id = sg.typeId
+            left join Category unit on unit.id = s.unit
         where s.isDeleted = false and s.isActive = true
         and (coalesce(:#{#search.serviceGroupId},null) is null or s.serviceGroupId = :#{#search.serviceGroupId})
         and (coalesce(:#{#search.serviceName},null) is null or lower(function('unaccent',s.name)) like  lower(concat('%',function('unaccent',:#{#search.serviceName}),'%') ))
@@ -114,5 +117,28 @@ interface ServicePriceRepository : ICategoryHasCodeRepository<ServicePrice> {
     )
     fun getAllServices(search: SearchServicePriceDetailRequestDTO): List<ServicePriceServiceResponse>
 
+    @Query(
+        """
+        select new vn.vietlife.adminservice.business.category.dto.response.ServicePriceDTO(sp, s.name,c1.name,c2.name)
+        from ServicePrice sp
+            left join Site s on sp.siteId = s.id and s.isActive = true and s.isDeleted = false
+            left join Category c1 on sp.state = c1.id and c1.isActive = true and c1.isDeleted = false
+            left join Category c2 on sp.priceType = c2.id and c2.isActive = true and c2.isDeleted = false
+        where (coalesce(:#{#searchModel.name},null) is null or lower(sp.name) like concat('%',lower(:#{#searchModel.name}),'%'))
+        and (coalesce(:#{#searchModel.code},null) is null or lower(sp.code) like concat('%',lower(:#{#searchModel.code}),'%'))
+        and (coalesce(:#{#searchModel.siteId},null) is null or sp.siteId = :#{#searchModel.siteId} )
+        and (coalesce(:#{#searchModel.alreadyApplied},null) is null 
+            or (:#{#searchModel.alreadyApplied} = true and sp.version is not null)
+                or (:#{#searchModel.alreadyApplied} = false and sp.version is null)
+            )
+        and (coalesce(:#{#searchModel.keyword},null) is null 
+                or lower(sp.docNum) like concat('%',lower(:#{#searchModel.keyword}),'%')
+                or lower(sp.description) like concat('%',lower(:#{#searchModel.keyword}),'%')
+            )
+        and sp.isDeleted = false
+        AND sp.siteId = :siteIdLogin
+    """
+    )
+    fun searchCommonCustom(siteIdLogin: UUID?, searchModel: SearchModel, pageable: Pageable): Page<ServicePriceDTO>
 
 }

@@ -1,11 +1,12 @@
 package vn.vietlife.outpatientservice.business.register.dto.request.registerservice
 
+import vn.vietlife.core.constant.ServiceType
 import vn.vietlife.core.constant.payment.FeeStatus
 import java.time.LocalDate
-import java.util.UUID
+import java.util.*
 
 data class SearchOtherMedicalServiceOrdersListRequest(
-    var serviceTypeCodes: List<String> = listOf("KB","CDHA","TDCN","PTTT","XN"),
+    var serviceTypeCodes: List<String> = ServiceType.entries.map { it.code },
     var patientCode: String? = null,
     var registerCode: String? = null,
     var patientFullName: String? = null,

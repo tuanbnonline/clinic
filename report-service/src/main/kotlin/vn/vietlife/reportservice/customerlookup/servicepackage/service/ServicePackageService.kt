@@ -8,10 +8,12 @@ import vn.vietlife.reportservice.customerlookup.servicepackage.dto.request.Servi
 import vn.vietlife.reportservice.customerlookup.servicepackage.dto.response.ServicePackageProjection
 import vn.vietlife.reportservice.customerlookup.servicepackage.repository.ServicePackageRepository
 import vn.vietlife.reportservice.utils.DateRangeUtils
+import vn.vietlife.utils.RequestUtils
 
 @Service
 class ServicePackageService(
     val servicePackageRepository: ServicePackageRepository,
+    private val requestUtils: RequestUtils,
 ) {
 
     fun servicePackageSearch(
@@ -23,7 +25,7 @@ class ServicePackageService(
                 searchModel.registerDateStart,
                 searchModel.registerDateEnd
             )
-        return servicePackageRepository.servicePackageSearch(registerDateStart, registerDateEnd, searchModel, pageable)
+        return servicePackageRepository.servicePackageSearch(requestUtils.getSiteId(), registerDateStart, registerDateEnd, searchModel, pageable)
     }
 
     fun servicePackageExport(search: ServicePackageSearchRequest): ByteArray {

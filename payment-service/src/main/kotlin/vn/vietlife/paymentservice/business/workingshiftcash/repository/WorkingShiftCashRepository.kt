@@ -42,11 +42,13 @@ interface WorkingShiftCashRepository : JpaRepository<WorkingShiftCash, UUID>, Wo
                   and (coalesce(:#{#searchParam.staffOpenShift},null) is null or open_by_employee.full_name ILIKE CONCAT('%', lower(:#{#searchParam.staffOpenShift}), '%'))
                   and (coalesce(:#{#searchParam.staffCloseShiftFrom},null) is null or working_shift_cash.closed_at >= :staffCloseShiftFrom)
                   and (coalesce(:#{#searchParam.staffCloseShiftTo},null) is null or working_shift_cash.closed_at <= :staffCloseShiftTo)
+                  AND working_shift_cash.site_id = :siteIdLogin
               ORDER BY working_shift_cash.created_at DESC 
         """,
         nativeQuery = true
     )
     fun search(
+        siteIdLogin: UUID?,
         @Param("staffCloseShiftFrom") staffOpenShiftFrom: LocalDateTime?,
         @Param("staffCloseShiftTo") staffOpenShiftTo: LocalDateTime?,
         searchParam: SearchWorkingShiftCashRequest,

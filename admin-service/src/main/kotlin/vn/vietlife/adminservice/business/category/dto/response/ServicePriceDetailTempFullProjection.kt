@@ -11,7 +11,9 @@ interface ServicePriceDetailTempFullProjection {
     fun getCspName(): String?
     fun getServiceId(): UUID?
     fun getServiceGroupId(): UUID?
+    fun getServiceGroupName(): String?
     fun getServiceTypeId(): UUID?
+    fun getServiceTypeName(): String?
     fun getServiceCode(): String?
     fun getServiceName(): String?
     fun getUnitName(): String?
@@ -27,7 +29,9 @@ data class ServicePriceDetailTempFullImpl(
     private var _cspName: String? = null,
     private var _serviceId: UUID? = null,
     private var _serviceGroupId: UUID? = null,
+    private var _serviceGroupName: String? = null,
     private var _serviceTypeId: UUID? = null,
+    private var _serviceTypeName: String? = null,
     private var _serviceCode: String? = null,
     private var _serviceName: String? = null,
     private var _unitName: String? = null,
@@ -43,7 +47,9 @@ data class ServicePriceDetailTempFullImpl(
         _cspName = dto.cspName,
         _serviceId = dto.serviceId,
         _serviceGroupId = dto.serviceGroupId,
+        _serviceGroupName = dto.serviceGroupName,
         _serviceTypeId = dto.serviceTypeId,
+        _serviceTypeName = dto.serviceTypeName,
         _serviceCode = dto.serviceCode,
         _serviceName = dto.serviceName,
         _unitName = dto.unitName,
@@ -60,8 +66,9 @@ data class ServicePriceDetailTempFullImpl(
     override fun getCspName() = _cspName
     override fun getServiceId() = _serviceId
     override fun getServiceGroupId() = _serviceGroupId
-
+    override fun getServiceGroupName() = _serviceGroupName
     override fun getServiceTypeId() = _serviceTypeId
+    override fun getServiceTypeName() = _serviceTypeName
 
     override fun getServiceCode() = _serviceCode
     override fun getServiceName() = _serviceName

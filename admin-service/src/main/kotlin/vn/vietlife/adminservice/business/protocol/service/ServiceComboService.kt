@@ -12,6 +12,7 @@ import vn.vietlife.adminservice.business.protocol.dto.response.ServiceComboDTO
 import vn.vietlife.adminservice.business.protocol.entity.ServiceCombo
 import vn.vietlife.adminservice.business.protocol.repository.ServiceComboDetailRepository
 import vn.vietlife.adminservice.business.protocol.repository.ServiceComboRepository
+import vn.vietlife.utils.RequestUtils
 import java.util.*
 
 @Service
@@ -19,12 +20,14 @@ class ServiceComboService(
     private val serviceComboRepository: ServiceComboRepository,
     private val serviceComboDetailRepository: ServiceComboDetailRepository,
     objectMapper: ObjectMapper,
+    private val requestUtils: RequestUtils,
 ) : ACategoryService<ServiceCombo>(serviceComboRepository, objectMapper) {
     override val categoryType: CategoryType
         get() = CategoryType.SERVICE_COMBO
 
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<ServiceComboDTO> {
-        return serviceComboRepository.searchCommon(searchModel, pageable)
+        val siteIdLogin = requestUtils.getSiteId()
+        return serviceComboRepository.searchCommonCustom(siteIdLogin, searchModel, pageable)
     }
 
     fun getByProtocol(protocolId: UUID) =

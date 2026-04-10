@@ -889,9 +889,10 @@ where rs.is_active = true
             AND (coalesce(:#{#search.feeStatus}, null) IS NULL OR rs.fee_status = cast(:#{#search.feeStatus?.name } as hms.fee_status))
             AND (coalesce(:#{#search.fromRegisterServiceCreatedAt},null) is null or rs.created_at >= :#{#search.fromRegisterServiceCreatedAt} )
             AND (coalesce(:#{#search.toRegisterServiceCreatedAt},null) is null or rs.created_at <= :#{#search.toRegisterServiceCreatedAt} )
+            AND r.site_id = :siteIdLogin
     """, nativeQuery = true
     )
-    fun searchOtherMedicalServiceOrdersList(search: SearchOtherMedicalServiceOrdersListRequest, pageable: Pageable):
+    fun searchOtherMedicalServiceOrdersList(siteIdLogin: UUID?, search: SearchOtherMedicalServiceOrdersListRequest, pageable: Pageable):
             Page<OtherMedicalServiceOrdersListProjection>
 
     fun findByExamIdAndServiceIdAndIsDeletedFalseAndIsActiveTrue(
@@ -1036,4 +1037,26 @@ WHERE rs.is_active = TRUE
     ): List<RegisterServiceRequestCancelRes>
 
     fun getAllByIdIn(ids: List<UUID>): MutableList<RegisterServiceEntity>
+
+    @Query(
+        """
+        select rs.* 
+        from hms.register_service rs
+        join system.sys_service s on rs.service_id = s.id and s.not_result = false
+        where rs.register_id = :registerId
+        and rs.is_deleted = false and rs.is_active = true
+    """, nativeQuery = true
+    )
+    fun getAllIdByRegisterIdAndNotResultFalse(registerId: UUID): List<RegisterServiceProjection>
+
+    @Query(
+        """
+        select rs.*,s.not_result as notResult
+        from hms.register_service rs
+        join system.sys_service s on rs.service_id = s.id
+        where rs.is_deleted = false and rs.is_active = true
+        and rs.id in (:newRegisterServiceIds)
+    """, nativeQuery = true
+    )
+    fun getResgisterServicesMoreInfoByIds(newRegisterServiceIds: List<UUID>): List<RegisterServiceProjection>
 }

@@ -227,7 +227,6 @@ class RegisterService(
                 registerEntity = registerEntity
             )
 
-            //tvcu Thanh toán sau sẽ qua CLS
             onRegisterServiceByRegisterIdChanged(id)
         }
 
@@ -305,9 +304,9 @@ class RegisterService(
     }
 
     fun onRegisterServiceByRegisterIdChanged(registerId: UUID) {
-        // Thanh toán sau sẽ qua CLS
-        registerServiceService.getAllByRegisterId(registerId)
-            .map { it.id!! }
+        //Chỉ lấy những dịch vụ mà notResult = false
+        registerServiceService.getAllIdByRegisterIdAndNotResultFalse(registerId)
+            .map { it.getId()!! }
             .takeIf { it.isNotEmpty() }
             ?.let {
                 eventPublisher.publishEvent(RegistrationServicePendingEvent(it))
@@ -803,7 +802,13 @@ class RegisterService(
         EasyExcelUtil.validateAndGetFirstPage(
             pageSize = MIN_PAGE_SIZE_EXPORT
         ) { page, size ->
-            searchAll(searchParam, PageRequest.of(page, size))
+            registerRepository.search(
+                searchParam,
+                PageRequest.of(page, size),
+                ExaminationDocType.PRIMARY,
+                FeeStatus.PAID,
+                requestUtils.getSiteId()
+            )
         }
 
         val templateStream =
