@@ -122,7 +122,7 @@ where spd.service_id = :serviceId
     @Query(
         """
         select new vn.vietlife.adminservice.business.category.dto.response.ServicePriceDetailFullDTO(
-            spd,s,unit,priceType,sg
+            spd,s,unit,priceType,sg,serviceType
         )
         from ServicePriceDetail spd
             left join ServicePrice sp on spd.cspId = sp.id and sp.isDeleted = false and sp.isActive = true
@@ -130,6 +130,7 @@ where spd.service_id = :serviceId
             left join ServiceGroup sg on s.serviceGroupId = sg.id and sg.isDeleted = false and sg.isActive = true
             left join Category priceType on sp.priceType = priceType.id and priceType.isDeleted = false and priceType.isActive = true
             left join Category unit on s.unit = unit.id and unit.isDeleted = false and unit.isActive = true
+            left join Category serviceType on sg.typeId = serviceType.id and serviceType.isDeleted = false and serviceType.isActive = true
         where (coalesce(:#{#search.siteId},null) is null or sp.siteId = :#{#search.siteId})
         and (coalesce(:#{#search.typePriceId},null) is null or sp.priceType = :#{#search.typePriceId})
         and (coalesce(:#{#search.serviceGroupId},null) is null or s.serviceGroupId = :#{#search.serviceGroupId})

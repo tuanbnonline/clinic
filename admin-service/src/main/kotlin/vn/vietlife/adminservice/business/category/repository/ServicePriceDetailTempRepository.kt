@@ -75,8 +75,10 @@ interface ServicePriceDetailTempRepository : JpaRepository<ServicePriceDetailTem
            unit.name as unitName,
            priceType.id as typePriceId,
            priceType.name as typePriceName,
-          sg.id as serviceGroupId,
+           sg.id as serviceGroupId,
+           sg.name as serviceGroupName,
            sg.type_id as serviceTypeId,
+           serviceType.name as serviceTypeName,
            sspd.price as price,
            sspdt.price as newPrice
         from system.sys_service sv
@@ -92,6 +94,7 @@ interface ServicePriceDetailTempRepository : JpaRepository<ServicePriceDetailTem
                  left join system.sys_service_price_detail sspd
                            on sspd.service_id = sv.id and sspd.type_price_id = priceType.id and sspd.site_id = ssp.site_id
                left join system.sys_category unit on sv.unit = unit.id and unit.is_active = true and unit.is_deleted = false
+               left join system.sys_category serviceType on serviceType.id = sg.id 
         where (coalesce(:#{#searchModel.serviceGroupId},null) is null or sv.service_group_id = :#{#searchModel.serviceGroupId})
         and (coalesce(:#{#searchModel.serviceTypeId},null) is null or sg.type_id = :#{#searchModel.serviceTypeId})
         and sv.is_deleted = false and sv.is_active = true
@@ -128,6 +131,8 @@ interface ServicePriceDetailTempRepository : JpaRepository<ServicePriceDetailTem
            sv.name as serviceName,
            sg.id as serviceGroupId,
            sg.type_id as serviceTypeId,
+           sg.name as serviceGroupName,
+           serviceType.name as serviceTypeName,
            unit.name as unitName,
            sspd.price as price,
            sspdt.price as newPrice
@@ -140,6 +145,7 @@ interface ServicePriceDetailTempRepository : JpaRepository<ServicePriceDetailTem
          left join system.sys_service_price_detail sspd
                            on sspd.service_id = sv.id and sspd.type_price_id = ssp.price_type and sspd.site_id = ssp.site_id
         left join system.sys_category unit on sv.unit = unit.id and unit.is_active = true and unit.is_deleted = false
+        left join system.sys_category serviceType on sg.type_id = serviceType.id
         where (coalesce(:#{#searchModel.serviceGroupId},null) is null or sv.service_group_id = :#{#searchModel.serviceGroupId})
         and (coalesce(:#{#searchModel.serviceTypeId},null) is null or sg.type_id = :#{#searchModel.serviceTypeId})
         and (coalesce(:#{#searchModel.cspId},null) is null or ssp.id = :#{#searchModel.cspId})

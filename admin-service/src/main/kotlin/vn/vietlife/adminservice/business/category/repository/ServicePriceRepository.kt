@@ -93,7 +93,7 @@ interface ServicePriceRepository : ICategoryHasCodeRepository<ServicePrice> {
     @Query(
         """
         select new vn.vietlife.adminservice.business.category.dto.response.ServicePriceServiceResponse(
-        s,temp.price
+        s,temp.price,sg,st,unit
         )
         from Service s 
             left join (
@@ -101,6 +101,9 @@ interface ServicePriceRepository : ICategoryHasCodeRepository<ServicePrice> {
                 from ServicePriceDetail spd
                 join ServicePrice sp on spd.cspId = sp.id and sp.isActive = true and sp.isDeleted = false and sp.siteId = :#{#search.siteId} and sp.priceType = :#{#search.priceTypeId}
             ) temp on s.id = temp.serviceId
+            left join ServiceGroup sg on sg.id = s.serviceGroupId 
+            left join Category st on st.id = sg.typeId
+            left join Category unit on unit.id = s.unit
         where s.isDeleted = false and s.isActive = true
         and (coalesce(:#{#search.serviceGroupId},null) is null or s.serviceGroupId = :#{#search.serviceGroupId})
         and (coalesce(:#{#search.serviceName},null) is null or lower(function('unaccent',s.name)) like  lower(concat('%',function('unaccent',:#{#search.serviceName}),'%') ))
