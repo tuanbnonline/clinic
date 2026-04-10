@@ -625,7 +625,11 @@ ORDER BY rs.created_at DESC
        e.code                               AS userOrderCode,
        ep.note                              AS examPrescriptionNote,
        sd.name                              AS departmentName,
-       sd.code                              AS departmentCode
+       sd.code                              AS departmentCode,
+       CASE 
+           WHEN pr.pacs_code IS NOT NULL THEN TRUE
+           ELSE FALSE
+       END AS flagCheckResultPacsToHis
 FROM hms.register_service rs
          LEFT JOIN hms.register r
                    ON r.id = rs.register_id
@@ -647,6 +651,7 @@ FROM hms.register_service rs
          LEFT JOIN system.sys_category registerType ON r.register_type = registerType.id
          LEFT JOIN system.sys_category priceType ON r.register_type = priceType.id
          LEFT JOIN system.sys_department sd ON rs.dept_order = sd.id
+         LEFT JOIN hms.pacs_result pr ON rs.pacs_code = pr.pacs_code
 WHERE rs.is_active = TRUE
   AND rs.is_deleted = FALSE
   AND r.is_active = TRUE

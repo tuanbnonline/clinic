@@ -449,12 +449,13 @@ order by e.name asc
             LEFT JOIN system.sys_category c6 ON e.pro_title_id = c6.id AND c6.is_active = true AND c6.is_deleted = false
             
             LEFT JOIN (
-                SELECT DISTINCT ON (employee_id)
-                       id,
-                       employee_id
+                SELECT DISTINCT ON (sys_user.employee_id)
+                       sys_user.id,
+                       sys_user.employee_id
                 FROM system.sys_user
-                WHERE status = CAST(:userStatus AS system.user_status)
-                ORDER BY employee_id, created_at DESC
+                JOIN system.sys_user_dept sud ON sud.user_id = sys_user.id AND sud.site_id = :siteId
+                WHERE sys_user.status = CAST(:userStatus AS system.user_status)
+                ORDER BY sys_user.employee_id, sys_user.created_at DESC
             ) sys_user
             ON sys_user.employee_id = e.id
             
@@ -475,7 +476,7 @@ order by e.name asc
                     JOIN system.sys_user_dept sud_current
                         ON sud.site_id = sud_current.site_id
                     WHERE sud.user_id = sys_user.id
-                      AND sud_current.user_id = :userId
+                      AND sud_current.site_id = :siteId
                 )
             )
             order by e.order_num
@@ -493,13 +494,14 @@ order by e.name asc
             LEFT JOIN system.sys_category c5 ON e.hr_status_id = c5.id AND c5.is_active = true AND c5.is_deleted = false
             LEFT JOIN system.sys_category c6 ON e.pro_title_id = c6.id AND c6.is_active = true AND c6.is_deleted = false
             
-            LEFT JOIN (
-                SELECT DISTINCT ON (employee_id)
-                       id,
-                       employee_id
+           LEFT JOIN (
+                SELECT DISTINCT ON (sys_user.employee_id)
+                       sys_user.id,
+                       sys_user.employee_id
                 FROM system.sys_user
-                WHERE status = CAST(:userStatus AS system.user_status)
-                ORDER BY employee_id, created_at DESC
+                JOIN system.sys_user_dept sud ON sud.user_id = sys_user.id AND sud.site_id = :siteId
+                WHERE sys_user.status = CAST(:userStatus AS system.user_status)
+                ORDER BY sys_user.employee_id, sys_user.created_at DESC
             ) sys_user
             ON sys_user.employee_id = e.id
             
@@ -520,7 +522,7 @@ order by e.name asc
                     JOIN system.sys_user_dept sud_current
                         ON sud.site_id = sud_current.site_id
                     WHERE sud.user_id = sys_user.id
-                      AND sud_current.user_id = :userId
+                      AND sud_current.site_id = :siteId
                 )
             )
     """,
@@ -528,9 +530,10 @@ order by e.name asc
     )
     fun searchCommonCustom(
         userId: UUID?,
-        isSystemAdmin: Boolean? = false,
+        siteId: UUID?,
         searchModel: SearchModel,
         pageable: Pageable,
-        userStatus: String = UserStatus.ACTIVE.name
+        userStatus: String = UserStatus.ACTIVE.name,
+        isSystemAdmin: Boolean? = false
     ): Page<SearchEmployeeProjection>
 }

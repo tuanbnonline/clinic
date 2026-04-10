@@ -6,6 +6,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.request.MachineSearchModel
+import vn.vietlife.adminservice.business.category.dto.response.LabMachineDTO
 import vn.vietlife.adminservice.business.category.dto.response.MachineRes
 import vn.vietlife.adminservice.business.category.dto.response.ModalityInfor
 import vn.vietlife.adminservice.business.category.entity.CategoryType
@@ -53,8 +54,10 @@ class MachineService(
         return repository.getListMachineToPacs()
     }
 
-    override fun searchCommon(searchModel: SearchModel, pageable: Pageable) =
-        repository.searchCommon(searchModel.normalize(), pageable)
+    override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<LabMachineDTO> {
+        val siteId = requestUtils.getSiteId()
+        return repository.searchCommonCustom(siteId, searchModel.normalize(), pageable)
+    }
 
     fun SearchModel.normalize(): SearchModel = apply {
         name = name.nullIfBlank()
