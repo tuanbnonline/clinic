@@ -70,7 +70,7 @@ interface OutpatientClient {
     ): ResponseEntity<Void>
 
     @PostMapping("/api/v1/register-service/waiting-patient-services")
-    fun getWaitingPatientServices(@RequestBody serviceIds: List<UUID>): FeignResponse<List<PatientWaitingServiceFeignResponse>>
+    fun getWaitingPatientServices(@RequestBody serviceIdMap: Map<String, List<UUID>>,): FeignResponse<List<PatientWaitingServiceFeignResponse>>
 
     @PostMapping("/api/v1/exam-prescription/by-register-service")
     fun createExamPresByRegisterService(@RequestBody request: ExamPrescriptionFeignRequest): FeignResponse<ExamPrescriptionFeignResponse>
