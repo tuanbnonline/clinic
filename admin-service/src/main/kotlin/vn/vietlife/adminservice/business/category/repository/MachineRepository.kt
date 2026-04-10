@@ -158,4 +158,56 @@ interface MachineRepository : ICategoryHasCodeRepository<Machine> {
         name: String,
         id: UUID? = null
     ): Boolean
+
+    @Query(
+        """
+        SELECT 
+            manchine.id,
+            manchine.code,
+            manchine.name,
+        
+            manchine.site_id AS siteId,
+            site.code AS siteCode,
+            site.name AS siteName,
+        
+            manchine.type_id AS typeId,
+            category.code AS typeCode,
+            category.name AS typeName,
+        
+            manchine.group_id AS groupId,
+            category_group.code AS groupCode,
+            category_group.name AS groupName,
+        
+            manchine.code_lis AS codeLis,
+            manchine.is_active AS isActive,
+        
+            manchine.is_lease AS isLease,
+            manchine.code_account AS codeAccount,
+            manchine.manufacture AS manufacture
+
+        FROM system.sys_machine manchine
+
+        LEFT JOIN system.sys_category category
+            ON manchine.type_id = category.id
+
+        LEFT JOIN system.sys_category category_group
+            ON manchine.group_id = category_group.id
+
+        LEFT JOIN system.sys_site site
+            ON site.id = manchine.site_id
+
+        WHERE
+            manchine.is_deleted = false
+            AND manchine.is_active = true
+            AND manchine.site_id = :siteId
+            
+        AND (coalesce(:#{#searchModel.name}, NULL) IS NULL OR LOWER(manchine.name) LIKE CONCAT('%', LOWER(:#{#searchModel.name}), '%'))
+        AND (coalesce(:#{#searchModel.code}, NULL) IS NULL OR LOWER(manchine.code) LIKE CONCAT('%', LOWER(:#{#searchModel.code}), '%'))
+        AND (coalesce(:#{#searchModel.typeId}, NULL) IS NULL OR manchine.type_id = :#{#searchModel.typeId})
+        AND (coalesce(:#{#searchModel.siteId}, NULL) IS NULL OR site.id = :#{#searchModel.siteId})
+        ORDER BY manchine.order_num, manchine.last_updated_at DESC NULLS LAST 
+    """,
+        nativeQuery = true
+    )
+    fun searchCommonCustom(siteId: UUID?, searchModel: SearchModel, pageable: Pageable): Page<LabMachineDTO>
 }
