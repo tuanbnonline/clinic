@@ -5,7 +5,7 @@ import vn.vietlife.outpatientservice.business.medicaldocument.entity.MedicalDocu
 import java.util.*
 
 interface MedicalDocumentRepository: JpaRepository<MedicalDocument, UUID> {
-    fun findBySiteIdAndRegisterIdAndPatientId(siteId: String, registerId: UUID, patientId: UUID): MedicalDocument?
+    fun findBySiteIdAndRegisterIdAndPatientId(siteId: UUID, registerId: UUID, patientId: UUID): MedicalDocument?
 
 
 }
