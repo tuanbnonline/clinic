@@ -4,7 +4,6 @@ import com.alibaba.excel.annotation.ExcelProperty
 import org.apache.poi.ss.usermodel.FillPatternType
 import org.apache.poi.ss.usermodel.IndexedColors
 import org.apache.poi.xssf.streaming.SXSSFWorkbook
-import org.slf4j.LoggerFactory
 import vn.vietlife.easyimporter.ExcelImportErrorFileWriter
 import vn.vietlife.easyimporter.dto.DateCellValue
 import vn.vietlife.easyimporter.dto.ExcelImportCellError
@@ -15,7 +14,6 @@ open class DefaultExcelImportErrorFileWriter<T : Any>(
     private val clazz: Class<T>,
 ) : ExcelImportErrorFileWriter<T> {
 
-    private val logger = LoggerFactory.getLogger(this.javaClass)
 
     override fun writeError(
         successList: MutableList<T>,

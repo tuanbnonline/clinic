@@ -1,13 +1,11 @@
 package vn.vietlife.easyimporter.core
 
 import com.alibaba.excel.EasyExcel
-import vn.vietlife.easyimporter.BaseExcelImportService
-import vn.vietlife.easyimporter.ExcelImportErrorFileWriter
-import vn.vietlife.easyimporter.ExcelImportRowValidator
-import vn.vietlife.easyimporter.ExcelImportSuccessHandler
+import vn.vietlife.easyimporter.*
 import vn.vietlife.easyimporter.defaultimpl.DefaultExcelImportErrorFileWriter
 import vn.vietlife.easyimporter.defaultimpl.DefaultExcelImportSuccessHandler
 import vn.vietlife.easyimporter.defaultimpl.DefaultExcelImportValidator
+import vn.vietlife.easyimporter.defaultimpl.DefaultReadRowListener
 import vn.vietlife.easyimporter.dto.ExcelImportCellError
 import vn.vietlife.easyimporter.dto.ExcelImportResult
 import java.io.InputStream
@@ -15,24 +13,16 @@ import java.io.InputStream
 class ExcelImport<T : Any>(
     private val clazz: Class<T>,
     private val validator: ExcelImportRowValidator<T> = DefaultExcelImportValidator(),
-    private val successHandler: ExcelImportSuccessHandler<T> = DefaultExcelImportSuccessHandler(clazz),
+    private val successHandler: ExcelImportSuccessHandler<T> = DefaultExcelImportSuccessHandler(),
     private val errorWriter: ExcelImportErrorFileWriter<T> = DefaultExcelImportErrorFileWriter(clazz),
+    private val listenerProvider: ExcelImportListenerProvider<T> = ExcelImportListenerProvider { successList, errors ->
+        DefaultReadRowListener(validator, successList, errors)
+    },
 ) : BaseExcelImportService<T>() {
 
+    override fun import(inputStream: InputStream, sheetName: String) = importBase(inputStream, sheetName = sheetName)
 
-    override fun import(
-        inputStream: InputStream,
-        sheetName: String,
-    ): ExcelImportResult<T> {
-        return importBase(inputStream, sheetName = sheetName)
-    }
-
-    override fun import(
-        inputStream: InputStream,
-        sheetIdx: Int,
-    ): ExcelImportResult<T> {
-        return importBase(inputStream, sheetIdx = sheetIdx)
-    }
+    override fun import(inputStream: InputStream, sheetIdx: Int) = importBase(inputStream, sheetIdx = sheetIdx)
 
     private fun importBase(
         file: InputStream,
@@ -41,25 +31,15 @@ class ExcelImport<T : Any>(
     ): ExcelImportResult<T> {
         val successList = mutableListOf<T>()
         val errors = mutableListOf<ExcelImportCellError>()
+        val listener = listenerProvider.provide(successList, errors)
 
-        val listener = ReadRowListener(
-            clazz = clazz,
-            validator = validator,
-            successHandler = successHandler,
-            errorWriter = errorWriter,
-            errors = errors,
-            successList = successList,
-        )
-
-        EasyExcel.read(file, clazz, listener)
-            .run {
-                if (sheetIdx != null) {
-                    this.sheet(sheetIdx)
-                } else {
-                    this.sheet(sheetName)
-                }
+        EasyExcel.read(file, clazz, listener).run {
+            if (sheetIdx != null) {
+                this.sheet(sheetIdx)
+            } else {
+                this.sheet(sheetName)
             }
-            .doRead()
+        }.doRead()
 
         val errorFile = if (errors.isNotEmpty()) {
             errorWriter.writeError(successList, errors, file)
@@ -74,17 +54,36 @@ class ExcelImport<T : Any>(
     }
 
     companion object {
+        inline fun <reified T : Any> create(
+            successHandler: ExcelImportSuccessHandler<T> = DefaultExcelImportSuccessHandler(),
+            validator: ExcelImportRowValidator<T> = DefaultExcelImportValidator(),
+            errorWriter: ExcelImportErrorFileWriter<T> = DefaultExcelImportErrorFileWriter(T::class.java),
+            listenerProvider: ExcelImportListenerProvider<T> = ExcelImportListenerProvider { successList, errors ->
+                DefaultReadRowListener(validator, successList, errors)
+            },
+        ) = ExcelImport(
+            clazz = T::class.java,
+            successHandler = successHandler,
+            validator = validator,
+            errorWriter = errorWriter,
+            listenerProvider = listenerProvider
+        )
+
         fun <T : Any> create(
             clazz: Class<T>,
-            successHandler: ExcelImportSuccessHandler<T> = DefaultExcelImportSuccessHandler(clazz),
+            successHandler: ExcelImportSuccessHandler<T> = DefaultExcelImportSuccessHandler(),
             validator: ExcelImportRowValidator<T> = DefaultExcelImportValidator(),
             errorWriter: ExcelImportErrorFileWriter<T> = DefaultExcelImportErrorFileWriter(clazz),
+            listenerProvider: ExcelImportListenerProvider<T> = ExcelImportListenerProvider { successList, errors ->
+                DefaultReadRowListener(validator, successList, errors)
+            },
         ): ExcelImport<T> {
             return ExcelImport(
                 clazz = clazz,
                 validator = validator,
                 successHandler = successHandler,
                 errorWriter = errorWriter,
+                listenerProvider = listenerProvider,
             )
         }
 
@@ -96,30 +95,31 @@ class ExcelImport<T : Any>(
     class Builder<T : Any>(
         private val clazz: Class<T>,
     ) {
-        private var validator: ExcelImportRowValidator<T>? = null
-        private var successHandler: ExcelImportSuccessHandler<T>? = null
-        private var errorWriter: ExcelImportErrorFileWriter<T>? = null
+        private var validator: ExcelImportRowValidator<T> = DefaultExcelImportValidator()
+        private var successHandler: ExcelImportSuccessHandler<T> = DefaultExcelImportSuccessHandler()
+        private var errorWriter: ExcelImportErrorFileWriter<T> = DefaultExcelImportErrorFileWriter(clazz)
+        private var listenerProvider: ExcelImportListenerProvider<T> =
+            ExcelImportListenerProvider { successList, errors ->
+                DefaultReadRowListener(validator, successList, errors)
+            }
 
 
-        fun validator(validator: ExcelImportRowValidator<T>) = apply {
-            this.validator = validator
-        }
+        fun validator(validator: ExcelImportRowValidator<T>) = apply { this.validator = validator }
 
-        fun successHandler(handler: ExcelImportSuccessHandler<T>) = apply {
-            this.successHandler = handler
-        }
+        fun successHandler(handler: ExcelImportSuccessHandler<T>) = apply { this.successHandler = handler }
 
-        fun errorWriter(errorWriter: ExcelImportErrorFileWriter<T>) = apply {
-            this.errorWriter = errorWriter
-        }
+        fun errorWriter(errorWriter: ExcelImportErrorFileWriter<T>) = apply { this.errorWriter = errorWriter }
+
+        fun readListener(provider: ExcelImportListenerProvider<T>) = apply { this.listenerProvider = provider }
+
 
         fun build(): ExcelImport<T> {
-
-            return ExcelImport(
+            return create(
                 clazz = clazz,
-                validator = validator ?: DefaultExcelImportValidator(),
-                successHandler = successHandler ?: DefaultExcelImportSuccessHandler(clazz),
-                errorWriter = errorWriter ?: DefaultExcelImportErrorFileWriter(clazz),
+                validator = validator,
+                successHandler = successHandler,
+                errorWriter = errorWriter,
+                listenerProvider = listenerProvider
             )
         }
     }
