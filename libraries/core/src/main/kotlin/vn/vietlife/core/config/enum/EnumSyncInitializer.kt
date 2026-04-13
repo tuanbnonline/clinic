@@ -12,6 +12,8 @@ import java.sql.DriverManager
 
 /**
  * Hướng dẫn cấu hình ánh xạ Enum với kiểu dữ liệu Custom Enum trong PostgreSQL.
+ * Khi thêm một service mới, nhớ thêm addInitializers(EnumSyncInitializer()) vào hàm main
+ *
  * ```
  * @PostgresEnum("hms.test")
  * enum class Test {

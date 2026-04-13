@@ -8,6 +8,7 @@ import org.springframework.cloud.openfeign.EnableFeignClients
 import org.springframework.data.jpa.repository.config.EnableJpaAuditing
 import org.springframework.data.web.config.EnableSpringDataWebSupport
 import org.springframework.data.web.config.EnableSpringDataWebSupport.PageSerializationMode
+import vn.vietlife.core.config.EnumSyncInitializer
 
 @SpringBootApplication
 @EnableJpaAuditing(auditorAwareRef = "auditorAware")
@@ -20,5 +21,8 @@ import org.springframework.data.web.config.EnableSpringDataWebSupport.PageSerial
 class AuthServiceApplication
 
 fun main(args: Array<String>) {
-    runApplication<AuthServiceApplication>(*args)
+    runApplication<AuthServiceApplication>(*args) {
+        addInitializers(EnumSyncInitializer())
+
+    }
 }
