@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.config.EnableJpaAuditing
 import org.springframework.data.web.config.EnableSpringDataWebSupport
 import org.springframework.data.web.config.EnableSpringDataWebSupport.PageSerializationMode
 import org.springframework.scheduling.annotation.EnableScheduling
+import vn.vietlife.core.config.EnumSyncInitializer
 
 @SpringBootApplication
 @EnableJpaAuditing(auditorAwareRef = "auditorAware")
@@ -20,5 +21,7 @@ import org.springframework.scheduling.annotation.EnableScheduling
 class AdminServiceApplication
 
 fun main(args: Array<String>) {
-    runApplication<AdminServiceApplication>(*args)
+    runApplication<AdminServiceApplication>(*args) {
+        addInitializers(EnumSyncInitializer())
+    }
 }
