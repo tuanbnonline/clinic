@@ -51,7 +51,7 @@ class LabTestResultReportService(
     fun buildResultHeader(resultHeaderId: UUID, resultHeaderStatus: ClsServiceResultHeaderStatus): LabResultHeaderProjection {
         return labJdbcClient.findPrintResultHeaderByResultHeaderId(
             resultHeaderId,
-            resultHeaderStatus.name,
+//            resultHeaderStatus.name,
             ServiceType.XN.name
         ).orElseThrow {
             NotFoundException("resultHeaderFound", "Không tìm thấy phiếu kết quả $resultHeaderId")
@@ -236,7 +236,7 @@ class LabTestResultReportService(
         val detail = labJdbcClient.findAllRoutineServiceTestResultAllByResultHeaderId(
             resultHeaderId,
             testIds,
-            resultHeaderStatus.name,
+//            resultHeaderStatus.name,
             ServiceResultTestStatus.CONFIRM.name
         )
             .map {

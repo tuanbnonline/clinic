@@ -1,12 +1,10 @@
 package vn.vietlife.paraclinicalservice.lab.shared
 
-import com.fasterxml.jackson.databind.ObjectMapper
 import org.modelmapper.ModelMapper
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.context.event.EventListener
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
-import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.ServiceGroupCode
 import vn.vietlife.core.constant.ServiceType
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
@@ -23,26 +21,20 @@ import vn.vietlife.paraclinicalservice.lab.routine.RoutineServiceTestResultServi
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenBarCodeRepository
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenTestRepository
-import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.OperationException
-import vn.vietlife.utils.feign.common.AdminClient
 import vn.vietlife.utils.feign.common.LisClient
 import vn.vietlife.utils.feign.common.OutpatientClient
 import java.time.LocalDateTime
 
 @Service
 class LabTestResultService(
-    private val objectMapper: ObjectMapper,
     private val serviceResultHeaderService: LabServiceResultHeaderService,
     private val specimenService: SpecimenService,
     private val specimenTestRepository: SpecimenTestRepository,
     private val specimenBarCodeRepository: SpecimenBarCodeRepository,
     private val eventPublisher: ApplicationEventPublisher,
-    private val adminClient: AdminClient,
     private val lisClient: LisClient,
     private val modelMapper: ModelMapper,
-    private val requestUtils: RequestUtils,
-    private val i18n: I18n,
     private val outpatientClient: OutpatientClient,
     private val routineServiceTestResultService: RoutineServiceTestResultService,
 ) {

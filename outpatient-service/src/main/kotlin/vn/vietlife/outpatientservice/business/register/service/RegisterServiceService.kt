@@ -1043,7 +1043,7 @@ class RegisterServiceService(
             RegisterServiceStatus.PENDING_RESULT.name
         )
         return registerServiceRepository.findAllRSParaclinicalTest(
-            serviceTypeCode, request, RegisterServiceStatus.PENDING_EXECUTION.name, pageable
+            serviceTypeCode, request, RegisterServiceStatus.PENDING_EXECUTION.name, requestUtils.getSiteId()!!, pageable
         )
     }
 
@@ -1062,10 +1062,11 @@ class RegisterServiceService(
             SearchRegisterServiceRequest.SearchSource.SURGERY_PROCEDURE -> registerServiceRepository.searchSurgeryProcedure(
                 search,
                 RegisterServiceStatus.PENDING_EXECUTION.name,
+                requestUtils.getSiteId()!!,
                 pageable
             )
 
-            null -> registerServiceRepository.search(search, pageable)
+            null -> registerServiceRepository.search(search, requestUtils.getSiteId()!!, pageable)
         }
 
     }

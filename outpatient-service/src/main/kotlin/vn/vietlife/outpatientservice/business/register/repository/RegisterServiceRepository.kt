@@ -412,6 +412,7 @@ WHERE rs.is_active = TRUE
   AND r.is_deleted = FALSE
   AND p.is_active = TRUE
   AND p.is_deleted = FALSE
+  AND r.site_id = :siteId
   AND (
     COALESCE(:#{#request.statuses}, NULL) IS NULL 
     OR rs.status::text IN (:#{#request.statuses})
@@ -450,6 +451,7 @@ ORDER BY rs.created_at DESC
         serviceTypeCode: String?,
         request: RegisterServiceFunctionalTestRequest,
         servicePendingStatus: String,
+        siteId: UUID,
         pageable: Pageable,
     ): Page<RegisterServiceFunctionalTestResponse>
 
@@ -478,7 +480,7 @@ ORDER BY rs.created_at DESC
             left join hms.service_result_header srh on srh.register_service_id = rs.id and srh.is_deleted = false and srh.is_active = true
             left join hms.exam e on e.id = rs.exam_id and e.is_deleted = false and e.is_active = true
             left join system.sys_employee empSign on empSign.id = srh.signed_by and empSign.is_active = true and empSign.is_deleted = false
-        where rs.is_active = true and rs.is_deleted = false
+        where rs.is_active = true and rs.is_deleted = false AND r.site_id = :siteId
         and (coalesce(:#{#search.specialtyId}, null) is null or s.speciality = :#{#search.specialtyId})
         and (coalesce(:#{#search.registerCode}, null) is null or unaccent(rs.reg_num) ilike concat('%',unaccent(:#{#search.registerCode}),'%')  )
         and (coalesce(:#{#search.registerId}, null) is null or rs.register_id = :#{#search.registerId} )
@@ -500,7 +502,7 @@ ORDER BY rs.created_at DESC
         and (coalesce(:#{#search.date}, null) is null or true)
     """, nativeQuery = true
     )
-    fun search(search: SearchRegisterServiceRequest, pageable: Pageable): Page<RegisterServiceProjection>
+    fun search(search: SearchRegisterServiceRequest, siteId: UUID, pageable: Pageable): Page<RegisterServiceProjection>
 
     @Query(
         """
@@ -539,7 +541,7 @@ ORDER BY rs.created_at DESC
             left join system.sys_employee userOrder on userOrder.id = rs.user_order and userOrder.is_active = true and userOrder.is_deleted = false
             left join system.sys_category serviceType on rs.service_type_id = serviceType.id and serviceType.is_active = true and serviceType.is_deleted = false
             left join cte on cte.registerServiceId = rs.id
-        where rs.is_active = true and rs.is_deleted = false
+        where rs.is_active = true and rs.is_deleted = false AND r.site_id = :siteId
         and (coalesce(:#{#search.specialtyId}, null) is null or s.speciality = :#{#search.specialtyId})
         and (coalesce(:#{#search.registerCode}, null) is null or unaccent(rs.reg_num) ilike concat('%',unaccent(:#{#search.registerCode}),'%')  )
         and (coalesce(:#{#search.patientCode}, null) is null or unaccent(p.code) ilike concat('%',unaccent(:#{#search.patientCode}),'%')  )
@@ -568,7 +570,7 @@ ORDER BY rs.created_at DESC
             left join system.sys_employee emp on emp.id = rs.user_service and emp.is_active = true and emp.is_deleted = false
             left join system.sys_employee userOrder on userOrder.id = rs.user_order and userOrder.is_active = true and userOrder.is_deleted = false
             left join system.sys_category serviceType on rs.service_type_id = serviceType.id and serviceType.is_active = true and serviceType.is_deleted = false
-        where rs.is_active = true and rs.is_deleted = false
+        where rs.is_active = true and rs.is_deleted = false AND r.site_id = :siteId
         and (coalesce(:#{#search.specialtyId}, null) is null or s.speciality = :#{#search.specialtyId})
         and (coalesce(:#{#search.registerCode}, null) is null or unaccent(rs.reg_num) ilike concat('%',unaccent(:#{#search.registerCode}),'%')  )
         and (coalesce(:#{#search.patientCode}, null) is null or unaccent(p.code) ilike concat('%',unaccent(:#{#search.patientCode}),'%')  )
@@ -591,6 +593,7 @@ ORDER BY rs.created_at DESC
     fun searchSurgeryProcedure(
         search: SearchRegisterServiceRequest,
         servicePendingStatus: String,
+        siteId: UUID,
         pageable: Pageable,
     ): Page<RegisterServiceProjection>
 

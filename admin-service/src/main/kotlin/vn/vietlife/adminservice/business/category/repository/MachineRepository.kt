@@ -210,4 +210,11 @@ interface MachineRepository : ICategoryHasCodeRepository<Machine> {
         nativeQuery = true
     )
     fun searchCommonCustom(siteId: UUID?, searchModel: SearchModel, pageable: Pageable): Page<LabMachineDTO>
+
+    @Query("""
+        SELECT m FROM Machine m
+            JOIN Category c ON m.typeId = c.id AND c.isDeleted = FALSE AND c.isActive = TRUE
+        WHERE c.code = :machineTypeCode AND m.isDeleted = FALSE AND m.isActive = TRUE
+    """)
+    fun findTestingMachines(machineTypeCode: String): List<Machine>
 }

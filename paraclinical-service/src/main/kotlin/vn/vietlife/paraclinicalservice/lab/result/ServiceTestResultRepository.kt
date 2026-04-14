@@ -106,7 +106,7 @@ interface ServiceTestResultRepository : JpaRepository<ServiceResultHeader, UUID>
             AND hcsrh.is_sent_out = false
             AND hcsrh.is_deleted = FALSE AND hcsrh.is_active = TRUE
         ) str
-        ORDER BY collectedAt DESC
+        ORDER BY collectedAt DESC, orderAt DESC 
     """, countQuery = """
                 SELECT COUNT(*) FROM (
             SELECT hsrh.id 

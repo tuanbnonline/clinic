@@ -18,18 +18,32 @@ class MachineController(
     }
 
     @GetMapping("/{id}")
-    fun getById(@PathVariable id: UUID) = BaseResponse(machineService.findById(id))
+    fun getById(
+        @PathVariable
+        id: UUID
+    ) = BaseResponse(machineService.findById(id))
 
     @GetMapping
-    fun getByIds(@RequestParam ids: List<UUID>) = BaseResponse(machineService.getAllById(ids))
+    fun getByIds(
+        @RequestParam
+        ids: List<UUID>
+    ) = BaseResponse(machineService.getAllById(ids))
 
     @GetMapping("get-by-service")
-    fun getByService(@RequestParam serviceId: UUID, @RequestParam serviceGroupId: UUID): Any {
+    fun getByService(
+        @RequestParam
+        serviceId: UUID,
+        @RequestParam
+        serviceGroupId: UUID
+    ): Any {
         return BaseResponse(machineService.getAllByServiceId(serviceId, serviceGroupId))
     }
 
     @GetMapping("/get-by-service-group")
-    fun getByServiceGroup(@RequestParam serviceGroupId: UUID): Any {
+    fun getByServiceGroup(
+        @RequestParam
+        serviceGroupId: UUID
+    ): Any {
         return BaseResponse(machineService.getAllByServiceGroupId(serviceGroupId))
     }
 
@@ -37,4 +51,7 @@ class MachineController(
     fun getListMachine(): Any {
         return BaseResponse(machineService.getListMachineToPacs())
     }
+
+    @GetMapping("/by-testing-type")
+    fun getTestingMachines() = BaseResponse(machineService.getTestingMachines())
 }
