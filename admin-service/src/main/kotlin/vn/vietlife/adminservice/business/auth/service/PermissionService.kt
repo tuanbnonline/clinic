@@ -403,4 +403,13 @@ open class PermissionService(
         userRoleMenuActionService.cleanupAllDuplicates()
     }
 
+    @Transactional
+    fun deleteSysRoleMenuActionPermissions(roleId: UUID) {
+        val delete = getRoleMenuActionByRoleId(roleId)
+        if(delete.isNotEmpty()) {
+            roleMenuActionRepository.deleteAll(delete)
+        }
+        userRoleMenuActionService.deletePermissionFromRole(roleId)
+    }
+
 }

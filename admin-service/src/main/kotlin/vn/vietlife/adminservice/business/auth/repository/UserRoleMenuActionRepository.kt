@@ -60,5 +60,7 @@ interface UserRoleMenuActionRepository : JpaRepository<UserRoleMenuAction, UUID>
     """)
     fun findByUserIdAndResourceId(userId: UUID, resourceId: UUID): List<UserRoleMenuActionResponse>
 
+    fun findByRoleIdAndIsCustomFalse(roleId: UUID): List<UserRoleMenuAction>
+
 
 }

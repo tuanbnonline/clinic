@@ -68,4 +68,8 @@ class PermissionController(
      */
     @PostMapping("cleanup-duplicates")
     fun cleanupDuplicates() = BaseResponse(permissionService.cleanupDuplicates())
+
+    @DeleteMapping("role-menu-action/{roleId}")
+    fun deleteSysRoleMenuActionPermissions(@PathVariable roleId: UUID)
+        = BaseResponse(permissionService.deleteSysRoleMenuActionPermissions(roleId))
 }
