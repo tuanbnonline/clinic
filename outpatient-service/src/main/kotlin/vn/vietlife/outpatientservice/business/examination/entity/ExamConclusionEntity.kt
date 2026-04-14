@@ -32,6 +32,8 @@ data class ExamConclusionEntity(
     var surgeryServiceId: UUID? = null,
     var surgeryDate: LocalDate? = null,
     var surgeryFacilityId: UUID? = null,
+    var outpatientFromDate: LocalDate? = null,
+    var outpatientToDate: LocalDate? = null,
     var note: String? = null,
 ) : BaseEntity() {
 }

@@ -27,6 +27,8 @@ open class ExamConclusionPayload(
     var surgeryServiceId: UUID? = null,
     var surgeryDate: LocalDate? = null,
     var surgeryFacilityId: UUID? = null,
+    var outpatientFromDate: LocalDate? = null,
+    var outpatientToDate: LocalDate? = null,
     var note: String? = null,
     var icds: List<ExamIcdResponse>? = ArrayList(),
 ) {
@@ -47,6 +49,8 @@ open class ExamConclusionPayload(
         surgeryServiceId = examConclusion.surgeryServiceId,
         surgeryDate = examConclusion.surgeryDate,
         surgeryFacilityId = examConclusion.surgeryFacilityId,
+        outpatientFromDate = examConclusion.outpatientFromDate,
+        outpatientToDate = examConclusion.outpatientToDate,
         note = examConclusion.note,
         icds
     )
@@ -74,6 +78,8 @@ fun ExamConclusionPayload.toResponse(
     response.surgeryServiceId = this.surgeryServiceId
     response.surgeryDate = this.surgeryDate
     response.surgeryFacilityId = this.surgeryFacilityId
+    response.outpatientFromDate = this.outpatientFromDate
+    response.outpatientToDate = this.outpatientToDate
     return response
 }
 
@@ -99,5 +105,7 @@ fun ExamConclusionPayload.toRequest(
     request.surgeryServiceId = this.surgeryServiceId
     request.surgeryDate = this.surgeryDate
     request.surgeryFacilityId = this.surgeryFacilityId
+    request.outpatientFromDate = this.outpatientFromDate
+    request.outpatientToDate = this.outpatientToDate
     return request
 }

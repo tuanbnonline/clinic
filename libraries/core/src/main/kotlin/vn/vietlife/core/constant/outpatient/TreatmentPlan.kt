@@ -6,7 +6,8 @@ enum class TreatmentPlan(private val label: String) {
     TRANSFER_SITE("Chuyển cơ sở"),
     REFERRAL_HOSPITALIZATION("Giới thiệu nhập viện"),
     TRANSFER_HOSPITAL("Chuyển viện"),
-    HOSPITAL_ADMISSION("Nhập viện");
+    HOSPITAL_ADMISSION("Nhập viện"),
+    OUTPATIENT("Điều trị ngoại trú");
 
     companion object {
         fun getLabel(name: String) = entries.find { it.name == name }?.label
