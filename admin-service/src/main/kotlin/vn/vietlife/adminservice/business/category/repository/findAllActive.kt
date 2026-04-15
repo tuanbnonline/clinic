@@ -7,16 +7,28 @@ import org.springframework.data.domain.Sort
 import org.springframework.data.jpa.domain.Specification
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor
 import vn.vietlife.adminservice.business.category.entity.ICategory
+import vn.vietlife.adminservice.business.category.entity.Site
 import java.util.*
 import kotlin.reflect.KClass
 import kotlin.reflect.full.memberProperties
 
 fun <T : ICategory, R> JpaSpecificationExecutor<T>.findAllActive(
     clazz: KClass<out ICategory>,
-    objectMapper: ((T) -> R)
+    siteIdLogin: UUID?,
+    objectMapper: ((T) -> R),
 ): List<R> {
     val spec = Specification<T> { root, _, cb ->
-        cb.and(*buildCategoryPredicates(clazz, root, cb).toTypedArray())
+
+        //check filter site
+        if (siteIdLogin != null && clazz == Site::class) {
+            cb.and(
+                *(buildCategoryPredicates(clazz, root, cb) +
+                    cb.equal(root.get<UUID>("id"), siteIdLogin)
+                ).toTypedArray()
+            )
+        } else {
+            cb.and(*buildCategoryPredicates(clazz, root, cb).toTypedArray())
+        }
     }
 
     val fieldNames = clazz.memberProperties.map { it.name }

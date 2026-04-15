@@ -2,6 +2,7 @@ package vn.vietlife.adminservice.business.category.service
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import jakarta.servlet.http.HttpServletResponse
+import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
@@ -22,6 +23,7 @@ import vn.vietlife.adminservice.constant.MAX_PAGE_SIZE_EXPORT
 import vn.vietlife.adminservice.constant.MIN_PAGE_SIZE_EXPORT
 import vn.vietlife.utils.EasyExcelUtil
 import vn.vietlife.utils.HttpResponseUtil
+import vn.vietlife.utils.RequestUtils
 import java.io.OutputStream
 import java.util.*
 
@@ -31,6 +33,10 @@ abstract class ACategoryService<T : ICategory>(
     protected val objectMapper: ObjectMapper,
 
     ) {
+
+    @Autowired
+    protected lateinit var reqUtils: RequestUtils
+
     abstract val categoryType: CategoryType
     fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<out Any>? {
         return repository.searchCommon(searchModel, pageable)
@@ -50,8 +56,10 @@ abstract class ACategoryService<T : ICategory>(
     fun findAll(): List<T> = repository.findAll()
 
     fun findAllActive(): List<BaseCategory> {
+        val siteIdLogin = reqUtils.getSiteId()
         val list = repository.findAllActive(
             categoryType.categoryClass,
+            siteIdLogin
         ) { entity ->
             if (Employee::class.java.isAssignableFrom(categoryType.categoryClass.java)) {
                 BaseCategory(entity as Employee)

@@ -56,6 +56,10 @@ class CustomerService(
             val headers = selectFields.map { it.xslHeader }
             FormatUtils.formatHeaderRow(workbook, sheet, headers)
 
+            headers.forEachIndexed { i, _ ->
+                sheet.setColumnWidth(i, 5000)
+            }
+
             val fieldAliases = selectFields.map { it.fieldAlias }
             var rowIndex = 1
             jooqService.buildQuery(dslContext, dynamicQuery).fetchLazy().use { cursor ->

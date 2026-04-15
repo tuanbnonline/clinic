@@ -109,15 +109,33 @@ object FormatUtils {
 
             val numberRegex = Regex("""^-?\d+(\.\d+)?$""")
             if (numberRegex.matches(strVal)) {
-                val numericStyle = CellStyleCache.getStyle(workbook, "number") {
-                    workbook.createCellStyle().apply {
-                        alignment = org.apache.poi.ss.usermodel.HorizontalAlignment.RIGHT
-                        val helper = workbook.creationHelper
-                        //dataFormat = helper.createDataFormat().getFormat("#,##0.###")
+
+                val hasLeadingZero = strVal.length > 1 && strVal.startsWith("0") && !strVal.startsWith("0.")
+
+                if (hasLeadingZero) {
+                    val textStyle = CellStyleCache.getStyle(workbook, "text") {
+                        workbook.createCellStyle().apply {
+                            alignment = org.apache.poi.ss.usermodel.HorizontalAlignment.LEFT
+                            dataFormat = workbook.creationHelper.createDataFormat().getFormat("@")
+                            wrapText = true
+                        }
                     }
+
+                    cell.setCellValue(strVal)
+                    cell.cellStyle = textStyle
+                } else {
+                    val numericStyle = CellStyleCache.getStyle(workbook, "number") {
+                        workbook.createCellStyle().apply {
+                            alignment = org.apache.poi.ss.usermodel.HorizontalAlignment.RIGHT
+                            val helper = workbook.creationHelper
+                            dataFormat = helper.createDataFormat().getFormat("#,##0")
+                        }
+                    }
+
+                    cell.setCellValue(strVal.toDouble())
+                    cell.cellStyle = numericStyle
                 }
-                cell.setCellValue(strVal.toDouble())
-                cell.cellStyle = numericStyle
+
                 return
             }
 
@@ -127,6 +145,7 @@ object FormatUtils {
                 val textStyle = CellStyleCache.getStyle(workbook, "text") {
                     workbook.createCellStyle().apply {
                         alignment = org.apache.poi.ss.usermodel.HorizontalAlignment.CENTER
+                        wrapText = true
                     }
                 }
 
@@ -151,6 +170,7 @@ object FormatUtils {
             val textStyle = CellStyleCache.getStyle(workbook, "text") {
                 workbook.createCellStyle().apply {
                     alignment = org.apache.poi.ss.usermodel.HorizontalAlignment.LEFT
+                    wrapText = true
                 }
             }
             cell.setCellValue(strVal)
