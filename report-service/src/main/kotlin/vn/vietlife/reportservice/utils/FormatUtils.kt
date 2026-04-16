@@ -1,9 +1,9 @@
 package vn.vietlife.reportservice.utils
 
+import org.slf4j.LoggerFactory
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
-import java.util.Locale
-import org.slf4j.LoggerFactory
+import java.util.*
 
 object FormatUtils {
 
@@ -29,6 +29,7 @@ object FormatUtils {
         "REFERRAL_HOSPITALIZATION" to "Giới thiệu nhập viện",
         "TRANSFER_HOSPITAL" to "Chuyển viện",
         "HOSPITAL_ADMISSION" to "Nhập viện",
+        "OUTPATIENT" to "Điều trị ngoại trú",
         0 to "Chưa thanh toán",
         1 to "Đã thanh toán",
     )

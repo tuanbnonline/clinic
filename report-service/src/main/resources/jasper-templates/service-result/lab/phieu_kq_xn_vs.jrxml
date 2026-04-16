@@ -1119,7 +1119,7 @@
 <!--				<expression><![CDATA[$P{REPORTED_BY_NAME}]]></expression>-->
 <!--			</element>-->
 <!--			<element kind="textField" uuid="24d602df-7041-4476-a163-dd952c047160" stretchType="ElementGroupBottom" x="0" y="8" width="125" height="25" fontName="Times New Roman" hTextAlign="Center" vTextAlign="Middle" style="base">-->
-<!--				<expression><![CDATA["BÁC SỸ XÉT NGHIỆM"]]></expression>-->
+<!--				<expression><![CDATA["BÁC SỸ ĐIỀU TRỊ"]]></expression>-->
 <!--			</element>-->
 <!--			<element kind="textField" uuid="7ab26974-90f3-4d79-8cc2-effbb48cbd13" stretchType="ElementGroupBottom" x="0" y="72" width="125" height="15" fontName="Times New Roman" textAdjust="ScaleFont" hTextAlign="Center" vTextAlign="Middle" style="base">-->
 <!--				<expression><![CDATA[$P{SIGNED_BY_NAME}]]></expression>-->
@@ -2240,15 +2240,15 @@ vật]]></text>
 			<element kind="textField" uuid="9837c292-52a1-4956-8cc3-22ee3b5a0f0b" stretchType="ElementGroupBottom" x="255" y="15" width="125" height="25" fontName="Times New Roman" hTextAlign="Center" vTextAlign="Middle">
 				<expression><![CDATA["KĨ THUẬT VIÊN XÉT NGHIỆM"]]></expression>
 			</element>
-			<element kind="textField" uuid="7875ab15-bdf0-4999-ad47-70cc6a649aa8" stretchType="ElementGroupBottom" x="255" y="72" width="125" height="15" fontName="Times New Roman" textAdjust="ScaleFont" hTextAlign="Center" vTextAlign="Middle" style="base">
-				<expression><![CDATA[$P{REPORTED_BY_NAME}]]></expression>
-			</element>
+<!--			<element kind="textField" uuid="7875ab15-bdf0-4999-ad47-70cc6a649aa8" stretchType="ElementGroupBottom" x="255" y="72" width="125" height="15" fontName="Times New Roman" textAdjust="ScaleFont" hTextAlign="Center" vTextAlign="Middle" style="base">-->
+<!--				<expression><![CDATA[$P{REPORTED_BY_NAME}]]></expression>-->
+<!--			</element>-->
 			<element kind="textField" uuid="8c70f14d-7dc2-45b4-a336-68ebd18072e8" stretchType="ElementGroupBottom" x="0" y="8" width="125" height="25" fontName="Times New Roman" hTextAlign="Center" vTextAlign="Middle" style="base">
-				<expression><![CDATA["BÁC SỸ XÉT NGHIỆM"]]></expression>
+				<expression><![CDATA["BÁC SỸ ĐIỀU TRỊ"]]></expression>
 			</element>
-			<element kind="textField" uuid="c0b34015-e665-47ee-a96e-eb7522ed66b9" stretchType="ElementGroupBottom" x="0" y="72" width="125" height="15" fontName="Times New Roman" textAdjust="ScaleFont" hTextAlign="Center" vTextAlign="Middle" style="base">
-				<expression><![CDATA[$P{SIGNED_BY_NAME}]]></expression>
-			</element>
+<!--			<element kind="textField" uuid="c0b34015-e665-47ee-a96e-eb7522ed66b9" stretchType="ElementGroupBottom" x="0" y="72" width="125" height="15" fontName="Times New Roman" textAdjust="ScaleFont" hTextAlign="Center" vTextAlign="Middle" style="base">-->
+<!--				<expression><![CDATA[$P{SIGNED_BY_NAME}]]></expression>-->
+<!--			</element>-->
 			<element kind="textField" uuid="ab0a6b69-d1af-476c-aae8-63574892848d" stretchType="ElementGroupBottom" x="255" y="0" width="125" height="15" fontName="Times New Roman" textAdjust="ScaleFont" pattern="HH'h'mm 'ngày' dd 'tháng' MM 'năm' yyyy" hTextAlign="Center" vTextAlign="Middle" style="base">
 				<expression><![CDATA[$P{REPORTED_AT_SUMMARY}]]></expression>
 			</element>

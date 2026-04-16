@@ -417,7 +417,7 @@
 <!--			<expression><![CDATA[$P{REPORTED_BY_NAME}]]></expression>-->
 <!--		</element>-->
 <!--		<element kind="textField" uuid="7d1cd3ef-0e0e-4c1d-85b1-a2a19b27a63c" stretchType="ElementGroupBottom" x="0" y="65" width="125" height="25" fontName="Times New Roman" fontSize="7.0" hTextAlign="Center" vTextAlign="Middle">-->
-<!--			<expression><![CDATA["BÁC SỸ XÉT NGHIỆM"]]></expression>-->
+<!--			<expression><![CDATA["BÁC SỸ ĐIỀU TRỊ"]]></expression>-->
 <!--		</element>-->
 <!--		<element kind="textField" uuid="48a97f99-637d-4241-9842-30cdd81f85db" stretchType="ElementGroupBottom" x="0" y="129" width="125" height="15" fontName="Times New Roman" fontSize="7.0" textAdjust="ScaleFont" hTextAlign="Center" vTextAlign="Middle">-->
 <!--			<expression><![CDATA[$P{SIGNED_BY_NAME}]]></expression>-->
@@ -478,7 +478,7 @@
 		<field name="resultValue" class="java.lang.String"/>
 		<field name="referenceRange" class="java.lang.String"/>
 		<field name="unit" class="java.lang.String"/>
-		<field name="labAnalyzerCode" class="java.lang.String"/>
+		<field name="labAnalyzerName" class="java.lang.String"/>
 		<field name="abnormalFlag" class="java.lang.String"/>
 		<field name="testParameter" class="java.lang.Boolean"/>
 		<field name="typeData" class="java.lang.String"/>
@@ -526,7 +526,7 @@
 	<field name="resultValue" class="java.lang.String"/>
 	<field name="referenceRange" class="java.lang.String"/>
 	<field name="unit" class="java.lang.String"/>
-	<field name="labAnalyzerCode" class="java.lang.String"/>
+	<field name="labAnalyzerName" class="java.lang.String"/>
 	<field name="abnormalFlag" class="java.lang.String"/>
 	<field name="testParameter" class="java.lang.Boolean"/>
 	<field name="typeData" class="java.lang.String"/>
@@ -791,7 +791,7 @@
 						</columnHeader>
 						<detailCell height="15" style="Table_TD">
 							<element kind="textField" uuid="1be29398-c024-47de-9651-5241e186321a" x="0" y="0" width="60" height="15" fontSize="7.0" hTextAlign="Center" vTextAlign="Middle" style="base">
-								<expression><![CDATA[$F{labAnalyzerCode}]]></expression>
+								<expression><![CDATA[$F{labAnalyzerName}]]></expression>
 								<box leftPadding="2" style="base"/>
 							</element>
 						</detailCell>
@@ -847,18 +847,18 @@
 		<element kind="textField" uuid="dc0a5c09-d439-435a-92de-334e4cccdff9" stretchType="ElementGroupBottom" x="0" y="39" width="125" height="15" fontName="Times New Roman" fontSize="7.0" textAdjust="ScaleFont" pattern="HH'h'mm 'ngày' dd 'tháng' MM 'năm' yyyy" hTextAlign="Center" vTextAlign="Middle">
 			<expression><![CDATA[$P{SIGNED_AT_SUMMARY}]]></expression>
 		</element>
-		<element kind="textField" uuid="b7bdf71f-0167-4d17-b81e-445610454b5d" stretchType="ElementGroupBottom" x="255" y="54" width="125" height="25" fontName="Times New Roman" fontSize="7.0" hTextAlign="Center" vTextAlign="Middle">
+		<element kind="textField" uuid="b7bdf71f-0167-4d17-b81e-445610454b5d" stretchType="ElementGroupBottom" x="255" y="47" width="125" height="25" fontName="Times New Roman" fontSize="7.0" hTextAlign="Center" vTextAlign="Middle">
 			<expression><![CDATA["KĨ THUẬT VIÊN XÉT NGHIỆM"]]></expression>
 		</element>
-		<element kind="textField" uuid="a562849d-6db8-4b46-80d6-8cf3702de4a9" stretchType="ElementGroupBottom" x="255" y="111" width="125" height="15" fontName="Times New Roman" fontSize="7.0" textAdjust="ScaleFont" hTextAlign="Center" vTextAlign="Middle">
-			<expression><![CDATA[$P{REPORTED_BY_NAME}]]></expression>
-		</element>
+<!--		<element kind="textField" uuid="a562849d-6db8-4b46-80d6-8cf3702de4a9" stretchType="ElementGroupBottom" x="255" y="111" width="125" height="15" fontName="Times New Roman" fontSize="7.0" textAdjust="ScaleFont" hTextAlign="Center" vTextAlign="Middle">-->
+<!--			<expression><![CDATA[$P{REPORTED_BY_NAME}]]></expression>-->
+<!--		</element>-->
 		<element kind="textField" uuid="7d1cd3ef-0e0e-4c1d-85b1-a2a19b27a63c" stretchType="ElementGroupBottom" x="0" y="47" width="125" height="25" fontName="Times New Roman" fontSize="7.0" hTextAlign="Center" vTextAlign="Middle">
-			<expression><![CDATA["BÁC SỸ XÉT NGHIỆM"]]></expression>
+			<expression><![CDATA["BÁC SỸ ĐIỀU TRỊ"]]></expression>
 		</element>
-		<element kind="textField" uuid="48a97f99-637d-4241-9842-30cdd81f85db" stretchType="ElementGroupBottom" x="0" y="111" width="125" height="15" fontName="Times New Roman" fontSize="7.0" textAdjust="ScaleFont" hTextAlign="Center" vTextAlign="Middle">
-			<expression><![CDATA[$P{SIGNED_BY_NAME}]]></expression>
-		</element>
+<!--		<element kind="textField" uuid="48a97f99-637d-4241-9842-30cdd81f85db" stretchType="ElementGroupBottom" x="0" y="111" width="125" height="15" fontName="Times New Roman" fontSize="7.0" textAdjust="ScaleFont" hTextAlign="Center" vTextAlign="Middle">-->
+<!--			<expression><![CDATA[$P{SIGNED_BY_NAME}]]></expression>-->
+<!--		</element>-->
 		<element kind="textField" uuid="27abc164-694d-4e5e-afc6-aa572f356d76" stretchType="ElementGroupBottom" x="255" y="39" width="125" height="15" fontName="Times New Roman" fontSize="7.0" textAdjust="ScaleFont" pattern="HH'h'mm 'ngày' dd 'tháng' MM 'năm' yyyy" hTextAlign="Center" vTextAlign="Middle">
 			<expression><![CDATA[$P{REPORTED_AT_SUMMARY}]]></expression>
 		</element>

@@ -14,6 +14,7 @@ import vn.vietlife.adminservice.business.category.entity.Machine
 import vn.vietlife.adminservice.business.category.exception.MedicineDuplicateException
 import vn.vietlife.adminservice.business.category.repository.MachineRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
+import vn.vietlife.core.constant.FixedCategoryCode
 import vn.vietlife.utils.RequestUtils
 import java.util.*
 
@@ -122,4 +123,5 @@ class MachineService(
         return super.update(id, savedMachine)
     }
 
+    fun getTestingMachines() = repository.findTestingMachines(FixedCategoryCode.TESTING_MACHINE_TYPE_CODE.code)
 }
