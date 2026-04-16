@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.context.annotation.Lazy
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import vn.vietlife.adminservice.business.auth.dto.request.CopyUserPermissionRequest
 import vn.vietlife.adminservice.business.auth.dto.request.CustomUserPermissionRequest
 import vn.vietlife.adminservice.business.auth.dto.response.UserRoleMenuActionResponse
 import vn.vietlife.adminservice.business.auth.entity.Permission
@@ -13,8 +14,10 @@ import vn.vietlife.adminservice.business.auth.entity.RoleMenuAction
 import vn.vietlife.adminservice.business.auth.entity.UserRoleMenuAction
 import vn.vietlife.adminservice.business.auth.repository.*
 import vn.vietlife.adminservice.business.category.entity.CategoryType
+import vn.vietlife.adminservice.business.category.entity.UserRole
 import vn.vietlife.adminservice.business.category.exception.CategoryDuplicateCodeException
 import vn.vietlife.adminservice.business.category.repository.MenuRepository
+import vn.vietlife.adminservice.business.category.repository.UserRoleRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
 import vn.vietlife.adminservice.business.category.service.impl.ActionService
 import vn.vietlife.adminservice.business.category.service.impl.UserService
@@ -35,6 +38,7 @@ open class PermissionService(
     private val actionService: ActionService,
     private val redissonClient: RedissonClient,
     private val requestUtils: RequestUtils,
+    private val userRoleRepository: UserRoleRepository,
 ) : ACategoryService<Permission>(
     repository,
     objectMapper
@@ -410,6 +414,72 @@ open class PermissionService(
             roleMenuActionRepository.deleteAll(delete)
         }
         userRoleMenuActionService.deletePermissionFromRole(roleId)
+    }
+
+    @Transactional
+    fun copyUserPermissions(request: CopyUserPermissionRequest) {
+
+        //delete old permission from user_role_menu_action
+        val copyToUserId = request.copyToUserId
+        val copyFromUserId = request.copyFromUserId
+        val roleIdSetNew = mutableSetOf<UUID>()
+
+        if (copyToUserId == null || copyFromUserId == null) return
+        val copyToUserList = userRoleMenuActionRepository.findUserRoleMenuActionByUserId(copyToUserId)
+        val copyFromUserList = userRoleMenuActionRepository.findAllByUserId(copyFromUserId)
+        if(copyToUserList.isNotEmpty()) {
+            userRoleMenuActionRepository.deleteAll(copyToUserList)
+        }
+
+        val entities = copyFromUserList.map { req ->
+            roleIdSetNew.add(req.roleId)
+            UserRoleMenuAction(
+                userId = copyToUserId,
+                roleId = req.roleId,
+                menuId = req.menuId,
+                actionId = req.actionId,
+                isActive = req.isActive,
+                isCustom = req.isCustom
+            )
+        }
+
+        if(entities.isNotEmpty()) {
+            userRoleMenuActionRepository.saveAll(entities)
+            updateSysUserRole(copyToUserId, roleIdSetNew)
+        }
+    }
+
+    @Transactional
+    fun deleteUserPermissions(userId: UUID) {
+        val delete = userRoleMenuActionRepository.findUserRoleMenuActionByUserId(userId)
+        if(delete.isNotEmpty()) {
+            userRoleMenuActionRepository.deleteAll(delete)
+        }
+    }
+
+    fun updateSysUserRole(copyToUserId: UUID, roleIdSetNew: Set<UUID>) {
+        val siteId = requestUtils.getSiteId()
+
+        val existingRoleIds = userRoleRepository
+            .findByUserId(copyToUserId)
+            .mapTo(mutableSetOf()) { it.roleId }
+
+        val newEntities = roleIdSetNew
+            .asSequence()
+            .filterNot { it in existingRoleIds }
+            .map {
+                UserRole(
+                    id = null,
+                    userId = copyToUserId,
+                    roleId = it,
+                    siteId = siteId
+                )
+            }
+            .toList()
+
+        if (newEntities.isNotEmpty()) {
+            userRoleRepository.saveAll(newEntities)
+        }
     }
 
 }

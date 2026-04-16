@@ -334,7 +334,7 @@ class UserRoleMenuActionService(
 
     @Transactional
     fun deletePermissionFromRole(roleId: UUID) {
-        val delete = userRoleMenuActionRepository.findByRoleIdAndIsCustomFalse(roleId)
+        val delete = userRoleMenuActionRepository.findByRoleIdAndIsCustomFalseAndIsActiveTrue(roleId)
         if(delete.isNotEmpty()) {
             userRoleMenuActionRepository.deleteAll(delete)
         }

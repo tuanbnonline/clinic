@@ -2,6 +2,7 @@ package vn.vietlife.adminservice.business.auth.controller
 
 //import vn.vietlife.adminservice.business.auth.service.UserRolePermissionService
 import org.springframework.web.bind.annotation.*
+import vn.vietlife.adminservice.business.auth.dto.request.CopyUserPermissionRequest
 import vn.vietlife.adminservice.business.auth.dto.request.CustomUserPermissionRequest
 import vn.vietlife.adminservice.business.auth.service.PermissionService
 import vn.vietlife.utils.payload.BaseResponse
@@ -72,4 +73,12 @@ class PermissionController(
     @DeleteMapping("role-menu-action/{roleId}")
     fun deleteSysRoleMenuActionPermissions(@PathVariable roleId: UUID)
         = BaseResponse(permissionService.deleteSysRoleMenuActionPermissions(roleId))
+
+    @PostMapping("user-role-menu-action/copy")
+    fun copyUserPermissions(@RequestBody request: CopyUserPermissionRequest) =
+        BaseResponse(permissionService.copyUserPermissions(request))
+
+    @DeleteMapping("user-role-menu-action/{userId}")
+    fun deleteUserPermissions(@PathVariable userId: UUID)
+            = BaseResponse(permissionService.deleteUserPermissions(userId))
 }

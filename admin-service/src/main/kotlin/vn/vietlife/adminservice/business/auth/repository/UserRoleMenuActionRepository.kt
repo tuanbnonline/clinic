@@ -2,7 +2,9 @@ package vn.vietlife.adminservice.business.auth.repository
 
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
+import org.springframework.data.repository.query.Param
 import org.springframework.stereotype.Repository
+import vn.vietlife.adminservice.business.auth.dto.response.CopyUserRoleMenuActionResponse
 import vn.vietlife.adminservice.business.auth.dto.response.UserRoleMenuActionResponse
 import vn.vietlife.adminservice.business.auth.entity.UserRoleMenuAction
 import java.util.*
@@ -60,7 +62,23 @@ interface UserRoleMenuActionRepository : JpaRepository<UserRoleMenuAction, UUID>
     """)
     fun findByUserIdAndResourceId(userId: UUID, resourceId: UUID): List<UserRoleMenuActionResponse>
 
-    fun findByRoleIdAndIsCustomFalse(roleId: UUID): List<UserRoleMenuAction>
+    fun findByRoleIdAndIsCustomFalseAndIsActiveTrue(roleId: UUID): List<UserRoleMenuAction>
 
+    @Query("""
+        SELECT new vn.vietlife.adminservice.business.auth.dto.response.CopyUserRoleMenuActionResponse(urma, a)
+        FROM UserRoleMenuAction urma
+            LEFT JOIN Action a ON urma.actionId = a.id
+        WHERE urma.userId = :userId AND urma.isActive = TRUE 
+    """)
+    fun findAllByUserId(userId: UUID): List<CopyUserRoleMenuActionResponse>
+
+
+    @Query("""
+        SELECT urma
+        FROM UserRoleMenuAction urma
+        WHERE urma.userId = :userId
+        AND urma.isActive = true
+    """)
+    fun findUserRoleMenuActionByUserId(@Param("userId") userId: UUID): List<UserRoleMenuAction>
 
 }
