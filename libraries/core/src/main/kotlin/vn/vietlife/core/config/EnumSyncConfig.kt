@@ -23,6 +23,9 @@ import vn.vietlife.core.constant.payment.*
 import vn.vietlife.core.constant.pharma.InventoryCheckStatus
 import vn.vietlife.core.constant.pharma.StockDocumentStatus
 
+@Deprecated(
+    "Dùng EnumSyncInitializer cùng với @PostgresEnum"
+)
 @Component
 class EnumSyncConfig(
     @PersistenceContext

@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.config.EnableJpaAuditing
 import org.springframework.data.web.config.EnableSpringDataWebSupport
 import org.springframework.data.web.config.EnableSpringDataWebSupport.PageSerializationMode.VIA_DTO
 import org.springframework.scheduling.annotation.EnableAsync
+import vn.vietlife.core.config.EnumSyncInitializer
 
 @SpringBootApplication
 @EnableDiscoveryClient
@@ -23,5 +24,7 @@ import org.springframework.scheduling.annotation.EnableAsync
 class OutpatientServiceApplication
 
 fun main(args: Array<String>) {
-    runApplication<OutpatientServiceApplication>(*args)
+    runApplication<OutpatientServiceApplication>(*args) {
+        addInitializers(EnumSyncInitializer())
+    }
 }

@@ -376,6 +376,18 @@ class StoragePeriodBeginningService(
     fun importFromTemplate(file: MultipartFile): List<StoragePeriodBeginningProjection> {
         val response =
             ExcelImport.builder(StoragePeriodBeginningDTO::class.java)
+//                 Nếu đọc theo batch thì dùng cái này
+//                .successHandler { success ->
+//                    println("success: $success")
+//                }
+//                .readListener { successList, errors, handler ->
+//                    DefaultPageReadRowListener(
+//                        successList = successList,
+//                        errors = errors,
+//                        successHandler = handler,
+//                        batchSize = 10,
+//                    )
+//                }
                 .build()
                 .import(file.inputStream)
         return StoragePeriodBeginningMapper.mapDTOListToProjectionList(response.successList)
