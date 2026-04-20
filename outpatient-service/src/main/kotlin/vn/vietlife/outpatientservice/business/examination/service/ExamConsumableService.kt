@@ -30,8 +30,6 @@ class ExamConsumableService(
     private val requestUtils: RequestUtils,
 ) {
     fun findByExam(examId: UUID, pageable: Pageable): ExamConsumableResponse? {
-        println("findByExam")
-        println(examPrescriptionRepository.findByExamIdAndType(examId, ExamPrescriptionType.CONSUMABLE))
         val prescription =
             examPrescriptionRepository.findByExamIdAndType(examId, ExamPrescriptionType.CONSUMABLE) ?: return null
 
