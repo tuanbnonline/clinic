@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.response.EmployeePartnerSaleDTO
+import vn.vietlife.adminservice.business.category.dto.response.EmployeePartnerSaleProjection
 import vn.vietlife.adminservice.business.category.entity.EmployeePartnerSale
 import java.util.*
 
@@ -26,4 +27,29 @@ interface EmployeePartnerSaleRepository : ICategoryRepository<EmployeePartnerSal
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<EmployeePartnerSaleDTO>
 
     fun findByPartnerIdAndIsDeletedFalseOrderByStartDate(partnerId: UUID, pageable: Pageable): Page<EmployeePartnerSale>
+
+    @Query(
+        value = """
+                SELECT DISTINCT ON (eps.partner_id)
+                       eps.partner_id as partnerId,
+                       eps.employee_id as employeeId,
+                       eps.start_date as startDate,
+                       eps.end_date as endDate,
+                       eps.facility_id as facilityId,
+                       eps.status,
+                       eps.description,
+                       eps.is_active as isActive,
+                       eps.id
+                FROM system.sys_employee_partner_sale eps
+                WHERE eps.is_deleted = false
+                  AND eps.is_active = true
+                  AND eps.end_date is not null
+                  AND eps.partner_id = :partnerId
+                ORDER BY eps.partner_id, eps.end_date DESC
+    """, nativeQuery = true
+    )
+    fun getEmployeePartnerSaleByEmployeeId(
+        partnerId: UUID,
+        pageable: Pageable
+    ): Page<EmployeePartnerSaleProjection>
 }

@@ -37,7 +37,7 @@ class EmployeeService(
     )
 
     fun getCollaboratingDoctors(code: String, name: String, pageable: Pageable) =
-        repository.findCollaboratingDoctors(requestUtils.getSiteId(), code, name, pageable)
+        repository.findCollaboratingDoctors(requestUtils.getEmployeeId(), code, name, pageable)
 
     fun getCollaboratingDoctorsById(id: UUID) =
         repository.findCollaboratingDoctorDetailById(id) ?: throw EmployeeNotFoundException(

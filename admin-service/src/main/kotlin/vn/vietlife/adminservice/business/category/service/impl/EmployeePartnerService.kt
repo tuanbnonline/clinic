@@ -69,7 +69,7 @@ class EmployeePartnerService(
     }
 
     fun getEmployeePartnerSales(partnerId: UUID, pageable: Pageable) =
-        employeePartnerSaleRepository.findByPartnerIdAndIsDeletedFalseOrderByStartDate(partnerId, pageable)
+        employeePartnerSaleRepository.getEmployeePartnerSaleByEmployeeId(partnerId, pageable)
 
     fun createEmployeePartnerSale(partnerId: UUID, employeePartnerSale: EmployeePartnerSale): EmployeePartnerSale {
         validateDate(employeePartnerSale.startDate, employeePartnerSale.endDate, { code, msg ->
