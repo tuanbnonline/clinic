@@ -9,10 +9,12 @@ import vn.vietlife.core.config.enum.MedicalDocumentStatusEnumType
 import vn.vietlife.core.config.enum.MedicalDocumentTypeEnumType
 import vn.vietlife.core.constant.outpatient.MedicalDocumentStatus
 import vn.vietlife.core.constant.outpatient.MedicalDocumentType
+import vn.vietlife.utils.abac.ResourceDef
 import java.time.LocalDate
 import java.util.*
 
 @Entity
+@ResourceDef(code = "MEDICAL_DOCUMENT", name = "Bệnh án ngoại trú")
 @Table(schema = "hms", name = "medical_document")
 data class MedicalDocument(
     @Id
