@@ -6,7 +6,9 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.customerservice.business.appointment.entity.Appointment
+import vn.vietlife.customerservice.mobile.business.appointment.dto.request.SearchAppointmentRequest
 import vn.vietlife.customerservice.mobile.business.appointment.dto.response.SearchAppointmentProjection
+import java.time.LocalDateTime
 import java.util.UUID
 
 @Repository
@@ -26,7 +28,6 @@ interface MobileAppointmentRepository : JpaRepository<Appointment, UUID> {
                             when ss.name is not null and doctor.full_name is not null then ss.name || ' - ' || doctor.full_name
                             when ss.name is not null then ss.name
                             when doctor.full_name is not null then doctor.full_name
-                            else ''
                           end,'; '
                     )
                     from  hms.appointment_detail ad
@@ -39,6 +40,9 @@ interface MobileAppointmentRepository : JpaRepository<Appointment, UUID> {
                 from hms.appointments apm
                 where apm.is_deleted = false
                     and apm.is_active = true
+                    and apm.phone_booking = :#{#request.phone}
+                    AND (coalesce(:fromDate,null) is null or apm.time_appointment >= :fromDate)
+                    AND (coalesce(:toDate,null) is null or apm.time_appointment <= :toDate)
                 ORDER BY apm.time_appointment desc
         """,
         countQuery = """
@@ -47,10 +51,16 @@ interface MobileAppointmentRepository : JpaRepository<Appointment, UUID> {
                 from hms.appointments apm
                 where apm.is_deleted = false
                     and apm.is_active = true
+                    and apm.phone_booking = :#{#request.phone}
+                    AND (coalesce(:fromDate,null) is null or apm.time_appointment >= :fromDate)
+                    AND (coalesce(:toDate,null) is null or apm.time_appointment <= :toDate)
         """,
         nativeQuery = true
     )
     fun search(
+        fromDate: LocalDateTime?,
+        toDate: LocalDateTime?,
+        request: SearchAppointmentRequest,
         pageable: Pageable
     ): Page<SearchAppointmentProjection>
 
