@@ -40,7 +40,7 @@ class InvoiceOrgRepositoryCustomImpl: InvoiceOrgRepositoryCustom {
         """
         )
 
-        qb.where("1 = 1")
+        qb.where("io.is_deleted = FALSE")
 
         qb.eq("io.invoice_type", searchModel.invoiceType)
             .like("io.name", searchModel.invoiceOrgName)

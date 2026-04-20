@@ -207,7 +207,7 @@
       "type": "boolean"
     },
     "siteId": {
-      "tableAlias": "patient",
+      "tableAlias": "register",
       "column": "site_id",
       "operator": "=",
       "value": null,
