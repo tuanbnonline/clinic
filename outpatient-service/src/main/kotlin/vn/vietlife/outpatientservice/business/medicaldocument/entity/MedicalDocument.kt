@@ -7,8 +7,10 @@ import org.hibernate.annotations.Type
 import org.hibernate.type.SqlTypes
 import vn.vietlife.core.config.enum.MedicalDocumentStatusEnumType
 import vn.vietlife.core.config.enum.MedicalDocumentTypeEnumType
+import vn.vietlife.core.config.enum.TreatmentPlanEnumType
 import vn.vietlife.core.constant.outpatient.MedicalDocumentStatus
 import vn.vietlife.core.constant.outpatient.MedicalDocumentType
+import vn.vietlife.core.constant.outpatient.TreatmentPlan
 import vn.vietlife.utils.abac.ResourceDef
 import java.time.LocalDate
 import java.util.*
@@ -22,7 +24,9 @@ data class MedicalDocument(
     var id: UUID?,
     var siteId: UUID? = null,
     var registerId: UUID? = null,
+    var registerCode: String? = null,
     var patientId: UUID? = null,
+    var pid: String? = null,
     var primaryExamDoctor: UUID? = null, //bác sĩ phiếu khám chính
     var startDate: LocalDate? = null, //thời gian bắt đầu
     var treatingDoctor: UUID? = null, //bác sĩ điều trị
@@ -97,12 +101,11 @@ data class MedicalDocument(
     var summarySecondaryDiagnosis: String? = null, //tổng kết chẩn đoán ra viện: bệnh kèm theo
     var summaryTreatmentMethods: String? = null, //tổng kết phương pháp điều trị
     var summaryPatientCondition: String? = null, //tổng kết tình trạng người bệnh
-    var summaryTreatmentPlanId: UUID? = null, //tổng kết hướng điều trị
+    @Type(TreatmentPlanEnumType::class)
+    @Column(columnDefinition = "hms.treatment_plan")
+    var summaryTreatmentPlan: TreatmentPlan? = null, //tổng kết hướng điều trị
     var summaryTreatmentPlanName: String? = null,
     var summaryNursingCare: String? = null, //tổng kết chế độ chăm sóc
-
-
-
 ) {
 
 }

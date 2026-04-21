@@ -8,6 +8,8 @@ import java.time.LocalDate
 import java.util.*
 
 interface MedicalDocumentGeneralProjection {
+    var registerCode: String
+    var pid: String
     var primaryExamDoctor: UUID? //bác sĩ phiếu khám chính
     var startDate: LocalDate? //thời gian bắt đầu
     var treatingDoctor: UUID? //bác sĩ điều trị
@@ -70,7 +72,9 @@ fun MedicalDocumentGeneralProjection.toMedicalDocument(
         id = null,
         siteId = siteId,
         registerId = registerId,
+        registerCode = registerCode,
         patientId = patientId,
+        pid = pid,
         primaryExamDoctor = this.primaryExamDoctor,
         startDate = this.startDate,
         treatingDoctor = this.treatingDoctor,

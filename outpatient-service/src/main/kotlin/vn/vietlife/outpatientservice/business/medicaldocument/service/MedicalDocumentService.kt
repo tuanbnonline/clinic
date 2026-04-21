@@ -1,5 +1,7 @@
 package vn.vietlife.outpatientservice.business.medicaldocument.service
 
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.outpatient.ExaminationDocType
@@ -9,8 +11,10 @@ import vn.vietlife.outpatientservice.business.medicaldocument.entity.MedicalDocu
 import vn.vietlife.outpatientservice.business.medicaldocument.exception.MedicalDocumentException
 import vn.vietlife.outpatientservice.business.medicaldocument.exception.MedicalDocumentNotFoundException
 import vn.vietlife.outpatientservice.business.medicaldocument.payload.projection.toMedicalDocument
-import vn.vietlife.outpatientservice.business.medicaldocument.payload.request.MedicalDocumentSummaryRequest
+import vn.vietlife.outpatientservice.business.medicaldocument.payload.request.MedicalDocumentSearchRequest
+import vn.vietlife.outpatientservice.business.medicaldocument.payload.request.MedicalDocumentSummaryPayload
 import vn.vietlife.outpatientservice.business.medicaldocument.payload.response.MedicalDocumentResponse
+import vn.vietlife.outpatientservice.business.medicaldocument.payload.response.MedicalDocumentSearchResponse
 import vn.vietlife.outpatientservice.business.medicaldocument.repository.*
 import vn.vietlife.outpatientservice.business.register.service.CustomerService
 import vn.vietlife.outpatientservice.business.register.service.PatientRelativesService
@@ -18,6 +22,7 @@ import vn.vietlife.outpatientservice.business.register.service.PatientService
 import vn.vietlife.outpatientservice.business.register.service.RegisterService
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.common.AdminClient
+import vn.vietlife.utils.string.StringFormat
 import java.util.*
 
 @Service
@@ -36,6 +41,14 @@ class MedicalDocumentService(
     private val adminClient: AdminClient,
     private val requestUtils: RequestUtils,
 ) {
+    fun search(searchRequest: MedicalDocumentSearchRequest, pageable: Pageable): Page<MedicalDocumentSearchResponse> {
+        val registerCode = StringFormat.addWildcards(searchRequest.registerCode)
+        val patientName = StringFormat.addWildcards(searchRequest.patientName)
+        val pid = StringFormat.addWildcards(searchRequest.pid)
+
+        return medicalDocumentRepository.search(registerCode, pid, patientName, requestUtils.getSiteId()!!, pageable)
+    }
+
     fun findById(id: UUID) = medicalDocumentRepository.findById(id).orElseThrow {
         MedicalDocumentNotFoundException("medicalDocumentNotFound", "Medical document ID $id does not exist")
     }
@@ -86,18 +99,20 @@ class MedicalDocumentService(
         return medicalDocumentRepository.save(medicalDocument)
     }
 
-    fun updateMedicalDocumentSummary(medicalDocumentId: UUID, medicalDocumentSummaryRequest: MedicalDocumentSummaryRequest): MedicalDocument {
+    fun getMedicalDocumentSummary(medicalDocumentId: UUID) = MedicalDocumentSummaryPayload(findById(medicalDocumentId))
+
+    fun updateMedicalDocumentSummary(medicalDocumentId: UUID, medicalDocumentSummaryPayload: MedicalDocumentSummaryPayload): MedicalDocument {
         val medicalDocument = findById(medicalDocumentId).apply {
-            summaryPathologicalProcess = medicalDocumentSummaryRequest.summaryPathologicalProcess
-            summaryClinicalCourse = medicalDocumentSummaryRequest.summaryClinicalCourse
-            summaryParaclinicalResult = medicalDocumentSummaryRequest.summaryParaclinicalResult
-            summaryPrimaryDiagnosis = medicalDocumentSummaryRequest.summaryPrimaryDiagnosis
-            summarySecondaryDiagnosis = medicalDocumentSummaryRequest.summarySecondaryDiagnosis
-            summaryTreatmentMethods = medicalDocumentSummaryRequest.summaryTreatmentMethods
-            summaryPatientCondition = medicalDocumentSummaryRequest.summaryPatientCondition
-            summaryTreatmentPlanId = medicalDocumentSummaryRequest.summaryTreatmentPlanId
-            summaryTreatmentPlanName = medicalDocumentSummaryRequest.summaryTreatmentPlanName
-            summaryNursingCare = medicalDocumentSummaryRequest.summaryNursingCare
+            summaryPathologicalProcess = medicalDocumentSummaryPayload.summaryPathologicalProcess
+            summaryClinicalCourse = medicalDocumentSummaryPayload.summaryClinicalCourse
+            summaryParaclinicalResult = medicalDocumentSummaryPayload.summaryParaclinicalResult
+            summaryPrimaryDiagnosis = medicalDocumentSummaryPayload.summaryPrimaryDiagnosis
+            summarySecondaryDiagnosis = medicalDocumentSummaryPayload.summarySecondaryDiagnosis
+            summaryTreatmentMethods = medicalDocumentSummaryPayload.summaryTreatmentMethods
+            summaryPatientCondition = medicalDocumentSummaryPayload.summaryPatientCondition
+            summaryTreatmentPlan = medicalDocumentSummaryPayload.summaryTreatmentPlan
+            summaryTreatmentPlanName = medicalDocumentSummaryPayload.summaryTreatmentPlanName
+            summaryNursingCare = medicalDocumentSummaryPayload.summaryNursingCare
         }
 
         return medicalDocumentRepository.save(medicalDocument)

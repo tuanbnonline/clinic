@@ -1,16 +1,35 @@
 package vn.vietlife.outpatientservice.business.medicaldocument.repository
 
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.outpatientservice.business.medicaldocument.entity.MedicalDocument
 import vn.vietlife.outpatientservice.business.medicaldocument.payload.projection.MedicalDocumentGeneralProjection
+import vn.vietlife.outpatientservice.business.medicaldocument.payload.response.MedicalDocumentSearchResponse
 import java.util.*
 
-interface MedicalDocumentRepository: JpaRepository<MedicalDocument, UUID> {
+interface MedicalDocumentRepository : JpaRepository<MedicalDocument, UUID> {
     fun findBySiteIdAndRegisterIdAndPatientId(siteId: UUID, registerId: UUID, patientId: UUID): MedicalDocument?
 
-    @Query("""
-        SELECT exam.doctor_id                              AS primaryExamDoctor,
+    @Query(
+        """
+        SELECT new vn.vietlife.outpatientservice.business.medicaldocument.payload.response.MedicalDocumentSearchResponse(md)
+        FROM MedicalDocument md
+        WHERE md.siteId = :siteId
+            AND md.registerCode ilike unaccent(:registerCode) 
+            AND md.pid ilike unaccent(:pid) 
+            AND unaccent(md.patientName) ilike unaccent(:patientName) 
+    """
+    )
+    fun search(registerCode: String, pid: String, patientName: String, siteId: UUID, pageable: Pageable): Page<MedicalDocumentSearchResponse>
+
+    @Query(
+        """
+        SELECT 
+               register.code                               AS registerCode,
+               patient.code                                AS pid,
+               exam.doctor_id                              AS primaryExamDoctor,
                conclude.outpatient_from_date               AS startDate,
                conclude.outpatient_to_date                 AS endDate,
                service.speciality                          AS specialtyId,
@@ -113,6 +132,7 @@ interface MedicalDocumentRepository: JpaRepository<MedicalDocument, UUID> {
           AND patient.id = :patientId
           AND patient.is_deleted = FALSE
           AND patient.is_active = TRUE        
-    """, nativeQuery = true)
+    """, nativeQuery = true
+    )
     fun generalInformation(registerId: UUID, patientId: UUID, examDocType: String): MedicalDocumentGeneralProjection
 }
