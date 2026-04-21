@@ -20,7 +20,6 @@ import vn.vietlife.core.constant.FixedCategoryCode
 import vn.vietlife.sercurity.abac.AllowedIdsHelper
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.abac.AbacDataScopeHelper
-import vn.vietlife.utils.abac.AbacGuard
 import java.util.*
 
 @Service
@@ -53,7 +52,6 @@ class EmployeeService(
         val allowIds = allowedIdsHelper?.getAllowedIds("EMPLOYEE_PARTNER_SALE", scopeGroups)
 
         return repository.findCollaboratingDoctors(
-            requestUtils.getEmployeeId(),
             code,
             name,
             allowIds != null,

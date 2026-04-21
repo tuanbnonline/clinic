@@ -18,6 +18,7 @@ class SubjectExtractor(
         requestUtils.getSiteCode()?.let { subject["siteCode"] = it }
 
         requestUtils.getDepartmentId()?.let { subject["departmentId"] = it }
+        requestUtils.getEmployeeId()?.let { subject["employeeId"] = it }
         requestUtils.getRoles().let { subject["roleIds"] = it }
 
         // có thể dùng cho ABAC rule kiểu "subject.menuId == X"

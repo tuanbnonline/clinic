@@ -182,7 +182,7 @@ interface EmployeeRepository : ICategoryHasCodeRepository<Employee> {
               AND (:name = '%' OR e.full_name ILIKE :name)
               AND e.is_deleted = false
               AND e.is_active = true
-            AND (sale.id = :employeeIdLogin OR (:hasAllowedIds = FALSE OR sale.epsId IN :allowIds))
+            AND (:hasAllowedIds = FALSE OR sale.epsId IN :allowIds)
     """, countQuery = """
         WITH latest_sale AS (
             SELECT DISTINCT ON (eps.partner_id)
@@ -257,11 +257,10 @@ interface EmployeeRepository : ICategoryHasCodeRepository<Employee> {
           AND (:name = '%' OR e.full_name ILIKE :name)
           AND e.is_deleted = false
           AND e.is_active = true
-          AND (sale.id = :employeeIdLogin OR (:hasAllowedIds = FALSE OR sale.epsId IN :allowIds))
+          AND (:hasAllowedIds = FALSE OR sale.epsId IN :allowIds)
     """, nativeQuery = true
     )
     fun findCollaboratingDoctors(
-        employeeIdLogin: UUID?,
         code: String,
         name: String,
         hasAllowedIds: Boolean,
