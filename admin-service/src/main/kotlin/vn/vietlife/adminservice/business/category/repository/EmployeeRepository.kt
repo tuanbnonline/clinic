@@ -94,7 +94,8 @@ interface EmployeeRepository : ICategoryHasCodeRepository<Employee> {
                 SELECT DISTINCT ON (eps.partner_id)
                        eps.partner_id,
                        emp.id,
-                       emp.full_name
+                       emp.full_name,
+                       eps.id AS epsId
                 FROM system.sys_employee emp
                          JOIN system.sys_employee_partner_sale eps ON emp.id = eps.employee_id
                 WHERE eps.is_deleted = false
@@ -181,12 +182,13 @@ interface EmployeeRepository : ICategoryHasCodeRepository<Employee> {
               AND (:name = '%' OR e.full_name ILIKE :name)
               AND e.is_deleted = false
               AND e.is_active = true
-              AND sale.id = :employeeIdLogin
+            AND (sale.id = :employeeIdLogin OR (:hasAllowedIds = FALSE OR sale.epsId IN :allowIds))
     """, countQuery = """
         WITH latest_sale AS (
             SELECT DISTINCT ON (eps.partner_id)
                    eps.partner_id,
-                   emp.id
+                   emp.id,
+                    eps.id AS epsId
             FROM system.sys_employee emp
                      JOIN system.sys_employee_partner_sale eps ON emp.id = eps.employee_id
             WHERE eps.is_deleted = false
@@ -255,17 +257,19 @@ interface EmployeeRepository : ICategoryHasCodeRepository<Employee> {
           AND (:name = '%' OR e.full_name ILIKE :name)
           AND e.is_deleted = false
           AND e.is_active = true
-          AND sale.id = :employeeIdLogin
+          AND (sale.id = :employeeIdLogin OR (:hasAllowedIds = FALSE OR sale.epsId IN :allowIds))
     """, nativeQuery = true
     )
     fun findCollaboratingDoctors(
         employeeIdLogin: UUID?,
         code: String,
         name: String,
+        hasAllowedIds: Boolean,
+        allowIds: List<UUID>,
         pageable: Pageable,
         hrGroupCode: String = FixedCategoryCode.HR_GROUP_COLLABORATING_CODE.code,
         proTitleCode: String = FixedCategoryCode.EMPLOYEE_DOCTOR_TITLE_CODE.code,
-        userStatus: String = UserStatus.ACTIVE.name,
+        userStatus: String = UserStatus.ACTIVE.name
     ): Page<CollaboratingDoctorProjection>
 
     @Query(

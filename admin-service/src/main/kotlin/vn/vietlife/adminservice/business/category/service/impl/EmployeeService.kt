@@ -1,11 +1,13 @@
 package vn.vietlife.adminservice.business.category.service.impl
 
 import com.fasterxml.jackson.databind.ObjectMapper
+import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.request.SearchEmployeeRequestDTO
+import vn.vietlife.adminservice.business.category.dto.response.CollaboratingDoctorProjection
 import vn.vietlife.adminservice.business.category.dto.response.EmployeeProjection
 import vn.vietlife.adminservice.business.category.dto.response.SearchEmployeeProjection
 import vn.vietlife.adminservice.business.category.entity.CategoryType
@@ -13,8 +15,12 @@ import vn.vietlife.adminservice.business.category.entity.Employee
 import vn.vietlife.adminservice.business.category.exception.EmployeeNotFoundException
 import vn.vietlife.adminservice.business.category.repository.EmployeeRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
+import vn.vietlife.core.config.Action
 import vn.vietlife.core.constant.FixedCategoryCode
+import vn.vietlife.sercurity.abac.AllowedIdsHelper
 import vn.vietlife.utils.RequestUtils
+import vn.vietlife.utils.abac.AbacDataScopeHelper
+import vn.vietlife.utils.abac.AbacGuard
 import java.util.*
 
 @Service
@@ -23,7 +29,13 @@ class EmployeeService(
     private val requestUtils: RequestUtils,
     objectMapper: ObjectMapper,
     private val userService: UserService,
-    ) : ACategoryService<Employee>(repository, objectMapper) {
+) : ACategoryService<Employee>(repository, objectMapper) {
+    @Autowired(required = false)
+    private var abacDataScopeHelper: AbacDataScopeHelper? = null
+
+    @Autowired(required = false)
+    private var allowedIdsHelper: AllowedIdsHelper? = null
+
     override val categoryType: CategoryType
         get() = CategoryType.EMPLOYEE
 
@@ -36,8 +48,19 @@ class EmployeeService(
         "Không tìm thấy nhân viên"
     )
 
-    fun getCollaboratingDoctors(code: String, name: String, pageable: Pageable) =
-        repository.findCollaboratingDoctors(requestUtils.getEmployeeId(), code, name, pageable)
+    fun getCollaboratingDoctors(code: String, name: String, pageable: Pageable): Page<CollaboratingDoctorProjection> {
+        val scopeGroups = abacDataScopeHelper?.getDataScope("EMPLOYEE_PARTNER_SALE", Action.VIEW)
+        val allowIds = allowedIdsHelper?.getAllowedIds("EMPLOYEE_PARTNER_SALE", scopeGroups)
+
+        return repository.findCollaboratingDoctors(
+            requestUtils.getEmployeeId(),
+            code,
+            name,
+            allowIds != null,
+            allowIds ?: listOf(),
+            pageable
+        )
+    }
 
     fun getCollaboratingDoctorsById(id: UUID) =
         repository.findCollaboratingDoctorDetailById(id) ?: throw EmployeeNotFoundException(
