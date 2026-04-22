@@ -39,7 +39,14 @@ class UserService(
 ) {
     val logger = LoggerFactory.getLogger(this::class.java)
 
-    fun search(userTitle: String?, username: String?, employeeName: String?, status: UserStatus?, siteId: UUID?, pageable: Pageable): Page<UserProjection> {
+    fun search(
+        userTitle: String?,
+        username: String?,
+        employeeName: String?,
+        status: UserStatus?,
+        siteId: UUID?,
+        pageable: Pageable
+    ): Page<UserProjection> {
         val userTitleQuery = StringFormat.addWildcards(userTitle)
         val usernameQuery = StringFormat.addWildcards(username)
         val employeeNameQuery = StringFormat.addWildcards(employeeName)
@@ -101,7 +108,10 @@ class UserService(
     }
 
     fun getActive(status: UserStatus?) =
-        if (status == null) userRepository.findByStatus() else userRepository.findByStatus(status)
+        if (status == null) userRepository.findByStatus(UserStatus.ACTIVE.name, UserStatus.DELETED.name) else userRepository.findByStatus(
+            status.name,
+            UserStatus.DELETED.name
+        )
 
     fun getById(userId: UUID): User {
         return userRepository.findById(userId).orElseThrow {

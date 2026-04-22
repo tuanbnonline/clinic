@@ -38,7 +38,7 @@ data class MedicalDocument(
 
     @Type(MedicalDocumentStatusEnumType::class)
     @Column(columnDefinition = "hms.medical_document_status")
-    var status: MedicalDocumentStatus? = MedicalDocumentStatus.INPROGESS,
+    var status: MedicalDocumentStatus? = MedicalDocumentStatus.IN_PROGRESS,
 
     //I. Thông tin hành chính
     var specialtyId: UUID? = null, //chuyên khoa

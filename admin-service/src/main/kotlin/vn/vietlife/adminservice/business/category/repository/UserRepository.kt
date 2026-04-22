@@ -13,7 +13,7 @@ import java.util.*
 @Repository
 interface UserRepository : JpaRepository<User, UUID> {
 
-//    @Query(
+    //    @Query(
 //        """
 //        SELECT new vn.vietlife.adminservice.business.category.dto.response.UserDTO(
 //            u, e
@@ -26,7 +26,8 @@ interface UserRepository : JpaRepository<User, UUID> {
 //            AND STR(u.status) <> :deletedStatus
 //    """
 //    )
-    @Query("""
+    @Query(
+        """
         SELECT u.id         AS id,
                u.user_type  AS userType,
                e.id         AS employeeId,
@@ -61,7 +62,8 @@ interface UserRepository : JpaRepository<User, UUID> {
             AND (:status IS NULL OR u.status = CAST(:status AS system.user_status))
             AND (:siteId IS NULL OR site.id = :siteId)
             AND e.site_id = :siteIdLogin
-    """, nativeQuery = true)
+    """, nativeQuery = true
+    )
     fun search(
         userTitle: String,
         username: String,
@@ -73,11 +75,23 @@ interface UserRepository : JpaRepository<User, UUID> {
         deletedStatus: String,
         pageable: Pageable,
         isSystemAdmin: Boolean? = false
-): Page<UserProjection>
+    ): Page<UserProjection>
 
     fun existsByEmployeeIdAndStatusNot(employeeId: UUID, status: UserStatus = UserStatus.DELETED): Boolean
 
-    fun findByStatus(status: UserStatus? = UserStatus.ACTIVE): List<User>
+    @Query(
+        """
+        SELECT u.id         AS id,
+               u.user_type  AS userType,
+               u.user_title AS userTitle,
+               uc.username  AS username
+        FROM system.sys_user u
+                 LEFT JOIN system.sys_user_credential uc ON u.id = uc.user_id
+        WHERE u.status <> CAST(:deletedStatus AS system.user_status)
+            AND (:status IS NULL OR u.status = CAST(:status AS system.user_status))
+    """, nativeQuery = true
+    )
+    fun findByStatus(status: String? = UserStatus.ACTIVE.name, deletedStatus: String = UserStatus.DELETED.name): List<UserProjection>
 
     @Query(
         """

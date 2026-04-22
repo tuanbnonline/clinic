@@ -7,6 +7,8 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder
+import vn.vietlife.utils.datetime.LocalDateFromInstantDeserializer
+import java.time.LocalDate
 
 @Configuration
 class JacksonConfig {
@@ -18,6 +20,7 @@ class JacksonConfig {
                     return p.valueAsString?.trim()
                 }
             })
+            addDeserializer(LocalDate::class.java, LocalDateFromInstantDeserializer())
         }
         return builder
             .createXmlMapper(false)

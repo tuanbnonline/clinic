@@ -7,28 +7,16 @@ import org.springframework.data.domain.Sort
 import org.springframework.data.jpa.domain.Specification
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor
 import vn.vietlife.adminservice.business.category.entity.ICategory
-import vn.vietlife.adminservice.business.category.entity.Site
 import java.util.*
 import kotlin.reflect.KClass
 import kotlin.reflect.full.memberProperties
 
 fun <T : ICategory, R> JpaSpecificationExecutor<T>.findAllActive(
     clazz: KClass<out ICategory>,
-    siteIdLogin: UUID?,
     objectMapper: ((T) -> R),
 ): List<R> {
     val spec = Specification<T> { root, _, cb ->
-
-        //check filter site
-        if (siteIdLogin != null && clazz == Site::class) {
-            cb.and(
-                *(buildCategoryPredicates(clazz, root, cb) +
-                    cb.equal(root.get<UUID>("id"), siteIdLogin)
-                ).toTypedArray()
-            )
-        } else {
-            cb.and(*buildCategoryPredicates(clazz, root, cb).toTypedArray())
-        }
+        cb.and(*buildCategoryPredicates(clazz, root, cb).toTypedArray())
     }
 
     val fieldNames = clazz.memberProperties.map { it.name }
@@ -67,7 +55,6 @@ fun <T : ICategory, R> JpaSpecificationExecutor<T>.findAllActiveIdIn(
 
     return this.findAll(spec, sort).map(objectMapper)
 }
-
 
 fun <T : ICategory, R> JpaSpecificationExecutor<T>.findByCode(
     clazz: KClass<out ICategory>,

@@ -103,6 +103,7 @@ class MedicalDocumentService(
 
     fun updateMedicalDocumentSummary(medicalDocumentId: UUID, medicalDocumentSummaryPayload: MedicalDocumentSummaryPayload): MedicalDocument {
         val medicalDocument = findById(medicalDocumentId).apply {
+            treatingDoctor = medicalDocumentSummaryPayload.treatingDoctor
             summaryPathologicalProcess = medicalDocumentSummaryPayload.summaryPathologicalProcess
             summaryClinicalCourse = medicalDocumentSummaryPayload.summaryClinicalCourse
             summaryParaclinicalResult = medicalDocumentSummaryPayload.summaryParaclinicalResult
@@ -113,6 +114,7 @@ class MedicalDocumentService(
             summaryTreatmentPlan = medicalDocumentSummaryPayload.summaryTreatmentPlan
             summaryTreatmentPlanName = medicalDocumentSummaryPayload.summaryTreatmentPlanName
             summaryNursingCare = medicalDocumentSummaryPayload.summaryNursingCare
+            outpatientToDate = medicalDocumentSummaryPayload.outpatientToDate
         }
 
         return medicalDocumentRepository.save(medicalDocument)
