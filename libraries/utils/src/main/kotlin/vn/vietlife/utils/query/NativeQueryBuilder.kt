@@ -65,12 +65,12 @@ class NativeQueryBuilder {
 
     fun like(column: String, value: String?) = apply {
         if (!value.isNullOrBlank()) {
-            where("$column LIKE ?")
+            where("$column ILIKE ?")
             params.add("%$value%")
         }
     }
 
-    fun iLike(column: String, value: String?) = apply {
+    fun likeUnaccent(column: String, value: String?) = apply {
         if (!value.isNullOrBlank()) {
             where("unaccent($column) ILIKE unaccent(?)")
             params.add("%$value%")
