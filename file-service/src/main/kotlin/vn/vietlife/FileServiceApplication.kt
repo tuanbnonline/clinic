@@ -7,6 +7,7 @@ import org.springframework.cloud.client.discovery.EnableDiscoveryClient
 import org.springframework.cloud.openfeign.EnableFeignClients
 import org.springframework.data.jpa.repository.config.EnableJpaAuditing
 import org.springframework.data.web.config.EnableSpringDataWebSupport
+import vn.vietlife.core.config.EnumSyncInitializer
 
 @SpringBootApplication
 @EnableDiscoveryClient
@@ -17,5 +18,8 @@ import org.springframework.data.web.config.EnableSpringDataWebSupport
 class FileServiceApplication
 
 fun main(args: Array<String>) {
-    runApplication<FileServiceApplication>(*args)
+    runApplication<FileServiceApplication>(*args) {
+        addInitializers(EnumSyncInitializer())
+
+    }
 }

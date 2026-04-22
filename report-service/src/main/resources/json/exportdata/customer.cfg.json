@@ -730,7 +730,7 @@
         "isSelected": true,
         "fieldAlias": "soLuotKhamBenh",
         "tableAlias": "hms_register",
-        "column": "patient_id",
+        "column": "id",
         "isDistinct": true
       },
       {
@@ -739,7 +739,7 @@
         "isSelected": true,
         "fieldAlias": "soLanDatHen",
         "tableAlias": "hms_appointments",
-        "column": "customer_id",
+        "column": "id",
         "isDistinct": true
       },
       {
@@ -1182,7 +1182,7 @@
       "type": "boolean"
     },
     "siteId": {
-      "tableAlias": "hms_patient",
+      "tableAlias": "hms_register",
       "column": "site_id",
       "operator": "=",
       "value": null,

@@ -7,6 +7,7 @@ import org.springframework.cloud.client.discovery.EnableDiscoveryClient
 import org.springframework.cloud.openfeign.EnableFeignClients
 import org.springframework.data.jpa.repository.config.EnableJpaAuditing
 import org.springframework.data.web.config.EnableSpringDataWebSupport
+import vn.vietlife.core.config.EnumSyncInitializer
 
 @SpringBootApplication
 @EnableSpringDataWebSupport(pageSerializationMode = EnableSpringDataWebSupport.PageSerializationMode.VIA_DTO)
@@ -20,5 +21,7 @@ import org.springframework.data.web.config.EnableSpringDataWebSupport
 class PharmaServiceApplication
 
 fun main(args: Array<String>) {
-    runApplication<PharmaServiceApplication>(*args)
+    runApplication<PharmaServiceApplication>(*args) {
+        addInitializers(EnumSyncInitializer())
+    }
 }

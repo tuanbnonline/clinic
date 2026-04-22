@@ -135,7 +135,7 @@ class ResourcePolicyService(
         "departmentId",
         "specialtyId",
         "positionId",
-        "role",
+        "roleIds",
         "userStatus",
         "employeeStatus",
     )

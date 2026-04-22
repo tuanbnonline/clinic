@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.config.EnableJpaAuditing
 import org.springframework.data.web.config.EnableSpringDataWebSupport
 import org.springframework.data.web.config.EnableSpringDataWebSupport.PageSerializationMode.VIA_DTO
 import org.springframework.scheduling.annotation.EnableAsync
+import vn.vietlife.core.config.EnumSyncInitializer
 
 @EnableAsync
 @SpringBootApplication
@@ -20,5 +21,7 @@ import org.springframework.scheduling.annotation.EnableAsync
 class LisServiceApplication
 
 fun main(args: Array<String>) {
-    runApplication<LisServiceApplication>(*args)
+    runApplication<LisServiceApplication>(*args) {
+        addInitializers(EnumSyncInitializer())
+    }
 }

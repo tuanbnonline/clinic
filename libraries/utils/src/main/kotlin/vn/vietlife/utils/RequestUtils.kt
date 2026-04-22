@@ -2,6 +2,7 @@ package vn.vietlife.utils
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import jakarta.servlet.http.HttpServletRequest
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate
 import org.springframework.stereotype.Component
 import org.springframework.web.context.request.RequestContextHolder
 import org.springframework.web.context.request.ServletRequestAttributes
@@ -11,7 +12,8 @@ import java.util.*
 
 @Component
 class RequestUtils(
-    private val jacksonObjectMapper: ObjectMapper
+    private val jacksonObjectMapper: ObjectMapper,
+    private val namedParameterJdbcTemplate: NamedParameterJdbcTemplate,
 ) {
     val request: HttpServletRequest?
         get() = (RequestContextHolder.getRequestAttributes() as? ServletRequestAttributes)?.request
@@ -102,6 +104,31 @@ class RequestUtils(
     fun getDepartmentId(): UUID? = getMetadata()?.departmentId
     fun getStorageId(): UUID? = getMetadata()?.storageId
     fun getEmployeeId(): UUID? = getMetadata()?.employeeId
+
+    fun getRoles(): Set<UUID> {
+        val sql = """
+        SELECT DISTINCT sys_user_role.role_id
+        FROM system.sys_user_role
+        WHERE sys_user_role.user_id = :userId
+          AND sys_user_role.site_id = :siteId
+    """.trimIndent()
+
+        val params = mapOf(
+            "userId" to getUserId(),
+            "siteId" to getSiteId()
+        )
+
+        val roleIds = namedParameterJdbcTemplate.query(
+            sql,
+            params
+        ) { rs, _ ->
+            rs.getObject("role_id", UUID::class.java)
+        }
+            .filterNotNull()
+            .toSet()
+
+        return roleIds
+    }
 
     /**
      * Prefer `X-Metadata.menuId` (base64 JSON) when present, but remain backward-compatible
