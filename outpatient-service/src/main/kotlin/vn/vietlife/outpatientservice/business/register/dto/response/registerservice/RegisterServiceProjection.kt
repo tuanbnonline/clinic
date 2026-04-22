@@ -91,4 +91,6 @@ interface RegisterServiceProjection {
     fun getAllowCancel(): Boolean?
     fun getRequestCancel(): Boolean?
     fun getNotResult(): Boolean?
+
+    fun getEmergency(): Boolean?
 }

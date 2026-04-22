@@ -149,7 +149,8 @@ data class RegisterInformation(
     var internalSiteId: UUID? = null,
     var internalDoctorId: UUID? = null,
 
-    )
+    var emergency: Boolean = false,
+)
 
 
 data class RegisterServiceInformation(

@@ -236,21 +236,35 @@ interface ServiceTestResultRepository : JpaRepository<ServiceResultHeader, UUID>
     @Query(
         """
         select 
-            mud.pharma_id as pharmaId,
-            p.code as pharmaCode,
-            p.name as pharmaName,
-            mud.unit as unitId,
-            unit.name as unitName,
-            mud.quantity_base as quantityBase,
-            mud.quantity as quantity,
-            1 as count,
-            mud.quantity_base as totalQuantityBase,
-            mud.quantity as totalQuantity
-        from hms.cls_materials_used mu
-            join hms.cls_materials_used_dt mud on mu.id = mud.cls_material_id
-            left join system.sys_pharma p on mud.pharma_id = p.id and p.is_deleted = false
-            left join system.sys_category unit on mud.unit = unit.id and p.is_deleted = false
-        where mu.result_header_id = :serviceResultHeaderId
+             pharmaId,
+             pharmaCode,
+             pharmaName,
+             unitId,
+             unitName,
+             sum(quantityBase) as quantityBase,
+             sum(quantity) as quantity,
+             1 as count,
+             sum(totalQuantityBase) as totalQuantityBase,
+            sum(totalQuantity) as totalQuantity
+        from (
+            select 
+                mud.pharma_id as pharmaId,
+                p.code as pharmaCode,
+                p.name as pharmaName,
+                mud.unit as unitId,
+                unit.name as unitName,
+                mud.quantity_base as quantityBase,
+                mud.quantity as quantity,
+                mud.quantity_base as totalQuantityBase,
+                mud.quantity as totalQuantity
+            from hms.cls_materials_used mu
+                join hms.cls_materials_used_dt mud on mu.id = mud.cls_material_id
+                left join system.sys_pharma p on mud.pharma_id = p.id and p.is_deleted = false
+                left join system.sys_category unit on mud.unit = unit.id and p.is_deleted = false
+            where mu.result_header_id = :serviceResultHeaderId
+        ) temp
+        group by pharmaId,pharmaCode,pharmaName,unitId,unitName
+        
     """, nativeQuery = true
     )
     fun getMaterialUsedByServiceResultHeader(serviceResultHeaderId: UUID): List<TestResultMaterialUsedItemsProjection>

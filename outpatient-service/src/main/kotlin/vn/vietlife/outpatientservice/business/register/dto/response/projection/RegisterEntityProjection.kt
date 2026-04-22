@@ -65,4 +65,5 @@ interface RegisterEntityProjection {
     fun getInternalDoctorId(): UUID?
     fun getInternalSiteId(): UUID?
 
+    fun getEmergency(): Boolean?
 }

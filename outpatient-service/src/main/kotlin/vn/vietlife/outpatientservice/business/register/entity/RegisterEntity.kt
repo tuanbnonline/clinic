@@ -84,6 +84,10 @@ class RegisterEntity(
     //Chỉ định nội bộ
     var internalSiteId: UUID? = null,
     var internalDoctorId: UUID? = null,
+
+    //Cấp cứu
+    var emergency: Boolean? = false
+
 ) : BaseEntity(), HasSiteIdEntity {
 
 

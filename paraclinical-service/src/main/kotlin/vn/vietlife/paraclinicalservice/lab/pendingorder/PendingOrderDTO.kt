@@ -40,6 +40,7 @@ class PendingRegisterResponse {
     var phoneNumber: String? = null
     var fullAddress: String? = null
     var orders: List<PendingOrderProjection>? = listOf()
+    var emergency: Boolean? = null
 }
 
 interface PendingRegisterProjection {
@@ -50,6 +51,7 @@ interface PendingRegisterProjection {
     val phoneNumber: String?
     val fullAddress: String?
     val lastOrderAt: LocalDateTime?
+    val emergency: Boolean?
 }
 
 interface PendingOrderProjection {

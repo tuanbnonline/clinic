@@ -368,6 +368,7 @@ WHERE rs.is_active = TRUE
        SELECT rs.id                                 AS registerServiceId,
        rs.register_order_number              AS registerOrderNumber,
        r.code                                AS registerCode,
+       r.emergency                           AS emergency,
        p.full_name                           AS patientName,
        gender.name                           AS gender,
        p.date_of_birth                       AS dateOfBirth,
@@ -522,6 +523,7 @@ ORDER BY rs.created_at DESC
         cte.bsc as primaryDoctorName,
         cte.ddc as primaryNurseName,
         userOrder.full_name as userOrderName,
+        r.emergency as emergency,
         exists(
             select 1
             from hms.cls_materials_used mu
