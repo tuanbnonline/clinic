@@ -94,9 +94,10 @@ interface ServiceRepository : ICategoryHasCodeRepository<Service> {
             LEFT JOIN ServiceCombo sc ON sc.id = :serviceComboId AND sc.isActive = true and sc.isDeleted = false
             LEFT JOIN ServicePriceDetail spd ON s.id = spd.serviceId AND spd.typePriceId = sc.servicePriceType
         WHERE s.isActive = true AND s.isDeleted = false
+            AND sc.siteId = :siteId AND spd.siteId = :siteId
     """
     )
-    fun findServicePrice(serviceComboId: UUID): List<ServicePriceDTO>
+    fun findServicePrice(serviceComboId: UUID, siteId: UUID): List<ServicePriceDTO>
 
     @Query(
         """
