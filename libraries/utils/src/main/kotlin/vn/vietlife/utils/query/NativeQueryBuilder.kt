@@ -107,4 +107,10 @@ class NativeQueryBuilder {
         return "SELECT COUNT(*) $from $joins $where" to params
     }
 
+    fun addParams(vararg values: Any?) = apply {
+        values.forEach {
+            params.add(it ?: "")
+        }
+    }
+
 }
