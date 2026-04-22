@@ -62,5 +62,5 @@ data class StockDocumentFeignResponse(
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
     var customerCode: String? = null,
-    var items: List<Any>? = null,
+    var items: List<StockDocumentItemFeignResponse>? = null,
 ) : BaseEntity()
