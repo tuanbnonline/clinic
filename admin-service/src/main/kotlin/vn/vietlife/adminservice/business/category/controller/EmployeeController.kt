@@ -1,11 +1,13 @@
 package vn.vietlife.adminservice.business.category.controller
 
+import jakarta.servlet.http.HttpServletResponse
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
+import vn.vietlife.adminservice.business.category.dto.request.SearchCollaboratingDoctorRequest
 import vn.vietlife.adminservice.business.category.dto.request.SearchEmployeeRequestDTO
 import vn.vietlife.adminservice.business.category.dto.response.CollaboratingDoctorProjection
 import vn.vietlife.adminservice.business.category.service.impl.EmployeeService
@@ -58,4 +60,8 @@ class EmployeeController(
 
     @GetMapping("site-id-login/{siteId}")
     fun getBySiteIdLogin(@PathVariable siteId: UUID) = BaseResponse(employeeService.getBySiteIdLogin(siteId))
+
+    @GetMapping("collaborating-doctors/export")
+    fun export(searchModel: SearchCollaboratingDoctorRequest, response: HttpServletResponse) =
+        employeeService.exportJdbcStreaming(searchModel, response)
 }

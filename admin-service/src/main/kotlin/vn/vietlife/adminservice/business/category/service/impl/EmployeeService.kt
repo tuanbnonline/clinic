@@ -1,11 +1,13 @@
 package vn.vietlife.adminservice.business.category.service.impl
 
 import com.fasterxml.jackson.databind.ObjectMapper
+import jakarta.servlet.http.HttpServletResponse
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.adminservice.business.category.dto.SearchModel
+import vn.vietlife.adminservice.business.category.dto.request.SearchCollaboratingDoctorRequest
 import vn.vietlife.adminservice.business.category.dto.request.SearchEmployeeRequestDTO
 import vn.vietlife.adminservice.business.category.dto.response.CollaboratingDoctorProjection
 import vn.vietlife.adminservice.business.category.dto.response.EmployeeProjection
@@ -13,11 +15,14 @@ import vn.vietlife.adminservice.business.category.dto.response.SearchEmployeePro
 import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.entity.Employee
 import vn.vietlife.adminservice.business.category.exception.EmployeeNotFoundException
+import vn.vietlife.adminservice.business.category.mapper.ExportCollaboratingDoctorMapper.mapToExportCollaboratingDoctorDTO
 import vn.vietlife.adminservice.business.category.repository.EmployeeRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
 import vn.vietlife.core.config.Action
 import vn.vietlife.core.constant.FixedCategoryCode
 import vn.vietlife.sercurity.abac.AllowedIdsHelper
+import vn.vietlife.service.JdbcExcelExportService
+import vn.vietlife.service.JdbcStreamingService
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.abac.AbacDataScopeHelper
 import java.util.*
@@ -28,6 +33,8 @@ class EmployeeService(
     private val requestUtils: RequestUtils,
     objectMapper: ObjectMapper,
     private val userService: UserService,
+    private val jdbcExcelExportService: JdbcExcelExportService,
+    private val jdbcStreamingService: JdbcStreamingService
 ) : ACategoryService<Employee>(repository, objectMapper) {
     @Autowired(required = false)
     private var abacDataScopeHelper: AbacDataScopeHelper? = null
@@ -82,6 +89,33 @@ class EmployeeService(
         val siteIdLogin = requestUtils.getSiteId()
         //val isAdmin = userService.isCurrentUserAdmin()
         return repository.searchCommonCustom(siteIdLogin, searchModel, pageable)
+    }
+
+    fun exportJdbcStreaming(
+        searchModel: SearchCollaboratingDoctorRequest,
+        response: HttpServletResponse
+    ) {
+
+        val scopeGroups = abacDataScopeHelper?.getDataScope("EMPLOYEE_PARTNER_SALE", Action.VIEW)
+        val allowIds = allowedIdsHelper?.getAllowedIds("EMPLOYEE_PARTNER_SALE", scopeGroups)
+
+        val (sql, params) = repository.buildExportSql(
+            search = searchModel,
+            allowIds != null,
+            allowIds ?: listOf(),
+        )
+
+        jdbcStreamingService.checkHasData(sql, params)
+
+        jdbcExcelExportService.export(
+            response = response,
+            templatePath = "/export-template/collaborating-doctor-template.xlsx",
+            sheetName = "Sheet1",
+            fileName = "collaborating-doctor-template.xlsx",
+            sql = sql,
+            params = params,
+            mapper = ::mapToExportCollaboratingDoctorDTO
+        )
     }
 
 }

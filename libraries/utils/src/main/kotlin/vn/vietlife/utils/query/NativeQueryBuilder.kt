@@ -2,6 +2,7 @@ package vn.vietlife.utils.query
 
 class NativeQueryBuilder {
 
+    private val cte = StringBuilder()
     private val select = StringBuilder()
     private val from = StringBuilder()
     private val joins = StringBuilder()
@@ -99,12 +100,41 @@ class NativeQueryBuilder {
         }
     }
 
+    fun with(name: String, query: String) = apply {
+        if (cte.isBlank()) {
+            cte.append(" WITH ")
+        } else {
+            cte.append(", ")
+        }
+        cte.append("$name AS ( $query )")
+    }
+
+    fun falseOrIn(column: String, values: Collection<*>?, flag: Boolean?) = apply {
+        val safeFlag = flag ?: false
+
+        if (values.isNullOrEmpty()) {
+            where("(? = FALSE OR 1 = 0)")
+            params.add(safeFlag)
+        } else {
+            val placeholders = values.joinToString(",") { "?" }
+            where("(? = FALSE OR $column IN ($placeholders))")
+            params.add(safeFlag)
+            params.addAll(values.filterNotNull().map { it })
+        }
+    }
+
     fun buildDataQuery(): Pair<String, List<Any>> {
-        return "$select $from $joins $where $orderBy" to params
+        return "$cte $select $from $joins $where $orderBy" to params
     }
 
     fun buildCountQuery(): Pair<String, List<Any>> {
-        return "SELECT COUNT(*) $from $joins $where" to params
+        return "$cte SELECT COUNT(*) $from $joins $where" to params
+    }
+
+    fun addParams(vararg values: Any?) = apply {
+        values.forEach {
+            params.add(it ?: "")
+        }
     }
 
 }
