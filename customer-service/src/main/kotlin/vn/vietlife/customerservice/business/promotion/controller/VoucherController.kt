@@ -1,5 +1,6 @@
 package vn.vietlife.customerservice.business.promotion.controller
 
+import jakarta.servlet.http.HttpServletResponse
 import jakarta.validation.Valid
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.*
@@ -45,4 +46,8 @@ class VoucherController(
 
     @PostMapping("/cancel")
     fun cancelVoucher(@RequestBody request: CancelVoucherRequest) = BaseResponse(voucherService.cancelVoucher(request))
+
+    @GetMapping("/search-details/export")
+    fun export(search: SearchVoucherRequest, response: HttpServletResponse) =
+        voucherService.exportJdbcStreaming(search, response)
 }
