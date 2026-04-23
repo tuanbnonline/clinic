@@ -1,5 +1,6 @@
 package vn.vietlife.utils.mapper
 
+import com.fasterxml.jackson.databind.JsonNode
 import vn.vietlife.utils.string.StringFormat.Companion.snakeToCamel
 import java.math.BigDecimal
 import java.text.DecimalFormat
@@ -33,11 +34,34 @@ inline fun <reified T : Any> T.toMapParams(
     }
 }
 
+fun JsonNode.toMapParams(uppercase: Boolean = true): Map<String, Any?> {
+    val result = mutableMapOf<String, Any?>()
+
+    this.fields().forEach { (key, value) ->
+        run {
+            val k = if (uppercase) key
+                .replace(Regex("([a-z])([A-Z])"), "$1_$2")
+                .uppercase() else key
+
+            result[k] = when {
+                value.isValueNode -> value.asText()
+                value.isObject -> value.toMapParams()
+                value.isArray -> value.map {
+                    if (it.isValueNode) it.asText() else it.toString()
+                }
+
+                else -> value.toString()
+            }
+        }
+    }
+
+    return result
+}
+
 fun BigDecimal.toCurrency(format: String = "#.###"): String {
     val format = DecimalFormat()
     return format.format(this)
 }
-
 
 fun Map<String, Any?>.withCamelCaseKeys(): Map<String, Any?> =
     this.entries.associate { (k, v) ->

@@ -67,7 +67,7 @@ class LabJdbcClient(val jdbcClient: JdbcClient) {
             LEFT JOIN system.sys_category sc_gender ON sc_gender.id=hp.gender AND sc_gender.is_deleted = FALSE AND sc_gender.is_active = TRUE
             LEFT JOIN system.sys_category sc_sampling_site ON sc_sampling_site.id=hs.sampling_site AND sc_sampling_site.is_deleted = FALSE AND sc_sampling_site.is_active = TRUE
             LEFT JOIN system.sys_category sc_service_group_type ON sc_service_group_type.id=sssg.type_id AND sc_service_group_type.is_deleted = FALSE AND sc_service_group_type.is_active = TRUE
-            LEFT JOIN hms.exam he ON hro.exam_id = he.id AND he.type = cast(:examDocType as hms.examination_doc_type)
+            LEFT JOIN hms.exam he ON hro.exam_id = he.id AND he.exam_doc_type = cast(:examDocType as hms.examination_doc_type)
             LEFT JOIN hms.exam_icd hei ON hei.exam_id=he.id AND hei.is_primary = TRUE AND hei.type = cast(:examIcdType as hms.exam_icd_type) 
             LEFT JOIN system.sys_site sss ON sss.id=hr.site_id AND sss.is_deleted = FALSE AND sss.is_active = TRUE
             WHERE hsrh.is_deleted = FALSE AND hsrh.is_active = TRUE

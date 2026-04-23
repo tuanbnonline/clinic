@@ -4,6 +4,7 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
+import vn.vietlife.core.constant.outpatient.MedicalDocumentStatus
 import vn.vietlife.outpatientservice.business.medicaldocument.entity.MedicalDocument
 import vn.vietlife.outpatientservice.business.medicaldocument.payload.projection.MedicalDocumentGeneralProjection
 import vn.vietlife.outpatientservice.business.medicaldocument.payload.response.MedicalDocumentSearchResponse
@@ -19,10 +20,18 @@ interface MedicalDocumentRepository : JpaRepository<MedicalDocument, UUID> {
         WHERE md.siteId = :siteId
             AND md.registerCode ilike unaccent(:registerCode) 
             AND md.pid ilike unaccent(:pid) 
-            AND unaccent(md.patientName) ilike unaccent(:patientName) 
+            AND unaccent(md.patientName) ilike unaccent(:patientName)
+            AND (CAST(:status AS string) IS NULL OR md.status = :status)
     """
     )
-    fun search(registerCode: String, pid: String, patientName: String, siteId: UUID, pageable: Pageable): Page<MedicalDocumentSearchResponse>
+    fun search(
+        registerCode: String,
+        pid: String,
+        patientName: String,
+        status: MedicalDocumentStatus?,
+        siteId: UUID,
+        pageable: Pageable
+    ): Page<MedicalDocumentSearchResponse>
 
     @Query(
         """
@@ -30,6 +39,7 @@ interface MedicalDocumentRepository : JpaRepository<MedicalDocument, UUID> {
                register.code                               AS registerCode,
                patient.code                                AS pid,
                exam.doctor_id                              AS primaryExamDoctor,
+               primaryDoctor.full_name                     AS primaryExamDoctorName,
                conclude.outpatient_from_date               AS startDate,
                conclude.outpatient_to_date                 AS endDate,
                service.speciality                          AS specialtyId,
@@ -104,6 +114,9 @@ interface MedicalDocumentRepository : JpaRepository<MedicalDocument, UUID> {
                  LEFT JOIN system.sys_category speciality
                            ON service.speciality = speciality.id AND speciality.is_deleted = FALSE AND
                               speciality.is_active = TRUE
+                              
+                 LEFT JOIN system.sys_employee primaryDoctor
+                           ON exam.doctor_id = primaryDoctor.id AND primaryDoctor.is_deleted = FALSE AND primaryDoctor.is_active = TRUE 
         
                  LEFT JOIN system.sys_category gender
                            ON patient.gender = gender.id AND gender.is_deleted = FALSE AND gender.is_active = TRUE

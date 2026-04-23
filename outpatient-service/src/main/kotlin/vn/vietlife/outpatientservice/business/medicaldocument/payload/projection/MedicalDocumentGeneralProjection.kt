@@ -11,8 +11,10 @@ interface MedicalDocumentGeneralProjection {
     var registerCode: String
     var pid: String
     var primaryExamDoctor: UUID? //bác sĩ phiếu khám chính
+    var primaryExamDoctorName: String?
     var startDate: LocalDate? //thời gian bắt đầu
     var treatingDoctor: UUID? //bác sĩ điều trị
+    var treatingDoctorName: String?
     var endDate: LocalDate? //thời gian bắt đầu
     var specialtyId: UUID? //chuyên khoa
     var specialtyName: String? //chuyên khoa
@@ -76,8 +78,10 @@ fun MedicalDocumentGeneralProjection.toMedicalDocument(
         patientId = patientId,
         pid = pid,
         primaryExamDoctor = this.primaryExamDoctor,
+        primaryExamDoctorName = this.primaryExamDoctorName,
         startDate = this.startDate,
         treatingDoctor = this.treatingDoctor,
+        treatingDoctorName = this.treatingDoctorName,
         endDate = this.endDate,
         specialtyId = this.specialtyId,
         specialtyName = this.specialtyName,

@@ -16,4 +16,11 @@ enum class ReportType(val displayName: String) {
     REGISTER("Phiếu thông tin tiếp nhận"),
     STOCK_PRES("Phiếu xuất thuốc"),
     STOCK_PRES_FEE("Hoá đơn thu tiền thuốc"),
+    MEDICAL_DOCUMENT("Bệnh án ngoại trú"),
+}
+
+enum class FormatType(name: String) {
+    PDF("PDF"),
+    WORD("WORD"),
+    EXCEL("EXCEL"),
 }

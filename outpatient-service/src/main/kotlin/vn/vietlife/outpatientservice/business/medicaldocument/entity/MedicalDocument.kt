@@ -28,8 +28,10 @@ data class MedicalDocument(
     var patientId: UUID? = null,
     var pid: String? = null,
     var primaryExamDoctor: UUID? = null, //bác sĩ phiếu khám chính
+    var primaryExamDoctorName: String? = null,
     var startDate: LocalDate? = null, //thời gian bắt đầu
     var treatingDoctor: UUID? = null, //bác sĩ điều trị
+    var treatingDoctorName: String? = null,
     var endDate: LocalDate? = null, //thời gian bắt đầu
 
     @Type(MedicalDocumentTypeEnumType::class)
@@ -76,16 +78,25 @@ data class MedicalDocument(
     var registerReasonName: String? = null,
 
     //III. Hỏi bệnh
+    @Column(length = 1024)
     var pathologicalProcess: String? = null, //quá trình bệnh lý
+    @Column(length = 1024)
     var pastMedicalHistory: String? = null, //tiền sử
+    @Column(length = 1024)
     var presentIllnessHistory: String? = null, //bệnh sử
 
     //IV. Khám bệnh
+    @Column(length = 1024)
     var compPhysical: String? = null, //khám toàn thân
+    @Column(length = 1024)
     var systemicExamination: String? = null, //khám cơ quan
+    @Column(length = 1024)
     var paraclinicalSummary: String? = null, //tóm tắt kết quả CLS
+    @Column(length = 1024)
     var preliminaryDiagnosis: String? = null, //chẩn đoán ban đầu
+    @Column(length = 1024)
     var processed: String? = null, //đã xử lý
+    @Column(length = 1024)
     var definitiveDiagnosis: String? = null, //chẩn đoán xác định
     var outpatientFromDate: LocalDate? = null, //điều trị ngoại trú từ ngày
     var outpatientToDate: LocalDate? = null, //điều trị ngoại trú đến ngày
@@ -94,17 +105,25 @@ data class MedicalDocument(
     @Column(columnDefinition = "jsonb")
     var vitalSign: JsonNode? = null, //sinh hiệu
 
+    @Column(length = 1024)
     var summaryPathologicalProcess: String? = null, //tổng kết quá trình bệnh lý
+    @Column(length = 1024)
     var summaryClinicalCourse: String? = null, //tổng kết diễn biến lâm sàng
+    @Column(length = 1024)
     var summaryParaclinicalResult: String? = null, //tổng kết KQ CLS
+    @Column(length = 1024)
     var summaryPrimaryDiagnosis: String? = null, //tổng kết chẩn đoán ra viện: bệnh chính
+    @Column(length = 1024)
     var summarySecondaryDiagnosis: String? = null, //tổng kết chẩn đoán ra viện: bệnh kèm theo
+    @Column(length = 1024)
     var summaryTreatmentMethods: String? = null, //tổng kết phương pháp điều trị
+    @Column(length = 1024)
     var summaryPatientCondition: String? = null, //tổng kết tình trạng người bệnh
     @Type(TreatmentPlanEnumType::class)
     @Column(columnDefinition = "hms.treatment_plan")
     var summaryTreatmentPlan: TreatmentPlan? = null, //tổng kết hướng điều trị
     var summaryTreatmentPlanName: String? = null,
+    @Column(length = 1024)
     var summaryNursingCare: String? = null, //tổng kết chế độ chăm sóc
 ) {
 

@@ -7,6 +7,7 @@ import java.util.*
 
 class MedicalDocumentSummaryPayload(
     val treatingDoctor: UUID? = null,
+    val treatingDoctorName: String? = null,
     val summaryPathologicalProcess: String? = null, //tổng kết quá trình bệnh lý
     val summaryClinicalCourse: String? = null, //tổng kết diễn biến lâm sàng
     val summaryParaclinicalResult: String? = null, //tổng kết KQ CLS
@@ -21,6 +22,7 @@ class MedicalDocumentSummaryPayload(
 ) {
     constructor(medicalDocument: MedicalDocument) : this(
         treatingDoctor = medicalDocument.treatingDoctor,
+        treatingDoctorName = medicalDocument.treatingDoctorName,
         summaryPathologicalProcess = medicalDocument.summaryPathologicalProcess,
         summaryClinicalCourse = medicalDocument.summaryClinicalCourse,
         summaryParaclinicalResult = medicalDocument.summaryParaclinicalResult,

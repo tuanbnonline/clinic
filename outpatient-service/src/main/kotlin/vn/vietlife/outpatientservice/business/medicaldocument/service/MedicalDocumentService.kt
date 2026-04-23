@@ -5,6 +5,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.outpatient.ExaminationDocType
+import vn.vietlife.core.constant.outpatient.MedicalDocumentStatus
 import vn.vietlife.outpatientservice.business.examination.service.ExamService
 import vn.vietlife.outpatientservice.business.examination.service.ExaminationService
 import vn.vietlife.outpatientservice.business.medicaldocument.entity.MedicalDocument
@@ -46,7 +47,7 @@ class MedicalDocumentService(
         val patientName = StringFormat.addWildcards(searchRequest.patientName)
         val pid = StringFormat.addWildcards(searchRequest.pid)
 
-        return medicalDocumentRepository.search(registerCode, pid, patientName, requestUtils.getSiteId()!!, pageable)
+        return medicalDocumentRepository.search(registerCode, pid, patientName, searchRequest.status, requestUtils.getSiteId()!!, pageable)
     }
 
     fun findById(id: UUID) = medicalDocumentRepository.findById(id).orElseThrow {
@@ -104,6 +105,7 @@ class MedicalDocumentService(
     fun updateMedicalDocumentSummary(medicalDocumentId: UUID, medicalDocumentSummaryPayload: MedicalDocumentSummaryPayload): MedicalDocument {
         val medicalDocument = findById(medicalDocumentId).apply {
             treatingDoctor = medicalDocumentSummaryPayload.treatingDoctor
+            treatingDoctorName = medicalDocumentSummaryPayload.treatingDoctorName
             summaryPathologicalProcess = medicalDocumentSummaryPayload.summaryPathologicalProcess
             summaryClinicalCourse = medicalDocumentSummaryPayload.summaryClinicalCourse
             summaryParaclinicalResult = medicalDocumentSummaryPayload.summaryParaclinicalResult
@@ -115,6 +117,7 @@ class MedicalDocumentService(
             summaryTreatmentPlanName = medicalDocumentSummaryPayload.summaryTreatmentPlanName
             summaryNursingCare = medicalDocumentSummaryPayload.summaryNursingCare
             outpatientToDate = medicalDocumentSummaryPayload.outpatientToDate
+            status = MedicalDocumentStatus.COMPLETED
         }
 
         return medicalDocumentRepository.save(medicalDocument)
