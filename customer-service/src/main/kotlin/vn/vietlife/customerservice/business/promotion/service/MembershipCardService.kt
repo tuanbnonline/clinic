@@ -1,5 +1,6 @@
 package vn.vietlife.customerservice.business.promotion.service
 
+import jakarta.servlet.http.HttpServletResponse
 import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
@@ -7,12 +8,16 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.customer.MembershipCardStatus
 import vn.vietlife.customerservice.business.promotion.dto.request.*
+import vn.vietlife.customerservice.business.promotion.dto.response.ExportMembershipCardsDTO
 import vn.vietlife.customerservice.business.promotion.dto.response.MembershipCardProjection
 import vn.vietlife.customerservice.business.promotion.dto.response.MembershipCardResponse
 import vn.vietlife.customerservice.business.promotion.dto.response.MembershipCardServicesResponse
 import vn.vietlife.customerservice.business.promotion.entity.MembershipCard
 import vn.vietlife.customerservice.business.promotion.exception.*
 import vn.vietlife.customerservice.business.promotion.repository.MembershipCardRepository
+import vn.vietlife.service.JdbcExcelExportService
+import vn.vietlife.service.JdbcStreamingService
+import vn.vietlife.utils.mapper.AnnotationExportMapper
 import java.util.*
 
 @Service
@@ -23,6 +28,8 @@ class MembershipCardService(
     private val membershipCardSerialService: MembershipCardSerialService,
     private val membershipCardPublishService: MembershipCardPublishService,
     private val modelMapper: ModelMapper,
+    private val jdbcExcelExportService: JdbcExcelExportService,
+    private val jdbcStreamingService: JdbcStreamingService
 ) {
 
     fun create(request: MembershipCardRequestDTO): MembershipCard {
@@ -154,5 +161,29 @@ class MembershipCardService(
 
     fun getAllServiceComboByServiceCustomerComboIds(ids: List<UUID>): Int {
         return 0
+    }
+
+    fun exportJdbcStreaming(
+        searchModel: SearchMembershipCardDTO,
+        response: HttpServletResponse
+    ) {
+
+        val (sql, params) = repository.buildExportSql(
+            search = searchModel,
+        )
+
+        jdbcStreamingService.checkHasData(sql, params)
+
+        val mapper = AnnotationExportMapper(ExportMembershipCardsDTO::class.java)
+
+        jdbcExcelExportService.export(
+            response = response,
+            templatePath = "/template/export/membership-cards-template.xlsx",
+            sheetName = "Sheet1",
+            fileName = "membership-cards-template.xlsx",
+            sql = sql,
+            params = params,
+            mapper = mapper::map
+        )
     }
 }

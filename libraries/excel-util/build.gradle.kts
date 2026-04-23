@@ -26,6 +26,7 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-validation")
     testImplementation(kotlin("test"))
     implementation("com.alibaba:easyexcel:4.0.3")
+    implementation("org.jetbrains.kotlin:kotlin-reflect")
 
 }
 

@@ -20,11 +20,11 @@ import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.Se
 import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.ServiceCustomerComboDTO
 import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.projection.ServiceComboProjection
 import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.projection.ServiceCustomerComboProjection
+import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.ExportServiceCustomerComboDTO
 import vn.vietlife.customerservice.business.serviceCustomerCombo.entity.ServiceComboCustomer
 import vn.vietlife.customerservice.business.serviceCustomerCombo.entity.ServiceComboCustomerDetail
 import vn.vietlife.customerservice.business.serviceCustomerCombo.exception.ServiceCustomerComboInUsedException
 import vn.vietlife.customerservice.business.serviceCustomerCombo.exception.ServiceCustomerComboNotFoundException
-import vn.vietlife.customerservice.business.serviceCustomerCombo.mapper.ExportServiceCustomerComboMapper.mapToExportServiceCustomerComboDTO
 import vn.vietlife.customerservice.business.serviceCustomerCombo.repository.ServiceCustomerComboRepository
 import vn.vietlife.service.JdbcExcelExportService
 import vn.vietlife.service.JdbcStreamingService
@@ -33,6 +33,7 @@ import vn.vietlife.utils.feign.common.AdminClient
 import vn.vietlife.utils.feign.common.OutpatientClient
 import vn.vietlife.utils.feign.dto.request.CreatePatientDTO
 import vn.vietlife.utils.feign.dto.response.PatientResponseDTO
+import vn.vietlife.utils.mapper.AnnotationExportMapper
 import java.time.LocalDateTime
 import java.util.*
 
@@ -305,6 +306,8 @@ class ServiceCustomerComboService(
 
         jdbcStreamingService.checkHasData(sql, params)
 
+        val mapper = AnnotationExportMapper(ExportServiceCustomerComboDTO::class.java)
+
         jdbcExcelExportService.export(
             response = response,
             templatePath = "/template/export/service-customer-combos-template.xlsx",
@@ -312,7 +315,7 @@ class ServiceCustomerComboService(
             fileName = "service-customer-combos-template.xlsx",
             sql = sql,
             params = params,
-            mapper = ::mapToExportServiceCustomerComboDTO
+            mapper = mapper::map
         )
     }
 

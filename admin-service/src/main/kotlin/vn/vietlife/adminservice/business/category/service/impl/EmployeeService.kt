@@ -11,11 +11,11 @@ import vn.vietlife.adminservice.business.category.dto.request.SearchCollaboratin
 import vn.vietlife.adminservice.business.category.dto.request.SearchEmployeeRequestDTO
 import vn.vietlife.adminservice.business.category.dto.response.CollaboratingDoctorProjection
 import vn.vietlife.adminservice.business.category.dto.response.EmployeeProjection
+import vn.vietlife.adminservice.business.category.dto.response.ExportCollaboratingDoctorDTO
 import vn.vietlife.adminservice.business.category.dto.response.SearchEmployeeProjection
 import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.entity.Employee
 import vn.vietlife.adminservice.business.category.exception.EmployeeNotFoundException
-import vn.vietlife.adminservice.business.category.mapper.ExportCollaboratingDoctorMapper.mapToExportCollaboratingDoctorDTO
 import vn.vietlife.adminservice.business.category.repository.EmployeeRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
 import vn.vietlife.core.config.Action
@@ -25,6 +25,7 @@ import vn.vietlife.service.JdbcExcelExportService
 import vn.vietlife.service.JdbcStreamingService
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.abac.AbacDataScopeHelper
+import vn.vietlife.utils.mapper.AnnotationExportMapper
 import java.util.*
 
 @Service
@@ -107,6 +108,8 @@ class EmployeeService(
 
         jdbcStreamingService.checkHasData(sql, params)
 
+        val mapper = AnnotationExportMapper(ExportCollaboratingDoctorDTO::class.java)
+
         jdbcExcelExportService.export(
             response = response,
             templatePath = "/export-template/collaborating-doctor-template.xlsx",
@@ -114,7 +117,7 @@ class EmployeeService(
             fileName = "collaborating-doctor-template.xlsx",
             sql = sql,
             params = params,
-            mapper = ::mapToExportCollaboratingDoctorDTO
+            mapper = mapper::map
         )
     }
 
