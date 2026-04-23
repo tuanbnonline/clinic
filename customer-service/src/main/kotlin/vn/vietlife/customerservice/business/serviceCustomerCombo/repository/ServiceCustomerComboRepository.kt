@@ -13,7 +13,7 @@ import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.pr
 import vn.vietlife.customerservice.business.serviceCustomerCombo.entity.ServiceComboCustomer
 import java.util.*
 
-interface ServiceCustomerComboRepository : JpaRepository<ServiceComboCustomer, UUID> {
+interface ServiceCustomerComboRepository : JpaRepository<ServiceComboCustomer, UUID>, ServiceCustomerComboRepositoryCustom {
 
     @Query(
         """

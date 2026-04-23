@@ -18,9 +18,11 @@ class StringFormat {
             input.replace(Regex("([a-z0-9])([A-Z])"), "$1_$2").lowercase()
 
         fun snakeToCamel(input: String): String {
-            val parts = input.lowercase().split("_")
+            val parts = input.split("_")
             if (parts.isEmpty()) return input
-            return parts.first() + parts.drop(1).joinToString("") { it.replaceFirstChar(Char::uppercase) }
+            return parts.first() + parts.drop(1).joinToString("") {
+                it.replaceFirstChar { c -> c.uppercase() }
+            }
         }
 
     }

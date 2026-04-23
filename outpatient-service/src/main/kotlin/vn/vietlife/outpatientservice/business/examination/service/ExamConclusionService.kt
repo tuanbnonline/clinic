@@ -2,6 +2,7 @@ package vn.vietlife.outpatientservice.business.examination.service
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.ExamPrescriptionStatus
 import vn.vietlife.core.constant.ExamPrescriptionType
 import vn.vietlife.core.constant.outpatient.ExamIcdType
@@ -18,6 +19,7 @@ import vn.vietlife.outpatientservice.business.examination.repository.ExamConclus
 import vn.vietlife.outpatientservice.business.examination.repository.ExamIcdRepository
 import vn.vietlife.outpatientservice.business.examination.repository.ExamPrescriptionDetailRepository
 import vn.vietlife.outpatientservice.business.examination.repository.ExamPrescriptionRepository
+import vn.vietlife.outpatientservice.business.medicaldocument.service.MedicalDocumentService
 import vn.vietlife.outpatientservice.business.register.service.PatientService
 import vn.vietlife.outpatientservice.business.register.service.SeqGenerateTableService
 import vn.vietlife.utils.RequestUtils
@@ -39,6 +41,7 @@ class ExamConclusionService(
     private val examIcdRepository: ExamIcdRepository,
     private val examPrescriptionRepository: ExamPrescriptionRepository,
     private val examPrescriptionDetailRepository: ExamPrescriptionDetailRepository,
+    private val medicalDocumentService: MedicalDocumentService,
     private val seqGenerateTableService: SeqGenerateTableService,
     private val objectMapper: ObjectMapper,
     private val pharmaClient: PharmaClient,
@@ -64,11 +67,12 @@ class ExamConclusionService(
         return prescriptionResponse
     }
 
+    @Transactional
     fun saveConclusion(examId: UUID, examConclusionRequest: ExamConclusionRequest): ExamConclusionEntity {
         val exam = examService.findById(examId)
         exam.examStatus = ExaminationStatus.CONCLUDED
 
-        val examConclusion =
+        var examConclusion =
             objectMapper.convertValue(examConclusionRequest, ExamConclusionEntity::class.java) as ExamConclusionEntity
         examConclusion.examId = examId
         examConclusion.id = findByExam(examId)?.id
@@ -81,7 +85,11 @@ class ExamConclusionService(
 
         savePrescriptionByExam(exam, examConclusionRequest.prescription)
 
-        return examConclusionRepository.save(examConclusion)
+        examConclusion = examConclusionRepository.save(examConclusion)
+
+        medicalDocumentService.saveMedicalDocument(exam.registerId!!, exam.patientId!!)
+
+        return examConclusion
     }
 
     fun getPrescriptionByExamId(examId: UUID): ConclusionPrescriptionResponse? {

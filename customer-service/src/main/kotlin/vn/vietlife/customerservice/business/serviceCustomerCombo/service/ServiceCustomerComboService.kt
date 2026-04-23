@@ -1,5 +1,6 @@
 package vn.vietlife.customerservice.business.serviceCustomerCombo.service
 
+import jakarta.servlet.http.HttpServletResponse
 import org.modelmapper.ModelMapper
 import org.slf4j.LoggerFactory
 import org.springframework.data.domain.Page
@@ -23,7 +24,10 @@ import vn.vietlife.customerservice.business.serviceCustomerCombo.entity.ServiceC
 import vn.vietlife.customerservice.business.serviceCustomerCombo.entity.ServiceComboCustomerDetail
 import vn.vietlife.customerservice.business.serviceCustomerCombo.exception.ServiceCustomerComboInUsedException
 import vn.vietlife.customerservice.business.serviceCustomerCombo.exception.ServiceCustomerComboNotFoundException
+import vn.vietlife.customerservice.business.serviceCustomerCombo.mapper.ExportServiceCustomerComboMapper.mapToExportServiceCustomerComboDTO
 import vn.vietlife.customerservice.business.serviceCustomerCombo.repository.ServiceCustomerComboRepository
+import vn.vietlife.service.JdbcExcelExportService
+import vn.vietlife.service.JdbcStreamingService
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.common.AdminClient
 import vn.vietlife.utils.feign.common.OutpatientClient
@@ -43,6 +47,8 @@ class ServiceCustomerComboService(
     private val serviceCustomerComboHistoryService: ServiceCustomerComboHistoryService,
     private val requestUtils: RequestUtils,
     private val serviceComboCustomerMemberService: ServiceComboCustomerMemberService,
+    private val jdbcExcelExportService: JdbcExcelExportService,
+    private val jdbcStreamingService: JdbcStreamingService
 ) {
     val logger = LoggerFactory.getLogger(this::class.java)
 
@@ -269,6 +275,44 @@ class ServiceCustomerComboService(
             serviceComboCustomerId = serviceComboCustomer.id,
             comboId = serviceComboCustomer.comboId,
             customerId = serviceComboCustomer.customerId,
+        )
+    }
+
+    fun exportJdbcStreaming(
+        searchModel: SearchServiceCustomerComboRequestDTO,
+        response: HttpServletResponse
+    ) {
+
+        when (searchModel.status) {
+            ServiceCustomerComboStatus.NEW -> {
+                searchModel.isActive = false
+            }
+
+            ServiceCustomerComboStatus.EFFECTIVE -> {
+                searchModel.isActive = true
+            }
+
+            ServiceCustomerComboStatus.EXPIRED -> {
+                searchModel.isActive = false
+            }
+
+            null -> {}
+        }
+
+        val (sql, params) = repository.buildExportSql(
+            search = searchModel,
+        )
+
+        jdbcStreamingService.checkHasData(sql, params)
+
+        jdbcExcelExportService.export(
+            response = response,
+            templatePath = "/template/export/service-customer-combos-template.xlsx",
+            sheetName = "Sheet1",
+            fileName = "service-customer-combos-template.xlsx",
+            sql = sql,
+            params = params,
+            mapper = ::mapToExportServiceCustomerComboDTO
         )
     }
 

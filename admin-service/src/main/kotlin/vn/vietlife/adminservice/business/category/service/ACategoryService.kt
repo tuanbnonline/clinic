@@ -20,7 +20,6 @@ import vn.vietlife.adminservice.business.category.repository.findAllActive
 import vn.vietlife.adminservice.business.category.repository.findAllActiveIdIn
 import vn.vietlife.adminservice.business.category.repository.findByCode
 import vn.vietlife.adminservice.constant.MAX_PAGE_SIZE_EXPORT
-import vn.vietlife.adminservice.constant.MIN_PAGE_SIZE_EXPORT
 import vn.vietlife.utils.EasyExcelUtil
 import vn.vietlife.utils.HttpResponseUtil
 import vn.vietlife.utils.RequestUtils
@@ -56,10 +55,8 @@ abstract class ACategoryService<T : ICategory>(
     fun findAll(): List<T> = repository.findAll()
 
     fun findAllActive(): List<BaseCategory> {
-        val siteIdLogin = reqUtils.getSiteId()
         val list = repository.findAllActive(
             categoryType.categoryClass,
-            siteIdLogin
         ) { entity ->
             if (Employee::class.java.isAssignableFrom(categoryType.categoryClass.java)) {
                 BaseCategory(entity as Employee)

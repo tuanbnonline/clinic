@@ -1,6 +1,6 @@
 package vn.vietlife.core.constant.outpatient
 
 enum class MedicalDocumentStatus {
-    INPROGESS,
+    IN_PROGRESS,
     COMPLETED,
 }

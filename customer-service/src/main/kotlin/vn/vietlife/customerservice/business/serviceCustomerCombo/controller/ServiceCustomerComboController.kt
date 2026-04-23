@@ -1,5 +1,6 @@
 package vn.vietlife.customerservice.business.serviceCustomerCombo.controller
 
+import jakarta.servlet.http.HttpServletResponse
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.request.SearchServiceCustomerComboRequestDTO
@@ -64,4 +65,8 @@ class ServiceCustomerComboController(
     @GetMapping("member/{id}")
     fun getServiceComboCustomerForMember(@PathVariable id: UUID) =
         BaseResponse(serviceCustomerComboService.getServiceComboCustomerForMember(id))
+
+    @GetMapping("export")
+    fun export(searchModel: SearchServiceCustomerComboRequestDTO, response: HttpServletResponse) =
+        serviceCustomerComboService.exportJdbcStreaming(searchModel, response)
 }
