@@ -396,6 +396,10 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         and  (coalesce(:#{#search.status},null) is null or sd.status = cast(:#{#search.status?.name} as hms.stock_document_status ))
         and  (coalesce(:#{#search.isActive},null) is null or sd.is_active = :#{#search.isActive} )
         and  (coalesce(:#{#search.storageId},null) is null or sd.storage_in_id = :#{#search.storageId} )
+        and  (coalesce(:#{#search.fromDate},null) is null or sd.date >= :#{#search.fromDate} )
+        and  (coalesce(:#{#search.toDate},null) is null or sd.date <= :#{#search.toDate} )
+        and  (coalesce(:#{#search.supplierId},null) is null or sd.supplier_id = :#{#search.supplierId} )
+        and  (sd.storage_in_id in (:#{#search.storageIds}) )
         and sd.is_deleted = false
         
     """, nativeQuery = true

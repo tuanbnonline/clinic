@@ -28,6 +28,7 @@ interface StockForecastingRepository : JpaRepository<StockForecasting, UUID> {
             sf.purpose_id as purposeId,
             sf.storage_order as storageOrder,
             ss.name as storageOrderName,
+            ssq.name as storageRequestedName,
             sf.employee_order as employeeOrder,
             se.full_name as employeeOrderName,
             sf.pharma_type as pharmaType,
@@ -46,6 +47,7 @@ interface StockForecastingRepository : JpaRepository<StockForecasting, UUID> {
         from hms.stock_forecasting sf
             left join system.sys_stock_period ssp on ssp.id = sf.stock_period_id
             left join system.sys_storage ss on ss.id = sf.storage_order and ss.is_deleted = false and ss.is_active = true
+            left join system.sys_storage ssq on ssq.id = sf.storage_requested and ssq.is_deleted = false and ssq.is_active = true
             left join system.sys_employee se on se.id = sf.employee_order and ss.is_deleted = false and ss.is_active = true
             left join system.sys_pharma_type spt on spt.id = sf.pharma_type and spt.is_deleted = false and ss.is_active = true
             

@@ -308,7 +308,15 @@ interface EmployeeRepository : ICategoryHasCodeRepository<Employee>, EmployeeRep
                             ON org.partner_id = e.id and org.is_deleted = false
                      LEFT JOIN system.sys_business_partner facility on org.org_id = facility.id and facility.is_deleted = false
                      LEFT JOIN system.sys_specs_partner specPartner on org.spec_id = specPartner.id and specPartner.is_deleted = false
-                     LEFT JOIN system.sys_employee_partner_sale saleE on e.id = saleE.partner_id and saleE.is_deleted = false and saleE.is_active = true 
+                     LEFT JOIN (
+                                SELECT DISTINCT ON (saleE.partner_id)
+                                    saleE.partner_id,
+                                    saleE.employee_id
+                                FROM system.sys_employee_partner_sale saleE
+                                WHERE saleE.is_deleted = false
+                                  AND saleE.is_active = true
+                                ORDER BY saleE.partner_id, saleE.end_date DESC
+                            ) saleE ON saleE.partner_id = e.id
                      LEFT JOIN system.sys_employee e2 on e2.id = saleE.employee_id and e2.is_deleted = false and e2.is_active = true 
             WHERE e.id = :id
               AND e.is_deleted = false
