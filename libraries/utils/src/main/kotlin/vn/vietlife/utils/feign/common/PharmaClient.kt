@@ -47,4 +47,7 @@ interface PharmaClient {
 
     @PostMapping("/api/v1/stock-pres/pay")
     fun payPres(@RequestBody request: PayPresFeignRequest): FeignResponse<Any>
+
+    @PostMapping("/api/v1/stock-wastage/by-test")
+    fun createStockWastageByTest(@RequestBody request: StockWastageByTestFeignRequest): FeignResponse<StockDocumentFeignResponse>
 }

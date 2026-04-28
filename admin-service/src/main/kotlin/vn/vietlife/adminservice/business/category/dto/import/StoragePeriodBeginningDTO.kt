@@ -45,7 +45,7 @@ data class StoragePeriodBeginningDTO(
     var totalPriceCost: BigDecimal? = null,
 
     @ExcelProperty("Thành tiền giá bán")
-    var totalPriceSell: BigDecimal? = null
+    var totalPriceSell: BigDecimal? = null,
 ) {
 
     fun updateTotals() {

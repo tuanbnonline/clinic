@@ -5,7 +5,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenRepository
-import java.util.UUID
+import java.util.*
 
 @Repository
 interface PendingOrderRepository : SpecimenRepository {
@@ -18,7 +18,8 @@ interface PendingOrderRepository : SpecimenRepository {
             hp.date_of_birth AS dateOfBirth,
             hp.phone_number AS phoneNumber,
             hp.full_address AS fullAddress,
-            MAX(hro.created_at) AS lastOrderAt
+            MAX(hro.created_at) AS lastOrderAt,
+            hr.emergency as emergency
         FROM hms.specimen clsp
         LEFT JOIN hms.register hr ON hr.id=clsp.register_id AND hr.is_deleted = FALSE AND hr.is_active = TRUE
         LEFT JOIN hms.register_order hro ON hro.id=clsp.register_order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE

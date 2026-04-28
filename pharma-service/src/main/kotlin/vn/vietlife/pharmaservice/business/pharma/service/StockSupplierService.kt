@@ -25,6 +25,7 @@ import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.FeignException
 import vn.vietlife.utils.feign.common.AdminClient
 import vn.vietlife.utils.feign.common.OutpatientClient
+import vn.vietlife.utils.feign.dto.request.admin.SaveStoragePharmaFeignRequest
 import vn.vietlife.utils.feign.dto.response.PharmaPriceRateFeignResponse
 import vn.vietlife.utils.jpa.JpaUtils
 import vn.vietlife.utils.number.divMC
@@ -51,6 +52,7 @@ class StockSupplierService(
     requestUtils: RequestUtils,
     stockDocumentDetailService: StockDocumentDetailService,
     private val pharmaConversionRateHelper: PharmaConversionRateHelper,
+    private val storageHelper: StorageHelper,
 ) : StockDocumentService(
     stockDocumentRepository = stockDocumentRepository,
     modelMapper = modelMapper,
@@ -73,7 +75,7 @@ class StockSupplierService(
         }
         return stockDocumentRepository.searchStockSupplier(search.apply {
             this.purposeIds = purposeIds
-            this.storageId = requestUtils.getStorageId()
+            this.storageIds = storageHelper.getStorageIds()
         }, pageable)
     }
 
@@ -117,7 +119,14 @@ class StockSupplierService(
                 stockDocumentRepository.save(this)
             }
         }
-        saveAllStockSupplierItems(stockDocument, request)
+        val details = saveAllStockSupplierItems(stockDocument, request)
+        adminClient.saveStoragesPharmaByIds(
+            SaveStoragePharmaFeignRequest(
+                ids = details.mapNotNull { it.pharmaId },
+                storageId = stockDocument.storageInId!!,
+                siteId = requestUtils.getSiteId()!!,
+            )
+        )
         return stockDocument
     }
 

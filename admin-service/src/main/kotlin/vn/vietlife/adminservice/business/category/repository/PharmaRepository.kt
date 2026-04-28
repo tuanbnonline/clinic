@@ -127,6 +127,8 @@ interface PharmaRepository : ICategoryHasCodeRepository<Pharma> {
 
     fun findAllByCodeInAndIsDeletedFalseAndIsActiveTrue(codes: Collection<String>): List<Pharma>
 
+    fun findAllByIdInAndIsDeletedFalseAndIsActiveTrue(ids: Collection<UUID>): List<Pharma>
+
     @Query(
         """
             SELECT new vn.vietlife.adminservice.business.category.dto.response.PharmaDTO(

@@ -30,7 +30,8 @@ interface CompleteTestResultRepository : JpaRepository<ServiceResultHeader, UUID
                 csrh.id AS resultHeaderId,
                 csrh.signed_at AS signedAt,
                 csrh.signed_by AS signedBy,
-                sesh.full_name AS signedName
+                sesh.full_name AS signedName,
+                hr.emergency as emergency
           FROM hms.service_result_header csrh
              LEFT JOIN hms.register_order hro ON hro.id=csrh.register_order_id AND hro.is_deleted=FALSE AND hro.is_active=TRUE
              LEFT JOIN hms.register hr ON hr.id=hro.register_id AND hr.is_deleted=FALSE AND hr.is_active=TRUE

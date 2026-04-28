@@ -144,6 +144,10 @@ class PharmaService(
         return repository.findAllByCodeInAndIsDeletedFalseAndIsActiveTrue(codes)
     }
 
+    fun getPharmaByIds(ids: Collection<UUID>): List<Pharma> {
+        return repository.findAllByIdInAndIsDeletedFalseAndIsActiveTrue(ids)
+    }
+
     fun getAllPharmaUnits(id: UUID): List<Category> {
         return pharmaUnitConversionService.getAllPharmaSourceUnits(id)
     }

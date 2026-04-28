@@ -103,7 +103,8 @@ interface HistoryTestResultRepository : JpaRepository<ServiceResultHeader, UUID>
                 se_report_by.full_name AS reportedName,
                 csrh.signed_at AS signedAt,
                 csrh.signed_by AS signedBy,
-                se_signed_by.full_name AS signedName
+                se_signed_by.full_name AS signedName,
+                hr.emergency as emergency
           FROM hms.service_result_header csrh
              LEFT JOIN hms.specimen hcs ON hcs.register_order_id=csrh.register_order_id AND hcs.is_deleted=FALSE AND hcs.is_active=TRUE  
              LEFT JOIN system.sys_service_group ssg ON ssg.id=csrh.service_group_id AND ssg.is_deleted=FALSE AND ssg.is_active=TRUE

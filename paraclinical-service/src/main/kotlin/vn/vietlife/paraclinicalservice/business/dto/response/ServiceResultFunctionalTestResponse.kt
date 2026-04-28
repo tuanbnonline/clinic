@@ -19,6 +19,7 @@ interface ServiceResultFunctionalTestResponse {
     val serviceName: String?
     val signedAt: LocalDateTime?
     val signedBy: String?
+    val emergency: Boolean?
 }
 
 interface ServiceResultFunctionalTestDetail {

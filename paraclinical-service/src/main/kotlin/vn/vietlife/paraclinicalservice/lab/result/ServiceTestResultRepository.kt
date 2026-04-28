@@ -4,7 +4,12 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
+import vn.vietlife.core.constant.ServiceType
 import vn.vietlife.paraclinicalservice.business.entity.ServiceResultHeader
+import vn.vietlife.paraclinicalservice.lab.material_use.dto.request.SearchServiceUnregisteredMaterialUsedRequest
+import vn.vietlife.paraclinicalservice.lab.material_use.dto.response.ServiceUnregisteredMaterialUsedProjection
+import vn.vietlife.paraclinicalservice.lab.material_use.dto.response.TestResultMaterialUsedItemsProjection
+import vn.vietlife.paraclinicalservice.lab.material_use.dto.response.TestResultMaterialUsedProjection
 import java.util.*
 
 interface ServiceTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
@@ -171,4 +176,96 @@ interface ServiceTestResultRepository : JpaRepository<ServiceResultHeader, UUID>
         otherServiceGroups: List<String>,
         pageable: Pageable
     ): Page<ServiceTestResultSearchResponse>
+
+
+    @Query(
+        """
+        select s.id as serviceId,
+                s.name as serviceName,
+                s.code as serviceCode,
+                sum(rs.quantity) as count
+        from hms.register_service rs
+            join system.sys_service s on rs.service_id = s.id and s.is_deleted = false
+            join system.sys_service_group sg on sg.id = s.service_group_id and sg.is_deleted = false
+            join system.sys_category type on sg.type_id = type.id 
+        where rs.is_deleted = false and rs.is_active = true
+        and (coalesce(:#{#serviceType},null) is null or type.code = :#{#serviceType.code})
+        and (coalesce(:#{#search.fromDate},null) is null or rs.created_at::date >= :#{#search.fromDate})
+        and (coalesce(:#{#search.toDate},null) is null or rs.created_at::date <= :#{#search.toDate})
+        and (coalesce(:#{#search.serviceId},null) is null or rs.service_id = :#{#search.serviceId})
+        group by rs.service_id,s.id
+    """, nativeQuery = true
+    )
+    fun getServiceUnregisteredMaterialUsed(
+        search: SearchServiceUnregisteredMaterialUsedRequest,
+        serviceType: ServiceType? = null,
+        pageable: Pageable
+    ): Page<ServiceUnregisteredMaterialUsedProjection>
+
+
+    @Query(
+        """
+        select 
+             r.code as registerCode,
+             pa.full_name as patientName,
+             ro.register_order_number as registerOrderCode,
+             srh.status as serviceHeaderStatus,
+             srh.code as serviceResultHeaderCode,
+             srh.id as serviceResultHeaderId,
+             srh.signed_at as serviceResultHeaderSignAt,
+             srh.signed_by as serviceResultHeaderSignBy,
+             emp.full_name as serviceResultHeaderSignByName,
+             psd.code as stockDocumentCode
+        from hms.service_result_header srh
+            join hms.register_service rs on srh.register_service_id = rs.id and rs.is_deleted = false
+            join hms.register_order ro on srh.register_order_id = ro.id and ro.is_deleted = false
+            join hms.register r on r.id = ro.register_id and r.is_deleted = false
+            join hms.patient pa on pa.id = r.patient_id and pa.is_deleted = false
+            left join system.sys_employee emp on emp.id = srh.signed_by and emp.is_deleted = false
+            left join hms.cls_materials_used mu on mu.result_header_id = srh.id
+            left join hms.pharma_stock_document psd on mu.stock_document = psd.id and psd.is_deleted = false
+        where rs.service_id = :#{#search.serviceId}
+        and (coalesce(:#{#search.fromDate},null) is null or rs.created_at::date >= :#{#search.fromDate})
+        and (coalesce(:#{#search.toDate},null) is null or rs.created_at::date <= :#{#search.toDate})
+    """, nativeQuery = true
+    )
+    fun getTestResultMaterialUsed(
+        search: SearchServiceUnregisteredMaterialUsedRequest,
+    ): List<TestResultMaterialUsedProjection>
+
+    @Query(
+        """
+        select 
+             pharmaId,
+             pharmaCode,
+             pharmaName,
+             unitId,
+             unitName,
+             sum(quantityBase) as quantityBase,
+             sum(quantity) as quantity,
+             1 as count,
+             sum(totalQuantityBase) as totalQuantityBase,
+            sum(totalQuantity) as totalQuantity
+        from (
+            select 
+                mud.pharma_id as pharmaId,
+                p.code as pharmaCode,
+                p.name as pharmaName,
+                mud.unit as unitId,
+                unit.name as unitName,
+                mud.quantity_base as quantityBase,
+                mud.quantity as quantity,
+                mud.quantity_base as totalQuantityBase,
+                mud.quantity as totalQuantity
+            from hms.cls_materials_used mu
+                join hms.cls_materials_used_dt mud on mu.id = mud.cls_material_id
+                left join system.sys_pharma p on mud.pharma_id = p.id and p.is_deleted = false
+                left join system.sys_category unit on mud.unit = unit.id and p.is_deleted = false
+            where mu.result_header_id = :serviceResultHeaderId
+        ) temp
+        group by pharmaId,pharmaCode,pharmaName,unitId,unitName
+        
+    """, nativeQuery = true
+    )
+    fun getMaterialUsedByServiceResultHeader(serviceResultHeaderId: UUID): List<TestResultMaterialUsedItemsProjection>
 }

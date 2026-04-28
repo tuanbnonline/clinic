@@ -8,7 +8,6 @@ import org.springframework.stereotype.Repository
 import vn.vietlife.paraclinicalservice.business.dto.request.ServiceResultFunctionalTestRequest
 import vn.vietlife.paraclinicalservice.business.dto.response.ServiceResultFunctionalTestDetail
 import vn.vietlife.paraclinicalservice.business.dto.response.ServiceResultFunctionalTestResponse
-import vn.vietlife.paraclinicalservice.business.dto.response.ServiceResultRadiologyDetail
 import vn.vietlife.paraclinicalservice.business.entity.ServiceResultFunctionTest
 import java.util.*
 
@@ -28,7 +27,8 @@ interface ServiceResultFunctionTestRepository : JpaRepository<ServiceResultFunct
        g.name                   AS groupService,
        s.name                   AS serviceName,
        srh.signed_at            AS signedAt,
-       se.full_name             AS signedBy
+       se.full_name             AS signedBy,
+       r.emergency as emergency
 FROM hms.register_service rs
          LEFT JOIN hms.register r ON r.id = rs.register_id AND r.is_active = TRUE
     AND r.is_deleted = FALSE

@@ -42,4 +42,19 @@ interface ServicePharmaStandardRepository : JpaRepository<ServicePharmaStandard,
     """, nativeQuery = true
     )
     fun findByServiceIdAndPharmaId(serviceId: UUID, pharmaId: UUID): ServicePharmaStandardProjection?
+
+
+    @Query(
+        """
+        select p.code as pharmaCode,p.name as pharmaName,unit.name as unitName,spdt.quantity as quantity,p.id as pharmaId,unit.id as unitId
+        from hms.service_pharma_standard spd
+            left join hms.service_pharma_standard_dt spdt on spd.id = spdt.service_pharma_standard_id 
+            left join system.sys_category unit on spdt.unit_id = unit.id and unit.is_deleted = false
+            left join system.sys_pharma p on spdt.pharma_id = p.id and p.is_active = true 
+        where spd.service_id = :serviceId
+        and spd.is_deleted = false
+        order by spd.created_at
+    """, nativeQuery = true
+    )
+    fun findByServiceId(serviceId: UUID): List<ServicePharmaStandardProjection>
 }

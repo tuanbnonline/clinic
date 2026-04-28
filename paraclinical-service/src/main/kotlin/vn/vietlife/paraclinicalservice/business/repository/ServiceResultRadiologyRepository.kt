@@ -28,7 +28,8 @@ interface ServiceResultRadiologyRepository : JpaRepository<ServiceResultRadiolog
        srh.signed_at            AS signedAt,
        se.full_name             AS signedBy,
        e.full_name              AS userOrder,
-       rs.created_at            AS orderAt
+       rs.created_at            AS orderAt,
+       r.emergency            AS emergency
 FROM hms.register_service rs
          LEFT JOIN hms.register r ON r.id = rs.register_id AND r.is_active = TRUE
     AND r.is_deleted = FALSE

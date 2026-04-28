@@ -7,6 +7,7 @@ import vn.vietlife.pharmaservice.business.pharma.dto.request.stockwastage.Search
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockwastage.StockWastageRegisterServicesRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockwastage.StockWastageRequest
 import vn.vietlife.pharmaservice.business.pharma.service.StockWastageService
+import vn.vietlife.utils.feign.dto.request.pharma.StockWastageByTestFeignRequest
 import vn.vietlife.utils.payload.BaseResponse
 import java.util.*
 
@@ -18,6 +19,10 @@ class StockWastageController(
     @PostMapping
     fun createStockWastage(@RequestBody request: StockWastageRequest) =
         BaseResponse(stockWastageService.createStockWastage(request))
+
+    @PostMapping("/by-test")
+    fun createStockWastageByTest(@RequestBody request: StockWastageByTestFeignRequest) =
+        BaseResponse(stockWastageService.createStockWastageByTest(request))
 
     @PutMapping("/{id}")
     fun updateStockWastage(@PathVariable id: UUID, @RequestBody request: StockWastageRequest) =
