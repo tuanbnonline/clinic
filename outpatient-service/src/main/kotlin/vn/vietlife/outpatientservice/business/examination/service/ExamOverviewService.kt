@@ -33,8 +33,9 @@ class ExamOverviewService(
         val register = registerService.findById(exam.registerId!!)
 
         var examOverview = examOverviewRepository.findByExamId(examId)
+        val latestPastMedicalHistory = examOverviewRepository.findLatestPastMedicalHistoryByPatientId(register.patientId!!)
         if (examOverview == null) {
-           examOverview = ExamOverviewEntity(preliminaryDiagnosis = register.diagnosis)
+           examOverview = ExamOverviewEntity(preliminaryDiagnosis = register.diagnosis, pastMedicalHistory = latestPastMedicalHistory)
         }
 
         val icds = examIcdRepository.findByExamIdAndType(examId, ExamIcdType.PRELIMINARY)
