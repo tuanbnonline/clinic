@@ -20,6 +20,10 @@ data class StockWastageRequest(
     var items: List<StockWastageItemRequest> = emptyList(),
 
     var patientId: UUID? = null,
+
+    //For test-result
+
+
 ) {
     fun toStockDocument(): StockDocument {
         return StockDocument(
@@ -56,4 +60,6 @@ data class StockWastageItemRequest(
     val docRef: UUID? = null,
     val priceSell: BigDecimal? = null,
 
+    //Cho test result
+    val quantityBase: Double? = null,
     )

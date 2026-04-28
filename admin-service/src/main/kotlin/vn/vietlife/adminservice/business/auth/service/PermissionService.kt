@@ -39,6 +39,7 @@ open class PermissionService(
     private val redissonClient: RedissonClient,
     private val requestUtils: RequestUtils,
     private val userRoleRepository: UserRoleRepository,
+    private val roleRepository: RoleRepository,
 ) : ACategoryService<Permission>(
     repository,
     objectMapper
@@ -476,11 +477,19 @@ open class PermissionService(
     }
 
     fun updateSysUserRole(copyToUserId: UUID, roleIdSetNew: Set<UUID>) {
-        val siteId = requestUtils.getSiteId()
 
         val existingRoleIds = userRoleRepository
             .findByUserId(copyToUserId)
             .mapTo(mutableSetOf()) { it.roleId }
+
+        val mapRoleIdSiteId: Map<UUID, UUID?> =
+            roleRepository.findByIdIn(roleIdSetNew.toList())
+                .mapNotNull { role ->
+                    role.id?.let { id ->
+                        id to role.siteId
+                    }
+                }
+                .toMap()
 
         val newEntities = roleIdSetNew
             .asSequence()
@@ -490,7 +499,7 @@ open class PermissionService(
                     id = null,
                     userId = copyToUserId,
                     roleId = it,
-                    siteId = siteId
+                    siteId = mapRoleIdSiteId[it]
                 )
             }
             .toList()

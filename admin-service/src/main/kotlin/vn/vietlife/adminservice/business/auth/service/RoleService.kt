@@ -13,6 +13,7 @@ import vn.vietlife.adminservice.business.category.exception.CategoryDuplicateCod
 import vn.vietlife.adminservice.business.category.service.ACategoryService
 import vn.vietlife.adminservice.business.category.service.impl.UserService
 import vn.vietlife.utils.RequestUtils
+import java.util.UUID
 
 @Service
 class RoleService(
@@ -45,5 +46,9 @@ class RoleService(
         val siteIdLogin = requestUtils.getSiteId()
         //val isAdmin = userService.isCurrentUserAdmin()
         return repository.searchCommonCustom(siteIdLogin, searchModel, pageable)
+    }
+
+    fun getRoleBySiteId(siteId: UUID): List<Role> {
+        return repository.findBySiteIdAndIsDeletedFalseAndIsActiveTrue(siteId);
     }
 }

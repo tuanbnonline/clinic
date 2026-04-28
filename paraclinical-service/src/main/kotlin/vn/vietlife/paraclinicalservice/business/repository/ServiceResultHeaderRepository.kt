@@ -8,6 +8,7 @@ import org.springframework.jdbc.core.namedparam.MapSqlParameterSource
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate
 import org.springframework.stereotype.Component
 import org.springframework.stereotype.Repository
+import vn.vietlife.paraclinicalservice.business.dto.projection.ServiceResultHeaderProjection
 import vn.vietlife.paraclinicalservice.business.entity.ServiceResultHeader
 import vn.vietlife.paraclinicalservice.lab.routine.ResultHeaderPatientProjection
 import java.util.*
@@ -69,6 +70,17 @@ interface ServiceResultHeaderRepository : JpaRepository<ServiceResultHeader, UUI
     """, nativeQuery = true
     )
     fun findAllResultHeaderIdByBarcode(barcode: String): List<ServiceResultHeader>
+
+    @Query(
+        """
+        select srh.*,rs.patient_id as patientId
+        from hms.service_result_header srh
+            left join hms.register_service rs on srh.register_service_id = rs.id and rs.is_deleted = false and rs.is_active = true
+        where srh.is_deleted = false and srh.is_active = true
+        and srh.id = :id
+    """, nativeQuery = true
+    )
+    fun findDetailByIdAndIsDeletedAndIsActive(id: UUID): ServiceResultHeaderProjection?
 }
 
 

@@ -29,4 +29,5 @@ interface RegisterServiceFunctionalTestResponse {
     val hasMaterialsUsed: Boolean?
     val allowCancel: Boolean?
     val requestCancel: Boolean?
+    val emergency: Boolean?
 }

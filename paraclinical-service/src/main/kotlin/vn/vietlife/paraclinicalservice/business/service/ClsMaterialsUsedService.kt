@@ -22,6 +22,10 @@ class ClsMaterialsUsedService(
     private val pharmaClient: PharmaClient,
     private val modelMapper: ModelMapper,
 ) {
+    fun save(entity: ClsMaterialsUsed): ClsMaterialsUsed {
+        return clsMaterialsUsedRepository.save(entity)
+    }
+
     fun createMaterialUsed(request: ClsMaterialUsedRequest): ClsMaterialsUsed {
         //
         val stockDocument = pharmaClient.createStockWastage(
@@ -91,6 +95,11 @@ class ClsMaterialsUsedService(
         rs.items =
             general?.let { clsMaterialsUsedDetailService.getAllClsMaterialsUsedDetailByClsMaterialUsedId(it.id!!) }
         return rs
+    }
+
+    fun filterNotRegisterMaterialUsed(resultHeaderIds: List<UUID>): List<UUID> {
+        return resultHeaderIds - clsMaterialsUsedRepository.filterNotRegisterMaterialUsed(resultHeaderIds)
+            .mapNotNull { it.resultHeaderId }.toSet()
     }
 
 }

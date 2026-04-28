@@ -83,4 +83,14 @@ class CategoriesController(
         factory.getService(categoryName).export(response, searchModel)
     }
 
+    @GetMapping("/export/excel")
+    fun exportExcel(
+        @PathVariable categoryName: CategoryType,
+        searchModel: SearchModel,
+        response: HttpServletResponse
+    ) {
+        factory.getService(categoryName)
+            .exportJdbcStreamingCommon(searchModel, response)
+    }
+
 }

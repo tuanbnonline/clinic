@@ -45,4 +45,5 @@ interface CompleteServiceSearchResponse {
     var signedAt: LocalDateTime?
     var signedBy: UUID?
     var signedName: String?
+    var emergency: Boolean?
 }

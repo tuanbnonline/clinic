@@ -1,6 +1,7 @@
 package vn.vietlife.pharmaservice.business.pharma.service
 
 import jakarta.servlet.http.HttpServletResponse
+import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
@@ -8,6 +9,7 @@ import org.springframework.stereotype.Service
 import vn.vietlife.constant.BATCH_SIZE
 import vn.vietlife.constant.MAX_PAGE_SIZE_EXPORT
 import vn.vietlife.constant.MIN_PAGE_SIZE_EXPORT
+import vn.vietlife.core.config.Action
 import vn.vietlife.core.constant.pharma.PharmaTemplateType
 import vn.vietlife.core.constant.user.UserStatus
 import vn.vietlife.pharmaservice.business.pharma.dto.request.PharmaTemplateWithDetails
@@ -19,8 +21,10 @@ import vn.vietlife.pharmaservice.business.pharma.exception.PharmaTemplateDetailN
 import vn.vietlife.pharmaservice.business.pharma.exception.PharmaTemplateNotFoundException
 import vn.vietlife.pharmaservice.business.pharma.repository.PharmaTemplateDetailRepository
 import vn.vietlife.pharmaservice.business.pharma.repository.PharmaTemplateRepository
+import vn.vietlife.sercurity.abac.AllowedIdsHelper
 import vn.vietlife.service.JdbcStreamingService
 import vn.vietlife.utils.*
+import vn.vietlife.utils.abac.AbacDataScopeHelper
 import vn.vietlife.utils.string.StringFormat
 import java.sql.ResultSet
 import java.util.*
@@ -31,15 +35,25 @@ class PharmaTemplateService(
     private val pharmaTemplateDetailRepository: PharmaTemplateDetailRepository,
     private val jdbcStreamingService: JdbcStreamingService
 ) {
+    @Autowired(required = false)
+    private var abacDataScopeHelper: AbacDataScopeHelper? = null
+
+    @Autowired(required = false)
+    private var allowedIdsHelper: AllowedIdsHelper? = null
+
     fun searchOutpatientPrescriptionTemplate(
         pharmaTemplateName: String,
         ownerId: UUID?,
         pageable: Pageable
     ): Page<PharmaTemplateProjection> {
+        val scopeGroups = abacDataScopeHelper?.getDataScope("PHARMA_TEMPLATE", Action.VIEW)
+        val allowedPharmaTemplateIds = allowedIdsHelper?.getAllowedIds("PHARMA_TEMPLATE", scopeGroups)
         return pharmaTemplateRepository.searchPharmaTemplate(
             PharmaTemplateType.OUTPATIENT_PRESCRIPTION,
             StringFormat.addWildcards(pharmaTemplateName),
             ownerId,
+            allowedPharmaTemplateIds != null,
+            allowedPharmaTemplateIds ?: emptyList(),
             UserStatus.ACTIVE.name,
             pageable
         )
@@ -112,6 +126,8 @@ class PharmaTemplateService(
         pharmaTemplateName: String,
         ownerId: UUID?,
     ) {
+        val scopeGroups = abacDataScopeHelper?.getDataScope("PHARMA_TEMPLATE", Action.VIEW)
+        val allowedPharmaTemplateIds = allowedIdsHelper?.getAllowedIds("PHARMA_TEMPLATE", scopeGroups)
 
         EasyExcelUtil.validateAndGetFirstPage(
             pageSize = MIN_PAGE_SIZE_EXPORT
@@ -120,6 +136,8 @@ class PharmaTemplateService(
                 PharmaTemplateType.OUTPATIENT_PRESCRIPTION,
                 StringFormat.addWildcards(pharmaTemplateName),
                 ownerId,
+                allowedPharmaTemplateIds != null,
+                allowedPharmaTemplateIds ?: emptyList(),
                 UserStatus.ACTIVE.name,
                 PageRequest.of(page, size)
             )
@@ -149,6 +167,8 @@ class PharmaTemplateService(
                 PharmaTemplateType.OUTPATIENT_PRESCRIPTION,
                 StringFormat.addWildcards(pharmaTemplateName),
                 ownerId,
+                allowedPharmaTemplateIds != null,
+                allowedPharmaTemplateIds ?: emptyList(),
                 UserStatus.ACTIVE.name,
                 params
             )

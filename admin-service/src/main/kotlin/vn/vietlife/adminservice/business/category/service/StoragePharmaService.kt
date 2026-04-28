@@ -62,7 +62,10 @@ class StoragePharmaService(
         return saveAllByPharmaCodes(pharmaCodes, storageId)
     }
 
-    fun saveAllByPharmaCodes(codes: List<String>, storageId: UUID): MutableList<StoragePharma> {
+    /**
+     * Nếu không truyền siteId, thì mặc định là dùng site gửi request
+     */
+    fun saveAllByPharmaCodes(codes: List<String>, storageId: UUID, siteId: UUID? = null): MutableList<StoragePharma> {
 
         val pharmas = pharmaService.getPharmaByCodes(codes)
         val foundCodes = pharmas.mapNotNull { it.code }
@@ -78,7 +81,43 @@ class StoragePharmaService(
                 pharmaId = it.id,
                 pharmaCode = it.code,
                 pharmaTypeId = it.pharmaType,
-                siteId = requestUtils.getSiteId(),
+                siteId = siteId ?: requestUtils.getSiteId(),
+            )
+        }.run {
+            storagePharmaRepository.saveAll(this)
+        }
+    }
+
+    /**
+     * Nếu không truyền siteId, thì mặc định là dùng site gửi request
+     */
+    fun saveAllByPharmaIds(
+        ids: List<UUID>,
+        storageId: UUID,
+        siteId: UUID = requestUtils.getSiteId()!!
+    ): MutableList<StoragePharma> {
+
+        val pharmaIdExistIds =
+            storagePharmaRepository.findByStorageIdAndSiteId(storageId, siteId).mapNotNull { it.pharmaId }.toSet()
+        //Những pharma đã có rồi thì bỏ qua
+        val needCheckIds = ids - pharmaIdExistIds
+
+        val pharmas = pharmaService.getPharmaByIds(needCheckIds)
+
+        val foundIds = pharmas.mapNotNull { it.id }
+        val missingIds = needCheckIds - foundIds.toSet()
+
+        if (missingIds.isNotEmpty()) {
+            throw RuntimeException("Các mã thuốc sau không tồn tại trong danh mục ${missingIds.joinToString(separator = ", ")}")
+        }
+
+        return pharmas.map {
+            StoragePharma(
+                storageId = storageId,
+                pharmaId = it.id,
+                pharmaCode = it.code,
+                pharmaTypeId = it.pharmaType,
+                siteId = siteId,
             )
         }.run {
             storagePharmaRepository.saveAll(this)

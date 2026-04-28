@@ -12,7 +12,7 @@ import vn.vietlife.customerservice.business.promotion.dto.response.MembershipHis
 import vn.vietlife.customerservice.business.promotion.entity.MembershipCard
 import java.util.*
 
-interface MembershipCardRepository : JpaRepository<MembershipCard, UUID> {
+interface MembershipCardRepository : JpaRepository<MembershipCard, UUID>, MembershipCardRepositoryCustom {
     fun findByIdAndIsActiveAndIsDeleted(
         id: UUID,
         isActive: Boolean = true,

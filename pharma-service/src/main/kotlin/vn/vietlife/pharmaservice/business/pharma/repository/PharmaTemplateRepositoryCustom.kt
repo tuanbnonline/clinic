@@ -11,6 +11,8 @@ interface PharmaTemplateRepositoryCustom {
         type: PharmaTemplateType?,
         pharmaTemplateName: String,
         ownerId: UUID?,
+        hasAllowedIds: Boolean,
+        allowedIds: List<UUID>,
         userStatus: String,
         params: MutableList<Any>
     ): String

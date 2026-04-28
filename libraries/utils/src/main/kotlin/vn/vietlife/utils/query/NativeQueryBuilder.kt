@@ -123,6 +123,42 @@ class NativeQueryBuilder {
         }
     }
 
+    fun `in`(column: String, values: Collection<*>?) = apply {
+        if (!values.isNullOrEmpty()) {
+            val placeholders = values.joinToString(",") { "?" }
+            where("$column IN ($placeholders)")
+            params.addAll(values.filterNotNull())
+        }
+    }
+
+    fun inUnaccent(column: String, values: Collection<String>?) = apply {
+        if (!values.isNullOrEmpty()) {
+            val placeholders = values.joinToString(",") { "unaccent(?)" }
+            where("unaccent($column) IN ($placeholders)")
+            params.addAll(values)
+        }
+    }
+
+    fun keywordUnaccent(value: String?, vararg columns: String) = apply {
+        if (!value.isNullOrBlank() && columns.isNotEmpty()) {
+            val conditions = columns.map { "unaccent($it) ILIKE unaccent(?)" }
+            where("(" + conditions.joinToString(" OR ") + ")")
+            repeat(columns.size) {
+                params.add("%$value%")
+            }
+        }
+    }
+
+    fun orLike(value: String?, vararg columns: String) = apply {
+        if (!value.isNullOrBlank()) {
+            val conditions = columns.map { "$it ILIKE ?" }
+            where("(" + conditions.joinToString(" OR ") + ")")
+            repeat(columns.size) {
+                params.add("%$value%")
+            }
+        }
+    }
+
     fun buildDataQuery(): Pair<String, List<Any>> {
         return "$cte $select $from $joins $where $orderBy" to params
     }

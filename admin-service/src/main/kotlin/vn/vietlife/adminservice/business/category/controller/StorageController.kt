@@ -53,6 +53,10 @@ class StorageController(
     fun getStoragePharma(@Validated search: SearchStoragePharmaRequest, pageable: Pageable) =
         BaseResponse(storagePharmaService.search(search, pageable))
 
+    @PostMapping("/storage-pharma/save-by-ids")
+    fun saveByPharmaIds(@RequestBody request: SaveStoragePharmaRequest) =
+        BaseResponse(storagePharmaService.saveAllByPharmaIds(request.ids, request.storageId, request.siteId))
+
     @PostMapping("/{storageId}/storage-pharma")
     fun saveStoragePharma(@RequestBody request: StoragePharma, @PathVariable storageId: UUID) =
         BaseResponse(storagePharmaService.create(request, storageId))

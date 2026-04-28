@@ -59,6 +59,7 @@ interface OutServiceSearchResponse {
     var signedAt: LocalDateTime?
     var signedBy: UUID?
     var signedName: String?
+    var emergency: Boolean?
 }
 
 

@@ -166,6 +166,8 @@ class RegisterService(
             relativeId = dto.relativeInfo?.relation
             internalDoctorId = dto.registerInfo?.internalDoctorId
             internalSiteId = dto.registerInfo?.internalSiteId
+
+            emergency = dto.registerInfo?.emergency
             registerRepository.save(this)
 
         }
@@ -242,7 +244,10 @@ class RegisterService(
             )
         }
 
-        registerServiceService.createDiscountFromPromotion(registerEntity, registerServiceService.getAllByRegisterId(registerEntity.id!!))
+        registerServiceService.createDiscountFromPromotion(
+            registerEntity,
+            registerServiceService.getAllByRegisterId(registerEntity.id!!)
+        )
 
         return registerEntity
     }
@@ -359,7 +364,7 @@ class RegisterService(
             resourceCooperate = dto.registerInfo?.resourceCooperate
             internalSiteId = dto.registerInfo?.internalSiteId
             internalDoctorId = dto.registerInfo?.internalDoctorId
-
+            emergency = dto.registerInfo?.emergency
             registerRepository.save(this)
         }
     }

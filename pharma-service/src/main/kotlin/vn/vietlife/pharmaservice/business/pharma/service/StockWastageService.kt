@@ -25,6 +25,7 @@ import vn.vietlife.utils.feign.common.ParaclinicalClient
 import vn.vietlife.utils.feign.dto.request.outpatient.ExamPrescriptionFeignRequest
 import vn.vietlife.utils.feign.dto.request.outpatient.ExamPrescriptionFeignResponse
 import vn.vietlife.utils.feign.dto.request.paraclinical.ClsMaterialUsedFeignRequest
+import vn.vietlife.utils.feign.dto.request.pharma.StockWastageByTestFeignRequest
 import vn.vietlife.utils.jpa.JpaUtils
 import vn.vietlife.utils.number.mulMC
 import vn.vietlife.utils.payload.FeignResponse
@@ -51,6 +52,7 @@ class StockWastageService(
     stockDocumentDetailService: StockDocumentDetailService,
     private val stockPresRepository: StockDocumentPresRepository,
     private val storageHelper: StorageHelper,
+    private val storageStockBookingService: StorageStockBookingService,
 ) : StockDocumentService(
     stockDocumentRepository = stockDocumentRepository,
     modelMapper = modelMapper,
@@ -234,6 +236,49 @@ class StockWastageService(
                 priceSell = it.priceSell,
             )
         }
+    }
+
+    fun createStockWastageByTest(request: StockWastageByTestFeignRequest): StockDocument {
+        val itemsRequest = mutableListOf<StockWastageItemRequest>()
+        val stockWastage = StockWastageRequest(
+            date = LocalDate.now(),
+            storageOutId = request.storageId,
+            patientId = request.patientId,
+            deliveryPerson = jpaUtils.getEmployeeByUserId(requestUtils.getUserId()!!)?.name,
+            deliveryPersonId = requestUtils.getEmployeeId(),
+            items = itemsRequest,
+            status = StockDocumentStatus.COMPLETED
+        )
+        request.items.forEach { item ->
+            //Với mỗi thuốc thì phân lô
+            val distributed = storageStockBookingService.distributeBatchByPharmaIdAndStorageId(
+                pharmaId = item.pharmaId,
+                storageId = request.storageId,
+                quantity = item.quantity,
+                ignoreBooking = true,
+            )
+
+            val newItems: List<StockWastageItemRequest> = distributed.map {
+                StockWastageItemRequest(
+                    pharmaId = it.pharmaId,
+                    unitId = item.unitId,
+                    quantity = it.quantity,
+                    quantityBase = item.quantityBase,
+                    batchNumber = it.batchNumber,
+                    expireDate = it.expireDate,
+                    priceCost = it.priceCost ?: BigDecimal.ZERO,
+                    pricePurchase = it.pricePurchase ?: BigDecimal.ZERO,
+                    docReceiptId = it.docRef!!,
+                    priceSell = it.priceSell,
+                )
+            }
+            itemsRequest.addAll(newItems)
+
+        }
+
+
+        val stockDocument = createStockWastage(stockWastage)
+        return stockDocument
     }
 
 

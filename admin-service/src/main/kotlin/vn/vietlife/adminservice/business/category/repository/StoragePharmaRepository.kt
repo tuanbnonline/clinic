@@ -33,4 +33,5 @@ interface StoragePharmaRepository:JpaRepository<StoragePharma, UUID> {
     """
     )
     fun existsByStorageIdAndPharmaTypesNot(storageId: UUID, pharmaTypes: List<UUID>): Boolean
+    fun findByStorageIdAndSiteId(storageId: UUID, siteId: UUID): MutableList<StoragePharma>
 }

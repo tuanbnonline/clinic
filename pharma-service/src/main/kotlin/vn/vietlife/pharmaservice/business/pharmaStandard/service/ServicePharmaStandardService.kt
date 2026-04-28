@@ -90,5 +90,10 @@ class ServicePharmaStandardService(
 
     }
 
+    fun getDetailByService(serviceId: UUID): List<ServicePharmaStandardProjection>? {
+        return servicePharmaStandardRepository.findByServiceId(serviceId)
+
+    }
+
 
 }

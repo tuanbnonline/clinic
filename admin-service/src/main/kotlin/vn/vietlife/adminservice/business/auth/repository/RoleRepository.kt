@@ -80,4 +80,8 @@ interface RoleRepository : ICategoryHasCodeRepository<Role> {
         userStatus: String = UserStatus.ACTIVE.name,
         isSystemAdmin: Boolean? = false
     ): Page<RoleProjection>
+
+    fun findByIdIn(ids: List<UUID>): List<Role>
+
+    fun findBySiteIdAndIsDeletedFalseAndIsActiveTrue(siteId: UUID): List<Role>
 }

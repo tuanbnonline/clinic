@@ -17,6 +17,8 @@ interface ServicePharmaStandardProjection {
     fun getId(): UUID?
     fun getServicePharmaStandardId(): UUID?
     fun getPharmaId(): UUID?
+    fun getPharmaCode(): String?
+    fun getPharmaName(): String?
     fun getUnitId(): UUID?
     fun getUnitName(): String?
     fun getQuantity(): Double?

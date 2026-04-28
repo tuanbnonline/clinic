@@ -8,6 +8,7 @@ import vn.vietlife.core.constant.admin.InvoiceType
 import vn.vietlife.utils.feign.config.FeignConfig
 import vn.vietlife.utils.feign.dto.request.CategorySearchModel
 import vn.vietlife.utils.feign.dto.request.CommonSearchModel
+import vn.vietlife.utils.feign.dto.request.admin.SaveStoragePharmaFeignRequest
 import vn.vietlife.utils.feign.dto.request.admin.SearchPharmaFeignRequest
 import vn.vietlife.utils.feign.dto.response.*
 import vn.vietlife.utils.feign.dto.response.admin.InvoiceSeriesDetailFeignResponse
@@ -223,4 +224,14 @@ interface AdminClient {
         @RequestParam siteId: UUID,
         @RequestParam userId: UUID,
     ): FeignResponse<List<StorageFeignResponse>>
+
+
+    /**
+     * Thêm vào danh mục của kho
+     */
+    @PostMapping("/api/v1/storages/storage-pharma/save-by-ids")
+    fun saveStoragesPharmaByIds(
+        @RequestBody request: SaveStoragePharmaFeignRequest,
+    ): FeignResponse<Unit>
+
 }

@@ -40,4 +40,8 @@ class ServicePharmaStandardController(
     @GetMapping("/by-service-and-pharma")
     fun getByServiceAndPharmaStandard(serviceId: UUID, pharmaId: UUID) =
         BaseResponse(servicePharmaStandardService.getByServiceAndPharmaStandard(serviceId, pharmaId))
+
+    @GetMapping("/by-service")
+    fun getByServiceStandard(serviceId: UUID) =
+        BaseResponse(servicePharmaStandardService.getDetailByService(serviceId))
 }

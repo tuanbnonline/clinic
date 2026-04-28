@@ -25,7 +25,9 @@ import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentReposit
 import vn.vietlife.pharmaservice.business.stockForecasting.service.StockForecastingDetailService
 import vn.vietlife.pharmaservice.business.stockForecasting.service.StockForecastingService
 import vn.vietlife.utils.RequestUtils
+import vn.vietlife.utils.feign.common.AdminClient
 import vn.vietlife.utils.feign.common.OutpatientClient
+import vn.vietlife.utils.feign.dto.request.admin.SaveStoragePharmaFeignRequest
 import vn.vietlife.utils.jpa.JpaUtils
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -51,6 +53,7 @@ class StockTransferService(
     private val stockIssueService: StockIssueService,
     private val stockForecastingDetailService: StockForecastingDetailService,
     private val storageHelper: StorageHelper,
+    private val adminClient: AdminClient,
 ) : StockDocumentService(
     stockDocumentRepository = stockDocumentRepository,
     modelMapper = modelMapper,
@@ -378,7 +381,8 @@ class StockTransferService(
             }
 
             if (this.status == StockDocumentStatus.WAITING_RECEIVE) {
-                getDetailByPsdId(id).forEach {
+                val detailByPsdId = getDetailByPsdId(id)
+                detailByPsdId.forEach {
                     storageStockQuantityService.plusStockQuantity(
                         storageId = this.storageInId!!,
                         pharmaId = it.pharmaId!!,
@@ -394,6 +398,13 @@ class StockTransferService(
                 this.status = StockDocumentStatus.COMPLETED
                 updateStatusDocRef(this)
                 stockDocumentRepository.save(this)
+                adminClient.saveStoragesPharmaByIds(
+                    SaveStoragePharmaFeignRequest(
+                        ids = detailByPsdId.mapNotNull { it.pharmaId },
+                        storageId = this.storageInId!!,
+                        siteId = requestUtils.getSiteId()!!,
+                    )
+                )
             }
         }
         return true

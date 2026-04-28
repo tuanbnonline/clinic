@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.ServiceType
 import vn.vietlife.core.constant.file.ObjectType
+import vn.vietlife.paraclinicalservice.business.dto.projection.ServiceResultHeaderProjection
 import vn.vietlife.paraclinicalservice.business.entity.ServiceResultHeader
 import vn.vietlife.paraclinicalservice.business.exception.ServiceResultHeaderNotFoundException
 import vn.vietlife.paraclinicalservice.business.repository.LabServiceResultHeaderJdbcTemplate
@@ -36,6 +37,11 @@ class ServiceResultHeaderService(
 
     fun getById(id: UUID): ServiceResultHeader {
         return serviceResultHeaderRepository.findByIdAndIsDeletedAndIsActive(id)
+            ?: throw ServiceResultHeaderNotFoundException("notFound", "Không tìm thấy kết quả dịch vụ")
+    }
+
+    fun getByIdDetail(id: UUID): ServiceResultHeaderProjection {
+        return serviceResultHeaderRepository.findDetailByIdAndIsDeletedAndIsActive(id)
             ?: throw ServiceResultHeaderNotFoundException("notFound", "Không tìm thấy kết quả dịch vụ")
     }
 
