@@ -33,10 +33,10 @@ interface ExamOverviewRepository : JpaRepository<ExamOverviewEntity, UUID> {
             SELECT
                 e.id AS exam_id,
                 e.register_id,
-                e.exam_created_at,
+                e.created_at,
                 ROW_NUMBER() OVER (
                     PARTITION BY e.register_id
-                    ORDER BY e.exam_created_at DESC
+                    ORDER BY e.created_at DESC
                 ) AS rn_exam
             FROM hms.exam e
             JOIN second_latest_register s
@@ -50,7 +50,7 @@ interface ExamOverviewRepository : JpaRepository<ExamOverviewEntity, UUID> {
            AND le.rn_exam = 1
         JOIN hms.exam_overview eo
             ON eo.exam_id = le.exam_id
-    """
+    """, nativeQuery = true
     )
     fun findLatestPastMedicalHistoryByPatientId(patientId: UUID): String
 }
