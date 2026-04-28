@@ -224,7 +224,14 @@ open class PermissionService(
     fun getRoleMenuActionByRoleId(roleId: UUID) = roleMenuActionRepository.findByRoleId(roleId)
     fun getRoleMenuActionByRole(roleId: UUID) = roleMenuActionRepository.findByRole(roleId)
 
-    fun getUserRoleMenuAction(userId: UUID) = userRoleMenuActionRepository.findByUserId(userId)
+    fun getUserRoleMenuAction(userId: UUID): List<UserRoleMenuActionResponse> {
+        val siteId = requestUtils.getSiteId()
+        if (siteId == null) {
+            println("[PermissionService] getUserRoleMenuAction: Missing siteId in request, returning empty actions for userId=$userId")
+            return emptyList()
+        }
+        return userRoleMenuActionRepository.findByUserIdAndSiteId(userId, siteId)
+    }
 
     fun getUserRoleMenuAction(userId: UUID, menuId: UUID): List<UserRoleMenuActionResponse> {
         val user = userService.getById(userId)
@@ -240,7 +247,12 @@ open class PermissionService(
                 )
             }
         }
-        return userRoleMenuActionRepository.findByUserIdAndMenuId(userId, menuId)
+        val siteId = requestUtils.getSiteId()
+        if (siteId == null) {
+            println("[PermissionService] getUserRoleMenuAction(menu): Missing siteId in request, returning empty actions for userId=$userId, menuId=$menuId")
+            return emptyList()
+        }
+        return userRoleMenuActionRepository.findByUserIdAndMenuIdAndSiteId(userId, menuId, siteId)
     }
 
     /**
@@ -258,6 +270,12 @@ open class PermissionService(
         if (user.userType == UserType.SYSTEM_ADMIN) {
             return actionService.getAllActions().mapNotNull { it.code }
         }
+        
+        val siteId = requestUtils.getSiteId()
+        if (siteId == null) {
+            println("[PermissionService] getUserResourceActions: Missing siteId in request, returning empty actions for userId=$userId, resourceCode=$resourceCode")
+            return emptyList()
+        }
 
         // Tìm Resource theo code
         val resource = resourceRepository.findByCode(resourceCode)
@@ -267,7 +285,7 @@ open class PermissionService(
         }
 
         // Lấy UserRoleMenuAction theo resourceId
-        val userRoleMenuActions = userRoleMenuActionRepository.findByUserIdAndResourceId(userId, resource.id!!)
+        val userRoleMenuActions = userRoleMenuActionRepository.findByUserIdAndResourceIdAndSiteId(userId, resource.id!!, siteId)
 
         // Extract unique action codes
         val actionCodes = userRoleMenuActions
@@ -275,7 +293,7 @@ open class PermissionService(
             .distinct()
             .sorted()
 
-        println("[PermissionService] getUserResourceActions: userId=$userId, resourceCode=$resourceCode, resourceId=${resource.id}, found ${actionCodes.size} action(s): $actionCodes")
+        println("[PermissionService] getUserResourceActions: userId=$userId, siteId=$siteId, resourceCode=$resourceCode, resourceId=${resource.id}, found ${actionCodes.size} action(s): $actionCodes")
 
         return actionCodes
     }
