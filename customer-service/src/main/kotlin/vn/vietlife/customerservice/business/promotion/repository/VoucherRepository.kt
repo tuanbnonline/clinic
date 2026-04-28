@@ -12,7 +12,7 @@ import vn.vietlife.customerservice.business.promotion.dto.response.VoucherRespon
 import vn.vietlife.customerservice.business.promotion.entity.Voucher
 import java.util.*
 
-interface VoucherRepository : JpaRepository<Voucher, UUID> {
+interface VoucherRepository : JpaRepository<Voucher, UUID>, VoucherRepositoryCustom {
     fun findByIdAndIsActiveAndIsDeleted(
         id: UUID,
         isActive: Boolean = true,

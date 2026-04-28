@@ -1,5 +1,6 @@
 package vn.vietlife.customerservice.business.promotion.controller
 
+import jakarta.servlet.http.HttpServletResponse
 import org.springframework.data.domain.Pageable
 import org.springframework.validation.annotation.Validated
 import org.springframework.web.bind.annotation.*
@@ -36,4 +37,8 @@ class PromotionProgramController(
 
     @DeleteMapping("/{id}")
     fun delete(@PathVariable id: UUID) = BaseResponse(promotionProgramService.delete(id))
+
+    @GetMapping("/search-detail/export")
+    fun export(search: SearchPromotionProgramDTO, response: HttpServletResponse) =
+        promotionProgramService.exportJdbcStreaming(search, response)
 }

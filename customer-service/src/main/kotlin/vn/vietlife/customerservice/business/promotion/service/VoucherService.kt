@@ -1,5 +1,6 @@
 package vn.vietlife.customerservice.business.promotion.service
 
+import jakarta.servlet.http.HttpServletResponse
 import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
@@ -7,12 +8,16 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.customer.VoucherStatus
 import vn.vietlife.customerservice.business.promotion.dto.request.*
+import vn.vietlife.customerservice.business.promotion.dto.response.ExportVouchersDTO
 import vn.vietlife.customerservice.business.promotion.dto.response.VoucherProjection
 import vn.vietlife.customerservice.business.promotion.dto.response.VoucherResponse
 import vn.vietlife.customerservice.business.promotion.dto.response.VoucherServicesResponse
 import vn.vietlife.customerservice.business.promotion.entity.Voucher
 import vn.vietlife.customerservice.business.promotion.exception.*
 import vn.vietlife.customerservice.business.promotion.repository.VoucherRepository
+import vn.vietlife.service.JdbcExcelExportService
+import vn.vietlife.service.JdbcStreamingService
+import vn.vietlife.utils.mapper.AnnotationExportMapper
 import java.util.*
 
 @Service
@@ -23,6 +28,8 @@ class VoucherService(
     private val voucherServicesService: VoucherServicesService,
     private val voucherPublishService: VoucherPublishService,
     private val modelMapper: ModelMapper,
+    private val jdbcExcelExportService: JdbcExcelExportService,
+    private val jdbcStreamingService: JdbcStreamingService
 ) {
 
     fun create(request: VoucherRequest): Voucher? {
@@ -147,6 +154,30 @@ class VoucherService(
             repository.save(this)
             voucherSerialService.deleteSerialByVoucherId(id)
         }
+    }
+
+    fun exportJdbcStreaming(
+        searchModel: SearchVoucherRequest,
+        response: HttpServletResponse
+    ) {
+
+        val (sql, params) = repository.buildExportSql(
+            search = searchModel,
+        )
+
+        jdbcStreamingService.checkHasData(sql, params)
+
+        val mapper = AnnotationExportMapper(ExportVouchersDTO::class.java)
+
+        jdbcExcelExportService.export(
+            response = response,
+            templatePath = "/template/export/vouchers-template.xlsx",
+            sheetName = "Sheet1",
+            fileName = "vouchers-template.xlsx",
+            sql = sql,
+            params = params,
+            mapper = mapper::map
+        )
     }
 
 }

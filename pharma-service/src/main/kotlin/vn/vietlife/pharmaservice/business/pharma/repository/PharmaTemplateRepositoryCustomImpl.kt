@@ -12,6 +12,8 @@ class PharmaTemplateRepositoryCustomImpl: PharmaTemplateRepositoryCustom {
         type: PharmaTemplateType?,
         pharmaTemplateName: String,
         ownerId: UUID?,
+        hasAllowedIds: Boolean,
+        allowedIds: List<UUID>,
         userStatus: String,
         params: MutableList<Any>
     ): String {
@@ -70,7 +72,11 @@ class PharmaTemplateRepositoryCustomImpl: PharmaTemplateRepositoryCustom {
             params.add(ownerId)
         }
 
-        sql.append(" ORDER BY pt.created_at DESC ")
+        if (hasAllowedIds && allowedIds.isNotEmpty()) {
+            sql.append(" AND pt.id IN (${allowedIds.joinToString(",") { "?" }}) ")
+            params.addAll(allowedIds)
+        }
+
         sql.append(" LIMIT ? ")
         params.add(MAX_EXPORT_ROWS)
 

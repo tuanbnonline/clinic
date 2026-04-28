@@ -20,6 +20,9 @@ import vn.vietlife.adminservice.business.category.repository.findAllActive
 import vn.vietlife.adminservice.business.category.repository.findAllActiveIdIn
 import vn.vietlife.adminservice.business.category.repository.findByCode
 import vn.vietlife.adminservice.constant.MAX_PAGE_SIZE_EXPORT
+ import vn.vietlife.service.BaseExportService
+import vn.vietlife.service.JdbcExcelExportService
+import vn.vietlife.service.JdbcStreamingService
 import vn.vietlife.utils.EasyExcelUtil
 import vn.vietlife.utils.HttpResponseUtil
 import vn.vietlife.utils.RequestUtils
@@ -35,6 +38,12 @@ abstract class ACategoryService<T : ICategory>(
 
     @Autowired
     protected lateinit var reqUtils: RequestUtils
+
+    @Autowired
+    protected lateinit var jdbcExcelExportServiceCategory: JdbcExcelExportService
+
+    @Autowired
+    protected lateinit var jdbcStreamingServiceCategory: JdbcStreamingService
 
     abstract val categoryType: CategoryType
     fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<out Any>? {
@@ -189,6 +198,19 @@ abstract class ACategoryService<T : ICategory>(
         throw UnsupportedOperationException(
             "Export by page not supported for $categoryType"
         )
+    }
+
+    fun exportJdbcStreamingCommon(
+        searchModel: SearchModel,
+        response: HttpServletResponse
+    ) {
+        val exportService = createExportService()
+
+        exportService.exportJdbcStreamingCommon(searchModel, response)
+    }
+
+    protected fun createExportService(): BaseExportService<SearchModel, *> {
+        throw UnsupportedOperationException("Export not supported for $categoryType")
     }
 
 //    fun activeById(id: UUID) {

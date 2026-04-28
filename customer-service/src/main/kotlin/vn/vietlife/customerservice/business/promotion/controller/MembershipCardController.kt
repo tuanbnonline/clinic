@@ -1,5 +1,6 @@
 package vn.vietlife.customerservice.business.promotion.controller
 
+import jakarta.servlet.http.HttpServletResponse
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
@@ -59,4 +60,8 @@ class MembershipCardController(
     @GetMapping("get-all-cards-by-ids")
     fun getAllCardByCardSerialIds(@RequestParam ids: List<UUID>): BaseResponse<Int> =
         BaseResponse(membershipCardService.getAllServiceComboByServiceCustomerComboIds(ids))
+
+    @GetMapping("/search-details/export")
+    fun export(searchModel: SearchMembershipCardDTO, response: HttpServletResponse) =
+        membershipCardService.exportJdbcStreaming(searchModel, response)
 }

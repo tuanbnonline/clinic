@@ -36,12 +36,15 @@ interface PharmaTemplateRepository : JpaRepository<PharmaTemplate, UUID>, Pharma
                 AND pt.name ILIKE :pharmaTemplateName
                 AND (:ownerId IS NULL OR pt.owner_id = :ownerId)    
                 AND pt.is_deleted = false
+                AND (:hasAllowedIds = FALSE OR pt.id IN (:allowedIds))
         """, nativeQuery = true
     )
     fun searchPharmaTemplate(
         type: PharmaTemplateType?,
         pharmaTemplateName: String,
         ownerId: UUID?,
+        hasAllowedIds: Boolean,
+        allowedIds: List<UUID>,
         userStatus: String,
         pageable: Pageable
     ): Page<PharmaTemplateProjection>

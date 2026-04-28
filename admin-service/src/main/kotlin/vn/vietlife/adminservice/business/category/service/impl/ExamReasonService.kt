@@ -5,12 +5,15 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.adminservice.business.category.dto.SearchModel
+import vn.vietlife.adminservice.business.category.dto.response.BaseCategoryExportDTO
 import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.entity.ExamReason
 import vn.vietlife.adminservice.business.category.exception.CategoryDuplicateCodeException
 import vn.vietlife.adminservice.business.category.exception.CategoryValidateException
 import vn.vietlife.adminservice.business.category.repository.ExamReasonRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
+import vn.vietlife.adminservice.business.category.export.config.ExamReasonExportConfig
+import vn.vietlife.service.BaseExportService
 import vn.vietlife.utils.string.StringFormat
 
 @Service
@@ -58,4 +61,20 @@ class ExamReasonService(
     }
 
     fun findActive(keyword: String) = repository.findActive(StringFormat.addWildcards(keyword))
+
+    override fun createExportService(): BaseExportService<SearchModel, *> {
+        return object : BaseExportService<SearchModel, BaseCategoryExportDTO>(
+            jdbcExcelExportServiceCategory,
+            jdbcStreamingServiceCategory
+        ) {
+
+            override val clazz = BaseCategoryExportDTO::class.java
+
+            override val config = ExamReasonExportConfig
+
+            override fun buildSql(search: SearchModel): Pair<String, List<Any>> {
+                return repository.buildExportSql(search)
+            }
+        }
+    }
 }

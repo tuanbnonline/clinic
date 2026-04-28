@@ -14,7 +14,7 @@ import vn.vietlife.customerservice.business.promotion.dto.response.PromotionUsag
 import vn.vietlife.customerservice.business.promotion.entity.PromotionProgram
 import java.util.*
 
-interface PromotionProgramRepository : JpaRepository<PromotionProgram, UUID> {
+interface PromotionProgramRepository : JpaRepository<PromotionProgram, UUID>, PromotionProgramRepositoryCustom {
 
     @Query(
         value = """
