@@ -14,7 +14,7 @@ import vn.vietlife.core.constant.user.UserStatus
 import java.util.*
 
 @Repository
-interface EmployeeRepository : ICategoryHasCodeRepository<Employee> {
+interface EmployeeRepository : ICategoryHasCodeRepository<Employee>, EmployeeRepositoryCustom {
 
     @Query(
         """

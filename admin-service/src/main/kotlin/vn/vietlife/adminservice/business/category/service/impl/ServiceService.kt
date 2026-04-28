@@ -36,7 +36,7 @@ class ServiceService(
         return repository.save(entity)
     }
 
-    fun getServicesPriceByCombo(serviceComboId: UUID) = repository.findServicePrice(serviceComboId)
+    fun getServicesPriceByCombo(serviceComboId: UUID) = repository.findServicePrice(serviceComboId, requestUtils.getSiteId()!!)
 
     fun getServicesUnit() = repository.findServicesUnit()
 
