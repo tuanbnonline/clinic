@@ -19,6 +19,16 @@ class MedicalDocumentSummaryPayload(
     val summaryTreatmentPlanName: String? = null,
     val summaryNursingCare: String? = null, //tổng kết chế độ chăm sóc
     val outpatientToDate: LocalDate? = null,
+    var xrayCount: Int? = 0, //số tờ X quang
+    var ctScannerCount: Int? = 0, //số tờ CT scanner
+    var ultrasoundCount: Int? = 0, //số tờ siêu âm
+    var testCount: Int? = 0, //số tờ xét nghịiệm
+    var otherCount: Int? = 0, //số tờ khác
+    var totalCount: Int? = 0, //tổng số tờ
+    var senderEmployeeId: UUID? = null,     // người giao
+    var senderEmployeeName: String? = null,
+    var receiverEmployeeId: UUID? = null,   // người nhận
+    var receiverEmployeeName: String? = null,
 ) {
     constructor(medicalDocument: MedicalDocument) : this(
         treatingDoctor = medicalDocument.treatingDoctor,
@@ -34,5 +44,16 @@ class MedicalDocumentSummaryPayload(
         summaryTreatmentPlanName = medicalDocument.summaryTreatmentPlanName,
         summaryNursingCare = medicalDocument.summaryNursingCare,
         outpatientToDate = medicalDocument.outpatientToDate,
-    )
+        xrayCount = medicalDocument.xrayCount,
+        ctScannerCount = medicalDocument.ctScannerCount,
+        ultrasoundCount = medicalDocument.ultrasoundCount,
+        testCount = medicalDocument.testCount,
+        otherCount = medicalDocument.otherCount,
+        totalCount = medicalDocument.totalCount,
+        senderEmployeeId = medicalDocument.senderEmployeeId,
+        senderEmployeeName = medicalDocument.senderEmployeeName,
+        receiverEmployeeId = medicalDocument.receiverEmployeeId,
+        receiverEmployeeName = medicalDocument.receiverEmployeeName,
+
+        )
 }

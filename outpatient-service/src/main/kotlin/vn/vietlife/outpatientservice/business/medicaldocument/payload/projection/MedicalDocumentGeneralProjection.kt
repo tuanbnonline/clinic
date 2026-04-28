@@ -58,6 +58,16 @@ interface MedicalDocumentGeneralProjection {
     var definitiveDiagnosis: String? //chẩn đoán xác định
     var outpatientFromDate: LocalDate? //điều trị ngoại trú từ ngày
     var outpatientToDate: LocalDate? //điều trị ngoại trú đến ngày
+    var xrayCount: Int //số tờ X quang
+    var ctScannerCount: Int //số tờ CT scanner
+    var ultrasoundCount: Int //số tờ siêu âm
+    var testCount: Int //số tờ xét nghịiệm
+    var otherCount: Int //số tờ khác
+    var totalCount: Int //tổng số tờ
+    var senderEmployeeId: UUID? // người giao
+    var senderEmployeeName: String
+    var receiverEmployeeId: UUID? // người nhận
+    var receiverEmployeeName: String
     var vitalSign: String? //sinh hiệu
 }
 
@@ -125,6 +135,12 @@ fun MedicalDocumentGeneralProjection.toMedicalDocument(
         definitiveDiagnosis = this.definitiveDiagnosis,
         outpatientFromDate = this.outpatientFromDate,
         outpatientToDate = this.outpatientToDate,
+        xrayCount = this.xrayCount,
+        ctScannerCount = this.ctScannerCount,
+        ultrasoundCount = this.ultrasoundCount,
+        testCount = this.testCount,
+        otherCount = this.otherCount,
+        totalCount = this.totalCount,
         vitalSign = StringFormat.snakeToCamel(this.vitalSign ?: "")
             .run { localMapper.readTree(this) }
     )

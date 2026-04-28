@@ -125,6 +125,18 @@ data class MedicalDocument(
     var summaryTreatmentPlanName: String? = null,
     @Column(length = 1024)
     var summaryNursingCare: String? = null, //tổng kết chế độ chăm sóc
+
+    var xrayCount: Int? = 0, //số tờ X quang
+    var ctScannerCount: Int? = 0, //số tờ CT scanner
+    var ultrasoundCount: Int? = 0, //số tờ siêu âm
+    var testCount: Int? = 0, //số tờ xét nghịiệm
+    var otherCount: Int? = 0, //số tờ khác
+    var totalCount: Int? = 0, //tổng số tờ
+
+    var senderEmployeeId: UUID? = null,     // người giao
+    var senderEmployeeName: String? = null,
+    var receiverEmployeeId: UUID? = null,   // người nhận
+    var receiverEmployeeName: String? = null,
 ) {
 
 }

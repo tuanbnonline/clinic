@@ -117,6 +117,16 @@ class MedicalDocumentService(
             summaryTreatmentPlanName = medicalDocumentSummaryPayload.summaryTreatmentPlanName
             summaryNursingCare = medicalDocumentSummaryPayload.summaryNursingCare
             outpatientToDate = medicalDocumentSummaryPayload.outpatientToDate
+            xrayCount = medicalDocumentSummaryPayload.xrayCount
+            ctScannerCount = medicalDocumentSummaryPayload.ctScannerCount
+            ultrasoundCount = medicalDocumentSummaryPayload.ultrasoundCount
+            testCount = medicalDocumentSummaryPayload.testCount
+            otherCount = medicalDocumentSummaryPayload.otherCount
+            totalCount = medicalDocumentSummaryPayload.totalCount
+            senderEmployeeId = medicalDocumentSummaryPayload.senderEmployeeId
+            senderEmployeeName = medicalDocumentSummaryPayload.senderEmployeeName
+            receiverEmployeeId = medicalDocumentSummaryPayload.receiverEmployeeId
+            receiverEmployeeName = medicalDocumentSummaryPayload.receiverEmployeeName
             status = MedicalDocumentStatus.COMPLETED
         }
 

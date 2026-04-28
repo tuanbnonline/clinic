@@ -1,0 +1,307 @@
+<!-- Created with Jaspersoft Studio version 7.0.3.final using JasperReports Library version 7.0.3-41034ca841d452f3305ba55b9042260aaa1ab5dd  -->
+<jasperReport name="MedicalDocument" language="java" pageWidth="595" pageHeight="842" whenNoDataType="AllSectionsNoDetail" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="10cdda5e-0a39-440e-aa27-9042b5885ffd">
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="One Empty Record"/>
+	<template><![CDATA["jasper-templates/default.jrtx"]]></template>
+	<parameter name="SUMMARY_PATHOLOGICAL_PROCESS" class="java.lang.String"/>
+	<parameter name="SUMMARY_CLINICAL_COURSE" class="java.lang.String"/>
+	<parameter name="SUMMARY_PARACLINICAL_RESULT" class="java.lang.String"/>
+	<parameter name="SUMMARY_PRIMARY_DIAGNOSIS" class="java.lang.String"/>
+	<parameter name="SUMMARY_SECONDARY_DIAGNOSIS" class="java.lang.String"/>
+	<parameter name="SUMMARY_TREATMENT_METHODS" class="java.lang.String"/>
+	<parameter name="SUMMARY_PATIENT_CONDITION" class="java.lang.String"/>
+	<parameter name="SUMMARY_TREATMENT_PLAN_NAME" class="java.lang.String"/>
+	<parameter name="SUMMARY_NURSING_CARE" class="java.lang.String"/>
+	<parameter name="XRAY_COUNT" class="java.lang.String"/>
+	<parameter name="CT_SCANNER_COUNT" class="java.lang.String"/>
+	<parameter name="ULTRASOUND_COUNT" class="java.lang.String"/>
+	<parameter name="TEST_COUNT" class="java.lang.String"/>
+	<parameter name="OTHER_COUNT" class="java.lang.String"/>
+	<parameter name="TOTAL_COUNT" class="java.lang.String"/>
+	<parameter name="CURRENT_DATE" class="java.lang.String"/>
+	<parameter name="SENDER_EMPLOYEE_NAME" class="java.lang.String"/>
+	<parameter name="RECEIVER_EMPLOYEE_NAME" class="java.lang.String"/>
+	<parameter name="TREATING_DOCTOR_NAME" class="java.lang.String"/>
+	<detail>
+		<band height="390" splitType="Stretch">
+			<element kind="staticText" uuid="739c07df-eb2c-46c9-8d84-17128d912b83" stretchType="NoStretch" x="0" y="5" width="555" height="20" bold="true" vTextAlign="Middle" style="title">
+				<paragraph spacingBefore="1" spacingAfter="1" style="title"/>
+				<text><![CDATA[V. TỔNG KẾT BỆNH ÁN]]></text>
+				<property name="com.jaspersoft.studio.unit.spacingBefore" value="px"/>
+				<property name="com.jaspersoft.studio.unit.spacingAfter" value="px"/>
+			</element>
+			<element kind="frame" uuid="4791b968-0ac0-4a0b-af5e-852cbd5bd78f" x="0" y="25" width="555" height="360">
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<element kind="staticText" uuid="389478bd-605e-47e8-a851-1cc02c881c25" positionType="Float" stretchType="NoStretch" x="5" y="5" width="545" height="15" bold="true" vTextAlign="Middle" style="base">
+					<text><![CDATA[1. Quá trình bệnh lý và diễn biến lâm sàng:]]></text>
+					<property name="com.jaspersoft.studio.unit.x" value="px"/>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				</element>
+				<element kind="textField" uuid="6207c35c-bbf2-4bbb-b659-30a4d649f45c" positionType="Float" stretchType="NoStretch" x="5" y="20" width="545" height="15" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Left" vTextAlign="Middle" style="base">
+					<expression><![CDATA[vn.vietlife.reportservice.utils.ReportUtils.safeText($P{SUMMARY_PATHOLOGICAL_PROCESS})]]></expression>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				</element>
+				<element kind="staticText" uuid="dd802b43-4699-4ec9-80aa-cdd1c117c4df" positionType="Float" stretchType="NoStretch" x="5" y="50" width="545" height="15" bold="true" vTextAlign="Middle" style="base">
+					<text><![CDATA[2. Tóm tắt kết quả xét nghiệm cận lâm sàng có giá trị chẩn đoán:]]></text>
+					<property name="com.jaspersoft.studio.unit.x" value="px"/>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				</element>
+				<element kind="textField" uuid="5bbfe7ec-83ed-47c0-8dc0-d277d767973c" positionType="Float" stretchType="NoStretch" x="5" y="65" width="545" height="15" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Left" vTextAlign="Middle" style="base">
+					<expression><![CDATA[vn.vietlife.reportservice.utils.ReportUtils.safeText($P{SUMMARY_PARACLINICAL_RESULT})]]></expression>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+					<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				</element>
+				<element kind="staticText" uuid="cdd6a2a0-2236-4833-80b2-df870a5a872a" positionType="Float" stretchType="NoStretch" x="5" y="80" width="545" height="15" bold="true" vTextAlign="Middle" style="base">
+					<text><![CDATA[3. Chẩn đoán ra viện]]></text>
+					<property name="com.jaspersoft.studio.unit.x" value="px"/>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				</element>
+				<element kind="textField" uuid="2beaa8e1-6bff-4c89-b4b7-aa26dff8915d" positionType="Float" stretchType="NoStretch" x="5" y="95" width="545" height="15" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Left" vTextAlign="Middle" style="base">
+					<expression><![CDATA[vn.vietlife.reportservice.utils.ReportUtils.safeText($P{SUMMARY_PRIMARY_DIAGNOSIS})]]></expression>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+					<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				</element>
+				<element kind="textField" uuid="775201d5-6223-4a3f-b5a7-2a5d927078c6" positionType="Float" stretchType="NoStretch" x="5" y="110" width="545" height="15" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Left" vTextAlign="Middle" style="base">
+					<expression><![CDATA[vn.vietlife.reportservice.utils.ReportUtils.safeText($P{SUMMARY_SECONDARY_DIAGNOSIS})]]></expression>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+					<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				</element>
+				<element kind="staticText" uuid="b3078f0e-e808-4ae1-8162-9d270b8637d3" positionType="Float" stretchType="NoStretch" x="5" y="125" width="545" height="15" bold="true" vTextAlign="Middle" style="base">
+					<text><![CDATA[4. Phương pháp điều trị:]]></text>
+					<property name="com.jaspersoft.studio.unit.x" value="px"/>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				</element>
+				<element kind="textField" uuid="1cd4445f-634e-48f0-ad8c-3873dbe463f2" positionType="Float" stretchType="NoStretch" x="5" y="140" width="545" height="15" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Left" vTextAlign="Middle" style="base">
+					<expression><![CDATA[vn.vietlife.reportservice.utils.ReportUtils.safeText($P{SUMMARY_TREATMENT_METHODS})]]></expression>
+					<property name="com.jaspersoft.studio.unit.x" value="px"/>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				</element>
+				<element kind="staticText" uuid="968d0ff7-a8ed-4202-8c1f-e91d985fef9c" positionType="Float" stretchType="NoStretch" x="5" y="155" width="545" height="15" bold="true" vTextAlign="Middle" style="base">
+					<text><![CDATA[5. Tình trạng người bệnh ra viện:]]></text>
+					<property name="com.jaspersoft.studio.unit.x" value="px"/>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				</element>
+				<element kind="textField" uuid="5c526d65-15f1-4147-b83d-f50d197f3c82" positionType="Float" stretchType="NoStretch" x="5" y="170" width="545" height="15" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Left" vTextAlign="Middle" style="base">
+					<expression><![CDATA[vn.vietlife.reportservice.utils.ReportUtils.safeText($P{SUMMARY_PATIENT_CONDITION})]]></expression>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+					<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				</element>
+				<element kind="textField" uuid="b748918b-b111-45cb-b6c6-01e6e1fc4358" positionType="Float" stretchType="NoStretch" x="5" y="35" width="545" height="15" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Left" vTextAlign="Middle" style="base">
+					<expression><![CDATA[vn.vietlife.reportservice.utils.ReportUtils.safeText($P{SUMMARY_CLINICAL_COURSE})]]></expression>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				</element>
+				<element kind="staticText" uuid="cc97b751-a737-4c70-8036-4bed0343e75d" positionType="Float" stretchType="NoStretch" x="5" y="185" width="545" height="15" bold="true" vTextAlign="Middle" style="base">
+					<text><![CDATA[6. Hướng điều trị và các chế độ tiếp theo:]]></text>
+					<property name="com.jaspersoft.studio.unit.x" value="px"/>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				</element>
+				<element kind="textField" uuid="17711a22-f1b0-48ff-bfb8-8c99a55cd25d" positionType="Float" stretchType="NoStretch" x="5" y="200" width="545" height="15" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Left" vTextAlign="Middle" style="base">
+					<expression><![CDATA[vn.vietlife.reportservice.utils.ReportUtils.safeText($P{SUMMARY_TREATMENT_PLAN_NAME})]]></expression>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+					<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				</element>
+				<element kind="textField" uuid="e187a8af-a401-48bb-aef0-80b8fd8c9dbd" positionType="Float" stretchType="NoStretch" x="5" y="215" width="545" height="15" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Left" vTextAlign="Middle" style="base">
+					<expression><![CDATA[vn.vietlife.reportservice.utils.ReportUtils.safeText($P{SUMMARY_NURSING_CARE})]]></expression>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+					<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				</element>
+				<element kind="frame" uuid="b4e69fd0-501f-4eff-9208-008000cc6f30" positionType="Float" x="0" y="240" width="555" height="120">
+					<box>
+						<pen lineWidth="0.5"/>
+					</box>
+				</element>
+				<element kind="staticText" uuid="6e48ce77-6d82-4133-bfbe-469c7f241797" positionType="Float" stretchType="NoStretch" x="0" y="240" width="185" height="15" bold="true" hTextAlign="Center" vTextAlign="Middle" style="base">
+					<text><![CDATA[Hồ sơ, phim, ảnh]]></text>
+					<property name="com.jaspersoft.studio.unit.x" value="px"/>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					<box style="base">
+						<pen lineWidth="0.5"/>
+					</box>
+				</element>
+				<element kind="staticText" uuid="3cb8e560-fdfe-4c33-a538-3556d78eaf4d" positionType="Float" stretchType="NoStretch" x="185" y="240" width="185" height="15" bold="true" hTextAlign="Center" vTextAlign="Middle" style="base">
+					<text><![CDATA[Người giao hồ sơ]]></text>
+					<property name="com.jaspersoft.studio.unit.x" value="px"/>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					<box style="base">
+						<pen lineWidth="0.5"/>
+					</box>
+				</element>
+				<element kind="staticText" uuid="25f36c32-98d4-4ef6-a67a-bc2cd82d5796" positionType="Float" stretchType="NoStretch" x="0" y="255" width="130" height="15" bold="false" hTextAlign="Left" vTextAlign="Middle" style="base">
+					<text><![CDATA[Loại]]></text>
+					<property name="com.jaspersoft.studio.unit.x" value="px"/>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					<box leftPadding="5" style="base">
+						<pen lineWidth="0.5"/>
+					</box>
+				</element>
+				<element kind="staticText" uuid="cfaec1b4-6b4f-46b2-aeff-c0c030b625a5" positionType="Float" stretchType="NoStretch" x="130" y="255" width="55" height="15" bold="true" hTextAlign="Center" vTextAlign="Middle" style="base">
+					<text><![CDATA[Số tờ]]></text>
+					<property name="com.jaspersoft.studio.unit.x" value="px"/>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					<box style="base">
+						<pen lineWidth="0.5"/>
+					</box>
+				</element>
+				<element kind="staticText" uuid="214fc3a8-f771-4082-9415-f1ce33ffbe56" positionType="Float" stretchType="NoStretch" x="0" y="270" width="130" height="15" bold="false" hTextAlign="Left" vTextAlign="Middle" style="base">
+					<text><![CDATA[X - Quang]]></text>
+					<property name="com.jaspersoft.studio.unit.x" value="px"/>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					<box leftPadding="5" style="base">
+						<pen lineWidth="0.5"/>
+					</box>
+				</element>
+				<element kind="staticText" uuid="aa0f730a-a935-449f-a1c0-8df30fbe370f" positionType="Float" stretchType="NoStretch" x="0" y="285" width="130" height="15" bold="false" hTextAlign="Left" vTextAlign="Middle" style="base">
+					<text><![CDATA[CT Scanner]]></text>
+					<property name="com.jaspersoft.studio.unit.x" value="px"/>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					<box leftPadding="5" style="base">
+						<pen lineWidth="0.5"/>
+					</box>
+				</element>
+				<element kind="staticText" uuid="0d12f753-b356-4d8e-9409-970026b126c4" positionType="Float" stretchType="NoStretch" x="0" y="300" width="130" height="15" bold="false" hTextAlign="Left" vTextAlign="Middle" style="base">
+					<text><![CDATA[Siêu âm]]></text>
+					<property name="com.jaspersoft.studio.unit.x" value="px"/>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					<box leftPadding="5" style="base">
+						<pen lineWidth="0.5"/>
+					</box>
+				</element>
+				<element kind="staticText" uuid="0279028e-7bbe-43a8-9eb9-cbd8180dee19" positionType="Float" stretchType="NoStretch" x="0" y="315" width="130" height="15" bold="false" hTextAlign="Left" vTextAlign="Middle" style="base">
+					<text><![CDATA[Xét nghiệm]]></text>
+					<property name="com.jaspersoft.studio.unit.x" value="px"/>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					<box leftPadding="5" style="base">
+						<pen lineWidth="0.5"/>
+					</box>
+				</element>
+				<element kind="staticText" uuid="7f36567b-d0bd-41cc-a8ce-35753ebbdcbf" positionType="Float" stretchType="NoStretch" x="0" y="330" width="130" height="15" bold="false" hTextAlign="Left" vTextAlign="Middle" style="base">
+					<text><![CDATA[Khác]]></text>
+					<property name="com.jaspersoft.studio.unit.x" value="px"/>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					<box leftPadding="5" style="base">
+						<pen lineWidth="0.5"/>
+					</box>
+				</element>
+				<element kind="staticText" uuid="ffdd7feb-ef1b-4671-bab1-e611920307d3" positionType="Float" stretchType="NoStretch" x="0" y="345" width="130" height="15" bold="false" hTextAlign="Left" vTextAlign="Middle" style="base">
+					<text><![CDATA[Toàn bộ hồ sơ]]></text>
+					<property name="com.jaspersoft.studio.unit.x" value="px"/>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					<box leftPadding="5" style="base">
+						<pen lineWidth="0.5"/>
+					</box>
+				</element>
+				<element kind="staticText" uuid="22d631dd-9f1a-4b31-b427-f3a634c8659c" positionType="Float" stretchType="NoStretch" x="185" y="300" width="185" height="15" bold="true" hTextAlign="Center" vTextAlign="Middle" style="base">
+					<text><![CDATA[1. Quá trình bệnh lý]]></text>
+					<property name="com.jaspersoft.studio.unit.x" value="px"/>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					<box style="base">
+						<pen lineWidth="0.5"/>
+					</box>
+				</element>
+				<element kind="staticText" uuid="2c35976b-7b41-4cad-b086-ff3c339a4a55" positionType="Float" stretchType="NoStretch" x="370" y="255" width="185" height="15" bold="true" hTextAlign="Center" vTextAlign="Middle" style="base">
+					<text><![CDATA[Bác sĩ điều trị]]></text>
+					<property name="com.jaspersoft.studio.unit.x" value="px"/>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					<box style="base">
+						<pen lineWidth="0.5"/>
+					</box>
+				</element>
+				<element kind="textField" uuid="57178140-a24e-461a-abaa-43db8f022621" positionType="Float" stretchType="NoStretch" x="130" y="270" width="55" height="15" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Center" vTextAlign="Middle" style="base">
+					<expression><![CDATA[vn.vietlife.reportservice.utils.ReportUtils.safeText($P{XRAY_COUNT})]]></expression>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+					<property name="com.jaspersoft.studio.unit.x" value="px"/>
+					<box style="base">
+						<pen lineWidth="0.5"/>
+					</box>
+				</element>
+				<element kind="textField" uuid="8cfa0370-9596-4a46-a22e-29fdda6209d2" positionType="Float" stretchType="NoStretch" x="130" y="285" width="55" height="15" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Center" vTextAlign="Middle" style="base">
+					<expression><![CDATA[vn.vietlife.reportservice.utils.ReportUtils.safeText($P{CT_SCANNER_COUNT})]]></expression>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+					<property name="com.jaspersoft.studio.unit.x" value="px"/>
+					<box style="base">
+						<pen lineWidth="0.5"/>
+					</box>
+				</element>
+				<element kind="textField" uuid="84dde3a9-e63e-486c-8529-893b5ee1b144" positionType="Float" stretchType="NoStretch" x="130" y="300" width="55" height="15" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Center" vTextAlign="Middle" style="base">
+					<expression><![CDATA[vn.vietlife.reportservice.utils.ReportUtils.safeText($P{ULTRASOUND_COUNT})]]></expression>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+					<property name="com.jaspersoft.studio.unit.x" value="px"/>
+					<box style="base">
+						<pen lineWidth="0.5"/>
+					</box>
+				</element>
+				<element kind="textField" uuid="1605bdc2-a0af-4e8c-ba6f-dda7ce07e708" positionType="Float" stretchType="NoStretch" x="130" y="315" width="55" height="15" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Center" vTextAlign="Middle" style="base">
+					<expression><![CDATA[vn.vietlife.reportservice.utils.ReportUtils.safeText($P{TEST_COUNT})]]></expression>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+					<property name="com.jaspersoft.studio.unit.x" value="px"/>
+					<box style="base">
+						<pen lineWidth="0.5"/>
+					</box>
+				</element>
+				<element kind="textField" uuid="d724c96f-1da8-4b52-81a6-78ad3e79a05a" positionType="Float" stretchType="NoStretch" x="130" y="330" width="55" height="15" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Center" vTextAlign="Middle" style="base">
+					<expression><![CDATA[vn.vietlife.reportservice.utils.ReportUtils.safeText($P{OTHER_COUNT})]]></expression>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+					<property name="com.jaspersoft.studio.unit.x" value="px"/>
+					<box style="base">
+						<pen lineWidth="0.5"/>
+					</box>
+				</element>
+				<element kind="textField" uuid="2d1a3856-c0b5-44d6-b737-98e391bb8c84" positionType="Float" stretchType="NoStretch" x="130" y="345" width="55" height="15" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Center" vTextAlign="Middle" style="base">
+					<expression><![CDATA[vn.vietlife.reportservice.utils.ReportUtils.safeText($P{TOTAL_COUNT})]]></expression>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+					<property name="com.jaspersoft.studio.unit.x" value="px"/>
+					<box style="base">
+						<pen lineWidth="0.5"/>
+					</box>
+				</element>
+				<element kind="textField" uuid="e43dafcd-dc0f-413e-84bf-2d4177294db9" positionType="Float" stretchType="NoStretch" x="185" y="255" width="185" height="45" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Center" vTextAlign="Bottom" style="base">
+					<expression><![CDATA[vn.vietlife.reportservice.utils.ReportUtils.safeText($P{SENDER_EMPLOYEE_NAME})]]></expression>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+					<property name="com.jaspersoft.studio.unit.x" value="px"/>
+					<box leftPadding="5" style="base">
+						<pen lineWidth="0.5"/>
+					</box>
+				</element>
+				<element kind="textField" uuid="4570f3a7-b0c0-478b-b84a-9c8de0fd059b" positionType="Float" stretchType="NoStretch" x="185" y="315" width="185" height="45" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Center" vTextAlign="Bottom" style="base">
+					<expression><![CDATA[vn.vietlife.reportservice.utils.ReportUtils.safeText($P{RECEIVER_EMPLOYEE_NAME})]]></expression>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+					<property name="com.jaspersoft.studio.unit.x" value="px"/>
+					<box leftPadding="5" style="base">
+						<pen lineWidth="0.5"/>
+					</box>
+				</element>
+				<element kind="textField" uuid="204179fa-b89a-4513-bf8f-7f064f2208f3" positionType="Float" stretchType="NoStretch" x="370" y="240" width="185" height="15" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Center" vTextAlign="Middle" style="base">
+					<expression><![CDATA[vn.vietlife.reportservice.utils.ReportUtils.safeText($P{CURRENT_DATE})]]></expression>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+					<property name="com.jaspersoft.studio.unit.x" value="px"/>
+					<box style="base">
+						<pen lineWidth="0.5"/>
+					</box>
+				</element>
+				<element kind="textField" uuid="88c49054-c32f-43a8-8e76-47a6c2bec0a4" positionType="Float" stretchType="NoStretch" x="370" y="345" width="185" height="15" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Center" vTextAlign="Middle" style="base">
+					<expression><![CDATA[vn.vietlife.reportservice.utils.ReportUtils.safeText($P{TREATING_DOCTOR_NAME})]]></expression>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+					<property name="com.jaspersoft.studio.unit.x" value="px"/>
+					<box style="base">
+						<pen lineWidth="0.5"/>
+					</box>
+				</element>
+				<box>
+					<pen lineWidth="0.5"/>
+				</box>
+			</element>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+		</band>
+	</detail>
+</jasperReport>

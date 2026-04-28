@@ -1,11 +1,15 @@
 package vn.vietlife.reportservice.form.service
 
 import com.fasterxml.jackson.databind.ObjectMapper
-import net.sf.jasperreports.engine.*
+import net.sf.jasperreports.engine.JREmptyDataSource
+import net.sf.jasperreports.engine.JasperCompileManager
+import net.sf.jasperreports.engine.JasperFillManager
+import net.sf.jasperreports.engine.JasperPrint
 import net.sf.jasperreports.engine.export.ooxml.JRDocxExporter
 import net.sf.jasperreports.export.SimpleDocxReportConfiguration
 import net.sf.jasperreports.export.SimpleExporterInput
 import net.sf.jasperreports.export.SimpleOutputStreamExporterOutput
+import net.sf.jasperreports.pdf.JRPdfExporter
 import org.springframework.stereotype.Service
 import vn.vietlife.reportservice.constant.FormatType
 import vn.vietlife.reportservice.constant.Messages
@@ -23,8 +27,11 @@ class MedicalDocumentReportService(
 ) {
     //Bệnh án ngoại trú
     fun medicalDocumentGeneral(medicalDocumentId: UUID, format: FormatType): ByteArray {
-        val jasperTemplate = this::class.java.getResourceAsStream("/jasper-templates/medical-document.jrxml")
-        val jasperReport = JasperCompileManager.compileReport(jasperTemplate)
+        val jasperTemplateGeneral = this::class.java.getResourceAsStream("/jasper-templates/medical-document/medical-document.jrxml")
+        val jasperReportGeneral = JasperCompileManager.compileReport(jasperTemplateGeneral)
+
+        val jasperTemplateConclude = this::class.java.getResourceAsStream("/jasper-templates/medical-document/medical-document-conclude.jrxml")
+        val jasperReportConclude = JasperCompileManager.compileReport(jasperTemplateConclude)
 
         val medicalDocument =
             medicalDocumentReportRepository.findMedicalDocumentGeneral(medicalDocumentId)?.toMapParams()?.toMutableMap() ?: mutableMapOf()
@@ -37,27 +44,40 @@ class MedicalDocumentReportService(
             )
         }
 
-        val jasperPrint = JasperFillManager.fillReport(jasperReport, medicalDocument + vitalSign, JREmptyDataSource())
+        val jasperPrint = JasperFillManager.fillReport(jasperReportGeneral, medicalDocument + vitalSign, JREmptyDataSource())
+        val jasperPrintConclude = JasperFillManager.fillReport(jasperReportConclude, medicalDocument, JREmptyDataSource())
 
         return when (format) {
-            FormatType.PDF -> exportPdf(jasperPrint)
-            FormatType.WORD -> exportWord(jasperPrint)
+            FormatType.PDF -> exportPdf(listOf(jasperPrint, jasperPrintConclude))
+            FormatType.WORD -> exportWord(listOf(jasperPrint, jasperPrintConclude))
             FormatType.EXCEL -> ByteArray(1)
         }
     }
 
-    fun exportPdf(jasperPrint: JasperPrint) = JasperExportManager.exportReportToPdf(jasperPrint)
+    fun exportPdf(jasperPrints: List<JasperPrint>): ByteArray {
+        val outputStream = ByteArrayOutputStream()
 
-    fun exportWord(jasperPrint: JasperPrint): ByteArray {
+        val exporter = JRPdfExporter().apply {
+            setExporterInput(SimpleExporterInput.getInstance(jasperPrints))
+            setExporterOutput(SimpleOutputStreamExporterOutput(outputStream))
+        }
+
+        exporter.exportReport()
+
+        return outputStream.toByteArray()
+    }
+
+    fun exportWord(jasperPrints: List<JasperPrint>): ByteArray {
         val outputStream = ByteArrayOutputStream()
 
         val exporter = JRDocxExporter().apply {
-            setExporterInput(SimpleExporterInput(jasperPrint))
+            setExporterInput(SimpleExporterInput.getInstance(jasperPrints))
             setExporterOutput(SimpleOutputStreamExporterOutput(outputStream))
 
             setConfiguration(SimpleDocxReportConfiguration().apply {
                 isFlexibleRowHeight = true
                 isFramesAsNestedTables = true
+
             })
         }
 

@@ -1,5 +1,6 @@
 package vn.vietlife.reportservice.form.payload.projection.medicaldocument
 
+import vn.vietlife.core.constant.outpatient.TreatmentPlan
 import java.time.LocalDate
 import java.util.*
 
@@ -54,5 +55,25 @@ interface MedicalDocumentReportProjection {
     var definitiveDiagnosis: String? //chẩn đoán xác định
     var outpatientFromDate: LocalDate? //điều trị ngoại trú từ ngày
     var outpatientToDate: LocalDate? //điều trị ngoại trú đến ngày
+    var summaryPathologicalProcess: String? //tổng kết quá trình bệnh lý
+    var summaryClinicalCourse: String? //tổng kết diễn biến lâm sàng
+    var summaryParaclinicalResult: String? //tổng kết KQ CLS
+    var summaryPrimaryDiagnosis: String? //tổng kết chẩn đoán ra viện: bệnh chính
+    var summarySecondaryDiagnosis: String? //tổng kết chẩn đoán ra viện: bệnh kèm theo
+    var summaryTreatmentMethods: String? //tổng kết phương pháp điều trị
+    var summaryPatientCondition: String? //tổng kết tình trạng người bệnh
+    var summaryTreatmentPlan: TreatmentPlan? //tổng kết hướng điều trị
+    var summaryTreatmentPlanName: String?
+    var summaryNursingCare: String? //tổng kết chế độ chăm sóc
+    var xrayCount: String? //số tờ X quang
+    var ctScannerCount: String? //số tờ CT scanner
+    var ultrasoundCount: String? //số tờ siêu âm
+    var testCount: String? //số tờ xét nghịiệm
+    var otherCount: String? //số tờ khác
+    var totalCount: String? //tổng số tờ
+    var senderEmployeeId: UUID? // người giao
+    var senderEmployeeName: String?
+    var receiverEmployeeId: UUID? // người nhận
+    var receiverEmployeeName: String?
     var vitalSign: String? //sinh hiệu
 }
