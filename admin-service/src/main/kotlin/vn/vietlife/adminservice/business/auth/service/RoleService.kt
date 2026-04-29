@@ -51,4 +51,8 @@ class RoleService(
     fun getRoleBySiteId(siteId: UUID): List<Role> {
         return repository.findBySiteIdAndIsDeletedFalseAndIsActiveTrue(siteId);
     }
+
+    fun getListRole(): List<RoleProjection> {
+        return repository.getListRole()
+    }
 }

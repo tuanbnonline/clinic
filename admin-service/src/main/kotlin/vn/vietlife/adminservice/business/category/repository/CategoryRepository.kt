@@ -15,7 +15,7 @@ import vn.vietlife.adminservice.business.category.entity.ServicePrice
 import java.util.*
 
 @Repository
-interface CategoryRepository : ICategoryHasCodeRepository<Category> {
+interface CategoryRepository : ICategoryHasCodeRepository<Category>, CategoryRepositoryCustom {
 
 
     @Query(

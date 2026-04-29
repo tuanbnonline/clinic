@@ -25,4 +25,7 @@ class RoleController(private val rolePermissionService: RolePermissionService,
 
     @GetMapping("/sites/{siteId}")
     fun getRoleBySiteId(@PathVariable siteId: UUID) = BaseResponse(roleService.getRoleBySiteId(siteId))
+
+    @GetMapping("")
+    fun getListRole() = BaseResponse(roleService.getListRole())
 }
