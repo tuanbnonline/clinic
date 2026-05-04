@@ -6,11 +6,15 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 import vn.vietlife.adminservice.business.category.dto.CategorySearchModel
+import vn.vietlife.adminservice.business.category.dto.SearchModel
+import vn.vietlife.adminservice.business.category.dto.response.BaseCategoryExportDTO
 import vn.vietlife.adminservice.business.category.entity.Category
 import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.exception.CategoryDuplicateCodeException
+import vn.vietlife.adminservice.business.category.export.config.CategoryExportConfig
 import vn.vietlife.adminservice.business.category.repository.CategoryRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
+import vn.vietlife.service.BaseExportService
 import java.util.*
 
 @Service
@@ -60,4 +64,20 @@ class CategoryService(
     fun findByNameAndParentId(groupCode: String, parentId: UUID) = repository.findByNameAndParentId(groupCode, parentId)
 
     fun getListByGroupCode(groupCode: String) = repository.findByGroupCode(groupCode)
+
+    override fun createExportService(): BaseExportService<SearchModel, *> {
+        return object : BaseExportService<SearchModel, BaseCategoryExportDTO>(
+            jdbcExcelExportServiceCategory,
+            jdbcStreamingServiceCategory
+        ) {
+
+            override val clazz = BaseCategoryExportDTO::class.java
+
+            override val config = CategoryExportConfig
+
+            override fun buildSql(search: SearchModel): Pair<String, List<Any>> {
+                return repository.buildExportSql(search)
+            }
+        }
+    }
 }

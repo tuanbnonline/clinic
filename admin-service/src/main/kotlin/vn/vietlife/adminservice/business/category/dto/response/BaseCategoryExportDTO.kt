@@ -39,8 +39,22 @@ class BaseCategoryExportDTO {
         trueLabel = "Đã xóa",
         falseLabel = "Đang dùng"
     )
-    var isDeletedLabel: String? = null
+    var deletedLabel: String? = null
 
     @ExcelColumn("orderNum")
     var orderNum: Int? = null
+
+    @ExcelColumn("isDefault")
+    @BooleanLabel(
+        trueLabel = "Có",
+        falseLabel = "Không",
+        nullLabel = "Không xác định"
+    )
+    var defaultLabel: String? = null
+
+    @ExcelColumn("groupName")
+    var groupName: String? = null
+
+    @ExcelColumn("parentName")
+    var parentName: String? = null
 }
