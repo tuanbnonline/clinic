@@ -104,9 +104,11 @@ interface PharmaRepository : ICategoryHasCodeRepository<Pharma> {
 
     @Query(
         """
-        select new vn.vietlife.adminservice.business.category.dto.response.PharmaDTO(m, unitUse.name)
+        select new vn.vietlife.adminservice.business.category.dto.response.PharmaDTO(m, unitUse.name,ptype)
         from Pharma m
             left join Category unitUse on m.unitUseId = unitUse.id and unitUse.isDeleted = false 
+            left join PharmaGroup group on group.id = m.pharmaGroup and group.isDeleted = false 
+            left join PharmaType ptype on ptype.id = group.pharmaTypeId and ptype.isDeleted = false
         where (coalesce(:#{#search.keyword},null) is null or (
                 lower(m.code) like concat('%',lower(:#{#search.keyword}),'%') 
             or lower(m.name) like concat('%',lower(:#{#search.keyword}),'%') 
