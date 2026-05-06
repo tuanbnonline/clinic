@@ -7,21 +7,19 @@ import org.springframework.boot.autoconfigure.http.HttpMessageConverters
 import org.springframework.cloud.openfeign.support.SpringEncoder
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
-import org.springframework.web.client.RestTemplate
 
 
 @Configuration
 @ConditionalOnClass(SpringEncoder::class)
-class MultipartFeignConfig {
+class MultipartFeignConfig(
+    private val messageConverters: HttpMessageConverters
+) {
 
     @Bean
     fun multipartFormEncoder(): Encoder {
         return SpringFormEncoder(SpringEncoder {
-            HttpMessageConverters(
-                RestTemplate().messageConverters
-            )
+            messageConverters
         })
     }
-
 
 }
