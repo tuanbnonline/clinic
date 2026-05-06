@@ -45,8 +45,9 @@ interface PendingOrderRepository : SpecimenRepository {
             AND clsp.is_deleted = false
             AND clsp.is_active = true
             AND hro.service_group_id IN (
-                SELECT DISTINCT sssd.group_service_id FROM system.sys_service_dept sssd
+                SELECT DISTINCT ss.service_group_id FROM system.sys_service_dept sssd
                 JOIN system.sys_user_dept sud ON sud.dept_id=sssd.dept_id
+                JOIN system.sys_service ss ON sssd.service_id = ss.id AND ss.is_deleted = false AND ss.is_active = true
                 WHERE  (:#{#searchModel.deptServices.isEmpty()} OR sud.dept_id IN :#{#searchModel.deptServices}) 
                         AND sud.user_id=:userId AND sud.site_id=:siteId AND sssd.is_deleted = FALSE AND sssd.is_active = TRUE 
             )
@@ -114,8 +115,9 @@ interface PendingOrderRepository : SpecimenRepository {
             AND clsp.is_deleted = false
             AND clsp.is_active = true
             AND hro.service_group_id IN (
-                SELECT DISTINCT sssd.group_service_id FROM system.sys_service_dept sssd
+                SELECT DISTINCT ss.service_group_id FROM system.sys_service_dept sssd
                 JOIN system.sys_user_dept sud ON sud.dept_id=sssd.dept_id
+                JOIN system.sys_service ss ON sssd.service_id = ss.id AND ss.is_deleted = false AND ss.is_active = true
                 WHERE  (:#{#searchModel.deptServices.isEmpty()} OR sud.dept_id IN :#{#searchModel.deptServices}) 
                         AND sud.user_id=:userId AND sud.site_id=:siteId AND sssd.is_deleted = FALSE AND sssd.is_active = TRUE 
             )
