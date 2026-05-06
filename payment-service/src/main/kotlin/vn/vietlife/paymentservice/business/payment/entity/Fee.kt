@@ -64,7 +64,7 @@ class Fee(
     var feeDiscount: BigDecimal? = null,
     var isInsurance: Boolean = false,
     var feeInsPayment: BigDecimal? = null,
-    var feeVnInsPay: BigDecimal? = null,
+    var feeVnInsPay: UUID? = null,
     var feeCash: BigDecimal? = null,
     var outstandingAmount: BigDecimal? = null,
     var shiftId: UUID? = null,

@@ -29,8 +29,8 @@ class DiscountController(
     ) = BaseResponse(feeDiscountService.getLstFeeDiscountByRegisterId(registerId, isPayment, pageable))
 
     @GetMapping("/{registerId}/register-service")
-    fun getLstRegisterServiceByPatientId(@PathVariable registerId: UUID) =
-        BaseResponse(feeDiscountService.getLstRegisterServiceByRegisterId(registerId))
+    fun getLstRegisterServiceByRegisterId(@PathVariable registerId: UUID, pageable: Pageable) =
+        BaseResponse(feeDiscountService.getLstRegisterServiceByRegisterId(registerId, pageable))
 
     @PostMapping("/save-list-fee-discount")
     fun saveLstFeeDiscount(
