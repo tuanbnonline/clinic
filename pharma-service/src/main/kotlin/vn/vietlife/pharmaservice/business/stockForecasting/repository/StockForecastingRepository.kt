@@ -5,6 +5,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.core.constant.ForecastType
+import vn.vietlife.core.constant.pharma.StockForecastStatus
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.LackPharmaProjection
 import vn.vietlife.pharmaservice.business.stockForecasting.dto.request.SearchForecastSummaryRequest
 import vn.vietlife.pharmaservice.business.stockForecasting.dto.request.SearchForecastingRequest
@@ -164,6 +165,7 @@ interface StockForecastingRepository : JpaRepository<StockForecasting, UUID> {
     fun findAllForecastByStorageIdPeriodAndPharmaTypeInSummarySatellite(
         request: SearchForecastSummaryRequest,
         type: String = ForecastType.REQUEST.name,
+        status: String = StockForecastStatus.DRAFT.name,
     ): List<StockForecastingsProjection>
 
 
@@ -173,6 +175,7 @@ interface StockForecastingRepository : JpaRepository<StockForecasting, UUID> {
                 pharma.code as pharmaCode,
                 pharma.name as pharmaName,
                 sum(quantity) as forecastQuantity,
+                sum(coalesce(quantity_approved,quantity)) as approvedQuantity,
                 sfd.unit_id as unitId,
                 unit.name as unitName
         from hms.stock_forecasting_detail sfd
@@ -193,18 +196,23 @@ interface StockForecastingRepository : JpaRepository<StockForecasting, UUID> {
           sf.code as stockForecastCode,
           sf.id as stockForecastId,
            p.name as pharmaName,
+           p.code as pharmaCode,
             p.id as pharmaId,
-             sfd.quantity as forecastQuantity,
-              sfd.stock_amount as stockQuantity
+            sfd.quantity as forecastQuantity,
+            sfd.quantity as approvedQuantity,
+            sfd.stock_amount as stockQuantity,
+            unit.id as unitId,
+            unit.name as unitName
         from hms.stock_forecasting sf
                  left join system.sys_storage s on sf.storage_order = s.id and s.is_active = true and s.is_deleted = false
                  left join hms.stock_forecasting_detail sfd on sf.id = sfd.stock_forecasting_id
-                 left join system.sys_pharma p on p.id = :pharmaId
-        where sfd.pharma_id = :pharmaId
+                 left join system.sys_pharma p on p.id = sfd.pharma_id
+                 left join system.sys_category unit on sfd.unit_id = unit.id and unit.is_deleted = false
+        where (coalesce(:#{#pharmaId},null) is null or sfd.pharma_id = :#{#pharmaId})
           and sf.id in (:forecastIds)
     """, nativeQuery = true
     )
-    fun getDetailForecastByPharmaId(pharmaId: UUID, forecastIds: List<UUID>): List<StockForecastingSummaryDetail>
+    fun getDetailForecastByPharmaId(pharmaId: UUID?, forecastIds: List<UUID>): List<StockForecastingSummaryDetail>
     fun findAllByDocRefAndIsDeleted(docRef: UUID, isDeleted: Boolean): MutableList<StockForecasting>
 
 
