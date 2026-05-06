@@ -52,5 +52,5 @@ interface ExamOverviewRepository : JpaRepository<ExamOverviewEntity, UUID> {
             ON eo.exam_id = le.exam_id
     """, nativeQuery = true
     )
-    fun findLatestPastMedicalHistoryByPatientId(patientId: UUID): String
+    fun findLatestPastMedicalHistoryByPatientId(patientId: UUID): String?
 }
