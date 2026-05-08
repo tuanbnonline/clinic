@@ -4,11 +4,14 @@ import jakarta.servlet.http.HttpServletResponse
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.RequestBody
 import vn.vietlife.adminservice.business.category.dto.request.SearchCollaboratingDoctorRequest
 import vn.vietlife.adminservice.business.category.dto.request.SearchEmployeeRequestDTO
+import vn.vietlife.adminservice.business.category.dto.request.SearchListEmployeeSaleLineRequest
 import vn.vietlife.adminservice.business.category.dto.response.CollaboratingDoctorProjection
 import vn.vietlife.adminservice.business.category.service.impl.EmployeeService
 import vn.vietlife.adminservice.constant.ENDPOINT_PREFIX
@@ -64,4 +67,9 @@ class EmployeeController(
     @GetMapping("collaborating-doctors/export")
     fun export(searchModel: SearchCollaboratingDoctorRequest, response: HttpServletResponse) =
         employeeService.exportJdbcStreaming(searchModel, response)
+
+    @PostMapping("/sale-line")
+    fun getListEmployeeBySaleLine(
+        @RequestBody searchModel: SearchListEmployeeSaleLineRequest, pageable: Pageable,
+    ) = BaseResponse(employeeService.getListEmployeeBySaleLine(searchModel, pageable))
 }
