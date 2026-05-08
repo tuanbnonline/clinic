@@ -46,4 +46,8 @@ interface StockForecastingDetailRepository : JpaRepository<StockForecastingDetai
 
 
     fun findByStockForecastingId(stockForecastingId: UUID): List<StockForecastingDetail>
+    fun findByStockForecastingIdAndPharmaId(
+        stockForecastingId: UUID,
+        pharmaId: UUID
+    ): StockForecastingDetail?
 }

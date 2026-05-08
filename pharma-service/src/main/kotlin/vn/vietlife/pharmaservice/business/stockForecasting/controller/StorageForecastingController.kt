@@ -131,6 +131,12 @@ class StorageForecastingController(
         @RequestParam forecastIds: List<UUID>,
     ) = BaseResponse(storageForecastingCentralService.calculateSummaryForecast(forecastIds))
 
+    //Lấy ra các chi tiết của phiếu dự trù được chọn
+    @GetMapping("/summary/get-all-detail-forecast")
+    fun getAllDetailForecast(
+        @RequestParam forecastIds: List<UUID>,
+    ) = BaseResponse(storageForecastingCentralService.getAllDetailForecast(forecastIds))
+
     //Chi tiết từ các phiếu dự trù theo mã dược
     @GetMapping("/summary/satellite-summary-detail")
     fun getSatelliteSummaryDetail(
@@ -153,7 +159,12 @@ class StorageForecastingController(
     @PostMapping("/summary/central")
     fun saveCentralSummary(
         @RequestBody @Validated request: SatelliteSummaryRequest,
-    ) = BaseResponse(storageForecastingCentralService.saveSatelliteSummary(request))
+    ) = BaseResponse(storageForecastingCentralService.saveCentralSummary(request))
+
+    @PostMapping("/summary/central/reject")
+    fun rejectCentralSummary(
+        @RequestBody @Validated request: SatelliteSummaryRequest,
+    ) = BaseResponse(storageForecastingCentralService.rejectCentralSummary(request))
 
     @PutMapping("/summary/satellite/{forecastTotalId}")
     fun updateSatelliteSummary(
