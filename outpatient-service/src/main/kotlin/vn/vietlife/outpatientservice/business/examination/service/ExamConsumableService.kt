@@ -9,12 +9,14 @@ import vn.vietlife.outpatientservice.business.examination.dto.request.ExamPrescr
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamConsumableResponse
 import vn.vietlife.outpatientservice.business.examination.entity.ExamPrescriptionDetailEntity
 import vn.vietlife.outpatientservice.business.examination.entity.ExamPrescriptionEntity
+import vn.vietlife.outpatientservice.business.examination.exception.ExamPrescriptionDetailNotFoundException
 import vn.vietlife.outpatientservice.business.examination.exception.ExamPrescriptionNotFoundException
 import vn.vietlife.outpatientservice.business.examination.repository.ExamPrescriptionDetailRepository
 import vn.vietlife.outpatientservice.business.examination.repository.ExamPrescriptionRepository
 import vn.vietlife.outpatientservice.business.register.service.SeqGenerateTableService
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.common.PharmaClient
+import vn.vietlife.utils.feign.dto.request.PlusStockQuantityFeignRequest
 import vn.vietlife.utils.feign.dto.request.StorageBatchUsed
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -69,6 +71,7 @@ class ExamConsumableService(
                 prescription.examId,
                 prescription.id
             )
+
         }.toList()
 
         pharmaClient.removeUsedBatch(consumableRequest.map {
@@ -82,8 +85,26 @@ class ExamConsumableService(
     }
 
     fun deleteExamPrescriptionConsumable(examId: UUID, consumableDetailId: UUID) {
-        examPrescriptionRepository.findByExamIdAndType(examId, ExamPrescriptionType.CONSUMABLE)
+        val examPrescription = examPrescriptionRepository.findByExamIdAndType(examId, ExamPrescriptionType.CONSUMABLE)
             ?: throw ExamPrescriptionNotFoundException("examPrescriptionNotFound", "Không tìm thấy phiếu kê VTTH")
+
+        val examPrescriptionConsumable = examPrescriptionDetailRepository.findById(consumableDetailId).orElseThrow {
+            ExamPrescriptionDetailNotFoundException("examPrescriptionDetailNotFound", "Không tìm thấy thông tin vật tư đã kê")
+        }
+
+        if (examPrescription.storageId != null && examPrescriptionConsumable.itemId != null && examPrescriptionConsumable.batchNumber != null &&
+            examPrescriptionConsumable.docRef != null && examPrescriptionConsumable.totalQty != null
+        ) {
+            pharmaClient.plusStockQuantity(
+                PlusStockQuantityFeignRequest(
+                    examPrescription.storageId!!,
+                    examPrescriptionConsumable.itemId!!,
+                    examPrescriptionConsumable.batchNumber!!,
+                    examPrescriptionConsumable.docRef!!,
+                    examPrescriptionConsumable.totalQty!!.toDouble()
+                )
+            )
+        }
 
         examPrescriptionDetailRepository.deleteById(consumableDetailId)
     }

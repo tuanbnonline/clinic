@@ -23,4 +23,5 @@ data class ExamPrescriptionConsumableRequest(
     val isFree: Boolean? = null,
 
     val storageStockQuantityId: UUID? = null,
+    val docRef: UUID? = null,
 )
