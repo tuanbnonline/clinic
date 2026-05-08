@@ -102,8 +102,8 @@ class FeeDiscountService(
         return feeDiscountRepository.getLstFeeDiscountByRegisterId(registerId, isPayment, pageable)
     }
 
-    fun getLstRegisterServiceByRegisterId(registerId: UUID): List<RegisterServiceDTO> {
-        return feeDiscountRepository.getLstRegisterServiceByRegisterId(registerId)
+    fun getLstRegisterServiceByRegisterId(registerId: UUID, pageable: Pageable): Page<RegisterServiceDTO> {
+        return feeDiscountRepository.getLstRegisterServiceByRegisterId(registerId, pageable)
     }
 
     @Transactional

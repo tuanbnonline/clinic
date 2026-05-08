@@ -439,6 +439,7 @@ class FeeService(
 
             isInsurance = request.feeModel?.isInsurance ?: false
             feeInsPayment = request.feeModel?.feeInsPayment ?: BigDecimal.ZERO
+            feeVnInsPay = request.feeModel?.serviceInsuranceId
 
             feeCash = calcFeeCash(request)
             outstandingAmount = request.feeModel?.remaining
@@ -567,15 +568,15 @@ class FeeService(
                     feePriceSub = null //Đơn giá hỗ trợ (đơn giá theo BHYT nếu có)
                     feePriceSubCash = null //Đơn giá hỗ trợ chi trả (Sau khi đã tính % hỗ trợ theo đầu thẻ)
                     feePriceCash = dto.price //Đơn giá thanh toán = đơn giá doanh thu - đơn giá hỗ trợ chi trả
-                    feeTotalRevenue = (dto.price ?: BigDecimal.ZERO)
+                    feeTotalRevenue = if (dto.isCombo == true) BigDecimal.ZERO else (dto.price ?: BigDecimal.ZERO)
                         .add(dto.additionalFee ?: BigDecimal.ZERO)
                         .multiply(dto.quantity?.toBigDecimal() ?: BigDecimal.ZERO)
                     feeDiscount = dto.discount
-                    feeTotalAmount = dto.intoMoney?.minus(dto.discount!!)
+                    feeTotalAmount = if (dto.isCombo == true) BigDecimal.ZERO else dto.intoMoney?.minus(dto.discount!!)
                     feeInsuranceAmount = dto.insuranceAmount //Tiền được bảo lãnh viện phí (Bảo hiểm tư nhân)
-                    feeTotalPaid =
-                        this.feeTotalAmount?.minus(dto.insuranceAmount!!) //chưa có logic bảo lãnh -Tiền được bảo lãnh viện phí
-                    feePaid = request.feeModel?.patientPay
+                    feeTotalPaid = if (dto.isCombo == true) BigDecimal.ZERO else
+                    this.feeTotalAmount?.minus(dto.insuranceAmount!!)
+                    feePaid = if (dto.isCombo == true) BigDecimal.ZERO else request.feeModel?.patientPay
                     feeOutstandingAmount = this.feeTotalPaid //Số tiền còn phải thanh toán
                     feeStatus = 0 //trạng thái xuất hóa đơn, 0: chưa - 1: đã
                     feeRefDoc =
@@ -703,6 +704,7 @@ class FeeService(
         if (voucherSerialEntityFeignResponse.validTo?.isBefore(LocalDate.now()) == true) return false
         return true
     }
+
 
 //    fun createInvoice(feeModel: FeeModel?, lstServiceModel: List<RegisterServiceResponseDTO>?, hmsFee: Fee) {
 //        feeModel
@@ -1011,7 +1013,7 @@ class FeeService(
                     feePaymentEmp = requestUtils.getEmployeeId()
                     feePaymentTotal = request.feeModel?.totalPayment
                     feePaymentVAT = null
-                    feePayment = request.feeModel?.totalPayment //đợi có logic VAT, bảo hiểm, bảo lãnh
+                    feePayment = request.feeModel?.moneyPay //đợi có logic VAT, bảo hiểm, bảo lãnh
 //                    feePaymentMethodId = request.feeModel?.paymentMethodId
                     feePaymentMethodId = request.feeModel?.paymentMethodIds
                         ?.takeIf { it.size == 1 }
@@ -1040,7 +1042,7 @@ class FeeService(
                     feeDiscount = request.lstServiceModel?.sumOf { it.discount ?: BigDecimal.ZERO }
                     isInsurance = request.feeModel?.isInsurance ?: false
                     feeInsPayment = request.feeModel?.feeInsPayment
-                    feeVnInsPay = null
+                    feeVnInsPay = request.feeModel?.serviceInsuranceId
                     feeCash = if (
                         request.feeModel?.patientPaymentAmount != null &&
                         request.feeModel.patientLeftover != null
