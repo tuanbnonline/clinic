@@ -39,6 +39,8 @@ data class ExamPrescriptionDetailEntity(
     var price: BigDecimal? = null,
     var totalAmount: BigDecimal? = null,
     var isFree: Boolean? = null,
+
+    var docRef: UUID? = null,
 ) : BaseEntity() {
     constructor(prescriptionDetail: ExamPrescriptionDetailRequest, examId: UUID?, prescriptionId: UUID?) : this(
         id = null,
@@ -65,6 +67,8 @@ data class ExamPrescriptionDetailEntity(
         price = prescriptionDetail.price,
         totalAmount = prescriptionDetail.totalAmount,
         isFree = prescriptionDetail.isFree,
+
+        docRef = prescriptionDetail.docRef,
     )
 
     constructor(consumablePrescription: ExamPrescriptionConsumableRequest, examId: UUID?, prescriptionId: UUID?) : this(
@@ -83,6 +87,8 @@ data class ExamPrescriptionDetailEntity(
         price = consumablePrescription.price,
         totalAmount = consumablePrescription.totalAmount,
         isFree = consumablePrescription.isFree,
+
+        docRef = consumablePrescription.docRef,
     )
 
     fun toAddNewPharmaToPres(

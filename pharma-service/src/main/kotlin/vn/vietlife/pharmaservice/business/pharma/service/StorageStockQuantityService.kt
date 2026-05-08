@@ -9,6 +9,7 @@ import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchBatchOrdered
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchBatchesWithRemainDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchPharmaWithRemainDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.storagestockquantity.GetAllByStorageAndPharmaIdsRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.request.storagestockquantity.PlusStockQuantityRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.storagestockquantity.SearchStorageStockQuantity
 import vn.vietlife.pharmaservice.business.pharma.dto.response.StorageStockQuantityDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.PharmaTypeStorageProjection
@@ -121,7 +122,6 @@ class StorageStockQuantityService(
     fun checkPharmaWithRemain(pharmaIds: List<UUID>, storageId: UUID) =
         storageStockQuantityRepository.checkPharmaRemain(pharmaIds.toTypedArray(), storageId)
 
-
     fun getByPharmaTypeStorage(keyword: String?, pharmaType: UUID, storageId: UUID): List<PharmaTypeStorageProjection> {
         val keywordQuery = StringFormat.addWildcards(keyword)
         return storageStockQuantityRepository.findByPharmaTypeStorage(keywordQuery, pharmaType, storageId)
@@ -194,6 +194,14 @@ class StorageStockQuantityService(
         } ?: throw StorageStockQuantityNotFoundException("notFound", "Không tìm thấy số lượng tồn kho")
     }
 
+    fun plusStockQuantity(plusStockQuantityRequest: PlusStockQuantityRequest) = plusStockQuantity(
+        plusStockQuantityRequest.storageId,
+        plusStockQuantityRequest.pharmaId,
+        plusStockQuantityRequest.batchNumber,
+        plusStockQuantityRequest.docRef,
+        plusStockQuantityRequest.augment
+    )
+
     //Cộng thẳng vào tồn kho, nếu không có sẽ tạo mới
     fun plusStockQuantity(
         storageId: UUID,
@@ -239,7 +247,6 @@ class StorageStockQuantityService(
         }
     }
 
-
     fun searchStockSummary(search: SearchStorageStockQuantity, pageable: Pageable): Page<StorageStockQuantitySummary> {
         return storageStockQuantityRepository.searchStockSummary(search, pageable)
     }
@@ -269,7 +276,6 @@ class StorageStockQuantityService(
             map,
         )
     }
-
 
     fun getOrCreateStockDocumentForPeriodBeginning(code: String, storageId: UUID): StockDocument {
         return stockDocumentRepository.getByCodeAndIsActiveAndIsDeleted(code).firstOrNull()
@@ -345,6 +351,5 @@ class StorageStockQuantityService(
             docRef = docRef
         )
     }
-
 
 }

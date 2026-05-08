@@ -39,6 +39,8 @@ data class ExamPrescriptionItem(
     var price: BigDecimal? = null,
     var totalAmount: BigDecimal? = null,
     var isFree: Boolean? = null,
+
+    var docRef: UUID? = null,
 ) {
 }
 data class ExamPrescriptionFeignResponse(
