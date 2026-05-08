@@ -10,6 +10,7 @@ import vn.vietlife.core.constant.outpatient.ExamIcdType
 import vn.vietlife.core.constant.outpatient.ExaminationDocType
 import vn.vietlife.core.constant.outpatient.RegisterServiceSource
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
+import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.outpatientservice.business.examination.dto.response.projection.PrescribedServicesProjection
 import vn.vietlife.outpatientservice.business.register.dto.PatientInfoToPacs
@@ -740,23 +741,23 @@ where rs.is_active = true
   		srh.code AS resultHeaderCode,
 		srh.status AS resultHeaderStatus,
         srh.service_group_id AS serviceGroupId, 
-        sg.code AS serviceGroupCode, 
-  		rs.id AS registerServiceId,
-        s.id AS serviceId, 
-        s.code AS serviceCode, 
-        s.name AS serviceName
+        sg.code AS serviceGroupCode,
+         srh.dept_service AS departmentId,
+         d.name AS departmentName,
+         srh.signed_at  AS signedAt
 		FROM hms.service_result_header srh
-        LEFT JOIN system.sys_service_group sg ON srh.service_group_id =  sg.id AND sg.is_deleted = FALSE AND sg.is_active = TRUE
-		LEFT JOIN hms.register_service rs ON srh.register_service_id =  rs.id AND rs.is_deleted = FALSE AND rs.is_active = TRUE
-        LEFT JOIN system.sys_service s ON rs.service_id= s.id AND s.is_deleted = FALSE AND s.is_active = TRUE
+            LEFT JOIN system.sys_service_group sg ON srh.service_group_id =  sg.id AND sg.is_deleted = FALSE AND sg.is_active = TRUE
+            LEFT JOIN hms.register_service rs ON srh.register_service_id =  rs.id AND rs.is_deleted = FALSE AND rs.is_active = TRUE
+            LEFT JOIN system.sys_department d ON srh.dept_service = d.id AND d.is_active = true AND d.is_deleted = FALSE
         WHERE srh.register_order_id = :registerOrderId AND srh.is_deleted = FALSE AND srh.is_active = TRUE
+            AND srh.status <> CAST(:resultHeaderCancelStatus AS hms.cls_service_result_header_status)
         
     """, nativeQuery = true
     )
 //    AND srh.status = ANY(CAST(:resultHeaderStatuses AS hms.cls_service_result_header_status[]))
     fun findByRegisterOrder(
         registerOrderId: UUID,
-//        resultHeaderStatuses: Array<String>
+        resultHeaderCancelStatus: String = ClsServiceResultHeaderStatus.CANCEL.name
     ): List<RegisterServiceInfo>
 
     @Query(

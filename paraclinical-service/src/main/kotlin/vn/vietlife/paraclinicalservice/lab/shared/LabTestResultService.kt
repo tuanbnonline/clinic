@@ -46,22 +46,26 @@ class LabTestResultService(
 
         prescribedServices.groupBy { it.registerOrderId }.forEach { (_, group) ->
             val first = group.first()
-            val sid = specimenService.getNextSid()
-            val specimen = Specimen().apply {
-                this.sid = sid
-                this@apply.registerOrderId = first.registerOrderId
-                patientId = first.patientId
-                this.registerId = first.registerId
-                status = SpecimenStatus.NEW
-                orderAt = LocalDateTime.now()
-            }
-            specimens.add(specimen)
-            group.forEach { ps ->
-                specimenBarcodes.add(SpecimenBarcode().apply {
-                    registerServiceId = ps.registerServiceId
+
+            val registerOrderId = first.registerOrderId
+            if (registerOrderId != null && specimenService.findAllByRegisterOrderIdIn(listOf(registerOrderId)).isEmpty()) {
+                val sid = specimenService.getNextSid()
+                val specimen = Specimen().apply {
                     this.sid = sid
-                    this.barcode = sid
-                })
+                    this@apply.registerOrderId = registerOrderId
+                    patientId = first.patientId
+                    this.registerId = first.registerId
+                    status = SpecimenStatus.NEW
+                    orderAt = LocalDateTime.now()
+                }
+                specimens.add(specimen)
+                group.forEach { ps ->
+                    specimenBarcodes.add(SpecimenBarcode().apply {
+                        registerServiceId = ps.registerServiceId
+                        this.sid = sid
+                        this.barcode = sid
+                    })
+                }
             }
         }
         specimenBarCodeRepository.saveAll(specimenBarcodes)

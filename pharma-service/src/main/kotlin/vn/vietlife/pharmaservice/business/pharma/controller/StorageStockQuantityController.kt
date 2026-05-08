@@ -12,6 +12,7 @@ import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchBatchOrdered
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchBatchesWithRemainDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchPharmaWithRemainDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.storagestockquantity.GetAllByStorageAndPharmaIdsRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.request.storagestockquantity.PlusStockQuantityRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.storagestockquantity.SearchStorageStockQuantity
 import vn.vietlife.pharmaservice.business.pharma.service.StorageStockBookingService
 import vn.vietlife.pharmaservice.business.pharma.service.StorageStockQuantityService
@@ -54,7 +55,8 @@ class StorageStockQuantityController(
 
     @GetMapping("/pharma-remain")
     fun checkPharmaWithRemain(
-        @RequestParam pharmaIds: List<UUID>,
+        @RequestParam
+        pharmaIds: List<UUID>,
         storageId: UUID,
     ) = BaseResponse(storageStockQuantityService.checkPharmaWithRemain(pharmaIds, storageId))
 
@@ -67,9 +69,11 @@ class StorageStockQuantityController(
         BaseResponse(storageStockQuantityService.getPharmaBatchStorage(pharmaId, storageId))
 
     @PostMapping("/remove-used-batch")
-    fun removeUsedBatch(@RequestBody usedBatches: List<StorageBatchUsed>) =
+    fun removeUsedBatch(
+        @RequestBody
+        usedBatches: List<StorageBatchUsed>
+    ) =
         BaseResponse(storageStockQuantityService.removeBatchEmpty(usedBatches))
-
 
     @GetMapping("/batches-ordered")
     fun getBatchesOrdered(
@@ -108,7 +112,10 @@ class StorageStockQuantityController(
     }
 
     @PutMapping("/storage-period-beginning")
-    fun updateStorageStockQuantity(@RequestBody body: List<StorageStockQuantityFeignRequest>) =
+    fun updateStorageStockQuantity(
+        @RequestBody
+        body: List<StorageStockQuantityFeignRequest>
+    ) =
         BaseResponse(storageStockQuantityService.updateStorageStockQuantity(body))
 
     @GetMapping("/pharma-remain-storage")
@@ -116,7 +123,16 @@ class StorageStockQuantityController(
         BaseResponse(storageStockQuantityService.findPharmaRemainStorage(keyword, storageId, remain))
 
     @PostMapping("/get-all-by-storage-and-pharma-ids")
-    fun getAllByStorageIdAndPharmaIds(@RequestBody request: GetAllByStorageAndPharmaIdsRequest) = BaseResponse(
+    fun getAllByStorageIdAndPharmaIds(
+        @RequestBody
+        request: GetAllByStorageAndPharmaIdsRequest
+    ) = BaseResponse(
         storageStockQuantityService.getAllByStorageIdAndPharmaIds(request)
     )
+
+    @PostMapping("/plus-stock-quantity")
+    fun plusStockQuantity(
+        @RequestBody
+        request: PlusStockQuantityRequest
+    ) = BaseResponse(storageStockQuantityService.plusStockQuantity(request))
 }
