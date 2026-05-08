@@ -158,6 +158,7 @@ class SpecimenService(
                 eventPublisher.publishEvent(LabServiceExecuteEvent(param.labAnalyzerId, it, param.practiceMethod!!))
             }
     }
+
     @Transactional
     fun cancelExecuteService(sid: String, param: ExecutionServiceRequest) {
         val registerServices =

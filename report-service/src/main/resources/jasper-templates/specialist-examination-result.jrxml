@@ -58,11 +58,12 @@
                 )
             ]]></expression>
 		</element>
-		<element kind="textField" uuid="31d3583a-4951-427c-89df-4ea5e2aa1f59" x="0" y="115" width="555" height="15" fontSize="12.0" textAdjust="StretchHeight" bold="true" hTextAlign="Center" vTextAlign="Middle" style="base">
+		<element kind="textField" uuid="31d3583a-4951-427c-89df-4ea5e2aa1f59" x="30" y="115" width="495" height="15" fontSize="12.0"
+				 textAdjust="StretchHeight" bold="true" hTextAlign="Center" vTextAlign="Middle" style="base">
 			<expression><![CDATA[
                                 "KẾT QUẢ KHÁM CHUYÊN KHOA" + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{DEPARTMENT})]]></expression>
 		</element>
-		<element kind="image" uuid="8dcbf23b-fbac-44b3-82d2-02e941c21dd5" x="225" y="135" width="110" height="29" scaleImage="RetainShape">
+		<element kind="image" uuid="8dcbf23b-fbac-44b3-82d2-02e941c21dd5" positionType="Float" x="225" y="135" width="110" height="29" scaleImage="RetainShape">
 			<printWhenExpression><![CDATA[$P{BARCODE_BASE64} != null && !$P{BARCODE_BASE64}.isEmpty()]]></printWhenExpression>
 			<expression><![CDATA[
                 new java.io.ByteArrayInputStream(
@@ -70,7 +71,8 @@
                 )
             ]]></expression>
 		</element>
-		<element kind="textField" uuid="cecbf0ca-86f0-460b-9baf-8ac9bf4d7e11" x="380" y="180" width="175" height="15" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
+		<element kind="textField" uuid="cecbf0ca-86f0-460b-9baf-8ac9bf4d7e11" positionType="Float" x="380" y="180" width="175" height="15" textAdjust="StretchHeight"
+				 blankWhenNull="true" vTextAlign="Middle" style="base">
 			<expression><![CDATA["Mã hồ sơ: " + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{REGISTER_CODE})]]></expression>
 		</element>
 		<element kind="textField" uuid="007e931b-2e60-4a88-8eb6-e91762b44c5a" positionType="Float" x="0" y="195" width="180" height="15" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
