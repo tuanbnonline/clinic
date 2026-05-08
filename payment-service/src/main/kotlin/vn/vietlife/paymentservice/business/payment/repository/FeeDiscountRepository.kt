@@ -66,9 +66,10 @@ interface FeeDiscountRepository : JpaRepository<HmsFeeDiscount, UUID> {
             and hp.is_active = true
             and hrs.is_active = true
             and hrs.is_deleted = false
+            and hrs.fee_id is null
     """, nativeQuery = true
     )
-    fun getLstRegisterServiceByRegisterId(registerId: UUID): List<RegisterServiceDTO>
+    fun getLstRegisterServiceByRegisterId(registerId: UUID, pageable: Pageable): Page<RegisterServiceDTO>
 
     @Query(
         """
