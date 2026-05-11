@@ -24,7 +24,7 @@ data class SummaryPharma(
     var pharmaId: UUID? = null,
     var unitId: UUID? = null,
     var forecastQuantity: Long? = null,
-    var approveQuantity: Long? = null,
+    var approvedQuantity: Long? = null,
 )
 
 data class DetailPharma(

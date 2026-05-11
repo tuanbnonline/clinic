@@ -5,16 +5,14 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import vn.vietlife.core.constant.pharma.StockForecastStatus
 import vn.vietlife.core.constant.pharma.StockForecastingTotalType
 import vn.vietlife.pharmaservice.business.stockForecasting.dto.request.SatelliteSummaryRequest
 import vn.vietlife.pharmaservice.business.stockForecasting.dto.request.SearchForecastSummaryRequest
 import vn.vietlife.pharmaservice.business.stockForecasting.dto.request.SearchSatelliteSummaryList
-import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.StockForecastingSummary
-import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.StockForecastingSummaryDetail
-import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.StockForecastingTotalDetailResponse
-import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.StockForecastingTotalProjection
-import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.StockForecastingsProjection
+import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.*
 import vn.vietlife.pharmaservice.business.stockForecasting.entity.StockForecastingTotal
+import vn.vietlife.pharmaservice.business.stockForecasting.repository.StockForecastingDetailRepository
 import vn.vietlife.pharmaservice.business.stockForecasting.repository.StockForecastingRepository
 import java.util.*
 
@@ -26,6 +24,7 @@ class StockForecastSatelliteService(
     private val stockForecastingTotalService: StockForecastingTotalService,
     private val stockForecastingTotalDetailService: StockForecastingTotalDetailService,
     private val modelMapper: ModelMapper,
+    private val stockForecastingDetailRepository: StockForecastingDetailRepository,
 ) {
 
 
@@ -50,9 +49,18 @@ class StockForecastSatelliteService(
             request.forecastChildIds.map {
                 stockForecastingService.getById(it).apply {
                     this.docRef = stockForecastTotal.id
+                    status = StockForecastStatus.APPROVED
+
                 }
             }
         )
+
+        request.details.forEach {
+            stockForecastingDetailRepository.findByStockForecastingIdAndPharmaId(it.stockForecastId, it.pharmaId)?.run {
+                this.quantityApproved = it.approvedQuantity
+                stockForecastingDetailRepository.save(this)
+            }
+        }
 
         return stockForecastTotal
     }
@@ -109,5 +117,22 @@ class StockForecastSatelliteService(
     fun approveSatelliteSummary(id: UUID): StockForecastingTotal {
         return stockForecastingTotalService.approveById(id)
 
+    }
+    fun rejectSatelliteSummary(request: SatelliteSummaryRequest): Boolean {
+
+        stockForecastingRepository.saveAll(
+            request.forecastChildIds.map {
+                stockForecastingService.getById(it).apply {
+                    status = StockForecastStatus.REJECTED
+                }
+            }
+        )
+        request.details.forEach {
+            stockForecastingDetailRepository.findByStockForecastingIdAndPharmaId(it.stockForecastId, it.pharmaId)?.run {
+                this.quantityApproved = 0.0
+                stockForecastingDetailRepository.save(this)
+            }
+        }
+        return true
     }
 }
