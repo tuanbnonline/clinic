@@ -1,5 +1,6 @@
 package vn.vietlife.pharmaservice.business.stockForecasting.service
 
+import jakarta.transaction.Transactional
 import org.springframework.stereotype.Service
 import vn.vietlife.pharmaservice.business.stockForecasting.dto.request.SatelliteSummaryRequest
 import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.SummaryPharmaProjection
@@ -8,6 +9,7 @@ import vn.vietlife.pharmaservice.business.stockForecasting.repository.StockForec
 import java.util.*
 
 @Service
+@Transactional
 class StockForecastingTotalDetailService(
     private val stockForecastingTotalDetailRepository: StockForecastingTotalDetailRepository,
 ) {
@@ -21,7 +23,7 @@ class StockForecastingTotalDetailService(
                 this.forecastingTotalId = forecastingTotalId
                 pharmaId = it.pharmaId
                 quantity = it.forecastQuantity
-                quantityApproved = it.approveQuantity ?: it.forecastQuantity
+                quantityApproved = it.approvedQuantity ?: it.forecastQuantity
                 unitId = it.unitId
             }
         }.run {

@@ -166,6 +166,11 @@ class StorageForecastingController(
         @RequestBody @Validated request: SatelliteSummaryRequest,
     ) = BaseResponse(storageForecastingCentralService.rejectCentralSummary(request))
 
+    @PostMapping("/summary/satellite/reject")
+    fun rejectSatelliteSummary(
+        @RequestBody @Validated request: SatelliteSummaryRequest,
+    ) = BaseResponse(storageForecastingSatelliteService.rejectSatelliteSummary(request))
+
     @PutMapping("/summary/satellite/{forecastTotalId}")
     fun updateSatelliteSummary(
         @PathVariable forecastTotalId: UUID,
