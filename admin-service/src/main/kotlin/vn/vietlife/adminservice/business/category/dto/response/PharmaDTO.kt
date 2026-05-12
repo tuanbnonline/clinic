@@ -1,6 +1,7 @@
 package vn.vietlife.adminservice.business.category.dto.response
 
 import vn.vietlife.adminservice.business.category.entity.Pharma
+import vn.vietlife.adminservice.business.category.entity.PharmaType
 import vn.vietlife.core.constant.Scope
 import java.io.Serializable
 import java.util.*
@@ -163,4 +164,11 @@ data class PharmaDTO(
         expireNotify = p.expireNotify,
         notice = p.notice,
     )
+
+    constructor(p: Pharma, unitUseName: String? = null, pharmaType: PharmaType?) : this(
+        p, unitUseName
+    ) {
+        this.pharmaType = pharmaType?.id
+        this.pharmaTypeName = pharmaType?.name
+    }
 }

@@ -7,6 +7,7 @@ import org.springframework.stereotype.Repository
 import vn.vietlife.adminservice.business.category.dto.BaseCategory
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.request.SearchEmployeeRequestDTO
+import vn.vietlife.adminservice.business.category.dto.request.SearchListEmployeeSaleLineRequest
 import vn.vietlife.adminservice.business.category.dto.response.*
 import vn.vietlife.adminservice.business.category.entity.Employee
 import vn.vietlife.core.constant.FixedCategoryCode
@@ -472,7 +473,6 @@ order by e.name asc
             AND (coalesce(:#{#searchModel.positionId},null) is null or e.position_id = :#{#searchModel.positionId})
             AND (coalesce(:#{#searchModel.hrGroupId},null) is null or e.hr_group_id = :#{#searchModel.hrGroupId})
             AND (coalesce(:#{#searchModel.hrStatusId},null) is null or e.hr_status_id = :#{#searchModel.hrStatusId})
-            AND e.site_id = :siteIdLogin
             order by e.order_num
     """,
         countQuery = """
@@ -497,7 +497,6 @@ order by e.name asc
             AND (coalesce(:#{#searchModel.positionId},null) is null or e.position_id = :#{#searchModel.positionId})
             AND (coalesce(:#{#searchModel.hrGroupId},null) is null or e.hr_group_id = :#{#searchModel.hrGroupId})
             AND (coalesce(:#{#searchModel.hrStatusId},null) is null or e.hr_status_id = :#{#searchModel.hrStatusId})
-            AND e.site_id = :siteIdLogin
     """,
         nativeQuery = true
     )
@@ -507,5 +506,99 @@ order by e.name asc
         pageable: Pageable,
         userStatus: String = UserStatus.ACTIVE.name,
         isSystemAdmin: Boolean? = false
+    ): Page<SearchEmployeeProjection>
+
+    @Query(
+        """
+        SELECT
+            e.id AS id,
+            e.code AS code,
+            e.name AS name,
+            e.description AS description,
+            e.is_active AS isActive,
+            e.order_num AS orderNum,
+        
+            e.full_name AS fullName,
+        
+            e.gender_id AS genderId,
+            c1.name AS genderName,
+        
+            e.date_of_birth AS dateOfBirth,
+        
+            e.site_id AS siteId,
+            s.name AS siteName,
+        
+            e.department_id AS departmentId,
+            p.name AS departmentName,
+        
+            e.position_id AS positionId,
+            c2.name AS positionName,
+        
+            e.pro_title_id AS proTitleId,
+            c6.name AS proTitleName,
+        
+            e.education_level_id AS educationLevelId,
+            c3.name AS educationLevelName,
+        
+            e.phone AS phone,
+            e.email_personal AS emailPersonal,
+            e.email_work AS emailWork,
+        
+            e.date_of_work AS dateOfWork,
+            e.end_date_of_work AS endDateOfWork,
+        
+            e.hr_group_id AS hrGroupId,
+            c4.name AS hrGroupName,
+        
+            e.hr_status_id AS hrStatusId,
+            c5.name AS hrStatusName
+        
+            FROM system.sys_employee e
+            LEFT JOIN system.sys_category c1 ON e.gender_id = c1.id AND c1.is_active = true AND c1.is_deleted = false
+            LEFT JOIN system.sys_site s ON e.site_id = s.id AND s.is_active = true AND s.is_deleted = false
+            LEFT JOIN system.sys_department p ON e.department_id = p.id AND p.is_active = true AND p.is_deleted = false
+            LEFT JOIN system.sys_category c2 ON e.position_id = c2.id AND c2.is_active = true AND c2.is_deleted = false
+            LEFT JOIN system.sys_category c3 ON e.education_level_id = c3.id AND c3.is_active = true AND c3.is_deleted = false
+            LEFT JOIN system.sys_category c4 ON e.hr_group_id = c4.id AND c4.is_active = true AND c4.is_deleted = false
+            LEFT JOIN system.sys_category c5 ON e.hr_status_id = c5.id AND c5.is_active = true AND c5.is_deleted = false
+            LEFT JOIN system.sys_category c6 ON e.pro_title_id = c6.id AND c6.is_active = true AND c6.is_deleted = false
+            
+            WHERE e.is_deleted = false
+
+            AND (coalesce(:#{#searchModel.employeeFullName},null) is null or unaccent(e.full_name) ilike concat('%',unaccent(:#{#searchModel.employeeFullName}),'%'))
+            AND (coalesce(:#{#searchModel.departmentId},null) is null or e.department_id = :#{#searchModel.departmentId})
+            AND (
+                :#{#searchModel.employeeIds == null || #searchModel.employeeIds.isEmpty()} = true
+                OR e.id NOT IN (:#{#searchModel.employeeIds})
+            )
+            order by e.order_num
+    """,
+        countQuery = """
+        SELECT
+            COUNT(*)
+            FROM system.sys_employee e
+            LEFT JOIN system.sys_category c1 ON e.gender_id = c1.id AND c1.is_active = true AND c1.is_deleted = false
+            LEFT JOIN system.sys_site s ON e.site_id = s.id AND s.is_active = true AND s.is_deleted = false
+            LEFT JOIN system.sys_department p ON e.department_id = p.id AND p.is_active = true AND p.is_deleted = false
+            LEFT JOIN system.sys_category c2 ON e.position_id = c2.id AND c2.is_active = true AND c2.is_deleted = false
+            LEFT JOIN system.sys_category c3 ON e.education_level_id = c3.id AND c3.is_active = true AND c3.is_deleted = false
+            LEFT JOIN system.sys_category c4 ON e.hr_group_id = c4.id AND c4.is_active = true AND c4.is_deleted = false
+            LEFT JOIN system.sys_category c5 ON e.hr_status_id = c5.id AND c5.is_active = true AND c5.is_deleted = false
+            LEFT JOIN system.sys_category c6 ON e.pro_title_id = c6.id AND c6.is_active = true AND c6.is_deleted = false
+            
+            WHERE e.is_deleted = false
+
+            AND (coalesce(:#{#searchModel.employeeFullName},null) is null or unaccent(e.full_name) ilike concat('%',unaccent(:#{#searchModel.employeeFullName}),'%'))
+            AND (coalesce(:#{#searchModel.departmentId},null) is null or e.department_id = :#{#searchModel.departmentId})
+            AND (
+                :#{#searchModel.employeeIds == null || #searchModel.employeeIds.isEmpty()} = true
+                OR e.id NOT IN (:#{#searchModel.employeeIds})
+            )
+    """,
+        nativeQuery = true
+    )
+    fun getListEmployeeBySaleLine(
+        searchModel: SearchListEmployeeSaleLineRequest,
+        pageable: Pageable,
     ): Page<SearchEmployeeProjection>
 }

@@ -84,4 +84,30 @@ interface RoleRepository : ICategoryHasCodeRepository<Role> {
     fun findByIdIn(ids: List<UUID>): List<Role>
 
     fun findBySiteIdAndIsDeletedFalseAndIsActiveTrue(siteId: UUID): List<Role>
+
+    @Query(
+        """
+        SELECT
+            r.id              AS id,
+            r.code            AS code,
+            r.name            AS name,
+            r.description     AS description,
+            r.is_active       AS isActive,
+            r.is_deleted      AS isDeleted,
+            r.order_num       AS orderNum,
+            s.id              AS siteId,
+            s.name            AS siteName
+        
+        FROM system.sys_role r
+        LEFT JOIN system.sys_site s
+            ON r.site_id = s.id
+            AND s.is_active = TRUE
+            AND s.is_deleted = FALSE
+        
+        WHERE r.is_deleted = FALSE AND r.is_active = TRUE
+        
+    """,
+    nativeQuery = true
+    )
+    fun getListRole(): List<RoleProjection>
 }

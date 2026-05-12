@@ -232,6 +232,6 @@ interface AdminClient {
     @PostMapping("/api/v1/storages/storage-pharma/save-by-ids")
     fun saveStoragesPharmaByIds(
         @RequestBody request: SaveStoragePharmaFeignRequest,
-    ): FeignResponse<Unit>
+    ): FeignResponse<Array<*>>
 
 }
