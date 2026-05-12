@@ -30,7 +30,7 @@
 	<parameter name="QR_CODE_BASE64" class="java.lang.String"/>
 	<parameter name="EMPLOYEE_NAME" class="java.lang.String"/>
 	<field name="storagePath" class="java.lang.String"/>
-	<title height="320">
+	<title height="325">
 		<element kind="image" uuid="410d1125-ee9a-4c5c-83ac-a11c2f1bfce8" x="0" y="0" width="380" height="60" scaleImage="FillFrame" onErrorType="Blank">
 			<expression><![CDATA[$P{A5_PORTRAIT_HEADER}]]></expression>
 		</element>
@@ -47,10 +47,11 @@
 		<element kind="line" uuid="7a1d5d71-52d0-4136-bede-29108f4d9ff7" positionType="Float" x="0" y="96" width="380" height="1">
 			<property name="com.jaspersoft.studio.unit.y" value="px"/>
 		</element>
-		<element kind="textField" uuid="31d3583a-4951-427c-89df-4ea5e2aa1f59" positionType="Float" stretchType="NoStretch" x="0" y="106" width="380" height="20" fontSize="12.0" bold="true" hTextAlign="Center" vTextAlign="Middle" style="base">
+		<element kind="textField" uuid="31d3583a-4951-427c-89df-4ea5e2aa1f59" positionType="Float" stretchType="NoStretch" x="0" y="105" width="380" height="20" fontSize="12.0" bold="true" hTextAlign="Center" vTextAlign="Middle" style="base">
 			<expression><![CDATA["KẾT QUẢ CHẨN ĐOÁN HÌNH ẢNH"]]></expression>
+			<property name="com.jaspersoft.studio.unit.y" value="px"/>
 		</element>
-		<element kind="image" uuid="8dcbf23b-fbac-44b3-82d2-02e941c21dd5" positionType="Float" x="120" y="130" width="110" height="29" scaleImage="RetainShape" onErrorType="Blank">
+		<element kind="image" uuid="8dcbf23b-fbac-44b3-82d2-02e941c21dd5" positionType="Float" x="120" y="140" width="110" height="30" scaleImage="RetainShape" onErrorType="Blank" vImageAlign="Middle">
 			<printWhenExpression><![CDATA[
                 $P{BARCODE_BASE64} != null && !$P{BARCODE_BASE64}.isEmpty()]]></printWhenExpression>
 			<expression><![CDATA[
@@ -58,8 +59,9 @@
                     java.util.Base64.getDecoder().decode($P{BARCODE_BASE64})
                 )
             ]]></expression>
+			<property name="com.jaspersoft.studio.unit.y" value="px"/>
 		</element>
-		<element kind="frame" uuid="6a45dc3e-7078-4bb4-8182-9728e6121a87" positionType="Float" x="0" y="156" width="380" height="150">
+		<element kind="frame" uuid="6a45dc3e-7078-4bb4-8182-9728e6121a87" positionType="Float" x="0" y="175" width="380" height="144">
 			<property name="com.jaspersoft.studio.layout"/>
 			<element kind="textField" uuid="9499239f-d405-4850-bd70-91fbb727acc8" x="0" y="15" width="135" height="15" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
 				<expression><![CDATA["Mã KH: " + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{PID})]]></expression>
@@ -94,6 +96,11 @@
 			<element kind="staticText" uuid="14fff027-03fa-4eb6-bb78-fa0e7ccf49c7" positionType="Float" stretchType="NoStretch" x="0" y="120" width="380" height="20" bold="true" hTextAlign="Center" vTextAlign="Middle" style="base">
 				<text><![CDATA[KẾT QUẢ]]></text>
 			</element>
+		</element>
+		<element kind="textField" uuid="845ea31c-e112-4bbb-acba-67480a81fb87" x="0" y="125" width="380" height="15" fontSize="12.0" textAdjust="StretchHeight" hTextAlign="Center" vTextAlign="Middle" style="small">
+			<printWhenExpression><![CDATA[$P{SERVICE_NAME} != null && !$P{SERVICE_NAME}.isEmpty()]]></printWhenExpression>
+			<expression><![CDATA["(" + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{SERVICE_NAME}) + ")"]]></expression>
+			<property name="com.jaspersoft.studio.unit.y" value="px"/>
 		</element>
 		<property name="com.jaspersoft.studio.unit.height" value="px"/>
 	</title>
@@ -130,8 +137,7 @@
 			<element kind="staticText" uuid="3f13aa3a-d65f-4deb-ad1b-52b2b0d18dbe" positionType="Float" x="0" y="0" width="60" height="30" bold="true" vTextAlign="Top" style="base">
 				<text><![CDATA[KẾT LUẬN:]]></text>
 			</element>
-			<element kind="textField" uuid="5ee8e046-2140-4430-a8e4-1d4d3a4c22da" stretchType="NoStretch" x="60" y="0"
-					 width="320" height="20" markup="html" textAdjust="StretchHeight" blankWhenNull="true" style="base">
+			<element kind="textField" uuid="5ee8e046-2140-4430-a8e4-1d4d3a4c22da" stretchType="NoStretch" x="60" y="0" width="320" height="20" markup="html" textAdjust="StretchHeight" blankWhenNull="true" style="base">
 				<expression><![CDATA[vn.vietlife.reportservice.utils.ReportUtils.cleanMedicalHtml($P{CONCLUSION})]]></expression>
 			</element>
 		</element>

@@ -46,7 +46,7 @@
 	<parameter name="BLOOD_PRESSURE" class="java.lang.String"/>
 	<parameter name="RESPIRATORY_RATE" class="java.lang.String"/>
 	<parameter name="WEIGHT" class="java.lang.String"/>
-	<title height="310">
+	<title height="320">
 		<element kind="image" uuid="410d1125-ee9a-4c5c-83ac-a11c2f1bfce8" x="0" y="0" width="555" height="100" scaleImage="FillFrame" onErrorType="Blank">
 			<expression><![CDATA[$P{A4_PORTRAIT_HEADER}]]></expression>
 		</element>
@@ -60,54 +60,60 @@
 		</element>
 		<element kind="textField" uuid="31d3583a-4951-427c-89df-4ea5e2aa1f59" x="0" y="115" width="555" height="15" fontSize="12.0" textAdjust="StretchHeight" bold="true" hTextAlign="Center" vTextAlign="Middle" style="base">
 			<expression><![CDATA[
-                                "KẾT QUẢ KHÁM CHUYÊN KHOA" + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{DEPARTMENT})]]></expression>
+                                "KẾT QUẢ KHÁM BỆNH "]]></expression>
 		</element>
-		<element kind="image" uuid="8dcbf23b-fbac-44b3-82d2-02e941c21dd5" x="225" y="135" width="110" height="29" scaleImage="RetainShape">
+		<element kind="image" uuid="8dcbf23b-fbac-44b3-82d2-02e941c21dd5" x="225" y="155" width="110" height="30" scaleImage="RetainShape">
 			<printWhenExpression><![CDATA[$P{BARCODE_BASE64} != null && !$P{BARCODE_BASE64}.isEmpty()]]></printWhenExpression>
 			<expression><![CDATA[
                 new java.io.ByteArrayInputStream(
                     java.util.Base64.getDecoder().decode($P{BARCODE_BASE64})
                 )
             ]]></expression>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
 		</element>
-		<element kind="textField" uuid="cecbf0ca-86f0-460b-9baf-8ac9bf4d7e11" x="380" y="180" width="175" height="15" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
+		<element kind="textField" uuid="cecbf0ca-86f0-460b-9baf-8ac9bf4d7e11" x="380" y="205" width="175" height="15" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
 			<expression><![CDATA["Mã hồ sơ: " + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{REGISTER_CODE})]]></expression>
 		</element>
-		<element kind="textField" uuid="007e931b-2e60-4a88-8eb6-e91762b44c5a" positionType="Float" x="0" y="195" width="180" height="15" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
+		<element kind="textField" uuid="007e931b-2e60-4a88-8eb6-e91762b44c5a" positionType="Float" x="0" y="220" width="180" height="15" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
 			<expression><![CDATA["Họ tên: " + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{PATIENT_FULL_NAME})]]></expression>
 		</element>
-		<element kind="textField" uuid="0288a6e6-2570-4a34-9085-5e130e22464a" positionType="Float" x="230" y="195" width="100" height="15" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle" style="base">
+		<element kind="textField" uuid="0288a6e6-2570-4a34-9085-5e130e22464a" positionType="Float" x="230" y="220" width="100" height="15" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle" style="base">
 			<expression><![CDATA["Giới tính: " + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{PATIENT_GENDER})]]></expression>
 		</element>
-		<element kind="textField" uuid="5c60e7b1-501f-4777-a69d-e0865fa9d446" positionType="Float" x="380" y="195" width="175" height="15" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
+		<element kind="textField" uuid="5c60e7b1-501f-4777-a69d-e0865fa9d446" positionType="Float" x="380" y="220" width="175" height="15" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
 			<expression><![CDATA["Ngày sinh: " + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{PATIENT_BIRTH_DATE})]]></expression>
 		</element>
-		<element kind="textField" uuid="d49badb7-2491-4ff5-a749-2efb6bee186b" positionType="Float" x="0" y="210" width="380" height="15" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
+		<element kind="textField" uuid="d49badb7-2491-4ff5-a749-2efb6bee186b" positionType="Float" x="0" y="235" width="380" height="15" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
 			<expression><![CDATA["Địa chỉ: " + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{PATIENT_ADDRESS})]]></expression>
 		</element>
-		<element kind="textField" uuid="fc1c5d80-7494-4552-a53e-4458c9b685c8" positionType="Float" x="380" y="210" width="175" height="15" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
+		<element kind="textField" uuid="fc1c5d80-7494-4552-a53e-4458c9b685c8" positionType="Float" x="380" y="235" width="175" height="15" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
 			<expression><![CDATA["Số điện thoại: " + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{PATIENT_PHONE_NUMBER})]]></expression>
 		</element>
-		<element kind="textField" uuid="e4014f1a-be78-45f5-aa45-5c30cc7d8a8d" x="0" y="235" width="555" height="15" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="base">
+		<element kind="textField" uuid="e4014f1a-be78-45f5-aa45-5c30cc7d8a8d" x="0" y="260" width="555" height="15" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="base">
 			<expression><![CDATA["Dịch vụ khám: " + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{SERVICE_NAME})]]></expression>
 		</element>
-		<element kind="textField" uuid="96395841-c4c4-42ae-b8e8-e7342c2049cb" x="0" y="250" width="555" height="15" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="base">
+		<element kind="textField" uuid="96395841-c4c4-42ae-b8e8-e7342c2049cb" x="0" y="275" width="555" height="15" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="base">
 			<expression><![CDATA["Bác sỹ khám: " + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{DOCTOR_NAME})]]></expression>
 		</element>
-		<element kind="textField" uuid="a08060c7-b40a-4319-9628-b4ba9922c6a7" x="0" y="265" width="555" height="15" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="base">
+		<element kind="textField" uuid="a08060c7-b40a-4319-9628-b4ba9922c6a7" x="0" y="290" width="555" height="15" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="base">
 			<expression><![CDATA["Ngày khám: " + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{EXAM_DATE})]]></expression>
 		</element>
-		<element kind="textField" uuid="31b77d1c-7e48-4715-90db-14e90b4507ef" x="0" y="280" width="180" height="15" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="base">
+		<element kind="textField" uuid="31b77d1c-7e48-4715-90db-14e90b4507ef" x="0" y="305" width="180" height="15" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="base">
 			<expression><![CDATA["Người giám hộ: " + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{RELATIVE_FULL_NAME})]]></expression>
 		</element>
-		<element kind="textField" uuid="fd7381f4-1ad6-42f9-9d2b-fc1f0875f9e4" x="230" y="280" width="180" height="15" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="base">
+		<element kind="textField" uuid="fd7381f4-1ad6-42f9-9d2b-fc1f0875f9e4" x="230" y="305" width="180" height="15" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="base">
 			<expression><![CDATA["Số điện thoại: " + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{RELATIVE_PHONE_NUMBER})]]></expression>
 		</element>
-		<element kind="textField" uuid="17905089-cbe8-444b-9679-4158edc6c5e0" x="0" y="180" width="180" height="15" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="base">
+		<element kind="textField" uuid="17905089-cbe8-444b-9679-4158edc6c5e0" x="0" y="205" width="180" height="15" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="base">
 			<expression><![CDATA["Mã BN: " + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{PID})]]></expression>
 		</element>
-		<element kind="staticText" uuid="f3ff7e5a-f945-4f67-90e6-6872f2216353" x="0" y="165" width="555" height="15" bold="true" vTextAlign="Middle">
+		<element kind="staticText" uuid="f3ff7e5a-f945-4f67-90e6-6872f2216353" x="0" y="190" width="555" height="15" bold="true" vTextAlign="Middle">
 			<text><![CDATA[I. HÀNH CHÍNH]]></text>
+		</element>
+		<element kind="textField" uuid="e4dcfcea-14c8-44bb-b28b-a3ce96f92309" x="30" y="130" width="495" height="15" fontSize="12.0"
+				 textAdjust="StretchHeight" hTextAlign="Center" vTextAlign="Middle" style="small">
+			<expression><![CDATA["(" + vn.vietlife.reportservice.utils.ReportUtils.safeText($P{SERVICE_NAME}) + ")"]]></expression>
+			<printWhenExpression><![CDATA[$P{SERVICE_NAME} != null && !$P{SERVICE_NAME}.isEmpty()]]></printWhenExpression>
 		</element>
 		<property name="com.jaspersoft.studio.unit.height" value="px"/>
 	</title>

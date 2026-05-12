@@ -87,7 +87,7 @@
 			<text><![CDATA[BẢNG KÊ CHI PHÍ KHÁM BỆNH]]></text>
 			<property name="com.jaspersoft.studio.unit.height" value="px"/>
 		</element>
-		<element kind="image" uuid="8dcbf23b-fbac-44b3-82d2-02e941c21dd5" positionType="Float" x="221" y="150" width="110" height="29" scaleImage="RetainShape" onErrorType="Blank">
+		<element kind="image" uuid="8dcbf23b-fbac-44b3-82d2-02e941c21dd5" positionType="Float" x="221" y="150" width="110" height="30" scaleImage="RetainShape" onErrorType="Blank">
 			<printWhenExpression><![CDATA[
                 $P{BARCODE_BASE64} != null && !$P{BARCODE_BASE64}.isEmpty()]]></printWhenExpression>
 			<expression><![CDATA[
