@@ -6,6 +6,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.customerservice.business.promotion.dto.request.SearchMembershipCardDTO
 import vn.vietlife.customerservice.business.saleline.dto.request.CreateSaleLineRequest
+import vn.vietlife.customerservice.business.saleline.dto.request.SearchSaleLineRequest
 import vn.vietlife.customerservice.business.saleline.dto.request.SearchViewEmployeeRequest
 import vn.vietlife.customerservice.business.saleline.dto.request.UpdateSaleLineRequest
 import vn.vietlife.customerservice.business.saleline.service.SaleLineService
@@ -23,11 +24,12 @@ class SaleLineController(
     fun create(@Valid @RequestBody request: CreateSaleLineRequest) = BaseResponse(saleLineService.create(request))
 
     @GetMapping
-    fun search(pageable: Pageable) = BaseResponse(saleLineService.search(pageable))
+    fun search(request: SearchSaleLineRequest, pageable: Pageable)
+        = BaseResponse(saleLineService.search(request, pageable))
 
-    @GetMapping("/manager/{managerId}")
-    fun viewEmployee(@PathVariable managerId: UUID?, search: SearchViewEmployeeRequest, pageable: Pageable)
-        = BaseResponse(saleLineService.viewEmployee(managerId, search, pageable))
+    @GetMapping("/manager/{managerId}/{type}")
+    fun viewEmployee(@PathVariable managerId: UUID?, @PathVariable type: UUID?, search: SearchViewEmployeeRequest, pageable: Pageable)
+        = BaseResponse(saleLineService.viewEmployee(managerId, type, search, pageable))
 
     @PatchMapping("/{id}")
     fun update(@PathVariable id: UUID, @Valid @RequestBody request: UpdateSaleLineRequest)

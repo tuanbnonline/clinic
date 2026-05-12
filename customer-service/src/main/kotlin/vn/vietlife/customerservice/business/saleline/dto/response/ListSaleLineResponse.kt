@@ -12,5 +12,8 @@ data class ListSaleLineResponse(
     var positionName: String? = null,
     var departmentName: String? = null,
     var managerFullName: String? = null,
-    var activeStatus: String? = null
+    var activeStatus: String? = null,
+    var isActive: Boolean? = null,
+    var saleLineTypeId: UUID? = null,
+    var saleLineLevelId: UUID? = null,
 )

@@ -5,6 +5,9 @@ import java.util.UUID
 
 data class UpdateSaleLineRequest(
 
+    @field:NotNull(message = "Cấp tuyến bắt buộc")
+    val level: UUID?,
+
     @field:NotNull(message = "Họ tên nhân viên bắt buộc")
     val employeeId: UUID?,
 
