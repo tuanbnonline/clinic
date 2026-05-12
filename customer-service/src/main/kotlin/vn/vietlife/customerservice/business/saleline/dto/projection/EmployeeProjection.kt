@@ -2,7 +2,7 @@ package vn.vietlife.customerservice.business.saleline.dto.projection
 
 import java.util.UUID
 
-interface ListEmployeeProjection {
+interface EmployeeProjection {
 
     fun getId(): UUID?
 

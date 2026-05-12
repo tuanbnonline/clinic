@@ -3,7 +3,7 @@ package vn.vietlife.customerservice.business.saleline.repository
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.data.repository.query.Param
-import vn.vietlife.customerservice.business.saleline.dto.projection.ListSaleLineLevelProjection
+import vn.vietlife.customerservice.business.saleline.dto.projection.SaleLineLevelProjection
 import vn.vietlife.customerservice.business.saleline.entity.SaleLineLevel
 import java.util.UUID
 
@@ -28,8 +28,31 @@ interface SaleLineLevelRepository : JpaRepository<SaleLineLevel, UUID> {
     """,
         nativeQuery = true
     )
-    fun getLevel(@Param("currentLevel") currentLevel: Int?): UUID?
+    fun getLevelByCurrentLevelId(@Param("currentLevel") currentLevel: Int?): UUID?
 
+    @Query(
+        """
+        select sll.level
+        from hms.sale_line_level sll
+        where sll.is_active = true
+          and sll.is_deleted = false
+          and sll.id = :id
+    """,
+        nativeQuery = true
+    )
+    fun getLevelById(@Param("id") id: UUID?): Int?
+
+    @Query(
+        """
+        select sll.id
+        from hms.sale_line_level sll
+        where sll.is_active = true
+          and sll.is_deleted = false
+          and sll.level = :level
+    """,
+        nativeQuery = true
+    )
+    fun getLevelByLevel(@Param("level") level: Int?): UUID?
 
     @Query(
         """
@@ -42,6 +65,6 @@ interface SaleLineLevelRepository : JpaRepository<SaleLineLevel, UUID> {
     """,
         nativeQuery = true
     )
-    fun getSaleLineLevelList(): List<ListSaleLineLevelProjection>
+    fun getSaleLineLevelList(): List<SaleLineLevelProjection>
 
 }
