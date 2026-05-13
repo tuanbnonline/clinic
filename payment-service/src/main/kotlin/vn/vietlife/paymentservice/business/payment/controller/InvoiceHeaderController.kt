@@ -39,7 +39,7 @@ class InvoiceHeaderController(
         @PathVariable patientId: UUID
     ) = BaseResponse(invoiceHeaderService.getInfoBuyerByPatientId(patientId))
 
-    @PostMapping("invoice-header/print/{invoiceHeaderId}")
+    @PostMapping("print/{invoiceHeaderId}")
     fun printInvoiceHeader(
         @PathVariable invoiceHeaderId: UUID
     ): ResponseEntity<ByteArray> {
@@ -54,4 +54,9 @@ class InvoiceHeaderController(
     @GetMapping("export")
     fun export(searchModel: InvoiceHeaderSearchModel, response: HttpServletResponse) =
         invoiceHeaderService.exportJdbcStreaming(searchModel, response)
+
+    @GetMapping("detail/{invoiceHeaderId}")
+    fun getDetail(
+        @PathVariable invoiceHeaderId: UUID
+    ) = BaseResponse(invoiceHeaderService.getDetail(invoiceHeaderId))
 }

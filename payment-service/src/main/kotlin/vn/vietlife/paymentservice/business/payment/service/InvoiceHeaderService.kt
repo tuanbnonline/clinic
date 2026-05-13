@@ -578,4 +578,8 @@ class InvoiceHeaderService(
             createdAtString = DateFormatUtil.formatDateTimeString(createdAt, "dd/MM/yyyy HH:mm"),
         )
     }
+
+    fun getDetail(invoiceHeaderId: UUID): InvoiceHeader? {
+        return invoiceHeaderRepository.findById(invoiceHeaderId).orElse(null)
+    }
 }
