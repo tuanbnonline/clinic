@@ -2341,4 +2341,20 @@ ORDER BY r.created_at DESC
         """, nativeQuery = true
     )
     fun searchDataReportVoucherDetail(pageable: Pageable): Page<ReportVoucherDetailDataModel>
+
+    @Query(
+        """
+       SELECT fm.id                        AS feeMethodId,
+       fm.fee_id                    AS feeId,
+       fm.amount_for_payment_method AS amountForPaymentMethod,
+       sc.name                      AS feeMethodName,
+       sc.code                      AS code,
+       sgc.code                     AS groupCategoryCode
+from hms.fee_method fm
+         left join system.sys_category sc ON fm.fee_method_id = sc.id
+         left join system.sys_group_category sgc ON sc.group_id = sgc.id
+where fm.fee_id = :feeId
+    """, nativeQuery = true
+    )
+    fun findAllFeeMethodByFeeId(feeId: UUID?): List<FeeMethodProjection>?
 }
