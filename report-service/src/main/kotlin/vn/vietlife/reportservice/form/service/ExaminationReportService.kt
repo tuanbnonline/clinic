@@ -364,8 +364,7 @@ class ExaminationReportService(
                 ?.toMapParams()
                 ?.toMutableMap()
                 ?: mutableMapOf()
-
-        CodeGenerator.generateQrAndBarcode(prescriptionParams, barcodeReportUrl)
+        CodeGenerator.generateQrAndBarcode(prescriptionParams, barcodeReportUrl, "PRESCRIPTION_CODE")
 
         val qrParams = categoryReportService.qr()
 
