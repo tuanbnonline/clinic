@@ -34,4 +34,10 @@ class PatientController(
 
     @GetMapping("is-same-patient")
     fun isSamePatient(request: IsSamePatientRequest) = BaseResponse(patientService.isSamePatient(request))
+
+    @GetMapping("/by-identity")
+    fun getByIdentityCard(
+        @RequestParam(required = false) newId: String?,
+        @RequestParam(required = false) oldId: String?
+    ) = BaseResponse(patientService.findByIdentityCard(newId, oldId))
 }

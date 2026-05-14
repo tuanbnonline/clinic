@@ -16,6 +16,7 @@ import vn.vietlife.outpatientservice.business.register.repository.PatientReposit
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.common.AdminClient
 import vn.vietlife.utils.feign.common.FileClient
+import vn.vietlife.utils.feign.dto.request.pacs.Patient
 import vn.vietlife.utils.jpa.JpaUtils
 import vn.vietlife.utils.string.StringFormat
 import vn.vietlife.utils.string.toUuidOrNull
@@ -197,6 +198,10 @@ class PatientService(
 
     fun isSamePatient(request: IsSamePatientRequest): Boolean {
         return patientRepository.isSamePatient(request)
+    }
+
+    fun findByIdentityCard(newId: String?, oldId: String?): PatientEntity? {
+        return patientRepository.findByIdNumIn(listOfNotNull(newId, oldId)).firstOrNull()
     }
 
 }

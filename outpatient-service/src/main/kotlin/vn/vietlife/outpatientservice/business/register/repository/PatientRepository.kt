@@ -198,6 +198,7 @@ interface PatientRepository : JpaRepository<PatientEntity, UUID>, PatientReposit
     """, nativeQuery = true
     )
     fun findGeneralById(id: UUID): PatientEntityProjection?
+    fun findByIdNumIn(idNums: Collection<String>): MutableList<PatientEntity>
 
 
 }
