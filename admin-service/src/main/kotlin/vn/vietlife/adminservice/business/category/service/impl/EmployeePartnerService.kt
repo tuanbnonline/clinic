@@ -2,6 +2,7 @@ package vn.vietlife.adminservice.business.category.service.impl
 
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
+import vn.vietlife.adminservice.business.category.dto.request.PartnerOrgSearchRequest
 import vn.vietlife.adminservice.business.category.entity.EmployeePartnerOrg
 import vn.vietlife.adminservice.business.category.entity.EmployeePartnerSale
 import vn.vietlife.adminservice.business.category.exception.EmployeePartnerOrgNotFoundException
@@ -133,4 +134,7 @@ class EmployeePartnerService(
             throw exceptionFactory("fromDateAfterToDate", "From date is after to date")
         }
     }
+
+    fun getEmployeePartnerOrgList(request: PartnerOrgSearchRequest, pageable: Pageable) =
+        employeePartnerOrgRepository.getEmployeePartnerOrgList(request, pageable)
 }

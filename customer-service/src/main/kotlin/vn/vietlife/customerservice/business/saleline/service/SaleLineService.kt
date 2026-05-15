@@ -76,7 +76,7 @@ class SaleLineService(
             employeeId,
             id)
         if(count != 0L) {
-            throw SaleLineNotValidException("notValid", "Nhân viên đã tồn tại trong loại tuyến kinh doanh và cấp tuyến")
+            throw SaleLineNotValidException("notValid", "Nhân viên đã tồn tại trong loại tuyến kinh doanh và cấp tuyến khác")
         }
     }
 
