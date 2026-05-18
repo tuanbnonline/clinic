@@ -9,6 +9,7 @@ import vn.vietlife.adminservice.business.category.dto.request.SearchStoragePerio
 import vn.vietlife.adminservice.business.category.dto.response.StoragePeriodBeginningProjection
 import vn.vietlife.adminservice.business.category.dto.response.StoragePeriodBeginningStorageProjection
 import vn.vietlife.adminservice.business.category.entity.StoragePeriodBeginning
+import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import java.util.*
 
 interface StoragePeriodBeginningRepository : JpaRepository<StoragePeriodBeginning, UUID> {
@@ -22,11 +23,12 @@ interface StoragePeriodBeginningRepository : JpaRepository<StoragePeriodBeginnin
                 ss.id as storageId,
                 sp.unit_storage_id as unitId,
                 sc.name as unitName,
+                sc.code as unitCode,
                 ssq.batch_number as batchNumber,
                 ssq.doc_ref as docRef, 
                 ssq.expire_date as expireDate,
                 psd.date as docDate,
-                psd.code as pharmaStockDocumentCode,
+                psd.code as docCode,
                 COALESCE(ssq.price_purchase, 0) AS pricePurchase,
                 COALESCE(ssq.price_cost, 0) AS priceCost,
                 COALESCE(ssq.price_sell, 0) AS priceSell,
@@ -55,7 +57,7 @@ interface StoragePeriodBeginningRepository : JpaRepository<StoragePeriodBeginnin
                 ssq.doc_ref as docRef,
                 ssq.expire_date as expireDate,
                 psd.date as docDate,
-                psd.code as pharmaStockDocumentCode,
+                psd.code as docCode,
                 COALESCE(ssq.price_purchase, 0) AS pricePurchase,
                 COALESCE(ssq.price_cost, 0) AS priceCost,
                 COALESCE(ssq.price_sell, 0) AS priceSell,
@@ -172,6 +174,25 @@ interface StoragePeriodBeginningRepository : JpaRepository<StoragePeriodBeginnin
         nativeQuery = true
     )
     fun getByStorageId(storageId: UUID?): List<StoragePeriodBeginningStorageProjection>
+
+    fun existsStoragePeriodBeginningByStorageId(storageId: UUID): Boolean
+
+    @Query(
+        """
+        select exists(
+            select 1 from hms.pharma_stock_document psd
+            where (psd.storage_in_id = :storageId
+            or psd.storage_out_id = :storageId)
+            and psd.is_deleted = false
+            and psd.is_active = true
+            and psd.status = cast(:#{#stockDocumentStatus.name()} as hms.stock_document_status)
+        )
+    """, nativeQuery = true
+    )
+    fun existsStockDocumentByStorageId(
+        storageId: UUID,
+        stockDocumentStatus: StockDocumentStatus = StockDocumentStatus.DRAFT
+    ): Boolean
 
 
 }

@@ -8,6 +8,7 @@ import java.util.*
 data class StorageStockQuantityFeignRequest(
     var storageId: UUID, //sys_storage.id
     var pharmaId: UUID, //sys_pharma.id
+    var unitId: UUID,
     var batchNumber: String, //storage_stock_quantity
     var docRef: UUID? = null, //storage_stock_quantity.doc_ref
     var docCode: String,
