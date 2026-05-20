@@ -3,6 +3,7 @@ package vn.vietlife.utils.feign.common
 import org.springframework.cloud.openfeign.FeignClient
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.utils.feign.dto.request.ExamPrescriptionFeignRequest
+import vn.vietlife.utils.feign.dto.request.PlusStockQuantityFeignRequest
 import vn.vietlife.utils.feign.dto.request.StorageBatchUsed
 import vn.vietlife.utils.feign.dto.request.pharma.*
 import vn.vietlife.utils.feign.dto.response.pharma.FeePharmaFeignResponse
@@ -15,6 +16,9 @@ import java.util.*
 interface PharmaClient {
     @PostMapping("/api/v1/stock-quantities/remove-used-batch")
     fun removeUsedBatch(@RequestBody usedBatch: List<StorageBatchUsed>): FeignResponse<Void>
+
+    @PostMapping("/api/v1/stock-quantities/plus-stock-quantity")
+    fun plusStockQuantity(@RequestBody request: PlusStockQuantityFeignRequest): FeignResponse<Void>
 
     @PostMapping("/api/v1/stock-pres/create-stock-by-pres")
     fun createStockByPres(@RequestBody request: ExamPrescriptionFeignRequest): FeignResponse<Any>

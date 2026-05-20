@@ -8,6 +8,6 @@ open class ExamPrescriptionException(code: String, message: String, data: Any? =
     AppException(code, message, data, clazz = ExamPrescriptionEntity::class.java)
 
 class ExamPrescriptionNotFoundException(code: String, message: String, data: Any? = null) :
-    ExamException(code, message, data) {
+    ExamPrescriptionException(code, message, data) {
     override fun getResponseCode(): ResponseCode = ResponseCode.OUTPATIENT_NOT_FOUND
 }

@@ -36,6 +36,15 @@ out/
 ### VS Code ###
 .vscode/
 
+### Cursor — chỉ dùng cá nhân (không commit)
+.cursorrules
+.claude
+
+### GitNexus / Cursor — chỉ dùng cá nhân (không commit)
+.gitnexus/
+AGENTS.md
+CLAUDE.md
+
 ### Kotlin ###
 .kotlin
 logs/

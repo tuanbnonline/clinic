@@ -7,6 +7,7 @@ import vn.vietlife.core.constant.FixedCategoryCode
 import vn.vietlife.core.constant.FixedCategoryGroupCode
 import vn.vietlife.core.constant.ServiceType
 import vn.vietlife.core.constant.outpatient.RegisterOrderStatus
+import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterOrderHistoryProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterOrderTestProjection
 import vn.vietlife.outpatientservice.business.register.entity.RegisterOrderEntity
@@ -113,15 +114,13 @@ interface RegisterOrderRepository : JpaRepository<RegisterOrderEntity, UUID> {
                ro.service_type_id       AS serviceTypeId,
                c.code                   AS serviceTypeCode,
                c.name                   AS serviceTypeName,               
-               ro.status                AS registerOrderStatus,
-               srh.status               AS resultHeaderStatus,
-               srh.id                   AS resultHeaderId
+               ro.status                AS registerOrderStatus
         FROM hms.register_order ro
                  JOIN system.sys_category c ON ro.service_type_id = c.id AND c.is_deleted = FALSE AND c.is_active = TRUE
                  JOIN system.sys_group_category gc ON c.group_id = gc.id AND gc.is_deleted = FALSE AND gc.is_active = TRUE
                  LEFT JOIN system.sys_service_group sg ON ro.service_group_id = sg.id AND sg.is_deleted = FALSE AND sg.is_active = TRUE
-                 LEFT JOIN hms.service_result_header srh ON ro.id = srh.register_order_id AND srh.is_deleted = FALSE AND srh.is_active = TRUE 
-                    AND c.code = :testServiceTypeCode
+                 LEFT JOIN hms.service_result_header srh ON ro.id = srh.register_order_id AND srh.is_deleted = FALSE AND srh.is_active = TRUE
+                    AND c.code = :testServiceTypeCode AND srh.status <> CAST(:resultHeaderCancelStatus AS hms.cls_service_result_header_status)
         WHERE ro.register_id = :registerId
           AND ro.exam_id = :examId
           AND ro.is_deleted = FALSE
@@ -135,6 +134,7 @@ interface RegisterOrderRepository : JpaRepository<RegisterOrderEntity, UUID> {
         registerId: UUID,
         examId: UUID,
         status: String = RegisterOrderStatus.CANCELED.name,
+        resultHeaderCancelStatus: String = ClsServiceResultHeaderStatus.CANCEL.name,
         serviceTypeCode: String = FixedCategoryGroupCode.SERVICE_TYPE_GROUP_CODE.code,
         examinationCode: String = FixedCategoryCode.EXAMINATION_CODE.code,
         testServiceTypeCode: String = ServiceType.XN.code,

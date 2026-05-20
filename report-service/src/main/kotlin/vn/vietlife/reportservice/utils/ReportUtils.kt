@@ -1,6 +1,5 @@
 package vn.vietlife.reportservice.utils
 
-import org.springframework.stereotype.Component
 import vn.vietlife.reportservice.constant.Messages
 import vn.vietlife.reportservice.constant.ReportType
 import vn.vietlife.reportservice.exception.ReportExceptionNoDataException
@@ -8,13 +7,22 @@ import vn.vietlife.reportservice.exception.ReportExceptionNoDataException
 object ReportUtils {
 
     /**
-    * checkReportDataNotEmpty
-    * @param vararg: Collection<*>
-    * @param reportType ReportType
-    * @throws ReportExceptionNoDataException
-    */
+     * checkReportDataNotEmpty
+     * @param vararg: Collection<*>
+     * @param reportType ReportType
+     * @throws ReportExceptionNoDataException
+     */
     fun checkReportDataNotEmpty(reportType: ReportType, vararg dataCollections: Collection<*>?) {
-        if(dataCollections.isEmpty() || dataCollections.all { it.isNullOrEmpty() }) {
+        if (dataCollections.isEmpty() || dataCollections.all { it.isNullOrEmpty() }) {
+            throw ReportExceptionNoDataException(
+                Messages.ERROR_NO_DATA_CODE,
+                "${Messages.ERROR_NO_DATA}${Messages.SPACE}${reportType.displayName}"
+            )
+        }
+    }
+
+    fun checkReportDataNull(reportType: ReportType, data: Any?) {
+        if (data == null) {
             throw ReportExceptionNoDataException(
                 Messages.ERROR_NO_DATA_CODE,
                 "${Messages.ERROR_NO_DATA}${Messages.SPACE}${reportType.displayName}"

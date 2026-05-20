@@ -128,7 +128,8 @@ class RegisterServiceEntity(
         areaId = prescribedService.areaId,
         deptService = prescribedService.deptService,
         userService = prescribedService.userService,
-        status = if (register.isInsurance == true) RegisterServiceStatus.PENDING_EXECUTION else RegisterServiceStatus.CREATED,
+        status = if (register.isInsurance == true || register.noFees == true) RegisterServiceStatus.PENDING_EXECUTION else RegisterServiceStatus
+            .CREATED,
         source = prescribedService.source,
         isActive = true,
         isDeleted = false,

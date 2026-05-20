@@ -41,7 +41,7 @@
 		<element kind="staticText" uuid="3607da97-6168-4e67-bd06-812c00bcafef" x="-20" y="15" width="574" height="30" fontSize="12.0" bold="true" hTextAlign="Center" vTextAlign="Middle" style="title">
 			<text><![CDATA[PHIẾU THU TIỀN TẠM ỨNG]]></text>
 		</element>
-		<element kind="image" uuid="8dcbf23b-fbac-44b3-82d2-02e941c21dd5" x="210" y="45" width="110" height="29" scaleImage="RetainShape" onErrorType="Blank">
+		<element kind="image" uuid="8dcbf23b-fbac-44b3-82d2-02e941c21dd5" x="210" y="45" width="110" height="30" scaleImage="RetainShape" onErrorType="Blank">
 			<printWhenExpression><![CDATA[
                 $P{BARCODE_BASE64} != null && !$P{BARCODE_BASE64}.isEmpty()]]></printWhenExpression>
 			<expression><![CDATA[

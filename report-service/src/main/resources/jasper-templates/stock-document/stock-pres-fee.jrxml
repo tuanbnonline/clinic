@@ -165,7 +165,7 @@
 		<element kind="textField" uuid="31d3583a-4951-427c-89df-4ea5e2aa1f59" x="0" y="110" width="380" height="15" fontSize="12.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
 			<expression><![CDATA["HÓA ĐƠN THU TIỀN THUỐC"]]></expression>
 		</element>
-		<element kind="image" uuid="8dcbf23b-fbac-44b3-82d2-02e941c21dd5" x="130" y="130" width="110" height="29" scaleImage="RetainShape" onErrorType="Blank">
+		<element kind="image" uuid="8dcbf23b-fbac-44b3-82d2-02e941c21dd5" x="130" y="130" width="110" height="30" scaleImage="RetainShape" onErrorType="Blank">
 			<printWhenExpression><![CDATA[
                 $P{BARCODE_BASE64} != null && !$P{BARCODE_BASE64}.isEmpty()]]></printWhenExpression>
 			<expression><![CDATA[

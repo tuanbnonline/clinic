@@ -7,12 +7,11 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.adminservice.business.category.dto.SearchModel
+import vn.vietlife.adminservice.business.category.dto.mapper.EmployeeSaleLineMapper
 import vn.vietlife.adminservice.business.category.dto.request.SearchCollaboratingDoctorRequest
 import vn.vietlife.adminservice.business.category.dto.request.SearchEmployeeRequestDTO
-import vn.vietlife.adminservice.business.category.dto.response.CollaboratingDoctorProjection
-import vn.vietlife.adminservice.business.category.dto.response.EmployeeProjection
-import vn.vietlife.adminservice.business.category.dto.response.ExportCollaboratingDoctorDTO
-import vn.vietlife.adminservice.business.category.dto.response.SearchEmployeeProjection
+import vn.vietlife.adminservice.business.category.dto.request.SearchListEmployeeSaleLineRequest
+import vn.vietlife.adminservice.business.category.dto.response.*
 import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.entity.Employee
 import vn.vietlife.adminservice.business.category.exception.EmployeeNotFoundException
@@ -119,6 +118,10 @@ class EmployeeService(
             params = params,
             mapper = mapper::map
         )
+    }
+
+    fun getListEmployeeBySaleLine(searchModel: SearchListEmployeeSaleLineRequest, pageable: Pageable): Page<SearchListEmployeeSaleLineResponse> {
+        return EmployeeSaleLineMapper.toDtoSaleLinePage(repository.getListEmployeeBySaleLine(searchModel, pageable), pageable)
     }
 
 }

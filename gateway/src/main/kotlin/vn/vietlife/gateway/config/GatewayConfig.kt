@@ -63,25 +63,11 @@ class GatewayConfig {
                     .uri("lb://file-service")
             }
             .route(
-                "mobile-api-service"
-            ) { r: PredicateSpec ->
-                r.path("/mobile/**")
-                    .filters { f -> f.stripPrefix(1) }
-                    .uri("lb://mobile-api-service")
-            }
-            .route(
                 "lis-service"
             ) { r: PredicateSpec ->
                 r.path("/lis-service/**")
                     .filters { f -> f.stripPrefix(1) }
                     .uri("lb://lis-service")
-            }
-            .route(
-                "file-service"
-            ) { r: PredicateSpec ->
-                r.path("/file-service/**")
-                    .filters { f -> f.stripPrefix(1) }
-                    .uri("lb://file-service")
             }
             .route(
                 "paraclinical-service"

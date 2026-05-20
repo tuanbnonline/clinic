@@ -19,8 +19,7 @@ import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.core.constant.payment.FeeCashOtherType
 import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.core.constant.payment.FeeTypeExpense
-import vn.vietlife.reportservice.constant.CategoryConstants
-import vn.vietlife.reportservice.constant.ReportType
+import vn.vietlife.reportservice.constant.*
 import vn.vietlife.reportservice.form.service.CategoryReportService
 import vn.vietlife.reportservice.payment.dto.*
 import vn.vietlife.reportservice.payment.dto.request.SearchPaymentDetailsRequest
@@ -158,6 +157,17 @@ class PaymentService(
         } else {
             paymentRepository.getFeeDetailByServiceComboCustomerId(serviceComboCustomerId)
         }
+
+        val lstFeeMethod = paymentRepository.findAllFeeMethodByFeeId(feeId)
+
+        val amountCash = lstFeeMethod
+            ?.find { it.code == CATEGORY_CODE_01 && it.groupCategoryCode == GROUP_CATEGORY_CODE_PAYMENT_METHOD }
+            ?.amountForPaymentMethod ?: BigDecimal.ZERO
+
+        val amountTransfer = lstFeeMethod
+            ?.find { it.code == CATEGORY_CODE_02 && it.groupCategoryCode == GROUP_CATEGORY_CODE_PAYMENT_METHOD }
+            ?.amountForPaymentMethod ?: BigDecimal.ZERO
+
         val sortedServices = lstService.sortedBy { it.serviceGroupId }
         val reportStream = this::class.java.getResourceAsStream("/jasper-templates/payment/fee.jrxml")
             ?: throw RuntimeException("Không tìm thấy file fee.jrxml")
@@ -194,7 +204,9 @@ class PaymentService(
             "logo" to categoryReportService.getLogo(),
             "REGISTER_CODE" to (feeItem.registerCode ?: ""),
             "feePrint" to (feePrint ?: ""),
-            "countFeeCancelOfRegister" to (countFeeCancelOfRegister)
+            "countFeeCancelOfRegister" to (countFeeCancelOfRegister),
+            "amountCash" to formatCurrency(amountCash),
+            "amountTransfer" to formatCurrency(amountTransfer),
         )
 
         params.putAll(categoryReportService.headerParams())

@@ -105,7 +105,7 @@
 		<element kind="textField" uuid="986f84fc-c9be-4b6c-bf47-6f6b38afb2f4" x="570" y="29" width="230" height="14" textAdjust="StretchHeight" hTextAlign="Center">
 			<expression><![CDATA["(ký tên)"]]></expression>
 		</element>
-		<element kind="textField" uuid="f4dc7382-2d83-46ec-82c9-289f4d795cff" positionType="FixRelativeToBottom" x="0" y="121" width="800" height="29" textAdjust="StretchHeight" linkType="None" linkTarget="Self" hTextAlign="Center" vTextAlign="Middle" style="bold">
+		<element kind="textField" uuid="f4dc7382-2d83-46ec-82c9-289f4d795cff" positionType="FixRelativeToBottom" x="0" y="121" width="800" height="30" textAdjust="StretchHeight" linkType="None" linkTarget="Self" hTextAlign="Center" vTextAlign="Middle" style="bold">
 			<expression><![CDATA["ĐẶT LỊCH KHÁM VÀ XEM KẾT QUẢ QUA ỨNG DỤNG\nVIETLIFE HEALTHCARE "]]></expression>
 			<box style="bold">
 				<pen lineWidth="0.25"/>

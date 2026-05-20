@@ -517,3 +517,12 @@ interface ReportVoucherDetailDataModel {
     val totalVoucherAmount: BigDecimal?
     val voucherSerial: String?
 }
+
+interface FeeMethodProjection {
+    var feeMethodId: UUID?
+    var feeId: UUID?
+    var amountForPaymentMethod: BigDecimal?
+    var feeMethodName: String?
+    var code: String?
+    var groupCategoryCode: String?
+}

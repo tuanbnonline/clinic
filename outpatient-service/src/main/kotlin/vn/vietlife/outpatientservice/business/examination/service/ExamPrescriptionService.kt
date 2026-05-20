@@ -76,6 +76,7 @@ class ExamPrescriptionService(
                 price = it.price,
                 totalAmount = it.totalAmount,
                 isFree = it.isFree,
+                docRef = it.docRef,
             )
         }
         examPrescriptionDetailRepository.saveAll(items)
