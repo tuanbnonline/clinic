@@ -560,7 +560,7 @@ class StockTransferService(
                 storageInId = stockIssue.storageInId!!,
                 pharmaTypeId = stockIssue.pharmaTypeId!!,
                 storageOutId = storageId,
-                stockOutForecasts = true,
+                stockOutRequests = true,
                 stockDocumentRef = stockIssue.id,
                 status = StockDocumentStatus.CREATED,
             )
@@ -572,7 +572,7 @@ class StockTransferService(
             val distributed = storageStockBookingService.distributeBatchByPharmaIdAndStorageId(
                 pharmaId = detail.pharmaId!!,
                 storageId = storageId,
-                quantity = detail.quantity!!,
+                quantity = detail.quantity ?: detail.requestQuantity!!,
                 allowInsufficientStock = true,
                 allowEmptyBatch = true
             )

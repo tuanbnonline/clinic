@@ -438,6 +438,8 @@ class RegisterService(
         rs.registerServiceInfo = registerServices?.map {
             val e = modelMapper.map(it, RegisterServiceInformation::class.java)
             e.priceTypeId = it.getTypePriceId()
+            e.isCombo = it.getIsCombo()
+            e.price = if (it.getIsCombo() == true) it.getComboPrice() else it.getPrice()
             e.isPrimaryExamination = it.getIsPrimaryExamination()
             e
         } ?: emptyList()

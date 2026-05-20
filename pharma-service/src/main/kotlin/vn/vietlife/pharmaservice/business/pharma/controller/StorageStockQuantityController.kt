@@ -14,6 +14,7 @@ import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchPharmaWithRem
 import vn.vietlife.pharmaservice.business.pharma.dto.request.storagestockquantity.GetAllByStorageAndPharmaIdsRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.storagestockquantity.PlusStockQuantityRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.storagestockquantity.SearchStorageStockQuantity
+import vn.vietlife.pharmaservice.business.pharma.service.StoragePeriodBeginningService
 import vn.vietlife.pharmaservice.business.pharma.service.StorageStockBookingService
 import vn.vietlife.pharmaservice.business.pharma.service.StorageStockQuantityService
 import vn.vietlife.utils.feign.dto.request.StorageBatchUsed
@@ -26,6 +27,7 @@ import java.util.*
 class StorageStockQuantityController(
     private val storageStockQuantityService: StorageStockQuantityService,
     private val storageStockBookingService: StorageStockBookingService,
+    private val storagePeriodBeginningService: StoragePeriodBeginningService,
 ) {
 
     @GetMapping
@@ -116,7 +118,7 @@ class StorageStockQuantityController(
         @RequestBody
         body: List<StorageStockQuantityFeignRequest>
     ) =
-        BaseResponse(storageStockQuantityService.updateStorageStockQuantity(body))
+        BaseResponse(storagePeriodBeginningService.updateStorageStockQuantity(body))
 
     @GetMapping("/pharma-remain-storage")
     fun findPharmaRemainStorage(keyword: String?, storageId: UUID, remain: Boolean) =

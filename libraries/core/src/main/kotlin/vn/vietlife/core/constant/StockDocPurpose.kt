@@ -23,7 +23,8 @@ enum class StockDocPurpose(
     //Khách mua lẻ, khám ngoại trú hoàn trả thuốc
     LNTTT("N05"),
 
-    N06("N06"),
+    //Nhập số dư đầu kì
+    NSDDK("N06", generateFixCode = "NSDDK"),
 
 
     N07("N07"),
