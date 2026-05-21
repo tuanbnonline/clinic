@@ -17,11 +17,14 @@ data class StoragePeriodBeginningDTO(
     @ExcelProperty("Đơn vị tính")
     var unitName: String? = null,
 
+    @ExcelProperty("Mã đơn vị tính")
+    var unitCode: String? = null,
+
     @ExcelProperty("Số lô")
     var batchNumber: String? = null,
 
     @ExcelProperty("Mã phiếu nhập")
-    var pharmaStockDocumentCode: String? = null,
+    var docCode: String? = null,
 
     @ExcelProperty("Hạn sử dụng")
     var expireDate: LocalDate? = null,
