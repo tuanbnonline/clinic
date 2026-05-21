@@ -13,7 +13,7 @@ import java.awt.Font
 import java.awt.RenderingHints
 import java.awt.image.BufferedImage
 import java.io.ByteArrayOutputStream
-import java.util.Base64
+import java.util.*
 import javax.imageio.ImageIO
 
 object CodeGenerator {
@@ -157,7 +157,8 @@ object CodeGenerator {
      */
     fun generateQrAndBarcode(
         registerOrderParams: MutableMap<String, Any?>,
-        barcodeReportUrl: String
+        barcodeReportUrl: String,
+        barcodeField: String = "REGISTER_CODE"
     ) {
         try {
             // Generate QR code Base64
@@ -165,7 +166,7 @@ object CodeGenerator {
                 generateQRCodeBase64(barcodeReportUrl)
 
             // Generate Code128 barcode Base64 with text
-            val registerCode = registerOrderParams["REGISTER_CODE"] as? String
+            val registerCode = registerOrderParams[barcodeField] as? String
             if (!registerCode.isNullOrBlank()) {
                 registerOrderParams[CodeKeys.BARCODE_BASE64] =
                     generateCode128WithTextBase64WideModules(registerCode)

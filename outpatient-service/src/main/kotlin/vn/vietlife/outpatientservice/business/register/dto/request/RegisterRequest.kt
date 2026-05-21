@@ -180,6 +180,7 @@ data class RegisterServiceInformation(
     var unit: UUID? = null,
     var isCombo: Boolean? = null,
     var comboId: UUID? = null,
+    var comboPrice: Double? = null,
     var isPrimaryExamination: Boolean? = null,
     var userService: UUID? = null,
     var userServiceName: String? = null,

@@ -10,7 +10,7 @@ import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.pharmaservice.business.pharma.dto.request.PresPatientSearchRequestDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentPresDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.PresPatientSearchProjection
-import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentPresProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.FeePharmaStockDoc
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentPres
@@ -104,5 +104,30 @@ interface StockDocumentPresRepository : JpaRepository<StockDocumentPres, UUID> {
     """
     )
     fun getFeePharmaByPsdId(psdId: UUID): FeePharmaStockDoc?
+
+    @Query(
+        """
+        select 
+               psd.id         as id,
+               psd.code          as code
+        from  hms.pharma_stock_document psd
+             left join  hms.patient p on psd.patient_id = p.id  and p.is_active = true and p.is_deleted = false
+             left join system.sys_category gender on p.gender = gender.id and gender.is_active = true and gender.is_deleted = false
+             left join  hms.fee_pharma_stock_doc fpsd on fpsd.stock_doc_id = psd.id
+             left join hms.pharma_document_pres pdp on psd.id = pdp.psd_id
+             left join  hms.exam_prescription exp on exp.id = pdp.prescription_id and exp.is_active = true and exp.is_deleted = false
+             left join hms.register r on pdp.register_id = r.id and r.is_active = true and r.is_deleted = false
+             left join system.sys_employee doctor on doctor.id = exp.doctor_id and doctor.is_active = true and doctor.is_deleted = false
+        where psd.is_deleted = false and psd.is_active=true
+        and (psd.purpose_id in (:#{#search.purposeIds}) )
+        and (coalesce(:#{#search.presCode},null) is null or exp.code=:#{#search.presCode})
+        and (coalesce(:#{#search.siteId},null) is null or psd.site_id = :#{#search.siteId})
+        and (coalesce(:#{#search.storageId},null) is null or psd.storage_out_id = :#{#search.storageId})
+        and fpsd.id is null
+        and psd.is_received = true
+        order by psd.created_at desc 
+    """, nativeQuery = true
+    )
+    fun findStockDocumentByPresCode(search: SearchStockDocumentPresDTO): StockDocumentProjection?
 
 }

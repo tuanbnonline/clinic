@@ -33,7 +33,7 @@ interface PharmaClient {
     fun createStockWastage(@RequestBody request: StockWastageFeignRequest): FeignResponse<StockDocumentFeignResponse>
 
     @PutMapping("/api/v1/stock-quantities/storage-period-beginning")
-    fun updateStorageStockQuantity(@RequestBody body: List<StorageStockQuantityFeignRequest>): FeignResponse<Void>
+    fun updateStorageStockQuantity(@RequestBody body: List<StorageStockQuantityFeignRequest>): FeignResponse<Map<String, StockDocumentFeignResponse>>
 
 
     @DeleteMapping("/api/v1/stock-pres/declined-pending-preses")

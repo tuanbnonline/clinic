@@ -147,4 +147,8 @@ class StockPresController(
         @PathVariable id: UUID,
     ) = BaseResponse(stockPresService.getDiscountPrice(request, id))
 
+    @GetMapping("/by-pres-code")
+    fun getStockDocumentByPresCode(@RequestParam presCode: String) =
+        BaseResponse(stockPresService.getStockDocumentByPresCode(presCode))
+
 }

@@ -2,7 +2,7 @@ package vn.vietlife.adminservice.business.category.dto.response
 
 import java.math.BigDecimal
 import java.time.LocalDate
-import java.util.UUID
+import java.util.*
 
 data class StoragePeriodBeginningProjectionImpl(
     private val storageId: UUID? = null,
@@ -10,6 +10,7 @@ data class StoragePeriodBeginningProjectionImpl(
     private val pharmaCode: String? = null,
     private val pharmaName: String? = null,
     private val unitId: UUID? = null,
+    private val unitCode: String? = null,
     private val unitName: String? = null,
     private val batchNumber: String? = null,
     private val docRef: UUID? = null,
@@ -27,6 +28,7 @@ data class StoragePeriodBeginningProjectionImpl(
     override fun getPharmaCode() = pharmaCode
     override fun getPharmaName() = pharmaName
     override fun getUnitId() = unitId
+    override fun getUnitCode() = unitCode
     override fun getUnitName() = unitName
     override fun getBatchNumber() = batchNumber
     override fun getDocRef() = docRef

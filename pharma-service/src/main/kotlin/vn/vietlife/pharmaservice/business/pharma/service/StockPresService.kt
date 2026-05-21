@@ -23,6 +23,7 @@ import vn.vietlife.pharmaservice.business.pharma.dto.request.stockpres.*
 import vn.vietlife.pharmaservice.business.pharma.dto.response.StockDocumentPresDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.PresPatientSearchProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentPresProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.stockpres.*
 import vn.vietlife.pharmaservice.business.pharma.entity.*
 import vn.vietlife.pharmaservice.business.pharma.exception.StockDocumentPresException
@@ -1032,5 +1033,19 @@ class StockPresService(
             DiscountReasonCode.MEMBERSHIP_CARD -> null
             DiscountReasonCode.PRICE_POLICY -> null
         }
+    }
+
+    fun getStockDocumentByPresCode(presCode: String): StockDocumentProjection? {
+        return stockDocumentPresRepository.findStockDocumentByPresCode(SearchStockDocumentPresDTO().apply {
+            purposeIds = getPurposeIdsByCodes(
+                listOf(
+                    stockDocPurposeCodeBL,
+                    stockDocPurposeCodeBNNT
+                )
+            )
+            siteId = requestUtils.getSiteId()
+            storageId = requestUtils.getStorageId()
+            this.presCode = presCode
+        })
     }
 }
