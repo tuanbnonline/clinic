@@ -20,10 +20,7 @@ import vn.vietlife.outpatientservice.business.event.RegistrationServiceDeletedEv
 import vn.vietlife.outpatientservice.business.event.RegistrationServicePendingEvent
 import vn.vietlife.outpatientservice.business.examination.entity.ExamEntity
 import vn.vietlife.outpatientservice.business.examination.service.ExamService
-import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
-import vn.vietlife.outpatientservice.business.register.dto.request.RegisterSearchModel
-import vn.vietlife.outpatientservice.business.register.dto.request.RegisterServiceInformation
-import vn.vietlife.outpatientservice.business.register.dto.request.RegisterVitalSignSearch
+import vn.vietlife.outpatientservice.business.register.dto.request.*
 import vn.vietlife.outpatientservice.business.register.dto.response.*
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterEntityProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterHistoryProjection
@@ -34,6 +31,7 @@ import vn.vietlife.outpatientservice.business.register.repository.RegisterReposi
 import vn.vietlife.service.JdbcStreamingService
 import vn.vietlife.utils.*
 import vn.vietlife.utils.abac.AbacGuard
+import vn.vietlife.utils.datetime.DateTimeUtils
 import vn.vietlife.utils.exception.OperationException
 import vn.vietlife.utils.feign.common.AdminClient
 import vn.vietlife.utils.feign.common.CustomerClient
@@ -924,6 +922,30 @@ class RegisterService(
 
             visitTypeName = rs.getString("visitTypeName")
         )
+    }
+
+    fun searchForSaleLine(
+        searchModel: RegisterSaleLineSearch,
+        pageable: Pageable,
+    ): Page<RegisterSaleLineProjection> {
+        val (fromDate, toDate) =
+            DateTimeUtils.toDateTimeRange(
+                searchModel.registerDateFromDate,
+                searchModel.registerDateToDate
+            )
+        return registerRepository.searchForSaleLine(fromDate, toDate, searchModel, pageable)
+    }
+
+    fun searchForSaleLineService(
+        searchModel: RegisterSaleLineSearch,
+        pageable: Pageable,
+    ): Page<RegisterSaleLineServiceProjection> {
+        val (fromDate, toDate) =
+            DateTimeUtils.toDateTimeRange(
+                searchModel.registerDateFromDate,
+                searchModel.registerDateToDate
+            )
+        return registerRepository.searchForSaleLineService(fromDate, toDate, searchModel, pageable)
     }
 
 }

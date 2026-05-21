@@ -5,6 +5,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.validation.annotation.Validated
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
+import vn.vietlife.outpatientservice.business.register.dto.request.RegisterSaleLineSearch
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterSearchModel
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterVitalSignSearch
 import vn.vietlife.outpatientservice.business.register.service.RegisterService
@@ -73,5 +74,13 @@ class RegisterController(
     @GetMapping("/export")
     fun exportRegisters(searchModel: RegisterSearchModel, response: HttpServletResponse) =
         registerService.exportJdbcStreamingRegisters(searchModel, response)
+
+    @PostMapping("/sale-line/search")
+    fun searchForSaleLine(@RequestBody searchModel: RegisterSaleLineSearch, pageable: Pageable) =
+        BaseResponse(registerService.searchForSaleLine(searchModel, pageable))
+
+    @PostMapping("/sale-line/service/search")
+    fun searchForSaleLineService(@RequestBody searchModel: RegisterSaleLineSearch, pageable: Pageable) =
+        BaseResponse(registerService.searchForSaleLineService(searchModel, pageable))
 
 }
