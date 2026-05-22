@@ -833,17 +833,21 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
 
     @Query(
         """
-        select psd.*
+        select psd.*,
+        storageOut.name as storageOutName,
+        storageIn.name as storageInName
         from hms.pharma_stock_document psd
+            left join system.sys_storage storageOut on psd.storage_out_id = storageOut.id
+            left join system.sys_storage storageIn on psd.storage_in_id = storageIn.id
         where psd.is_active = true and psd.is_deleted = false
         and psd.purpose_id in (:#{#search.purposeIds})
         and  (coalesce(:#{#search.status},null) is null or psd.status = cast(:#{#search.status?.name} as hms.stock_document_status) )
         and  (coalesce(:#{#search.fromDate},null) is null or psd.date >= :#{#search.fromDate} )
         and  (coalesce(:#{#search.toDate},null) is null or psd.date <= :#{#search.toDate} )
-        and  (coalesce(:#{#search.storageOutId},null) is null or psd.storage_out_id <= :#{#search.storageOutId} )
-        and  (coalesce(:#{#search.storageId},null) is null or psd.storage_out_id = :#{#search.storageOutId} or psd.storage_in_id = :#{#search.storageId} )
+        and  (coalesce(:#{#search.storageOutId},null) is null or psd.storage_out_id = :#{#search.storageOutId} )
+        and  (coalesce(:#{#search.storageId},null) is null or psd.storage_out_id = :#{#search.storageId} or psd.storage_in_id = :#{#search.storageId} )
         and  (coalesce(:#{#search.code},null) is null or lower(psd.code) like concat('%',lower(:#{#search.code}),'%' )  )
-        and (psd.storage_out_id in (:#{#search.storageOutIds}))
+        and (psd.storage_out_id in (:#{#search.storageOutIds}) or psd.storage_in_id in (:#{#search.storageInIds}) )
         and psd.site_id = :#{#search.siteId}
     """, nativeQuery = true
     )

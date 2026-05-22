@@ -228,5 +228,21 @@ class PharmaTransactionLogService(
         )
     }
 
+    /**
+     *  Luôn lưu log sau khi đã cộng trừ vào kho, nghĩa đã để hàm lưu log dưới hàm cộng trừ vào kho
+     *
+     * */
+    fun saveTransactionLogStorageBeginningByDetail(
+        stockDocument: StockDocument,
+        detail: StockDocumentDetail,
+    ): PharmaTransactionLog {
+        return saveTransactionLogCommon(
+            type = PharmaTransactionLogType.RECEIPT,
+            stockDocument = stockDocument,
+            detail = detail,
+            stockRef = stockDocument
+        )
+    }
+
 
 }

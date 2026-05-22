@@ -58,14 +58,14 @@ interface MedicalDocumentGeneralProjection {
     var definitiveDiagnosis: String? //chẩn đoán xác định
     var outpatientFromDate: LocalDate? //điều trị ngoại trú từ ngày
     var outpatientToDate: LocalDate? //điều trị ngoại trú đến ngày
-    var xrayCount: Int //số tờ X quang
-    var ctScannerCount: Int //số tờ CT scanner
-    var ultrasoundCount: Int //số tờ siêu âm
-    var testCount: Int //số tờ xét nghịiệm
-    var otherCount: Int //số tờ khác
-    var totalCount: Int //tổng số tờ
+    var xrayCount: Int? //số tờ X quang
+    var ctScannerCount: Int? //số tờ CT scanner
+    var ultrasoundCount: Int? //số tờ siêu âm
+    var testCount: Int? //số tờ xét nghịiệm
+    var otherCount: Int? //số tờ khác
+    var totalCount: Int? //tổng số tờ
     var senderEmployeeId: UUID? // người giao
-    var senderEmployeeName: String
+    var senderEmployeeName: String?
     var receiverEmployeeId: UUID? // người nhận
     var receiverEmployeeName: String
     var vitalSign: String? //sinh hiệu

@@ -34,7 +34,7 @@ class StockForecastingTotalService(
                 storageId = request.storageId
                 date = LocalDate.now()
                 time = LocalTime.now()
-                employeeId = requestUtils.getUserId()
+                employeeId = requestUtils.getEmployeeId()
                 pharmaType = request.pharmaTypeId
                 status = request.status
             }

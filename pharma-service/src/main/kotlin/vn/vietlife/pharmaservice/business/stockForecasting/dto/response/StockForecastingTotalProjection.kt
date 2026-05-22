@@ -16,6 +16,7 @@ interface StockForecastingTotalProjection {
     fun getDate(): LocalDate?
     fun getTime(): LocalTime?
     fun getEmployeeId(): UUID?
+    fun getEmployeeName(): String?
     fun getPharmaType(): UUID?
     fun getPharmaTypeName(): String?
     fun getStatus(): StockForecastingTotalStatus?

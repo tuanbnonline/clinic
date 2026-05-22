@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.adminservice.business.category.dto.BaseCategory
 import vn.vietlife.adminservice.business.category.dto.SearchModel
+import vn.vietlife.adminservice.business.category.dto.request.DoctorCooperateSearchRequest
 import vn.vietlife.adminservice.business.category.dto.request.SearchEmployeeRequestDTO
 import vn.vietlife.adminservice.business.category.dto.request.SearchListEmployeeSaleLineRequest
 import vn.vietlife.adminservice.business.category.dto.response.*
@@ -601,4 +602,40 @@ order by e.name asc
         searchModel: SearchListEmployeeSaleLineRequest,
         pageable: Pageable,
     ): Page<SearchEmployeeProjection>
+
+    @Query(
+        value = """
+            SELECT DISTINCT 
+                   e.id,
+                   e.full_name        employeeName,
+                   sys_facility.name   hospitalName
+            FROM system.sys_employee e
+                    LEFT JOIN system.sys_category hrGroup
+                          ON e.hr_group_id = hrGroup.id AND hrGroup.is_deleted = false AND hrGroup.is_active = true
+                    LEFT JOIN system.sys_category proTitle
+                        ON e.pro_title_id = proTitle.id AND proTitle.is_deleted = false AND proTitle.is_active = true
+                    LEFT JOIN system.sys_employee_partner_sale employee_sale on employee_sale.partner_id = e.id
+                        AND employee_sale.is_deleted = false AND employee_sale.is_active = true
+                    LEFT JOIN system.sys_employee_partner_org employee_org on employee_org.partner_id = employee_sale.partner_id
+                        AND employee_org.is_deleted = false AND employee_org.is_active = true
+                    LEFT JOIN system.sys_facility on sys_facility.id = employee_org.org_id
+                        AND sys_facility.is_deleted = false and sys_facility.is_active = true
+            WHERE e.is_deleted = false
+              AND e.is_active = true
+              AND hrGroup.code = :hrGroupCode
+              AND proTitle.code = :proTitleCode
+              AND e.id in (:#{#search.partnerIds})
+              AND (
+                    nullif(trim(:#{#search.doctorName}), '') is null
+                    or unaccent(e.full_name)
+                        ilike concat('%', unaccent(trim(:#{#search.doctorName})), '%')
+                  )
+    """, nativeQuery = true
+    )
+    fun getCollaboratingDoctorsSaleLine(
+        search: DoctorCooperateSearchRequest,
+        pageable: Pageable,
+        hrGroupCode: String = FixedCategoryCode.HR_GROUP_COLLABORATING_CODE.code,
+        proTitleCode: String = FixedCategoryCode.EMPLOYEE_DOCTOR_TITLE_CODE.code,
+    ): Page<CollaboratingDoctorSaleLineProjection>
 }

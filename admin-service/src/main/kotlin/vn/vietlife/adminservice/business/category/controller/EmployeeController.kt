@@ -9,10 +9,12 @@ import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.bind.annotation.RequestBody
+import vn.vietlife.adminservice.business.category.dto.request.DoctorCooperateSearchRequest
 import vn.vietlife.adminservice.business.category.dto.request.SearchCollaboratingDoctorRequest
 import vn.vietlife.adminservice.business.category.dto.request.SearchEmployeeRequestDTO
 import vn.vietlife.adminservice.business.category.dto.request.SearchListEmployeeSaleLineRequest
 import vn.vietlife.adminservice.business.category.dto.response.CollaboratingDoctorProjection
+import vn.vietlife.adminservice.business.category.dto.response.CollaboratingDoctorSaleLineProjection
 import vn.vietlife.adminservice.business.category.service.impl.EmployeeService
 import vn.vietlife.adminservice.constant.ENDPOINT_PREFIX
 import vn.vietlife.utils.payload.BaseResponse
@@ -72,4 +74,12 @@ class EmployeeController(
     fun getListEmployeeBySaleLine(
         @RequestBody searchModel: SearchListEmployeeSaleLineRequest, pageable: Pageable,
     ) = BaseResponse(employeeService.getListEmployeeBySaleLine(searchModel, pageable))
+
+    @PostMapping("/collaborating-doctors/sale-line/search")
+    fun getCollaboratingDoctorsSaleLine(
+        @RequestBody search: DoctorCooperateSearchRequest,
+        pageable: Pageable,
+    ): BaseResponse<Page<CollaboratingDoctorSaleLineProjection>> {
+        return BaseResponse(employeeService.getCollaboratingDoctorsSaleLine(search, pageable))
+    }
 }

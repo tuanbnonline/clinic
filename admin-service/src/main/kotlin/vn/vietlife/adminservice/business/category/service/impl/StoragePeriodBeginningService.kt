@@ -2,6 +2,7 @@ package vn.vietlife.adminservice.business.category.service.impl
 
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
+import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
@@ -59,16 +60,91 @@ class StoragePeriodBeginningService(
     }
 
     fun create(storagePeriodBeginningRequestDTOList: List<StoragePeriodBeginningRequestDTO>) {
-        if (storagePeriodBeginningRequestDTOList.isNotEmpty()) {
-            storagePeriodBeginningRequestDTOList.get(0).storageId
-                ?: throw StoragePeriodBeginningException("invalidField", "Chưa chọn kho", null)
-            storagePeriodBeginningRequestDTOList.get(0).storagePeriodId
-                ?: throw StoragePeriodBeginningException("invalidField", "Chưa chọn kỳ kho", null)
-            val storagePeriodBeginning = storagePeriodBeginningRequestDTOList.get(0);
-            validateStockPeriod(storagePeriodBeginning.storageId, storagePeriodBeginning.storagePeriodId)
-            validateData(storagePeriodBeginningRequestDTOList)
-            createUpdateStoragePeriodBeginning(storagePeriodBeginningRequestDTOList);
+        if (storagePeriodBeginningRequestDTOList.isEmpty()) return
+        val storageBeginningFirst = storagePeriodBeginningRequestDTOList.first()
+        val storageId = storageBeginningFirst.storageId
+            ?: throw StoragePeriodBeginningException("invalidField", "Chưa chọn kho", null)
+        storageBeginningFirst.storagePeriodId
+            ?: throw StoragePeriodBeginningException("invalidField", "Chưa chọn kỳ kho", null)
+        //Ktra xem da ton tai nhap so du dau ki chua neu da nhap roi thi khong cho nhập nữa.
+        //Ktra xem đã phát sinh chứng từ trong kho chưa, nếu trong kho đã phát sinh chứng từ thì không cho nhập nữa
+        validateCreate(storageId)
+        //Nếu ok thì lưu vào storage_period_beginning, tạo chứng từ cho mỗi mã chứng từ, tạo log, tạo chi tiết chứng từ.
+
+        createStoragePeriodBeginning(storagePeriodBeginningRequestDTOList)
+
+    }
+
+    private fun createStoragePeriodBeginning(storagePeriodBeginningRequestDTOList: List<StoragePeriodBeginningRequestDTO>): List<StoragePeriodBeginning?> {
+        //Nếu ok thì lưu vào storage_period_beginning, tạo chứng từ cho mỗi mã chứng từ, tạo log, tạo chi tiết chứng từ.
+        //Save all vào storage_period_beginning
+        val pharmaMap = getPharmas(storagePeriodBeginningRequestDTOList.mapNotNull { it.pharmaCode })
+
+        val storageBeginnings = storagePeriodBeginningRepository.saveAll(
+            storagePeriodBeginningRequestDTOList.map {
+                StoragePeriodBeginning(
+                    storagePeriodId = it.storagePeriodId,
+                    storageId = it.storageId,
+                    pharmaId = pharmaMap[it.pharmaCode]?.id,
+                    pharmaCode = it.pharmaCode,
+                    unitId = pharmaMap[it.pharmaCode]?.unitStorageId,
+                    batchNumber = it.batchNumber,
+                    docRef = null,
+                    docCode = it.docCode,
+                    pricePurchase = it.pricePurchase,
+                    priceCost = it.priceCost,
+                    priceSell = it.priceSell,
+                    quantity = it.quantity,
+                    expireDate = it.expireDate,
+                    status = StoragePeriodBeginningStatus.PENDING_CONFIRMATION,
+                    isActive = true,
+                )
+            }
+        )
+        //Luu chung tu
+        val storageStockQuantityFeignListRequest = storageBeginnings.map { data ->
+            StorageStockQuantityFeignRequest(
+                storageId = data.storageId!!,
+                pharmaId = data.pharmaId!!,
+                batchNumber = data.batchNumber!!,
+                docRef = null,
+                docCode = data.docCode!!,
+                pricePurchase = data.pricePurchase!!,
+                priceCost = data.priceCost!!,
+                priceSell = data.priceSell!!,
+                quantity = data.quantity!!,
+                expireDate = data.expireDate!!,
+                unitId = data.unitId!!,
+            )
         }
+        pharmaClient.updateStorageStockQuantity(storageStockQuantityFeignListRequest).takeIf {
+            it.status == HttpStatus.OK.value()
+        }?.data?.run {
+            //Gán lại vào storage beginning dựa vào docRef
+            val assignDocIds = storageBeginnings.map {
+                it.docRef = this[it.docCode]?.id
+                it
+            }
+            storagePeriodBeginningRepository.saveAll(assignDocIds)
+        }
+
+        return storageBeginnings
+
+    }
+
+    private fun validateCreate(storageId: UUID) {
+        //Ktra xem da ton tai nhap so du dau ki chua neu da nhap roi thi khong cho nhập nữa.
+        if (
+            storagePeriodBeginningRepository.existsStoragePeriodBeginningByStorageId(storageId)
+        ) throw StoragePeriodBeginningException("existed", "Đã tồn tại số dư đầu kỳ của kho, không thể thao tác")
+        //Ktra xem đã phát sinh chứng từ trong kho chưa, nếu trong kho đã phát sinh chứng từ thì không cho nhập nữa
+        if (
+            storagePeriodBeginningRepository.existsStockDocumentByStorageId(storageId)
+        ) throw StoragePeriodBeginningException(
+            "stockDocumentExisted",
+            "Đã tồn tại chứng từ của kho, không thể thao tác"
+        )
+
     }
 
     private fun getKey(req: StoragePeriodBeginningRequestDTO): String {
@@ -169,31 +245,32 @@ class StoragePeriodBeginningService(
     }
 
     fun confirmed(requestList: List<StoragePeriodBeginningRequestDTO>) {
-        if (requestList.isEmpty()) return
-        requestList[0].storageId
-            ?: throw StoragePeriodBeginningException("invalidField", "Chưa chọn kho", null)
-        requestList[0].storagePeriodId
-            ?: throw StoragePeriodBeginningException("invalidField", "Chưa chọn kỳ kho", null)
-//        createUpdateStoragePeriodBeginning(storagePeriodBeginningRequestDTOList)
-        val pharmaMap = getPharmas(requestList.mapNotNull { it.pharmaCode })
-        val storageStockQuantityFeignListRequest = requestList.map { data ->
-            StorageStockQuantityFeignRequest(
-                storageId = data.storageId!!,
-                pharmaId = pharmaMap[data.pharmaCode]?.id!!,
-                batchNumber = data.batchNumber!!,
-                docRef = null,
-                docCode = data.docCode,
-                pricePurchase = data.pricePurchase!!,
-                priceCost = data.priceCost!!,
-                priceSell = data.priceSell!!,
-                quantity = data.quantity!!,
-                expireDate = data.expireDate!!,
-            )
-        }
-        if (storageStockQuantityFeignListRequest.isNotEmpty()) {
-            pharmaClient.updateStorageStockQuantity(storageStockQuantityFeignListRequest)
-        }
-        updateConfirmedStoragePeriodBeginning(requestList)
+//        if (requestList.isEmpty()) return
+//        requestList[0].storageId
+//            ?: throw StoragePeriodBeginningException("invalidField", "Chưa chọn kho", null)
+//        requestList[0].storagePeriodId
+//            ?: throw StoragePeriodBeginningException("invalidField", "Chưa chọn kỳ kho", null)
+////        createUpdateStoragePeriodBeginning(storagePeriodBeginningRequestDTOList)
+//        val pharmaMap = getPharmas(requestList.mapNotNull { it.pharmaCode })
+//        val storageStockQuantityFeignListRequest = requestList.map { data ->
+//            StorageStockQuantityFeignRequest(
+//                storageId = data.storageId!!,
+//                pharmaId = pharmaMap[data.pharmaCode]?.id!!,
+//                batchNumber = data.batchNumber!!,
+//                docRef = null,
+//                docCode = data.docCode,
+//                pricePurchase = data.pricePurchase!!,
+//                priceCost = data.priceCost!!,
+//                priceSell = data.priceSell!!,
+//                quantity = data.quantity!!,
+//                expireDate = data.expireDate!!,
+//                unitId = data.unitId,
+//            )
+//        }
+//        if (storageStockQuantityFeignListRequest.isNotEmpty()) {
+//            pharmaClient.updateStorageStockQuantity(storageStockQuantityFeignListRequest)
+//        }
+//        updateConfirmedStoragePeriodBeginning(requestList)
     }
 
     fun updateConfirmedStoragePeriodBeginning(requests: List<StoragePeriodBeginningRequestDTO>) {
@@ -373,7 +450,7 @@ class StoragePeriodBeginningService(
         return EasyExcel.writeExcelFromTemplate(templateStream, dtoList)
     }
 
-    fun importFromTemplate(file: MultipartFile): List<StoragePeriodBeginningProjection> {
+    fun importFromTemplate(file: MultipartFile): List<StoragePeriodBeginningDTO> {
         val response =
             ExcelImport.builder(StoragePeriodBeginningDTO::class.java)
 //                 Nếu đọc theo batch thì dùng cái này
@@ -390,7 +467,7 @@ class StoragePeriodBeginningService(
 //                }
                 .build()
                 .import(file.inputStream)
-        return StoragePeriodBeginningMapper.mapDTOListToProjectionList(response.successList)
+        return response.successList
     }
 
 }
