@@ -14,23 +14,23 @@ import java.util.*
 data class StockSupplierRequest(
 //    var code: String? = null,
     var num: String? = null,
-    @field:NotNull
+    @field:NotNull(message = "Ngày chứng từ không được để trống")
     var date: LocalDate? = null,
     var type: StockDocumentType? = null,
-    @field:NotNull
+    @field:NotNull(message = "Kho nhận không được để trống")
     var storageInId: UUID? = null,
 //    @field:NotNull
     var pharmaTypeId: UUID? = null,
     var status: StockDocumentStatus? = StockDocumentStatus.DRAFT,
     var pharmaResourceId: UUID? = null,
-    @field:NotNull
+    @field:NotNull(message = "Số hóa đơn không được để trống")
     var invoiceNum: String? = null,
     var invoiceDate: LocalDate? = null,
     var timePayment: LocalDate? = null,
     var series: String? = null,
     var primaryStockDocument: String? = null,
     var primaryStockDocumentDate: LocalDate? = null,
-    @field:NotNull
+    @field:NotNull(message = "Nhà cung cấp không được để trống")
     var supplierId: UUID? = null,
     var deliveryPersonId: UUID? = null,
     var deliveryPerson: String? = null,
@@ -97,18 +97,18 @@ data class StockSupplierDetailRequest(
     var unitId: UUID? = null,
     var pharmaResourceId: UUID? = null,
     var quantity: Long? = null,
-    @field:NotNull
+    @field:NotNull(message = "Số lô không được để trống")
     var batchNumber: String? = null,
     var expireDate: LocalDate? = null,
     var importNumber: String? = null,
     var registerNumber: String? = null,
     //Don gia mua
-    @field:NotNull
+    @field:NotNull(message = "Đơn giá mua không được để trống")
     @field:Min(value = 0)
     var pricePurchase: BigDecimal? = null,
     var priceSell: BigDecimal? = null,
     //Ty le thue
-    @field:NotNull
+    @field:NotNull(message = "Tỷ lệ thuế VAT không được để trống")
     @field:Min(value = 0)
     @field:Max(value = 100)
     var vatRate: Double? = null,

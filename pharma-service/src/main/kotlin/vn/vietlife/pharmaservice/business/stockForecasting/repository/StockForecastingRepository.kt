@@ -4,8 +4,6 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
-import vn.vietlife.core.constant.ForecastType
-import vn.vietlife.core.constant.pharma.StockForecastStatus
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.LackPharmaProjection
 import vn.vietlife.pharmaservice.business.stockForecasting.dto.request.SearchForecastSummaryRequest
 import vn.vietlife.pharmaservice.business.stockForecasting.dto.request.SearchForecastingRequest
@@ -157,15 +155,12 @@ interface StockForecastingRepository : JpaRepository<StockForecasting, UUID> {
                 select 1 from storageOder so
                 where sf.storage_order = so.childId
             ))
-            and (:#{#request.inEditView} = true or sf.doc_ref is null)
-            and sf.type = cast(:type as hms.forecast_type )
+            and ( sf.doc_ref is null)
             and sf.is_deleted = false
     """, nativeQuery = true
     )
     fun findAllForecastByStorageIdPeriodAndPharmaTypeInSummarySatellite(
         request: SearchForecastSummaryRequest,
-        type: String = ForecastType.REQUEST.name,
-        status: String = StockForecastStatus.DRAFT.name,
     ): List<StockForecastingsProjection>
 
 

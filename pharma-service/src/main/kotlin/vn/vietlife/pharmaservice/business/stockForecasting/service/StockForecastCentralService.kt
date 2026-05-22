@@ -89,7 +89,7 @@ class StockForecastCentralService(
 
     fun updateSatelliteSummary(forecastTotalId: UUID, request: SatelliteSummaryRequest): StockForecastingTotal {
         val stockForecastTotal =
-            stockForecastingTotalService.saveForecastingTotal(StockForecastingTotalType.FROM_CABINET, request.apply {
+            stockForecastingTotalService.saveForecastingTotal(StockForecastingTotalType.FROM_SATELLITE, request.apply {
                 this.forecastingTotalId = forecastTotalId
             })
         stockForecastingTotalDetailService.saveAllDetail(stockForecastTotal.id!!, request)
