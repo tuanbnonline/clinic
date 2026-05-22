@@ -8,6 +8,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.mapper.EmployeeSaleLineMapper
+import vn.vietlife.adminservice.business.category.dto.request.DoctorCooperateSearchRequest
 import vn.vietlife.adminservice.business.category.dto.request.SearchCollaboratingDoctorRequest
 import vn.vietlife.adminservice.business.category.dto.request.SearchEmployeeRequestDTO
 import vn.vietlife.adminservice.business.category.dto.request.SearchListEmployeeSaleLineRequest
@@ -122,6 +123,13 @@ class EmployeeService(
 
     fun getListEmployeeBySaleLine(searchModel: SearchListEmployeeSaleLineRequest, pageable: Pageable): Page<SearchListEmployeeSaleLineResponse> {
         return EmployeeSaleLineMapper.toDtoSaleLinePage(repository.getListEmployeeBySaleLine(searchModel, pageable), pageable)
+    }
+
+    fun getCollaboratingDoctorsSaleLine(search: DoctorCooperateSearchRequest, pageable: Pageable): Page<CollaboratingDoctorSaleLineProjection> {
+        return repository.getCollaboratingDoctorsSaleLine(
+            search,
+            pageable
+        )
     }
 
 }

@@ -7,12 +7,10 @@ import org.springframework.data.jpa.repository.Query
 import vn.vietlife.core.constant.outpatient.ExaminationDocType
 import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.outpatientservice.business.examination.dto.response.projection.FeeHistoryProjection
+import vn.vietlife.outpatientservice.business.register.dto.request.RegisterSaleLineSearch
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterSearchModel
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterVitalSignSearch
-import vn.vietlife.outpatientservice.business.register.dto.response.IOutpatientVisit
-import vn.vietlife.outpatientservice.business.register.dto.response.RegisterCategoryResponse
-import vn.vietlife.outpatientservice.business.register.dto.response.RegisterProjection
-import vn.vietlife.outpatientservice.business.register.dto.response.RegisterVitalSignResponse
+import vn.vietlife.outpatientservice.business.register.dto.response.*
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterEntityProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterHistoryProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterStandaloneServiceProjection
@@ -445,4 +443,770 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID>, RegisterRepo
     """, nativeQuery = true
     )
     fun findDefaultPriceTyppe(registerId: UUID): UUID?
+
+    @Query(
+        """
+        select 
+            r.id as id,
+            site.name siteName,
+            r.code as registerCode,
+            '' as examCode,
+            p.full_name as customerName,
+            p.date_of_birth as customerDateOfBirth,
+            r.full_address as registerAddress,
+            r.register_date as registerDate,
+            requestTypeCategory.name as requestTypeName,
+            resourceUser.full_name as doctorName
+
+        from hms.register r
+            join hms.patient p on r.patient_id = p.id
+            left join system.sys_site site on site.id = r.site_id and site.is_deleted = false and site.is_active = true
+            left join system.sys_category requestTypeCategory on r.request_type = requestTypeCategory.id
+                 and requestTypeCategory.is_deleted = false and requestTypeCategory.is_active = true
+            left join system.sys_category visitType on r.visit_type = visitType.id and visitType.is_deleted = false and visitType.is_active = true
+            JOIN system.sys_category resourceVisit
+              ON resourceVisit.id = r.resource_visit AND resourceVisit.is_deleted = false AND
+              resourceVisit.is_active = true and resourceVisit.code = 'CR03'
+            LEFT JOIN system.sys_employee resourceUser
+              ON resourceUser.id = r.resource_user AND resourceUser.is_deleted = false AND
+              resourceUser.is_active = true
+            LEFT JOIN hms.register_service
+                ON register_service.register_id = r.id
+                AND register_service.is_deleted = false
+                AND register_service.is_active = true
+
+            LEFT JOIN system.sys_service s
+                ON s.id = register_service.service_id
+                AND s.is_deleted = false
+                AND s.is_active = true
+    
+            LEFT JOIN system.sys_service_group sg
+                ON sg.id = s.service_group_id
+                AND sg.is_deleted = false
+                AND sg.is_active = true
+
+        where r.is_deleted = false
+            and r.is_active = true
+            and p.is_deleted = false
+            and p.is_active = true
+            and r.resource_user in (:#{#searchModel.listDoctorId})
+            and (coalesce(:#{#searchModel.siteId}, null) is null or site.id = :#{#searchModel.siteId})
+            and (coalesce(:fromDate, null) is null or date(r.register_date) >= :fromDate)
+            and (coalesce(:toDate, null) is null or date(r.register_date) <= :toDate)
+            and (coalesce(:#{#searchModel.keyword}, null) is null 
+                or unaccent(r.code) ilike concat('%',unaccent(:#{#searchModel.keyword}),'%')
+                or unaccent(p.full_name) ilike concat('%',unaccent(:#{#searchModel.keyword}),'%'))
+            
+        GROUP BY
+            r.id,
+            site.name,
+            r.code,
+            p.full_name,
+            p.date_of_birth,
+            r.full_address,
+            r.register_date,
+            requestTypeCategory.name,
+            resourceUser.full_name
+        HAVING (
+            coalesce(:#{#searchModel.serviceGroupId}, null) is null
+            OR BOOL_OR(sg.id = :#{#searchModel.serviceGroupId})
+        )
+        
+        union all
+
+        SELECT
+            r.id AS id,
+            site.name AS siteName,
+            r.code AS registerCode,
+            exam.exam_number as examCode,
+            p.full_name AS customerName,
+            p.date_of_birth AS customerDateOfBirth,
+            r.full_address AS registerAddress,
+            r.register_date AS registerDate,
+            requestTypeCategory.name AS requestTypeName,
+            doctor.full_name AS doctorName
+
+        FROM hms.register r
+        
+        JOIN hms.patient p
+            ON r.patient_id = p.id
+        
+        LEFT JOIN system.sys_site site
+            ON site.id = r.site_id
+            AND site.is_deleted = false
+            AND site.is_active = true
+        
+        LEFT JOIN system.sys_category requestTypeCategory
+            ON r.request_type = requestTypeCategory.id
+            AND requestTypeCategory.is_deleted = false
+            AND requestTypeCategory.is_active = true
+        
+        JOIN hms.exam exam
+            ON exam.register_id = r.id
+            AND exam.is_deleted = false
+            AND exam.is_active = true
+        
+        LEFT JOIN system.sys_employee doctor
+            ON exam.doctor_id = doctor.id
+            AND doctor.is_deleted = false
+            AND doctor.is_active = true
+        
+        LEFT JOIN hms.register_service
+            ON register_service.register_id = r.id
+            AND register_service.is_deleted = false
+            AND register_service.is_active = true
+        
+        LEFT JOIN system.sys_service s
+            ON s.id = register_service.service_id
+            AND s.is_deleted = false
+            AND s.is_active = true
+
+        LEFT JOIN system.sys_service_group sg
+            ON sg.id = s.service_group_id
+            AND sg.is_deleted = false
+            AND sg.is_active = true
+
+        where r.is_deleted = false
+            and r.is_active = true
+            and p.is_deleted = false
+            and p.is_active = true
+            and exam.doctor_id in (:#{#searchModel.listDoctorId})
+            and (coalesce(:#{#searchModel.siteId}, null) is null or site.id = :#{#searchModel.siteId})
+            and (coalesce(:fromDate, null) is null or date(r.register_date) >= :fromDate)
+            and (coalesce(:toDate, null) is null or date(r.register_date) <= :toDate)
+            and (coalesce(:#{#searchModel.keyword}, null) is null 
+                or unaccent(r.code) ilike concat('%',unaccent(:#{#searchModel.keyword}),'%')
+                or unaccent(p.full_name) ilike concat('%',unaccent(:#{#searchModel.keyword}),'%'))
+            AND EXISTS (
+                SELECT 1
+                FROM hms.fee_detail fd
+                WHERE fd.fee_item_id = register_service.id
+                    AND fd.is_deleted = false
+                    AND fd.is_active = true
+            )
+        GROUP BY
+            r.id,
+            site.name,
+            r.code,
+            exam.exam_number,
+            p.full_name,
+            p.date_of_birth,
+            r.full_address,
+            r.register_date,
+            requestTypeCategory.name,
+            doctor.full_name
+        HAVING (
+            coalesce(:#{#searchModel.serviceGroupId}, null) is null
+            OR BOOL_OR(sg.id = :#{#searchModel.serviceGroupId})
+        )
+    """,
+        countQuery = """
+         SELECT COUNT(*)
+            FROM (
+            
+                select
+                    r.id
+            
+                from hms.register r
+                    join hms.patient p
+                        on r.patient_id = p.id
+            
+                    left join system.sys_site site
+                        on site.id = r.site_id
+                        and site.is_deleted = false
+                        and site.is_active = true
+            
+                    left join system.sys_category requestTypeCategory
+                        on r.request_type = requestTypeCategory.id
+                        and requestTypeCategory.is_deleted = false
+                        and requestTypeCategory.is_active = true
+            
+                    left join system.sys_category visitType
+                        on r.visit_type = visitType.id
+                        and visitType.is_deleted = false
+                        and visitType.is_active = true
+            
+                    join system.sys_category resourceVisit
+                        on resourceVisit.id = r.resource_visit
+                        and resourceVisit.is_deleted = false
+                        and resourceVisit.is_active = true
+                        and resourceVisit.code = 'CR03'
+            
+                    left join system.sys_employee resourceUser
+                        on resourceUser.id = r.resource_user
+                        and resourceUser.is_deleted = false
+                        and resourceUser.is_active = true
+            
+                    left join hms.register_service
+                        on register_service.register_id = r.id
+                        and register_service.is_deleted = false
+                        and register_service.is_active = true
+            
+                    LEFT JOIN system.sys_service s
+                        ON s.id = register_service.service_id
+                        AND s.is_deleted = false
+                        AND s.is_active = true
+            
+                    LEFT JOIN system.sys_service_group sg
+                        ON sg.id = s.service_group_id
+                        AND sg.is_deleted = false
+                        AND sg.is_active = true
+            
+                where r.is_deleted = false
+                    and r.is_active = true
+                    and p.is_deleted = false
+                    and p.is_active = true
+            
+                    and r.resource_user in (:#{#searchModel.listDoctorId})
+            
+                    and (
+                        coalesce(:#{#searchModel.siteId}, null) is null
+                        or site.id = :#{#searchModel.siteId}
+                    )
+            
+                    and (
+                        coalesce(:fromDate, null) is null
+                        or date(r.register_date) >= :fromDate
+                    )
+            
+                    and (
+                        coalesce(:toDate, null) is null
+                        or date(r.register_date) <= :toDate
+                    )
+                    and (coalesce(:#{#searchModel.keyword}, null) is null 
+                        or unaccent(r.code) ilike concat('%',unaccent(:#{#searchModel.keyword}),'%')
+                        or unaccent(p.full_name) ilike concat('%',unaccent(:#{#searchModel.keyword}),'%'))
+            
+                GROUP BY
+                    r.id
+            
+                HAVING (
+                    coalesce(:#{#searchModel.serviceGroupId}, null) is null
+                    OR BOOL_OR(
+                        sg.id = CAST(:#{#searchModel.serviceGroupId} AS uuid)
+                    )
+                )
+            
+                UNION ALL
+            
+                select
+                    exam.id
+            
+                FROM hms.register r
+            
+                    JOIN hms.patient p
+                        ON r.patient_id = p.id
+            
+                    LEFT JOIN system.sys_site site
+                        ON site.id = r.site_id
+                        AND site.is_deleted = false
+                        AND site.is_active = true
+            
+                    LEFT JOIN system.sys_category requestTypeCategory
+                        ON r.request_type = requestTypeCategory.id
+                        AND requestTypeCategory.is_deleted = false
+                        AND requestTypeCategory.is_active = true
+            
+                    JOIN hms.exam exam
+                        ON exam.register_id = r.id
+                        AND exam.is_deleted = false
+                        AND exam.is_active = true
+            
+                    LEFT JOIN system.sys_employee doctor
+                        ON exam.doctor_id = doctor.id
+                        AND doctor.is_deleted = false
+                        AND doctor.is_active = true
+            
+                    LEFT JOIN hms.register_service
+                        ON register_service.register_id = r.id
+                        AND register_service.is_deleted = false
+                        AND register_service.is_active = true
+            
+                    LEFT JOIN system.sys_service s
+                        ON s.id = register_service.service_id
+                        AND s.is_deleted = false
+                        AND s.is_active = true
+            
+                    LEFT JOIN system.sys_service_group sg
+                        ON sg.id = s.service_group_id
+                        AND sg.is_deleted = false
+                        AND sg.is_active = true
+            
+                where r.is_deleted = false
+                    and r.is_active = true
+                    and p.is_deleted = false
+                    and p.is_active = true
+            
+                    and exam.doctor_id in (:#{#searchModel.listDoctorId})
+            
+                    and (
+                        coalesce(:#{#searchModel.siteId}, null) is null
+                        or site.id = :#{#searchModel.siteId}
+                    )
+            
+                    and (
+                        coalesce(:fromDate, null) is null
+                        or date(r.register_date) >= :fromDate
+                    )
+            
+                    and (
+                        coalesce(:toDate, null) is null
+                        or date(r.register_date) <= :toDate
+                    )
+
+                    and (coalesce(:#{#searchModel.keyword}, null) is null 
+                        or unaccent(r.code) ilike concat('%',unaccent(:#{#searchModel.keyword}),'%')
+                        or unaccent(p.full_name) ilike concat('%',unaccent(:#{#searchModel.keyword}),'%'))
+            
+                    AND EXISTS (
+                        SELECT 1
+                        FROM hms.fee_detail fd
+                        WHERE fd.fee_item_id = register_service.id
+                            AND fd.is_deleted = false
+                            AND fd.is_active = true
+                    )
+            
+                GROUP BY
+                    exam.id
+            
+                HAVING (
+                    coalesce(:#{#searchModel.serviceGroupId}, null) is null
+                    OR BOOL_OR(
+                        sg.id = CAST(:#{#searchModel.serviceGroupId} AS uuid)
+                    )
+                )
+            
+            ) t   
+            
+    """,
+        nativeQuery = true
+    )
+    fun searchForSaleLine(
+        fromDate: LocalDateTime?,
+        toDate: LocalDateTime?,
+        searchModel: RegisterSaleLineSearch,
+        pageable: Pageable,
+    ): Page<RegisterSaleLineProjection>
+
+
+    @Query(
+        """
+         select
+            sg.id                                       AS serviceGroupId,
+            sg.name                                     AS serviceGroupName,
+            s.id                                        AS serviceId,
+            s.name                                      AS serviceName,
+            r.id as  registerId,
+            r.register_date as registerDate,
+            COUNT(register_service.service_id)                AS quantity,
+            COALESCE(SUM(fee_detail.fee_total_revenue), 0)    AS revenue,
+
+
+                SUM(COUNT(DISTINCT register_service.service_id)) OVER (PARTITION BY DATE(r.register_date))
+        AS totalQuantity,
+
+
+    SUM(COALESCE(SUM(fee_detail.fee_total_revenue), 0)) OVER (PARTITION BY DATE(r.register_date))
+        AS totalRevenue
+
+        from hms.register r
+            join hms.patient p on r.patient_id = p.id
+            left join system.sys_site site on site.id = r.site_id and site.is_deleted = false and site.is_active = true
+            JOIN system.sys_category resourceVisit
+              ON resourceVisit.id = r.resource_visit AND resourceVisit.is_deleted = false AND
+              resourceVisit.is_active = true and resourceVisit.code = 'CR03'
+
+            JOIN hms.fee
+                ON fee.register_id = r.id
+                AND fee.is_deleted = false
+                AND fee.is_active = true
+
+            JOIN hms.fee_detail
+                ON fee_detail.fee_id = fee.id
+                AND fee_detail.is_deleted = false
+                AND fee_detail.is_active = true
+
+            JOIN hms.register_order
+                ON register_order.register_order_number = fee_detail.register_order_number
+                AND register_order.register_id = r.id
+                AND register_order.is_deleted = false
+                AND register_order.is_active = true
+
+            JOIN hms.register_service
+                ON register_service.id = fee_detail.fee_item_id
+
+            LEFT JOIN system.sys_service s
+                ON s.id = register_service.service_id
+                AND s.is_deleted = false
+                AND s.is_active = true
+                
+            LEFT JOIN system.sys_service_group sg
+                ON sg.id = s.service_group_id
+                AND sg.is_deleted = false
+                AND sg.is_active = true
+
+            where r.is_deleted = false
+                and r.is_active = true
+                and p.is_deleted = false
+                and p.is_active = true
+                AND :#{#searchModel.checkRunQueryNoExam} = true
+                and r.resource_user in (:#{#searchModel.listDoctorId})
+            
+                    and (
+                        coalesce(:#{#searchModel.siteId}, null) is null
+                        or site.id = :#{#searchModel.siteId}
+                    )
+            
+                    and (
+                        coalesce(:fromDate, null) is null
+                        or date(r.register_date) >= :fromDate
+                    )
+            
+                    and (
+                        coalesce(:toDate, null) is null
+                        or date(r.register_date) <= :toDate
+                    )
+                    and (coalesce(:#{#searchModel.keyword}, null) is null 
+                        or unaccent(s.name) ilike concat('%',unaccent(:#{#searchModel.keyword}),'%'))
+
+        GROUP BY
+                sg.id,
+                sg.name,
+                s.id,
+                s.name,
+                r.register_date,
+                r.id
+                
+                HAVING (
+                    coalesce(:#{#searchModel.serviceGroupId}, null) is null
+                    OR BOOL_OR(
+                        sg.id = CAST(:#{#searchModel.serviceGroupId} AS uuid)
+                    )
+                )
+                
+        union all
+
+        SELECT
+            sg.id                                       AS serviceGroupId,
+            sg.name                                     AS serviceGroupName,
+            s.id                                        AS serviceId,
+            s.name                                      AS serviceName,
+            r.id as  registerId,
+            r.register_date as registerDate,
+            COUNT(register_service.service_id)                AS quantity,
+            COALESCE(SUM(fee_detail.fee_total_revenue), 0)    AS revenue,
+
+                            SUM(COUNT(register_service.service_id)) OVER (PARTITION BY DATE(r.register_date))
+        AS totalQuantity,
+
+
+    SUM(COALESCE(SUM(fee_detail.fee_total_revenue), 0)) OVER (PARTITION BY DATE(r.register_date))
+        AS totalRevenue
+
+        FROM hms.register r
+
+        JOIN hms.patient p
+            ON r.patient_id = p.id
+
+        LEFT JOIN system.sys_site site
+            ON site.id = r.site_id
+            AND site.is_deleted = false
+            AND site.is_active = true
+
+         JOIN hms.fee
+            ON fee.register_id = r.id
+            AND fee.is_deleted = false
+            AND fee.is_active = true
+
+        JOIN hms.fee_detail
+            ON fee_detail.fee_id = fee.id
+            AND fee_detail.is_deleted = false
+            AND fee_detail.is_active = true
+
+        JOIN hms.register_order
+            ON register_order.register_order_number = fee_detail.register_order_number
+            AND register_order.register_id = r.id
+            AND register_order.is_deleted = false
+            AND register_order.is_active = true
+
+        JOIN hms.exam exam
+            ON exam.id = register_order.exam_id
+            AND exam.is_deleted = false
+            AND exam.is_active = true
+
+        LEFT JOIN system.sys_employee doctor
+            ON exam.doctor_id = doctor.id
+            AND doctor.is_deleted = false
+            AND doctor.is_active = true
+
+        JOIN hms.register_service
+            ON register_service.id = fee_detail.fee_item_id
+
+        LEFT JOIN system.sys_service s
+            ON s.id = register_service.service_id
+            AND s.is_deleted = false
+            AND s.is_active = true
+            
+        LEFT JOIN system.sys_service_group sg
+            ON sg.id = s.service_group_id
+            AND sg.is_deleted = false
+            AND sg.is_active = true
+
+        where r.is_deleted = false
+            and r.is_active = true
+            and p.is_deleted = false
+            and p.is_active = true
+            AND :#{#searchModel.checkRunQueryHasExam} = true
+            and exam.doctor_id in (:#{#searchModel.listDoctorId})
+            
+                    and (
+                        coalesce(:#{#searchModel.siteId}, null) is null
+                        or site.id = :#{#searchModel.siteId}
+                    )
+            
+                    and (
+                        coalesce(:fromDate, null) is null
+                        or date(r.register_date) >= :fromDate
+                    )
+            
+                    and (
+                        coalesce(:toDate, null) is null
+                        or date(r.register_date) <= :toDate
+                    )
+                    and (coalesce(:#{#searchModel.keyword}, null) is null 
+                        or unaccent(s.name) ilike concat('%',unaccent(:#{#searchModel.keyword}),'%'))
+
+        GROUP BY
+                sg.id,
+                sg.name,
+                s.id,
+                s.name,
+                r.register_date,
+                r.id
+                
+                HAVING (
+                    coalesce(:#{#searchModel.serviceGroupId}, null) is null
+                    OR BOOL_OR(
+                        sg.id = CAST(:#{#searchModel.serviceGroupId} AS uuid)
+                    )
+                )
+                
+        ORDER BY serviceGroupName asc
+
+    """,
+        countQuery = """
+         SELECT COUNT(*)
+            FROM (
+            
+                select
+            sg.id                                       AS serviceGroupId,
+            sg.name                                     AS serviceGroupName,
+            s.id                                        AS serviceId,
+            s.name                                      AS serviceName,
+            r.id as  registerId,
+            r.register_date as registerDate,
+            COUNT(register_service.service_id)                AS quantity,
+            COALESCE(SUM(fee_detail.fee_total_revenue), 0)    AS revenue,
+
+
+                SUM(COUNT(DISTINCT register_service.service_id)) OVER (PARTITION BY DATE(r.register_date))
+        AS totalQuantity,
+
+
+    SUM(COALESCE(SUM(fee_detail.fee_total_revenue), 0)) OVER (PARTITION BY DATE(r.register_date))
+        AS totalRevenue
+
+        from hms.register r
+            join hms.patient p on r.patient_id = p.id
+            left join system.sys_site site on site.id = r.site_id and site.is_deleted = false and site.is_active = true
+            JOIN system.sys_category resourceVisit
+              ON resourceVisit.id = r.resource_visit AND resourceVisit.is_deleted = false AND
+              resourceVisit.is_active = true and resourceVisit.code = 'CR03'
+
+            JOIN hms.fee
+                ON fee.register_id = r.id
+                AND fee.is_deleted = false
+                AND fee.is_active = true
+
+            JOIN hms.fee_detail
+                ON fee_detail.fee_id = fee.id
+                AND fee_detail.is_deleted = false
+                AND fee_detail.is_active = true
+
+            JOIN hms.register_order
+                ON register_order.register_order_number = fee_detail.register_order_number
+                AND register_order.register_id = r.id
+                AND register_order.is_deleted = false
+                AND register_order.is_active = true
+
+            JOIN hms.register_service
+                ON register_service.id = fee_detail.fee_item_id
+
+            LEFT JOIN system.sys_service s
+                ON s.id = register_service.service_id
+                AND s.is_deleted = false
+                AND s.is_active = true
+                
+            LEFT JOIN system.sys_service_group sg
+                ON sg.id = s.service_group_id
+                AND sg.is_deleted = false
+                AND sg.is_active = true
+
+            where r.is_deleted = false
+                and r.is_active = true
+                and p.is_deleted = false
+                and p.is_active = true
+                AND :#{#searchModel.checkRunQueryNoExam} = true
+                and r.resource_user in (:#{#searchModel.listDoctorId})
+            
+                    and (
+                        coalesce(:#{#searchModel.siteId}, null) is null
+                        or site.id = :#{#searchModel.siteId}
+                    )
+            
+                    and (
+                        coalesce(:fromDate, null) is null
+                        or date(r.register_date) >= :fromDate
+                    )
+            
+                    and (
+                        coalesce(:toDate, null) is null
+                        or date(r.register_date) <= :toDate
+                    )
+                    and (coalesce(:#{#searchModel.keyword}, null) is null 
+                        or unaccent(s.name) ilike concat('%',unaccent(:#{#searchModel.keyword}),'%'))
+
+        GROUP BY
+                sg.id,
+                sg.name,
+                s.id,
+                s.name,
+                r.register_date,
+                r.id
+                
+                HAVING (
+                    coalesce(:#{#searchModel.serviceGroupId}, null) is null
+                    OR BOOL_OR(
+                        sg.id = CAST(:#{#searchModel.serviceGroupId} AS uuid)
+                    )
+                )
+
+        union all
+
+        SELECT
+            sg.id                                       AS serviceGroupId,
+            sg.name                                     AS serviceGroupName,
+            s.id                                        AS serviceId,
+            s.name                                      AS serviceName,
+            r.id as  registerId,
+            r.register_date as registerDate,
+            COUNT(register_service.service_id)                AS quantity,
+            COALESCE(SUM(fee_detail.fee_total_revenue), 0)    AS revenue,
+
+                            SUM(COUNT(register_service.service_id)) OVER (PARTITION BY DATE(r.register_date))
+        AS totalQuantity,
+
+
+    SUM(COALESCE(SUM(fee_detail.fee_total_revenue), 0)) OVER (PARTITION BY DATE(r.register_date))
+        AS totalRevenue
+
+        FROM hms.register r
+
+        JOIN hms.patient p
+            ON r.patient_id = p.id
+
+        LEFT JOIN system.sys_site site
+            ON site.id = r.site_id
+            AND site.is_deleted = false
+            AND site.is_active = true
+
+         JOIN hms.fee
+            ON fee.register_id = r.id
+            AND fee.is_deleted = false
+            AND fee.is_active = true
+
+        JOIN hms.fee_detail
+            ON fee_detail.fee_id = fee.id
+            AND fee_detail.is_deleted = false
+            AND fee_detail.is_active = true
+
+        JOIN hms.register_order
+            ON register_order.register_order_number = fee_detail.register_order_number
+            AND register_order.register_id = r.id
+            AND register_order.is_deleted = false
+            AND register_order.is_active = true
+
+        JOIN hms.exam exam
+            ON exam.id = register_order.exam_id
+            AND exam.is_deleted = false
+            AND exam.is_active = true
+
+        LEFT JOIN system.sys_employee doctor
+            ON exam.doctor_id = doctor.id
+            AND doctor.is_deleted = false
+            AND doctor.is_active = true
+
+        JOIN hms.register_service
+            ON register_service.id = fee_detail.fee_item_id
+
+        LEFT JOIN system.sys_service s
+            ON s.id = register_service.service_id
+            AND s.is_deleted = false
+            AND s.is_active = true
+            
+        LEFT JOIN system.sys_service_group sg
+            ON sg.id = s.service_group_id
+            AND sg.is_deleted = false
+            AND sg.is_active = true
+
+        where r.is_deleted = false
+            and r.is_active = true
+            and p.is_deleted = false
+            and p.is_active = true
+            AND :#{#searchModel.checkRunQueryHasExam} = true
+            and exam.doctor_id in (:#{#searchModel.listDoctorId})
+            
+                    and (
+                        coalesce(:#{#searchModel.siteId}, null) is null
+                        or site.id = :#{#searchModel.siteId}
+                    )
+            
+                    and (
+                        coalesce(:fromDate, null) is null
+                        or date(r.register_date) >= :fromDate
+                    )
+            
+                    and (
+                        coalesce(:toDate, null) is null
+                        or date(r.register_date) <= :toDate
+                    )
+                    and (coalesce(:#{#searchModel.keyword}, null) is null 
+                        or unaccent(s.name) ilike concat('%',unaccent(:#{#searchModel.keyword}),'%'))
+
+        GROUP BY
+                sg.id,
+                sg.name,
+                s.id,
+                s.name,
+                r.register_date,
+                r.id
+                
+                HAVING (
+                    coalesce(:#{#searchModel.serviceGroupId}, null) is null
+                    OR BOOL_OR(
+                        sg.id = CAST(:#{#searchModel.serviceGroupId} AS uuid)
+                    )
+                )
+            
+            ) t   
+            
+    """,
+        nativeQuery = true
+    )
+    fun searchForSaleLineService(
+        fromDate: LocalDateTime?,
+        toDate: LocalDateTime?,
+        searchModel: RegisterSaleLineSearch,
+        pageable: Pageable,
+    ): Page<RegisterSaleLineServiceProjection>
 }

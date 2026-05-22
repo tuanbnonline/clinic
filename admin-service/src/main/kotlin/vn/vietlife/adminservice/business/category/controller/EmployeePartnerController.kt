@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
+import vn.vietlife.adminservice.business.category.dto.request.PartnerOrgSearchRequest
 import vn.vietlife.adminservice.business.category.entity.EmployeePartnerOrg
 import vn.vietlife.adminservice.business.category.entity.EmployeePartnerSale
 import vn.vietlife.adminservice.business.category.service.impl.EmployeePartnerService
@@ -78,4 +79,15 @@ class EmployeePartnerController(
         @PathVariable partnerId: UUID,
         @PathVariable employeePartnerSaleId: UUID
     ) = BaseResponse(employeePartnerService.deleteEmployeePartnerSale(partnerId, employeePartnerSaleId))
+
+    @PostMapping("/orgs/search")
+    fun getEmployeePartnerOrgList(
+        @RequestBody request: PartnerOrgSearchRequest,
+        pageable: Pageable
+    ) = BaseResponse(
+        employeePartnerService.getEmployeePartnerOrgList(
+            request,
+            pageable
+        )
+    )
 }
