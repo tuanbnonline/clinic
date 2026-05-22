@@ -94,7 +94,7 @@ class MachineService(
         val machine = repository.save(entity)
 
         val machineType = categoryService.getByCode(FixedCategoryCode.TESTING_MACHINE_TYPE_CODE.code)
-        if (machineType != null && machine.typeId === machineType.id) {
+        if (machineType != null && machine.typeId == machineType.id) {
             try {
                 lisClient.createLabConfig(
                     mapOf(
@@ -141,7 +141,7 @@ class MachineService(
 
         val machineType = categoryService.getByCode(FixedCategoryCode.TESTING_MACHINE_TYPE_CODE.code)
 
-        if (machineType != null && savedMachine.typeId === machineType.id) {
+        if (machineType != null && savedMachine.typeId == machineType.id) {
             try {
                 val existConfig = lisClient.configExistByMachineId(id).let { response ->
                     {
