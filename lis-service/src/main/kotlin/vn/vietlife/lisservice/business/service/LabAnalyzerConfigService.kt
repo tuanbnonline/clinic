@@ -12,7 +12,7 @@ import vn.vietlife.lisservice.business.repository.LabAnalyzerConfigProj
 import vn.vietlife.lisservice.business.repository.LabAnalyzerConfigRepository
 import vn.vietlife.lisservice.business.system.entity.LabAnalyzerConfig
 import vn.vietlife.utils.exception.NotFoundException
-import java.util.UUID
+import java.util.*
 
 @Service
 class LabAnalyzerConfigService(
@@ -30,6 +30,8 @@ class LabAnalyzerConfigService(
         val entity = findById(id)
         return modelMapper.map(entity, LabAnalyzerConfigResult::class.java)
     }
+
+    fun existByMachineId(machineId: UUID) = labAnalyzerConfigRepository.existByLabAnalyzerIdAndIsActiveTrueAndIsDeletedFalse(machineId)
 
     @Transactional
     fun create(param: CreationLabAnalyzerConfigParam): LabAnalyzerConfigResult {

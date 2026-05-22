@@ -1,16 +1,12 @@
 package vn.vietlife.utils.feign.common
 
 import org.springframework.cloud.openfeign.FeignClient
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestParam
-import vn.vietlife.utils.feign.dto.PatientTestResultFeignRequest
+import org.springframework.web.bind.annotation.*
 import vn.vietlife.utils.feign.dto.AbnormalFlagTestResultFeignResponse
+import vn.vietlife.utils.feign.dto.PatientTestResultFeignRequest
 import vn.vietlife.utils.feign.dto.ServiceAnalyzerRefPatientResponse
 import vn.vietlife.utils.payload.FeignResponse
-import java.util.UUID
+import java.util.*
 
 @FeignClient(name = "lis-service")
 interface LisClient {
@@ -30,4 +26,13 @@ interface LisClient {
 
     @PostMapping("/api/v1/his2lis")
     fun sendHis2Lis(@RequestBody json: String): FeignResponse<Unit>
+
+    @PostMapping("/api/v1/lab-analyzer-configs")
+    fun createLabConfig(@RequestBody param: Map<String, Any?>): FeignResponse<Unit>
+
+    @PostMapping("/api/v1/lab-analyzer-configs/{id}")
+    fun createLabConfig(@PathVariable id: UUID): FeignResponse<Unit>
+
+    @GetMapping("/api/v1/lab-analyzer-configs/machine/{machineId}/exist")
+    fun configExistByMachineId(@PathVariable machineId: UUID): FeignResponse<Boolean>
 }

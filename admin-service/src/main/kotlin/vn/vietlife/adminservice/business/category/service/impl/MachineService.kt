@@ -16,11 +16,14 @@ import vn.vietlife.adminservice.business.category.repository.MachineRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
 import vn.vietlife.core.constant.FixedCategoryCode
 import vn.vietlife.utils.RequestUtils
+import vn.vietlife.utils.feign.common.LisClient
 import java.util.*
 
 @Service
 class MachineService(
     override val repository: MachineRepository,
+    private val lisClient: LisClient,
+    private val categoryService: CategoryService,
     objectMapper: ObjectMapper,
     private val requestUtils: RequestUtils
 ) :
@@ -31,7 +34,6 @@ class MachineService(
 
     override val categoryType: CategoryType
         get() = CategoryType.LAB_MACHINE
-
 
     fun search(searchModel: MachineSearchModel, pageable: Pageable): Page<Machine> {
         return repository.search(searchModel, pageable)
@@ -88,7 +90,24 @@ class MachineService(
                 data = mapOf("name" to entity.name)
             )
         }
-        return repository.save(entity)
+
+        val machine = repository.save(entity)
+
+        val machineType = categoryService.getByCode(FixedCategoryCode.TESTING_MACHINE_TYPE_CODE.code)
+        if (machineType != null && machine.typeId === machineType.id) {
+            try {
+                lisClient.createLabConfig(
+                    mapOf(
+                        "labAnalyzerId" to machine.id,
+                        "labAnalyzerLisCode" to machine.code
+                    )
+                )
+            } catch (ex: Exception) {
+                ex.printStackTrace()
+            }
+        }
+
+        return machine
     }
 
     override fun update(id: UUID, entity: Machine): Machine {
@@ -119,6 +138,31 @@ class MachineService(
         savedMachine.isLease = entity.isLease
         savedMachine.codeAccount = entity.codeAccount
         savedMachine.manufacture = entity.manufacture
+
+        val machineType = categoryService.getByCode(FixedCategoryCode.TESTING_MACHINE_TYPE_CODE.code)
+
+        if (machineType != null && savedMachine.typeId === machineType.id) {
+            try {
+                val existConfig = lisClient.configExistByMachineId(id).let { response ->
+                    {
+                        if (response.status == 200) {
+                            response.data
+                        }
+                        false
+                    }
+                }.invoke()
+                if (!existConfig) {
+                    lisClient.createLabConfig(
+                        mapOf(
+                            "labAnalyzerId" to savedMachine.id,
+                            "labAnalyzerLisCode" to savedMachine.code
+                        )
+                    )
+                }
+            } catch (ex: Exception) {
+                ex.printStackTrace()
+            }
+        }
 
         return super.update(id, savedMachine)
     }

@@ -18,9 +18,10 @@ data class LabAnalyzerConfigResult(
     var isRts: Boolean? = false,
 )
 
-
-class CreationLabAnalyzerConfigParam
-
+class CreationLabAnalyzerConfigParam(
+    var labAnalyzerId: UUID? = null,
+    var labAnalyzerLisCode: String? = null,
+)
 
 class UpdateLabAnalyzerConfigParam(
     val typeConnect: LisTypeConnect,

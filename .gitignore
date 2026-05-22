@@ -61,3 +61,6 @@ logs/
 .env.*.local
 .env.staging
 .env.production
+
+### Handover doc tooling ###
+docs/
