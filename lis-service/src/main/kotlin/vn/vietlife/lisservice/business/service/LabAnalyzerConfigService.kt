@@ -31,7 +31,7 @@ class LabAnalyzerConfigService(
         return modelMapper.map(entity, LabAnalyzerConfigResult::class.java)
     }
 
-    fun existByMachineId(machineId: UUID) = labAnalyzerConfigRepository.existByLabAnalyzerIdAndIsActiveTrueAndIsDeletedFalse(machineId)
+    fun existByMachineId(machineId: UUID) = labAnalyzerConfigRepository.existsByLabAnalyzerIdAndIsActiveTrueAndIsDeletedFalse(machineId)
 
     @Transactional
     fun create(param: CreationLabAnalyzerConfigParam): LabAnalyzerConfigResult {

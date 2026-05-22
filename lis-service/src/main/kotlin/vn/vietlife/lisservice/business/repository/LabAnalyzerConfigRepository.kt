@@ -55,5 +55,5 @@ interface LabAnalyzerConfigRepository : JpaRepository<LabAnalyzerConfig, UUID> {
     fun findAllBySiteId(siteId: UUID, pageable: Pageable): Page<LabAnalyzerConfigProj>
 
     fun findByLabAnalyzerIdAndIsActiveTrueAndIsDeletedFalse(machineId: UUID): LabAnalyzerConfig?
-    fun existByLabAnalyzerIdAndIsActiveTrueAndIsDeletedFalse(machineId: UUID): Boolean
+    fun existsByLabAnalyzerIdAndIsActiveTrueAndIsDeletedFalse(machineId: UUID): Boolean
 }
