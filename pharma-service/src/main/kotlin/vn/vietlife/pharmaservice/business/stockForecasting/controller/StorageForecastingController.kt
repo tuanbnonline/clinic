@@ -182,4 +182,8 @@ class StorageForecastingController(
         @PathVariable forecastTotalId: UUID,
         @RequestBody @Validated request: SatelliteSummaryRequest,
     ) = BaseResponse(storageForecastingCentralService.updateSatelliteSummary(forecastTotalId, request))
+
+    @GetMapping("/summary/detail/{forecastTotalId}")
+    fun getDetailForecastSummary(@PathVariable forecastTotalId: UUID) =
+        BaseResponse(storageForecastingCentralService.getDetailForecastSummary(forecastTotalId))
 }
