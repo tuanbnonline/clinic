@@ -77,7 +77,7 @@ class ServiceResultReportService(
             putAll(categoryReportService.headerParams())
             rs.data?.toMapParams()?.let { putAll(it) }
             putAll(getEmployee())
-            put("PATH_PREFIX", FILE_PUBLIC_PREFIX)
+            put("PATH_PREFIX", "${requestUtils.host}${FILE_PUBLIC_PREFIX}")
         }
 
         CodeGenerator.generateQrAndBarcode(params, barcodeReportUrl)
@@ -198,7 +198,7 @@ class ServiceResultReportService(
             putAll(categoryReportService.headerParams())
             rs.data?.toMapParams()?.let { putAll(it) }
             putAll(getEmployee())
-            put("PATH_PREFIX", FILE_PUBLIC_PREFIX)
+            put("PATH_PREFIX", "${requestUtils.host}${FILE_PUBLIC_PREFIX}")
         }
 
         CodeGenerator.generateQrAndBarcode(params, barcodeReportUrl)
