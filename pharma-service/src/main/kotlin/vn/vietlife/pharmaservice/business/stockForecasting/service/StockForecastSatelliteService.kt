@@ -81,7 +81,7 @@ class StockForecastSatelliteService(
 
         stockForecastingRepository.saveAll(
             //Bo ref nhung cai khong phai
-            stockForecastingService.getAllByDocRefId(forecastTotalId, request.forecastChildIds).map {
+            stockForecastingService.getAllByDocRefIdAndIdNotIn(forecastTotalId, request.forecastChildIds).map {
                 it.docRef = null
                 it
             }

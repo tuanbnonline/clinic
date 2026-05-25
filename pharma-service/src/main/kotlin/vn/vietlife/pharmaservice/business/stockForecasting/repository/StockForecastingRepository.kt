@@ -194,7 +194,7 @@ interface StockForecastingRepository : JpaRepository<StockForecasting, UUID> {
            p.code as pharmaCode,
             p.id as pharmaId,
             sfd.quantity as forecastQuantity,
-            sfd.quantity as approvedQuantity,
+            coalesce(sfd.quantity_approved,sfd.quantity) as approvedQuantity,
             sfd.stock_amount as stockQuantity,
             unit.id as unitId,
             unit.name as unitName
@@ -244,4 +244,19 @@ interface StockForecastingRepository : JpaRepository<StockForecasting, UUID> {
     """, nativeQuery = true
     )
     fun getLackTransferPharma(forecastId: UUID): List<LackPharmaProjection>
+
+    fun findByDocRefAndIsDeletedFalse(forecastTotalId: UUID): List<StockForecasting>
+
+
+    @Query(
+        """
+        select sf.*,s.name as storageOrderName,e.full_name as employeeOrderName
+        from hms.stock_forecasting sf
+            left join system.sys_storage s on sf.storage_order = s.id and s.is_deleted = false
+            left join system.sys_employee e on sf.employee_order = e.id and e.is_deleted = false
+        where sf.is_deleted = false
+        and (coalesce(:#{#forecastTotalId},null) is null or sf.doc_ref = :#{#forecastTotalId})
+    """, nativeQuery = true
+    )
+    fun getAllForecastByDocRefId(forecastTotalId: UUID): List<StockForecastingsProjection>
 }

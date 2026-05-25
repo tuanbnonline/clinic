@@ -48,6 +48,7 @@ class StockForecastCentralService(
         stockForecastingRepository.saveAll(
             request.forecastChildIds.map {
                 stockForecastingService.getById(it).apply {
+                    //Kiểm tra điều kiện nếu cần lưu dựa trên trạng thái
                     this.docRef = stockForecastTotal.id
                     status = StockForecastStatus.APPROVED
                 }
@@ -96,7 +97,7 @@ class StockForecastCentralService(
 
         stockForecastingRepository.saveAll(
             //Bo ref nhung cai khong phai
-            stockForecastingService.getAllByDocRefId(forecastTotalId, request.forecastChildIds).map {
+            stockForecastingService.getAllByDocRefIdAndIdNotIn(forecastTotalId, request.forecastChildIds).map {
                 it.docRef = null
                 it
             }
@@ -136,5 +137,13 @@ class StockForecastCentralService(
 
     fun getAllDetailForecast(forecastIds: List<UUID>): List<StockForecastingSummaryDetail> {
         return stockForecastingRepository.getDetailForecastByPharmaId(null, forecastIds)
+    }
+
+    fun getDetailForecastSummary(forecastTotalId: UUID): DetailForecastSummaryResponse {
+        val stockForecasts = stockForecastingRepository.getAllForecastByDocRefId(forecastTotalId)
+        return DetailForecastSummaryResponse(
+            stockForecasts = stockForecasts,
+            forecastDetails = getAllDetailForecast(stockForecasts.mapNotNull { it.getId() }),
+        )
     }
 }

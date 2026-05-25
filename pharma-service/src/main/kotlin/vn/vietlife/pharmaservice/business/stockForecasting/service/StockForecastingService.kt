@@ -181,8 +181,12 @@ class StockForecastingService(
         return rs
     }
 
-    fun getAllByDocRefId(forecastTotalId: UUID, ids: MutableList<UUID>): List<StockForecasting> {
+    fun getAllByDocRefIdAndIdNotIn(forecastTotalId: UUID, ids: MutableList<UUID>): List<StockForecasting> {
         return stockForecastingRepository.findByDocRefAndIdNotInAndIsDeletedFalse(forecastTotalId, ids)
+    }
+
+    fun getAllByDocRefId(forecastTotalId: UUID): List<StockForecasting> {
+        return stockForecastingRepository.findByDocRefAndIsDeletedFalse(forecastTotalId)
     }
 
     fun approve(id: UUID, request: StockForecastApproveRequest): StockForecasting {
