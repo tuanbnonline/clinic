@@ -22,6 +22,7 @@ import vn.vietlife.minio.dto.ObjectFileDTO
 import vn.vietlife.minio.services.FileService
 import vn.vietlife.minio.utils.Utils
 import vn.vietlife.utils.RequestUtils
+import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.exception.OperationException
 import java.io.File
 import java.util.*
@@ -42,16 +43,22 @@ class StorageService(
     private val mustConvertList = listOf("doc", "docx", "xlsx", "xls")
 
     fun getAttachmentById(id: UUID): Attachment {
-        return attachmentRepository.findByIdAndIsDeleted(id) ?: throw RuntimeException("Không tìm thấy file đính kèm")
+        return attachmentRepository.findByIdAndIsDeleted(id) ?: throw NotFoundException("attachment.notFound", "Không tìm thấy file đính kèm")
     }
 
     fun getAttachmentByPath(path: String): Attachment {
         return attachmentRepository.findFirstByStoragePathAndIsDeleted(path)
-            ?: throw RuntimeException("Không tìm thấy file đính kèm")
+            ?: throw NotFoundException("attachment.notFound", "Không tìm thấy file đính kèm")
     }
 
     fun getFile(path: String): ByteArray? {
+        // Không phục vụ file đã soft-delete (bug QC-CRUD #2: đọc được file "đã xóa")
+        attachmentRepository.findFirstByStoragePathAndIsDeleted(path, true)?.let {
+            throw NotFoundException("attachment.notFound", "Không tìm thấy file đính kèm")
+        }
+        // FileServiceImpl nuốt exception trả null -> đổi thành 404 thay vì 200 rỗng
         return fileService.getFile(path)
+            ?: throw NotFoundException("attachment.notFound", "Không tìm thấy file đính kèm")
     }
 
     fun uploadFile(channel: String, file: MultipartFile): ObjectFileDTO {
@@ -205,11 +212,18 @@ class StorageService(
     }
 
     fun delete(request: DeleteAttachmentRequest): List<Attachment> {
-        return attachmentRepository.findAllByStoragePathInOrIdInAndIsDeleted(request.paths, request.ids).map {
+        val attachments = attachmentRepository.findAllByStoragePathInOrIdInAndIsDeleted(request.paths, request.ids).map {
             it.isDeleted = true
             attachmentRepository.save(it)
         }
-
+        // File upload thô (POST /file?channel=) không có bản ghi Attachment — trước đây
+        // DELETE trả 200 mà không xóa gì, object MinIO vẫn tải được (bug QC-CRUD #2).
+        val trackedPaths = attachments.mapNotNull { it.storagePath }.toSet()
+        val rawPaths = request.paths.filterNot { it in trackedPaths }
+        if (rawPaths.isNotEmpty()) {
+            fileService.deleteFiles(rawPaths)
+        }
+        return attachments
     }
 
     fun deleteByObjectIdAndObjectType(objectId: UUID, objectType: ObjectType): List<Attachment> {

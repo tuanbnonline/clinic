@@ -1020,19 +1020,20 @@ FROM hms.register_service rs
 WHERE rs.is_active = TRUE
   AND rs.is_deleted = FALSE
   
-  AND (coalesce(:#{#request.siteId}, null) IS NULL OR rs.site_id = :#{#request.siteId})
-  AND (:#{#request.patientName} IS NULL 
-     OR p.full_name ILIKE CONCAT('%', :#{#request.patientName}, '%'))
-     AND (:#{#request.feeNumber} IS NULL 
-     OR f.fee_number ILIKE CONCAT('%', :#{#request.feeNumber}, '%'))
-  AND (coalesce(:#{#request.requestCancel}, null) IS NULL OR rs.request_cancel = :#{#request.requestCancel})
+  -- QC-CRUD #5: tham số null không cast làm Postgres báo "could not determine data type"
+  AND (cast(:#{#request.siteId} as uuid) IS NULL OR rs.site_id = cast(:#{#request.siteId} as uuid))
+  AND (cast(:#{#request.patientName} as text) IS NULL
+     OR p.full_name ILIKE CONCAT('%', cast(:#{#request.patientName} as text), '%'))
+     AND (cast(:#{#request.feeNumber} as text) IS NULL
+     OR f.fee_number ILIKE CONCAT('%', cast(:#{#request.feeNumber} as text), '%'))
+  AND (cast(:#{#request.requestCancel} as boolean) IS NULL OR rs.request_cancel = cast(:#{#request.requestCancel} as boolean))
   AND (
-            coalesce(:#{#request.fromDateCancelAt}, null) IS NULL
-            OR rs.cancel_at >= TO_TIMESTAMP(:#{#request.fromDateCancelAt}, 'YYYY-MM-DD')  
+            cast(:#{#request.fromDateCancelAt} as text) IS NULL
+            OR rs.cancel_at >= TO_TIMESTAMP(cast(:#{#request.fromDateCancelAt} as text), 'YYYY-MM-DD')
             )
   AND (
-            coalesce(:#{#request.toDateCancelAt}, null) IS NULL
-            OR rs.cancel_at <= TO_TIMESTAMP(:#{#request.toDateCancelAt}, 'YYYY-MM-DD') + interval '1 day'
+            cast(:#{#request.toDateCancelAt} as text) IS NULL
+            OR rs.cancel_at <= TO_TIMESTAMP(cast(:#{#request.toDateCancelAt} as text), 'YYYY-MM-DD') + interval '1 day'
             )
   ORDER BY rs.cancel_at DESC
     """, nativeQuery = true

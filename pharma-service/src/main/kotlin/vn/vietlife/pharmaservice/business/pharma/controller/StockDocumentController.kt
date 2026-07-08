@@ -33,7 +33,9 @@ class StockDocumentController(
     fun delete(@PathVariable id: UUID) = BaseResponse(stockDocumentService.delete(id))
 
     @GetMapping("/purpose-options")
-    fun getPurposeOptions(purposes: List<StockDocPurpose>) =
+    // QC-CRUD #8: thiếu @RequestParam nên Spring coi List là model attribute
+    // -> 500 "No primary or single unique constructor found"
+    fun getPurposeOptions(@RequestParam purposes: List<StockDocPurpose>) =
         BaseResponse(stockDocumentService.getPurposeOptionsByCodes(purposes))
 
     @PostMapping("/{id}/confirm")

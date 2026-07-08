@@ -1,6 +1,5 @@
 package vn.vietlife.paraclinicalservice.lab.out_service
 
-import jakarta.ws.rs.PUT
 import org.springframework.beans.propertyeditors.StringTrimmerEditor
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.WebDataBinder

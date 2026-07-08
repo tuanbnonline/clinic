@@ -32,14 +32,16 @@ class ParacliResultTemplateController(
         BaseResponse(paracliResultTemplateService.findDetailByResultTemplateCode(code))
 
 
-    @PostMapping
+    // QC-CRUD #12: khai báo consumes multipart tường minh để OpenAPI sinh docs đúng
+    // (trước đây docs ghi application/json, client theo docs sẽ nhận 500 parse multipart)
+    @PostMapping(consumes = [org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE])
     fun create(
         @RequestPart param: CreateOrUpdateParacliResultTemplateRequest,
         @RequestPart(required = false) attachFiles: List<MultipartFile>?
     ) = BaseResponse(paracliResultTemplateService.create(param, attachFiles))
 
 
-    @PutMapping("/{id}")
+    @PutMapping("/{id}", consumes = [org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE])
     fun update(
         @PathVariable id: UUID,
         @RequestPart param: CreateOrUpdateParacliResultTemplateRequest,

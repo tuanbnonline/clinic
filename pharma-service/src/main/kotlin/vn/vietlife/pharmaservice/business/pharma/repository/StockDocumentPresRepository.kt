@@ -29,11 +29,11 @@ interface StockDocumentPresRepository : JpaRepository<StockDocumentPres, UUID> {
 
     @Query(
         """
-        select p.id as PID, p.full_name as fullName, p.phone_number as phoneNumber, epp.id as predId, ex.doctor_id as presDoctorId
-        from hms.exam_protocol_pres epp
-         join hms.exam ex on epp.exam_id = ex.id
-         left join hms.patient p on ex.patient_id = p.id
-        where epp.status = cast(:#{#pharmaStockDocumentWaitingExport.name} as hms.stock_document_status)
+        select p.id as PID, p.full_name as fullName, p.phone_number as phoneNumber, pdp.id as predId, pdp.doctor_id as presDoctorId
+        from hms.pharma_document_pres pdp
+         join hms.pharma_stock_document psd on pdp.psd_id = psd.id
+         left join hms.patient p on pdp.patient_id = p.id
+        where psd.status = cast(:#{#pharmaStockDocumentWaitingExport.name} as hms.stock_document_status)
         
         union all
         

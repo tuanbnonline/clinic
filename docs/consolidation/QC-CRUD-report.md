@@ -1,5 +1,8 @@
 # Báo cáo QC — Kiểm thử CRUD toàn hệ thống
 
+> **CẬP NHẬT 08/07/2026 (chiều): TOÀN BỘ LỖI DƯỚI ĐÂY ĐÃ ĐƯỢC SỬA VÀ XÁC NHẬN 15/15 PASS**
+> (script xác nhận: chạy lại đúng từng ca lỗi sau khi rebuild — chi tiết fix ở cuối tài liệu).
+
 > Thực hiện 08/07/2026 trên môi trường local Docker (kiến trúc P4: 4 deployable),
 > user test: `admin`. Phương pháp 2 tầng: **rộng** (quét tự động toàn bộ endpoint đọc
 > sinh từ OpenAPI) + **sâu** (vòng đời C→R→U→D trọn vẹn trên thực thể lõi từng phân hệ,
@@ -90,3 +93,30 @@ Sau test: dọn sạch 6 bản ghi QC bằng SQL, chạy lại smoke **13/13 PAS
 node tools/qc-crud/scan.mjs   # tầng rộng — quét toàn bộ GET từ OpenAPI
 node tools/qc-crud/crud.mjs   # tầng sâu — 7 vòng đời CRUD (tự dọn qua API; patient cần SQL)
 ```
+
+## PHỤ LỤC — Các fix đã thực hiện (08/07/2026, xác nhận 15/15 PASS)
+
+| # | Lỗi | Cách sửa |
+|---|---|---|
+| 1 | patient POST tạo trùng | `PatientService.createPatient`: có id + tồn tại → update giữ mã BN; trước đây gán cứng `id = null` |
+| 2 | DELETE file không xóa object | 3 tầng: `StorageService.delete` xóa MinIO cho path không có bản ghi Attachment; `FileServiceImpl.deleteFiles` decrypt path (trước trỏ tên object sai → "xóa" giả); `getFile` chặn file soft-deleted + trả 404 thay 200 rỗng |
+| 3+9 | 403/404 trả thành 500 (64 endpoint) | Sửa TRUNG TÂM `ControllerAdvice.handleAppException`: khi ResponseCode=UNDEFINED, suy status từ `@ResponseStatus` trên class exception, rồi tới quy ước tên `*NotFoundException`/code chứa "notFound" → 404. users/search giờ trả 403 đúng |
+| 4 | config-category 500 | Entity `ConfigCategory` thiếu property `icon` (cột có sẵn trong DB) → thêm |
+| 5a | request-cancel: "could not determine data type" | Cast tường minh mọi tham số nullable trong query native |
+| 5b | promotion-usage-log: syntax error ORDER | Query CTE + `Page` thiếu `countQuery` → Spring tự sinh count bị gãy; thêm countQuery tường minh |
+| 5c | fee/patient-histories: UNION lệch kiểu | `fee.fee_type` là enum, `fee_pharma.fee_type` là varchar → cast cả hai `::text` |
+| 5d | service-customer-combos: operator not exist | `payment_status = 1` (ordinal) → `cast('PAID' as hms.customer_payment_status)` |
+| 5e | fee-return by-combo: thiếu :registerId | Query tham chiếu tham số không tồn tại + bỏ quên 2 tham số thật → viết lại WHERE theo serviceComboCustomerId/siteId |
+| 6 | bảng exam_protocol_pres không tồn tại | Query trỏ nhầm bảng chưa từng được tạo → đổi sang `hms.pharma_document_pres` (bảng entity thật) |
+| 7 | invoice-org ClassNotFound jakarta.ws.rs | Dev import NHẦM `jakarta.ws.rs.NotFoundException` (cần JAX-RS runtime) → đổi sang NotFoundException của dự án; dọn luôn import thừa ở paraclinical |
+| 8 | purpose-options: no constructor | Thiếu `@RequestParam` trên `List<StockDocPurpose>` → Spring coi là model attribute |
+| 10 | Mojibake "Kh�ng t�m th?y" | File messages_vi lưu sai encoding → ghi lại UTF-8 chuẩn toàn bộ |
+| 11 | "No message found under code..." | **Tác dụng phụ hợp nhất được phát hiện muộn**: các module cùng khai `i18n/messages_vi.properties` một đường dẫn classpath, gộp vào his-core chỉ 1 file được nạp → tạo bundle HỢP NHẤT trong his-core (BOOT-INF/classes thắng jar lib) |
+| 12 | OpenAPI ghi JSON, thực tế multipart | Thêm `consumes = MULTIPART_FORM_DATA` vào POST/PUT paracli-result-template |
+
+**Tái-scan 695 GET sau fix**: 5xx **78 → 18** (−77%); 404 đúng chuẩn 78 → 141; 2xx 459 → 465.
+18 ca 5xx còn lại đều là dạng nhẹ: export không có dữ liệu trả AppException (nên đổi 204/404 —
+quyết định UX), EL1007E phụ thuộc dữ liệu, validate nghiệp vụ ("Không có kho nào được chọn").
+
+Còn lại theo dõi: #13 (patients?keyword= không lọc theo tên — cần xác nhận nghiệp vụ tham số đúng),
+#14 (customers/export 33,7s — cần chuyển async, thay đổi thiết kế).

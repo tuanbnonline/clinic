@@ -44,7 +44,9 @@ class FileServiceImpl(
         filePaths: List<String>
     ) {
         filePaths.forEach {
-            minioService.removeFile(it)
+            // QC-CRUD #2: path phía client là bản mã hóa (giống getFile) — không decrypt
+            // thì removeObject trỏ tên object không tồn tại và "xóa" thành công giả.
+            minioService.removeFile(Utils.decrypt(it))
         }
     }
 

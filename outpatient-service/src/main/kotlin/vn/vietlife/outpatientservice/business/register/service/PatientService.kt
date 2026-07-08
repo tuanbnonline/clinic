@@ -136,15 +136,21 @@ class PatientService(
     }
 
     fun createPatient(entity: PatientEntity): PatientEntity {
-
+        // Có id và bệnh nhân tồn tại -> cập nhật, giữ nguyên mã BN. Trước đây luôn gán
+        // id = null nên gọi lại với id có sẵn tạo bản ghi TRÙNG (bug QC-CRUD #1).
+        val existing = entity.id?.let { patientRepository.findById(it).orElse(null) }
         return patientRepository.save(entity.apply {
             if (entity.addressId != null) {
                 val division = adminClient.getAdministrativeDivisionsById(entity.addressId!!).data
                 val divisionArr = division!!.path!!.split("/")
                 fullAddress = listOf(entity.address, division.fullName).joinToString(", ")
             }
-            code = generateCode()
-            id = null
+            if (existing != null) {
+                code = existing.code
+            } else {
+                code = generateCode()
+                id = null
+            }
             yearOfBirth = entity.dateOfBirth?.year
         })
     }

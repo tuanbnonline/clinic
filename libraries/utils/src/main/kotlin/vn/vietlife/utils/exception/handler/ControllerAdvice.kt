@@ -3,6 +3,8 @@ package vn.vietlife.utils.exception.handler
 import jakarta.validation.ConstraintViolationException
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
+import org.springframework.core.annotation.AnnotatedElementUtils
+import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.dao.DataAccessException
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.dao.EmptyResultDataAccessException
@@ -32,9 +34,22 @@ class GlobalExceptionHandler(
     @ExceptionHandler(AppException::class)
     fun handleAppException(ex: AppException): ResponseEntity<BaseResponse<Any>> {
         val responseCode = ex.getResponseCode()
-        val httpStatus = responseCode.httpStatus
+        // Hầu hết exception không override getResponseCode() nên rơi về UNDEFINED (500)
+        // dù bản chất là 403/404/400 — QC-CRUD #3/#9: 64 endpoint trả 500 cho not-found.
+        // Suy ra status đúng theo thứ tự: @ResponseStatus trên class exception
+        // (ForbiddenException, NotFoundException...) rồi tới quy ước đặt tên/code notFound.
+        val httpStatus = if (responseCode == ResponseCode.UNDEFINED) {
+            AnnotatedElementUtils.findMergedAnnotation(ex.javaClass, ResponseStatus::class.java)?.code
+                ?: if (ex.javaClass.simpleName.endsWith("NotFoundException") ||
+                    ex.code.contains("notFound", ignoreCase = true)
+                ) HttpStatus.NOT_FOUND else responseCode.httpStatus
+        } else responseCode.httpStatus
 
-        logger.error("[$serviceName] AppException: ${ex.message}", ex)
+        if (httpStatus.is5xxServerError) {
+            logger.error("[$serviceName] AppException: ${ex.message}", ex)
+        } else {
+            logger.warn("[$serviceName] AppException (${httpStatus.value()}): ${ex.message}")
+        }
 
         return ResponseEntity(
             BaseResponse(

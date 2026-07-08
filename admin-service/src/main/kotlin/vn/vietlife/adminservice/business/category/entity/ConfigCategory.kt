@@ -16,6 +16,10 @@ class ConfigCategory(
     @Column(unique = true)
     var code: String? = null,
 
+    // QC-CRUD #4: cột system.sys_config_category.icon có trong DB nhưng entity thiếu
+    // -> ConfigCategoryProjection đọc 'icon' làm GET /config-category 500 khi serialize.
+    var icon: String? = null,
+
     var isActive: Boolean? = true,
     var label: String? = null,
     var configurable: Boolean? = false,

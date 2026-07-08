@@ -1,7 +1,7 @@
 package vn.vietlife.paymentservice.business.payment.service
 
 import jakarta.servlet.http.HttpServletResponse
-import jakarta.ws.rs.NotFoundException
+import vn.vietlife.utils.exception.NotFoundException
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.repository.findByIdOrNull
@@ -57,15 +57,15 @@ class InvoiceOrgService(
 
     fun getById(id: UUID): InvoiceOrg =
         invoiceOrgRepository.findById(id)
-            .orElseThrow { NotFoundException("InvoiceOrg not found: $id") }
+            .orElseThrow { NotFoundException("invoiceOrg.notFound", "InvoiceOrg not found: $id") }
 
     fun getDetailByInvoiceSeriesSymbol(symbol: String): InvoiceOrg =
         invoiceOrgRepository.findByInvoiceSeriesSymbol(symbol)
-            ?: throw NotFoundException("Không tìm thấy invoice org với symbol: $symbol")
+            ?: throw NotFoundException("invoiceOrg.notFound", "Không tìm thấy invoice org với symbol: $symbol")
 
     fun deletedById(id: UUID): InvoiceOrg {
         val invoiceOrg = invoiceOrgRepository.findById(id)
-            .orElseThrow { NotFoundException("InvoiceOrg not found: $id") }
+            .orElseThrow { NotFoundException("invoiceOrg.notFound", "InvoiceOrg not found: $id") }
         invoiceOrg.apply {
             isDeleted = true
         }

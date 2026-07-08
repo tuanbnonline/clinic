@@ -63,7 +63,12 @@ FROM hms.fee_return fr
          LEFT JOIN
      system.sys_employee se ON fr.employee_id = se.id
 WHERE fr.patient_id = :patientId
-  AND fr.register_id = :registerId
+  -- QC-CRUD #5: query cũ tham chiếu :registerId không có trong tham số method
+  -- và bỏ quên serviceComboCustomerId/siteId -> 500 "No argument for named parameter"
+  AND fr.service_combo_customer_id = :serviceComboCustomerId
+  AND (cast(:siteId as uuid) IS NULL OR fr.site_id = cast(:siteId as uuid))
+  AND fr.is_active = TRUE
+  AND fr.is_deleted = FALSE
     """, nativeQuery = true
     )
     fun getFeeReturnByCombo(patientId: UUID, serviceComboCustomerId: UUID?, siteId: UUID?): List<FeeReturnResponse>?

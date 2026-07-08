@@ -619,7 +619,7 @@ WHERE scc.id = :serviceComboCustomerId
         """
         with feeDetailMain as (
             select 
-                f.fee_type as feeType,
+                f.fee_type::text as feeType, -- QC-CRUD #5: cast de UNION khop kieu voi fee_pharma.fee_type (varchar)
                 f.fee_number as feeNumber,
                 f.fee_payment_date as feePaymentDate,
                 f.fee_payment_time::time as feePaymentTime,
@@ -650,7 +650,7 @@ WHERE scc.id = :serviceComboCustomerId
         ),
         feePharma AS (
             SELECT 
-                fp.fee_type AS feeType,
+                fp.fee_type::text AS feeType,
                 fp.fee_number AS feeNumber,
                 fp.fee_payment_date AS feePaymentDate,
                 fp.fee_payment_time AS feePaymentTime,
@@ -659,7 +659,7 @@ WHERE scc.id = :serviceComboCustomerId
                 s.name AS siteName,
                 e.full_name AS empOrderName,
                 NULL::uuid AS feeItemId,
-                NULL AS loaiDichVu,
+                NULL::text AS loaiDichVu,
                 'Đơn thuốc' AS feeItemName
             from hms.fee_pharma fp
             join hms.fee_pharma_stock_doc fpsd on fp.id = fpsd.fee_id
