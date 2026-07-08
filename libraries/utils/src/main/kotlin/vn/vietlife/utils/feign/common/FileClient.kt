@@ -13,7 +13,8 @@ import vn.vietlife.utils.feign.dto.response.file.AttachmentFeignResponse
 import vn.vietlife.utils.payload.FeignResponse
 import java.util.*
 
-@FeignClient(name = "file-service", configuration = [MultipartFeignConfig::class])
+// P1: file-service hợp nhất vào platform-service; contextId giữ bean tách biệt
+@FeignClient(name = "platform-service", contextId = "fileClient", configuration = [MultipartFeignConfig::class])
 interface FileClient {
     @GetMapping("/api/v1/file")
     fun getFileByPath(@RequestParam path: String): ByteArray?

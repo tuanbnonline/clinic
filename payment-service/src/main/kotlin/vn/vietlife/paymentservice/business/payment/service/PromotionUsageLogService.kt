@@ -10,7 +10,7 @@ import vn.vietlife.paymentservice.business.payment.repository.PromotionUsageLogR
 import java.time.LocalDateTime
 import java.util.*
 
-@Service
+@Service("paymentPromotionUsageLogService") // P3: tranh trung ten bean giua cac module his-core
 class PromotionUsageLogService(
     private val promotionUsageLogRepository: PromotionUsageLogRepository,
 ) {

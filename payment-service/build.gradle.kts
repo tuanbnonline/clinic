@@ -27,6 +27,7 @@ configurations.all {
     exclude(group = "org.springframework.boot", module = "spring-boot-starter-logging")
 }
 dependencies {
+    implementation(project(":api-internal"))   // P2: port noi bo his-core
     implementation(project(":libraries:utils"))
     implementation(project(":libraries:word-util"))
     implementation(project(":libraries:core"))
@@ -99,3 +100,7 @@ allOpen {
 tasks.withType<Test> {
     useJUnitPlatform()
 }
+
+// P2 (ke hoach hop nhat): module nay duoc dong goi vao his-core, khong con la app doc lap
+tasks.named("bootJar") { enabled = false }
+tasks.named("jar") { enabled = true }

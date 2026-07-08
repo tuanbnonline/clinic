@@ -26,8 +26,6 @@ springdoc:
         url: /payment-service/v1/api-docs
       - name: pharma-service
         url: /pharma-service/v1/api-docs
-      - name: schedule-service
-        url: /schedule-service/v1/api-docs
       - name: paraclinical-service
         url: /paraclinical-service/v1/api-docs
       - name: file-service

@@ -1,5 +1,6 @@
 package vn.vietlife.reportservice.export.service
 
+import org.springframework.transaction.annotation.Transactional
 import jakarta.servlet.http.HttpServletResponse
 import org.apache.poi.xssf.streaming.SXSSFWorkbook
 import org.jooq.DSLContext
@@ -16,6 +17,7 @@ import vn.vietlife.reportservice.utils.FormatUtils.DATE_FORMAT_DD_MM_YYYY
 import java.io.FileNotFoundException
 
 @Service
+@Transactional(readOnly = true) // P4: bao cao chi doc -> chay tren read-replica
 class CustomerService(
     val dslContext: DSLContext,
     val jooqService: JooqService

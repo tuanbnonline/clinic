@@ -6,7 +6,8 @@ import java.time.LocalDateTime
 import java.util.*
 
 
-@Entity
+// P3: dat ten JPA entity rieng - customer module cung map bang nay (entity name phai duy nhat)
+@Entity(name = "PaymentServiceComboCustomerHistory")
 @Table(schema = "hms", name = "service_combo_customer_history")
 class ServiceComboCustomerHistory(
     @Id

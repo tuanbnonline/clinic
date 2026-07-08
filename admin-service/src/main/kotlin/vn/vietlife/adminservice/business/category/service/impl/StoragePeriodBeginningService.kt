@@ -30,7 +30,7 @@ import java.io.FileNotFoundException
 import java.time.LocalDate
 import java.util.*
 
-@Service
+@Service("adminStoragePeriodBeginningService") // P3: tranh trung ten bean voi pharma
 @Transactional
 class StoragePeriodBeginningService(
     private val storagePeriodBeginningRepository: StoragePeriodBeginningRepository,

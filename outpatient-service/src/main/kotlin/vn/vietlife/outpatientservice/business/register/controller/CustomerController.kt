@@ -14,7 +14,7 @@ import vn.vietlife.outpatientservice.business.register.service.PatientService
 import vn.vietlife.utils.payload.BaseResponse
 import java.util.*
 
-@RestController
+@RestController("outpatientCustomerController") // P3: tranh trung ten bean giua cac module his-core
 @RequestMapping("/api/v1/customers")
 class CustomerController(
     val patientService: PatientService,

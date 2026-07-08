@@ -31,7 +31,7 @@ import java.time.format.DateTimeFormatter
 import java.util.*
 
 @Service
-@Transactional
+@Transactional(readOnly = true) // P4: bao cao chi doc -> chay tren read-replica
 class ExaminationReportService(
     private val categoryReportService: CategoryReportService,
     private val examinationReportRepository: ExaminationReportRepository,

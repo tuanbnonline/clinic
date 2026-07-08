@@ -1,5 +1,6 @@
 package vn.vietlife.reportservice.customerlookup.payment.service
 
+import org.springframework.transaction.annotation.Transactional
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
@@ -11,6 +12,7 @@ import vn.vietlife.reportservice.utils.DateRangeUtils
 import vn.vietlife.utils.RequestUtils
 
 @Service("customerLookupPaymentService")
+@Transactional(readOnly = true) // P4: bao cao chi doc -> chay tren read-replica
 class PaymentService(
     val paymentRepository: PaymentRepository,
     private val requestUtils: RequestUtils,

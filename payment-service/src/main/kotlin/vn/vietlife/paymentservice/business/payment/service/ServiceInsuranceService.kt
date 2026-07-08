@@ -15,7 +15,7 @@ import vn.vietlife.paymentservice.business.payment.repository.InsurancePaymentRe
 import vn.vietlife.paymentservice.business.payment.repository.ServiceInsuranceDetailRepository
 import vn.vietlife.paymentservice.business.payment.repository.ServiceInsuranceRepository
 import vn.vietlife.utils.RequestUtils
-import vn.vietlife.utils.feign.common.OutpatientClient
+import vn.vietlife.api.internal.OutpatientInternalApi
 import java.math.BigDecimal
 import java.util.*
 
@@ -25,7 +25,7 @@ class ServiceInsuranceService(
     val serviceInsuranceDetailRepository: ServiceInsuranceDetailRepository,
     val serviceInsuranceDetailService: ServiceInsuranceDetailService,
     val requestUtils: RequestUtils,
-    private val outpatientClient: OutpatientClient,
+    private val outpatientClient: OutpatientInternalApi, // P2: port noi bo - cung transaction
     private val insurancePaymentRepository: InsurancePaymentRepository,
 ) {
 

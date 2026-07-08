@@ -12,7 +12,8 @@ import vn.vietlife.utils.feign.dto.response.pharma.StockDocumentFeignResponse
 import vn.vietlife.utils.payload.FeignResponse
 import java.util.*
 
-@FeignClient(name = "pharma-service")
+// P3: pharma-service hợp nhất vào his-core
+@FeignClient(name = "his-core", contextId = "pharmaClient")
 interface PharmaClient {
     @PostMapping("/api/v1/stock-quantities/remove-used-batch")
     fun removeUsedBatch(@RequestBody usedBatch: List<StorageBatchUsed>): FeignResponse<Void>

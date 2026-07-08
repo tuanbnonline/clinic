@@ -1,9 +1,22 @@
+# P4: bỏ Eureka — registry tĩnh (SimpleDiscoveryClient). Compose override *_URI = tên container.
 eureka:
   client:
-    serviceUrl:
-      defaultZone: http://localhost:8761/eureka
+    enabled: false
 
 spring:
+  cloud:
+    discovery:
+      client:
+        simple:
+          instances:
+            platform-service:
+              - uri: ${PLATFORM_SERVICE_URI:http://localhost:8900}
+            his-core:
+              - uri: ${HIS_CORE_URI:http://localhost:8000}
+            lis-service:
+              - uri: ${LIS_SERVICE_URI:http://localhost:8054}
+            report-service:
+              - uri: ${REPORT_SERVICE_URI:http://localhost:8542}
   datasource:
     hikari:
       maximum-pool-size: 10

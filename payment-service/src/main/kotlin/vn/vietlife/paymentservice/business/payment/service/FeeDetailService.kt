@@ -7,13 +7,13 @@ import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.paymentservice.business.payment.dto.response.FeeDetailResponse
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeDetail
 import vn.vietlife.paymentservice.business.payment.repository.FeeDetailRepository
-import vn.vietlife.utils.feign.common.OutpatientClient
+import vn.vietlife.api.internal.OutpatientInternalApi
 import java.util.*
 
 @Service
 class FeeDetailService(
     private val feeDetailRepository: FeeDetailRepository,
-    private val outpatientClient: OutpatientClient,
+    private val outpatientClient: OutpatientInternalApi, // P2: port noi bo - cung transaction
 ) {
     val logger = LoggerFactory.getLogger(this::class.java)
 

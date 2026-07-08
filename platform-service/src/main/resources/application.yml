@@ -1,0 +1,67 @@
+server:
+  forward-headers-strategy: framework
+
+spring:
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://172.16.0.89:5678/vld_smart_his}
+    username: ${DATABASE_USERNAME:postgres}
+    password: ${DATABASE_PASSWORD:vld_psql_admin}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+      naming:
+        implicit-strategy: org.springframework.boot.orm.jpa.hibernate.SpringImplicitNamingStrategy
+    properties:
+      hibernate:
+        dialect: vn.vietlife.authservice.config.CustomPostgreSQLDialect
+        default_schema: system
+  sql:
+    init:
+      mode: always
+  # P4: bỏ Eureka — registry tĩnh (SimpleDiscoveryClient). Compose override *_URI = tên container.
+  cloud:
+    discovery:
+      client:
+        simple:
+          instances:
+            platform-service:
+              - uri: ${PLATFORM_SERVICE_URI:http://localhost:8900}
+            his-core:
+              - uri: ${HIS_CORE_URI:http://localhost:8000}
+            lis-service:
+              - uri: ${LIS_SERVICE_URI:http://localhost:8054}
+            report-service:
+              - uri: ${REPORT_SERVICE_URI:http://localhost:8542}
+  config:
+    import: classpath:logging.properties,classpath:kafka.yml,classpath:kafka-retry.yml
+
+eureka:
+  client:
+    enabled: false
+
+# auth-service
+jwt:
+  secret: "R2nhuqNpIG3DoyByYSBsw6BtIGfDrD8gVMOyIG3DsiDEkeG6v24gduG6rXkgYWs/"
+  expirationMilliseconds: 900000
+  refreshExpirationMilliseconds: 86400000
+  refreshGraceWindowSeconds: 5
+  minPasswordLength: 8
+  maxPasswordLength: 64
+  allowPasswordSpecialCharacters: "@#$%^&+=!?.*_-"
+
+# file-service
+minio:
+  endpoint: ${MINIO_ENDPOINT:http://172.16.0.89:9000}
+  accessKey: minioadmin
+  secretKey: minioadmin
+  bucket: my-bucket
+
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v1/api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+    persistAuthorization: true

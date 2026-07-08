@@ -8,7 +8,7 @@ import kotlin.jvm.Transient
 
 @ResourceDef(code = "BANKING", name = "Ngân hàng")
 @Entity
-@Table(name = "sys_banking")
+@Table(schema = "system", name = "sys_banking")
 class Banking(
     var siteId: UUID? = null,
     var bankId: UUID? = null,

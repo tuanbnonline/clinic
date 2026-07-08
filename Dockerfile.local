@@ -1,0 +1,15 @@
+# Runtime-only image: jars are pre-built once on the host via a single
+# gradle container run (see docker-compose.local.yml), instead of one
+# full Gradle build per service like the per-service Dockerfiles do.
+FROM eclipse-temurin:17-jdk-alpine
+
+RUN apk add --no-cache tzdata \
+    && cp /usr/share/zoneinfo/Asia/Ho_Chi_Minh /etc/localtime \
+    && echo "Asia/Ho_Chi_Minh" > /etc/timezone
+
+ENV TZ=Asia/Ho_Chi_Minh
+ENV JAVA_OPTS="-Duser.timezone=Asia/Ho_Chi_Minh"
+
+ARG SERVICE
+COPY ${SERVICE}/build/libs/*.jar /app.jar
+ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar /app.jar"]

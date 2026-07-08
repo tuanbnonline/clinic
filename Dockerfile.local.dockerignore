@@ -1,0 +1,4 @@
+# Context for Dockerfile.local: only the built bootJars are needed.
+# (overrides the repo .dockerignore which excludes **/build)
+*
+!*/build/libs/*.jar

@@ -1,5 +1,6 @@
 package vn.vietlife.reportservice.payment.service
 
+import org.springframework.transaction.annotation.Transactional
 import net.sf.jasperreports.engine.JRParameter
 import net.sf.jasperreports.engine.JasperCompileManager
 import net.sf.jasperreports.engine.JasperExportManager
@@ -45,6 +46,7 @@ import java.time.format.DateTimeFormatter
 import java.util.*
 
 @Service
+@Transactional(readOnly = true) // P4: bao cao chi doc -> chay tren read-replica
 class PaymentService(
     private val paymentRepository: PaymentRepository,
     private val requestUtils: RequestUtils,

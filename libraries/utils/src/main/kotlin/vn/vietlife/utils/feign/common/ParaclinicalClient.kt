@@ -9,7 +9,8 @@ import vn.vietlife.utils.feign.dto.request.paraclinical.DeletedServiceFeignReque
 import vn.vietlife.utils.feign.dto.request.paraclinical.PrescribedServiceFeignRequest
 import vn.vietlife.utils.payload.FeignResponse
 
-@FeignClient(name = "paraclinical-service")
+// P3: paraclinical-service hợp nhất vào his-core
+@FeignClient(name = "his-core", contextId = "paraclinicalClient")
 interface ParaclinicalClient {
     @PostMapping("/api/v1/service-result-header/prescribed-service")
     fun pushPrescribedService(@RequestBody prescribedService: List<PrescribedServiceFeignRequest>): FeignResponse<Unit>

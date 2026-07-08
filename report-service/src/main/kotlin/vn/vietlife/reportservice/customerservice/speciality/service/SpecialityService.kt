@@ -1,5 +1,6 @@
 package vn.vietlife.reportservice.customerservice.speciality.service
 
+import org.springframework.transaction.annotation.Transactional
 import jakarta.servlet.http.HttpServletResponse
 import org.apache.poi.ss.usermodel.Row
 import org.springframework.data.domain.Page
@@ -22,6 +23,7 @@ import java.io.OutputStream
 import java.time.LocalDateTime
 
 @Service
+@Transactional(readOnly = true) // P4: bao cao chi doc -> chay tren read-replica
 class SpecialityService(
     val specialityRepository: SpecialityRepository,
 ) {

@@ -1,5 +1,6 @@
 package vn.vietlife.reportservice.form.service
 
+import org.springframework.transaction.annotation.Transactional
 import org.springframework.stereotype.Service
 import vn.vietlife.reportservice.form.payload.projection.EmployeeProjection
 import vn.vietlife.reportservice.form.repository.CategoryRepository
@@ -10,6 +11,7 @@ import javax.imageio.ImageIO
 
 
 @Service
+@Transactional(readOnly = true) // P4: bao cao chi doc -> chay tren read-replica
 class CategoryReportService(
     private val requestUtils: RequestUtils,
     private val categoryRepository: CategoryRepository,

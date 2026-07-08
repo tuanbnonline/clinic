@@ -75,3 +75,7 @@ allOpen {
 }
 
 tasks.test { useJUnitPlatform() }
+
+// P3 (ke hoach hop nhat): module nay duoc dong goi vao his-core, khong con la app doc lap
+tasks.named("bootJar") { enabled = false }
+tasks.named("jar") { enabled = true }

@@ -20,7 +20,7 @@ import vn.vietlife.utils.payload.FeignResponsePage
 import java.math.BigDecimal
 import java.util.*
 
-@FeignClient(name = "admin-service", configuration = [FeignConfig::class])
+@FeignClient(name = "his-core", contextId = "adminClient", configuration = [FeignConfig::class])
 interface AdminClient {
     @GetMapping("/api/v1/common/category/{categoryName}/search")
     fun <T> searchCommon(

@@ -1,5 +1,6 @@
 package vn.vietlife.reportservice.paraclinical.service
 
+import org.springframework.transaction.annotation.Transactional
 import net.sf.jasperreports.engine.*
 import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource
 import org.modelmapper.ModelMapper
@@ -26,6 +27,7 @@ import java.time.format.DateTimeFormatter
 import java.util.*
 
 @Service
+@Transactional(readOnly = true) // P4: bao cao chi doc -> chay tren read-replica
 class LabTestResultReportService(
     val labJdbcClient: LabJdbcClient,
     val modelMapper: ModelMapper,

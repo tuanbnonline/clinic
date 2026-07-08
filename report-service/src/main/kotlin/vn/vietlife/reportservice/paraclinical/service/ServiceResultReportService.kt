@@ -1,5 +1,6 @@
 package vn.vietlife.reportservice.paraclinical.service
 
+import org.springframework.transaction.annotation.Transactional
 import net.sf.jasperreports.engine.JasperCompileManager
 import net.sf.jasperreports.engine.JasperExportManager
 import net.sf.jasperreports.engine.JasperFillManager
@@ -23,6 +24,7 @@ import vn.vietlife.utils.mapper.toMapParams
 import java.util.*
 
 @Service
+@Transactional(readOnly = true) // P4: bao cao chi doc -> chay tren read-replica
 class ServiceResultReportService(
     private val serviceResultRepository: ServiceResultRepository,
     private val categoryReportService: CategoryReportService,

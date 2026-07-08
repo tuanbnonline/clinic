@@ -1,6 +1,6 @@
 package vn.vietlife.reportservice.pharma.service
 
-import jakarta.transaction.Transactional
+import org.springframework.transaction.annotation.Transactional
 import net.sf.jasperreports.engine.JREmptyDataSource
 import net.sf.jasperreports.engine.JasperCompileManager
 import net.sf.jasperreports.engine.JasperExportManager
@@ -21,7 +21,7 @@ import java.util.*
 
 
 @Service
-@Transactional
+@Transactional(readOnly = true) // P4: bao cao chi doc -> chay tren read-replica
 class StockReportService(
     private val stockReportRepository: StockReportRepository,
     private val categoryReportService: CategoryReportService,

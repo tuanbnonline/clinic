@@ -10,7 +10,7 @@ import vn.vietlife.utils.feign.common.CustomerClient
 import java.time.LocalDate
 import java.util.*
 
-@Service
+@Service("paymentVoucherHistoryService") // P3: tranh trung ten bean giua cac module his-core
 class VoucherHistoryService(
     private val voucherHistoryRepository: VoucherHistoryRepository,
     private val customerClient: CustomerClient,

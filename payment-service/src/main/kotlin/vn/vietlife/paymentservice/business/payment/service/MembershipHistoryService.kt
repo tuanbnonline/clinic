@@ -9,7 +9,7 @@ import vn.vietlife.paymentservice.business.payment.repository.MembershipHistoryR
 import java.time.LocalDate
 import java.util.*
 
-@Service
+@Service("paymentMembershipHistoryService") // P3: tranh trung ten bean giua cac module his-core
 class MembershipHistoryService(
     private val repo: MembershipHistoryRepository,
 ) {

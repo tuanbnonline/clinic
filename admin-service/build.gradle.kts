@@ -39,6 +39,9 @@ dependencies {
     implementation("org.springframework.cloud:spring-cloud-starter-netflix-eureka-client")
     implementation("org.springframework.boot:spring-boot-starter-validation")
     implementation("org.redisson:redisson-spring-boot-starter:3.52.0")
+    // P1: khoa phan tan cho @Scheduled job (schedule-service gop vao admin)
+    implementation("net.javacrumbs.shedlock:shedlock-spring:5.16.0")
+    implementation("net.javacrumbs.shedlock:shedlock-provider-jdbc-template:5.16.0")
     runtimeOnly("org.postgresql:postgresql")
     implementation("org.modelmapper:modelmapper:3.2.2")
     testImplementation("org.springframework.boot:spring-boot-starter-test")
@@ -74,3 +77,7 @@ tasks.withType<Test> {
 tasks.withType<BootBuildImage> {
     imageName.set("vietlife/product/${project.name}:${project.version}")
 }
+
+// P3 (ke hoach hop nhat): module nay duoc dong goi vao his-core, khong con la app doc lap
+tasks.named("bootJar") { enabled = false }
+tasks.named("jar") { enabled = true }

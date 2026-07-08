@@ -75,3 +75,7 @@ tasks.withType<Test> {
 tasks.withType<BootBuildImage> {
     imageName.set("vietlife/product/${project.name}:${project.version}")
 }
+
+// P1 (ke hoach hop nhat): module nay duoc dong goi vao platform-service, khong con la app doc lap
+tasks.named("bootJar") { enabled = false }
+tasks.named("jar") { enabled = true }

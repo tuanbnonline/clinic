@@ -23,7 +23,8 @@ import vn.vietlife.utils.payload.FeignResponse
 import java.time.LocalDateTime
 import java.util.*
 
-@FeignClient(name = "outpatient-service", configuration = [FeignConfig::class, MultipartFeignConfig::class])
+// P2: outpatient-service hợp nhất vào his-core; contextId giữ bean tách biệt
+@FeignClient(name = "his-core", contextId = "outpatientClient", configuration = [FeignConfig::class, MultipartFeignConfig::class])
 interface OutpatientClient {
 
     @PostMapping("/api/v1/patients")

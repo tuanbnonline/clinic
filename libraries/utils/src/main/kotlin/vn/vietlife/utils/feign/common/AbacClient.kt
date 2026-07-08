@@ -9,8 +9,10 @@ import vn.vietlife.core.payload.request.AbacDecisionRequest
 import vn.vietlife.core.payload.request.SyncPolicyRequest
 import vn.vietlife.core.payload.response.AbacDecisionResponse
 
+// P1: abac-service hợp nhất vào platform-service; contextId giữ bean tách biệt
 @FeignClient(
-    name = "abac-service",
+    name = "platform-service",
+    contextId = "abacClient",
     path = "/internal/abac"
 )
 interface AbacClient {

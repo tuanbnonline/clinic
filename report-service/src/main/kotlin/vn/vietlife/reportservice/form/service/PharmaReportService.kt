@@ -1,5 +1,6 @@
 package vn.vietlife.reportservice.form.service
 
+import org.springframework.transaction.annotation.Transactional
 import net.sf.jasperreports.engine.JasperCompileManager
 import net.sf.jasperreports.engine.JasperExportManager
 import net.sf.jasperreports.engine.JasperFillManager
@@ -9,6 +10,7 @@ import org.springframework.stereotype.Service
 //import vn.vietlife.jooq.hms.tables.references.PATIENT
 
 @Service
+@Transactional(readOnly = true) // P4: bao cao chi doc -> chay tren read-replica
 class PharmaReportService(
     private val dslContext: DSLContext
 ) {

@@ -10,7 +10,8 @@ import vn.vietlife.utils.feign.dto.response.payment.PaymentTransactionFeignRespo
 import vn.vietlife.utils.payload.FeignResponse
 import java.util.*
 
-@FeignClient(name = "payment-service")
+// P2: payment-service hợp nhất vào his-core; contextId giữ bean tách biệt
+@FeignClient(name = "his-core", contextId = "paymentClient")
 interface PaymentClient {
     @DeleteMapping("/api/v1/fee-discount/delete-by-register-policy")
     fun deleteByDiscountRefIdNotAndRegisterId(@RequestBody request: DeleteByRegisterPolicy): FeignResponse<Any>

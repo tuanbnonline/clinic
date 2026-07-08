@@ -1,6 +1,6 @@
 package vn.vietlife.reportservice.register.service
 
-import jakarta.transaction.Transactional
+import org.springframework.transaction.annotation.Transactional
 import net.sf.jasperreports.engine.JREmptyDataSource
 import net.sf.jasperreports.engine.JasperCompileManager
 import net.sf.jasperreports.engine.JasperExportManager
@@ -15,7 +15,7 @@ import vn.vietlife.reportservice.utils.CodeGenerator
 import java.util.*
 
 @Service
-@Transactional
+@Transactional(readOnly = true) // P4: bao cao chi doc -> chay tren read-replica
 class RegisterOrderReportService(
     private val registerOrderReportJDBCClient: RegisterOrderReportJDBCClient,
     private val categoryReportService: CategoryReportService,

@@ -1,5 +1,6 @@
 package vn.vietlife.reportservice.form.service
 
+import org.springframework.transaction.annotation.Transactional
 import com.fasterxml.jackson.databind.ObjectMapper
 import net.sf.jasperreports.engine.JREmptyDataSource
 import net.sf.jasperreports.engine.JasperCompileManager
@@ -21,6 +22,7 @@ import java.io.ByteArrayOutputStream
 import java.util.*
 
 @Service
+@Transactional(readOnly = true) // P4: bao cao chi doc -> chay tren read-replica
 class MedicalDocumentReportService(
     private val medicalDocumentReportRepository: MedicalDocumentReportRepository,
     private val objectMapper: ObjectMapper,

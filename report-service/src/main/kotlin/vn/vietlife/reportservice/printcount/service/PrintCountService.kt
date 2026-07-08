@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Propagation
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.reportservice.printcount.repository.PrintSequenceRepository
 import java.time.LocalDate
@@ -37,7 +38,10 @@ class PrintCountService(
      * @return current print count after increment.
      *         Returns -1 if an error occurs.
      */
-    @Transactional
+    // P4: REQUIRES_NEW — đây là điểm GHI duy nhất của report-service; các service báo cáo
+    // chạy @Transactional(readOnly=true) trên replica, nên phải tách transaction mới
+    // để INSERT/UPDATE print_sequence luôn đi vào primary.
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     fun increasePrintCount(
         printTableName: String,
         schemaName: String,

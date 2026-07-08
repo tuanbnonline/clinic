@@ -10,6 +10,7 @@ import java.time.LocalDateTime
 
 @FeignClient(
     name = "PacsFeignClient",
+    contextId = "outpatientPacsClient",
     url = "\${pacs.ris.ip:}",
     configuration = [FeignPacsConfig::class]
 )

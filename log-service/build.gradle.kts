@@ -72,3 +72,7 @@ dependencyManagement {
         mavenBom("org.springframework.cloud:spring-cloud-dependencies:$springCloudVersion")
     }
 }
+
+// P1 (ke hoach hop nhat): module nay duoc dong goi vao platform-service, khong con la app doc lap
+tasks.named("bootJar") { enabled = false }
+tasks.named("jar") { enabled = true }

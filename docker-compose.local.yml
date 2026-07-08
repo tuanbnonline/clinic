@@ -1,0 +1,135 @@
+# Local override: adds a local PostgreSQL (restored from dump) and switches
+# every service to the prebuilt-jar Dockerfile.local.
+# Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build
+services:
+  postgres:
+    image: postgres:17
+    container_name: his-postgres
+    # P4: bật streaming replication cho read-replica của report-service.
+    # pg_hba mount thêm dòng "host replication ..."; role replicator + slot tạo 1 lần
+    # (xem docker/postgres/init/01-replication.sql — tự chạy với volume mới,
+    #  volume cũ thì exec thủ công, hướng dẫn trong docs/consolidation/P4-report.md).
+    command: postgres -c hba_file=/etc/postgresql/pg_hba.conf -c wal_level=replica -c max_wal_senders=10 -c max_replication_slots=10
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: vld_psql_admin
+      POSTGRES_DB: vld_smart_his
+    ports:
+      - "5433:5432"
+    volumes:
+      - vlg-postgres:/var/lib/postgresql/data
+      - D:\cloude\Clinic\his_22052026_140000.dump:/dump/his.dump:ro
+      - ./docker/postgres/pg_hba.conf:/etc/postgresql/pg_hba.conf:ro
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d vld_smart_his"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      - microservice-net
+    restart: always
+
+  # P4: hot-standby replica — report-service đọc từ đây (transaction readOnly).
+  postgres-replica:
+    image: postgres:17
+    container_name: his-postgres-replica
+    user: postgres
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: Repl@654321
+    # Lần đầu (data dir rỗng): pg_basebackup clone từ primary, -R tự sinh standby.signal.
+    # Các lần sau: chạy thẳng postgres ở chế độ standby.
+    command:
+      - bash
+      - -ceu
+      - |
+        if [ ! -s /var/lib/postgresql/data/PG_VERSION ]; then
+          pg_basebackup -h postgres -p 5432 -U replicator \
+            -D /var/lib/postgresql/data -Fp -Xs -R -S report_replica
+          chmod 700 /var/lib/postgresql/data
+        fi
+        exec postgres -c hot_standby=on
+    ports:
+      - "5434:5432"
+    volumes:
+      - vlg-postgres-replica:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d vld_smart_his"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    networks:
+      - microservice-net
+    restart: always
+
+  # --- P0.5: Kafka chạy KRaft mode, không cần Zookeeper ---
+  zookeeper:
+    profiles: ["legacy"]   # loại khỏi profile mặc định; bật lại bằng --profile legacy nếu cần
+
+  kafka:
+    depends_on: !reset []
+    environment: !override
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_NODE_ID: 1
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:29093
+      KAFKA_LISTENERS: INTERNAL://0.0.0.0:9092,EXTERNAL://0.0.0.0:9093,CONTROLLER://0.0.0.0:29093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:9092,EXTERNAL://localhost:9299
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+    volumes: !override
+      - kafka-kraft-data:/var/lib/kafka/data
+
+  gateway:
+    build:
+      dockerfile: Dockerfile.local
+      args:
+        SERVICE: gateway
+
+  platform-service:
+    build:
+      dockerfile: Dockerfile.local
+      args:
+        SERVICE: platform-service
+    depends_on:
+      - postgres
+
+  his-core:
+    build:
+      dockerfile: Dockerfile.local
+      args:
+        SERVICE: his-core
+    depends_on:
+      - postgres
+
+  lis-service:
+    build:
+      dockerfile: Dockerfile.local
+      args:
+        SERVICE: lis-service
+    depends_on:
+      - postgres
+
+  report-service:
+    build:
+      dockerfile: Dockerfile.local
+      args:
+        SERVICE: report-service
+    depends_on:
+      - postgres
+      - postgres-replica
+    environment:
+      - REPORT_REPLICA_DB_URL=jdbc:postgresql://postgres-replica:5432/vld_smart_his
+
+volumes:
+  vlg-postgres:
+  vlg-postgres-replica:
+  kafka-kraft-data:

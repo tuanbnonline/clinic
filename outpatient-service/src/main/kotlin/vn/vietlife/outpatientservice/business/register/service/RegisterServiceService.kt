@@ -54,7 +54,7 @@ import vn.vietlife.utils.exception.OperationException
 import vn.vietlife.utils.exception.ValidationException
 import vn.vietlife.utils.feign.common.AdminClient
 import vn.vietlife.utils.feign.common.FileClient
-import vn.vietlife.utils.feign.common.PaymentClient
+import vn.vietlife.api.internal.PaymentInternalApi
 import vn.vietlife.utils.feign.dto.request.DiscountRequest
 import vn.vietlife.utils.feign.dto.request.DiscountServiceRequest
 import vn.vietlife.utils.feign.dto.request.FeeDiscountRequest
@@ -93,7 +93,7 @@ class RegisterServiceService(
     private val patientRepository: PatientRepository,
     private val pacsRepository: PacsRepository,
     private val fileClient: FileClient,
-    private val paymentClient: PaymentClient,
+    private val paymentClient: PaymentInternalApi, // P2: port noi bo - cung transaction
     private val registerPolicyService: RegisterPolicyService,
     @Value("\${pacs.ris.ip}")
     private val pacsRisIp: String,

@@ -34,7 +34,7 @@ import vn.vietlife.service.JdbcStreamingService
 import vn.vietlife.utils.*
 import vn.vietlife.utils.feign.common.AdminClient
 import vn.vietlife.utils.feign.common.CustomerClient
-import vn.vietlife.utils.feign.common.OutpatientClient
+import vn.vietlife.api.internal.OutpatientInternalApi
 import vn.vietlife.utils.feign.dto.request.ComboServiceCustomerUpdateUsageCountFeign
 import vn.vietlife.utils.feign.dto.request.payment.InvoiceLogPublishResponse
 import vn.vietlife.utils.feign.dto.response.customer.VoucherSerialEntityFeignResponse
@@ -55,7 +55,7 @@ import java.util.*
 class FeeService(
     private val feeRepository: FeeRepository,
     private val feeDetailRepository: FeeDetailRepository,
-    private val outpatientClient: OutpatientClient,
+    private val outpatientClient: OutpatientInternalApi, // P2: port noi bo - cung transaction
     private val hmsFeeGenerateSeqService: HmsFeeGenerateSeqService,
     private val customerClient: CustomerClient,
     private val requestUtils: RequestUtils,

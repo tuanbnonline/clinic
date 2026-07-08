@@ -12,7 +12,8 @@ import vn.vietlife.utils.payload.FeignResponse
 import vn.vietlife.utils.payload.FeignResponsePage
 import java.util.*
 
-@FeignClient(name = "customer-service")
+// P3: customer-service hợp nhất vào his-core
+@FeignClient(name = "his-core", contextId = "customerClient")
 interface CustomerClient {
 
     @PutMapping("/api/v1/voucher-serials/update")

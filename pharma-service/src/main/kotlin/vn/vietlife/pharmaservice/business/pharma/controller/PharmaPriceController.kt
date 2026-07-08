@@ -6,8 +6,8 @@ import vn.vietlife.pharmaservice.business.pharma.dto.request.PharmaPriceRequest
 import vn.vietlife.pharmaservice.business.pricestrategy.PriceStrategyService
 import vn.vietlife.utils.payload.BaseResponse
 
-@RestController
-@RequestMapping("/api/v1/pharma-price")
+@RestController("pharmaPriceCalculateController") // P3: tranh trung ten bean voi admin
+@RequestMapping("/api/v1/pharma-price/calculate") // P3: tranh ambiguous voi admin PharmaPriceController (endpoint nay hien khong co caller)
 class PharmaPriceController(
     private val priceStrategyService: PriceStrategyService,
 ) {

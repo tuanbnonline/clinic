@@ -1,16 +1,6 @@
+# P4: đã bỏ Eureka — các app tìm nhau qua registry tĩnh (SimpleDiscoveryClient),
+# biến *_URI bên dưới trỏ thẳng vào tên container trong docker network.
 services:
-  eureka-server:
-    build:
-      context: .
-      dockerfile: eureka-server/Dockerfile
-#    image: ${REGISTRY:-173.16.1.154:444}/${NAMESPACE:-his-clinic}/eureka-server:${IMAGE_TAG:-latest}
-    container_name: eureka-server
-#    ports:
-#      - "8761:8761"
-    networks:
-      - microservice-net
-    restart: always
-
   gateway:
     build:
       context: .
@@ -19,82 +9,66 @@ services:
     container_name: his-gateway
     ports:
       - "8888:8888"
-    depends_on:
-      - eureka-server
     environment:
-      - eureka.client.serviceUrl.defaultZone=http://eureka-server:8761/eureka/
+      - PLATFORM_SERVICE_URI=http://platform-service:8900
+      - HIS_CORE_URI=http://his-core:8000
+      - LIS_SERVICE_URI=http://lis-service:8054
+      - REPORT_SERVICE_URI=http://report-service:8542
       - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS}
     networks:
       - microservice-net
       - vld-network
     restart: always
 
-  auth-service:
+  # P1 (kế hoạch hợp nhất): platform-service = auth + abac + file + log
+  platform-service:
     build:
       context: .
-      dockerfile: auth-service/Dockerfile
-#    image: ${REGISTRY:-173.16.1.154:444}/${NAMESPACE:-his-clinic}/auth-service:${IMAGE_TAG:-latest}
-    container_name: auth-service
+      dockerfile: platform-service/Dockerfile
+#    image: ${REGISTRY:-173.16.1.154:444}/${NAMESPACE:-his-clinic}/platform-service:${IMAGE_TAG:-latest}
+    container_name: platform-service
 #    ports:
 #      - "8900:8900"
     depends_on:
-      - eureka-server
       - kafka
+      - minio
     environment:
-      - eureka.client.serviceUrl.defaultZone=http://eureka-server:8761/eureka/
-      - eureka.instance.hostname=auth-service
+      - PLATFORM_SERVICE_URI=http://platform-service:8900
+      - HIS_CORE_URI=http://his-core:8000
+      - LIS_SERVICE_URI=http://lis-service:8054
+      - REPORT_SERVICE_URI=http://report-service:8542
       - DATABASE_URL=${DATABASE_URL}
       - DATABASE_USERNAME=${DATABASE_USERNAME}
       - DATABASE_PASSWORD=${DATABASE_PASSWORD}
       - REDIS_URL=${REDIS_URL}
+      - MINIO_ENDPOINT=${MINIO_ENDPOINT}
       - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
     networks:
       - microservice-net
     restart: always
 
-  admin-service:
+  # P2 (kế hoạch hợp nhất): his-core = outpatient + payment
+  his-core:
     build:
       context: .
-      dockerfile: admin-service/Dockerfile
-#    image: ${REGISTRY:-173.16.1.154:444}/${NAMESPACE:-his-clinic}/admin-service:${IMAGE_TAG:-latest}
-    container_name: admin-service
-#    ports:
-#      - "8082:8082"
-    depends_on:
-      - eureka-server
-      - gateway
-      - kafka
-    environment:
-      - eureka.client.serviceUrl.defaultZone=http://eureka-server:8761/eureka/
-      - eureka.instance.hostname=admin-service
-      - DATABASE_URL=${DATABASE_URL}
-      - DATABASE_USERNAME=${DATABASE_USERNAME}
-      - DATABASE_PASSWORD=${DATABASE_PASSWORD}
-      - REDIS_URL=${REDIS_URL}
-      - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
-    networks:
-      - microservice-net
-    restart: always
-
-  outpatient-service:
-    build:
-      context: .
-      dockerfile: outpatient-service/Dockerfile
-#    image: ${REGISTRY:-173.16.1.154:444}/${NAMESPACE:-his-clinic}/outpatient-service:${IMAGE_TAG:-latest}
-    container_name: outpatient-service
+      dockerfile: his-core/Dockerfile
+#    image: ${REGISTRY:-173.16.1.154:444}/${NAMESPACE:-his-clinic}/his-core:${IMAGE_TAG:-latest}
+    container_name: his-core
 #    ports:
 #      - "8000:8000"
     depends_on:
-      - eureka-server
       - gateway
       - kafka
+      - minio
     environment:
-      - eureka.client.serviceUrl.defaultZone=http://eureka-server:8761/eureka/
-      - eureka.instance.hostname=outpatient-service
+      - PLATFORM_SERVICE_URI=http://platform-service:8900
+      - HIS_CORE_URI=http://his-core:8000
+      - LIS_SERVICE_URI=http://lis-service:8054
+      - REPORT_SERVICE_URI=http://report-service:8542
       - DATABASE_URL=${DATABASE_URL}
       - DATABASE_USERNAME=${DATABASE_USERNAME}
       - DATABASE_PASSWORD=${DATABASE_PASSWORD}
-      - minio.endpoint= http://minio:9000
+      - MINIO_ENDPOINT=http://minio:9000
       - REDIS_URL=${REDIS_URL}
       - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
     networks:
@@ -110,166 +84,16 @@ services:
 #    ports:
 #      - "8054:8054"
     depends_on:
-      - eureka-server
       - gateway
     environment:
-      - eureka.client.serviceUrl.defaultZone=http://eureka-server:8761/eureka/
-      - eureka.instance.hostname=lis-service
+      - PLATFORM_SERVICE_URI=http://platform-service:8900
+      - HIS_CORE_URI=http://his-core:8000
+      - LIS_SERVICE_URI=http://lis-service:8054
+      - REPORT_SERVICE_URI=http://report-service:8542
       - DATABASE_URL=${DATABASE_URL}
       - DATABASE_USERNAME=${DATABASE_USERNAME}
       - DATABASE_PASSWORD=${DATABASE_PASSWORD}
       - REDIS_URL=${REDIS_URL}
-    networks:
-      - microservice-net
-    restart: always
-
-  pharma-service:
-    build:
-      context: .
-      dockerfile: pharma-service/Dockerfile
-#    image: ${REGISTRY:-173.16.1.154:444}/${NAMESPACE:-his-clinic}/pharma-service:${IMAGE_TAG:-latest}
-    container_name: pharma-service
-#    ports:
-#      - "8010:8010"
-    depends_on:
-      - eureka-server
-      - gateway
-    environment:
-      - eureka.client.serviceUrl.defaultZone=http://eureka-server:8761/eureka/
-      - eureka.instance.hostname=pharma-service
-      - DATABASE_URL=${DATABASE_URL}
-      - DATABASE_USERNAME=${DATABASE_USERNAME}
-      - DATABASE_PASSWORD=${DATABASE_PASSWORD}
-      - REDIS_URL=${REDIS_URL}
-    networks:
-      - microservice-net
-    restart: always
-
-  customer-service:
-    build:
-      context: .
-      dockerfile: customer-service/Dockerfile
-#    image: ${REGISTRY:-173.16.1.154:444}/${NAMESPACE:-his-clinic}/customer-service:${IMAGE_TAG:-latest}
-    container_name: customer-service
-#    ports:
-#      - "8011:8011"
-    depends_on:
-      - eureka-server
-      - gateway
-    environment:
-      - eureka.client.serviceUrl.defaultZone=http://eureka-server:8761/eureka/
-      - eureka.instance.hostname=customer-service
-      - DATABASE_URL=${DATABASE_URL}
-      - DATABASE_USERNAME=${DATABASE_USERNAME}
-      - DATABASE_PASSWORD=${DATABASE_PASSWORD}
-      - REDIS_URL=${REDIS_URL}
-    networks:
-      - microservice-net
-    restart: always
-
-  payment-service:
-    build:
-      context: .
-      dockerfile: payment-service/Dockerfile
-#    image: ${REGISTRY:-173.16.1.154:444}/${NAMESPACE:-his-clinic}/payment-service:${IMAGE_TAG:-latest}
-    container_name: payment-service
-#    ports:
-#      - "8012:8012"
-    depends_on:
-      - eureka-server
-      - gateway
-    environment:
-      - eureka.client.serviceUrl.defaultZone=http://eureka-server:8761/eureka/
-      - eureka.instance.hostname=payment-service
-      - DATABASE_URL=${DATABASE_URL}
-      - DATABASE_USERNAME=${DATABASE_USERNAME}
-      - DATABASE_PASSWORD=${DATABASE_PASSWORD}
-      - REDIS_URL=${REDIS_URL}
-    networks:
-      - microservice-net
-    restart: always
-
-  file-service:
-    build:
-      context: .
-      dockerfile: file-service/Dockerfile
-#    image: ${REGISTRY:-173.16.1.154:444}/${NAMESPACE:-his-clinic}/file-service:${IMAGE_TAG:-latest}
-    container_name: file-service
-#    ports:
-#      - "8085:8085"
-    depends_on:
-      - eureka-server
-      - gateway
-      - minio
-    environment:
-      - eureka.client.serviceUrl.defaultZone=http://eureka-server:8761/eureka/
-      - eureka.instance.hostname=file-service
-      - DATABASE_URL=${DATABASE_URL}
-      - DATABASE_USERNAME=${DATABASE_USERNAME}
-      - DATABASE_PASSWORD=${DATABASE_PASSWORD}
-      - MINIO_ENDPOINT=${MINIO_ENDPOINT}
-      - REDIS_URL=${REDIS_URL}
-    networks:
-      - microservice-net
-    restart: always
-
-  paraclinical-service:
-    build:
-      context: .
-      dockerfile: paraclinical-service/Dockerfile
-#    image: ${REGISTRY:-173.16.1.154:444}/${NAMESPACE:-his-clinic}/paraclinical-service:${IMAGE_TAG:-latest}
-    container_name: paraclinical-service
-#    ports:
-#      - "8013:8013"
-    depends_on:
-      - eureka-server
-      - gateway
-    environment:
-      - eureka.client.serviceUrl.defaultZone=http://eureka-server:8761/eureka/
-      - eureka.instance.hostname=paraclinical-service
-      - DATABASE_URL=${DATABASE_URL}
-      - DATABASE_USERNAME=${DATABASE_USERNAME}
-      - DATABASE_PASSWORD=${DATABASE_PASSWORD}
-      - REDIS_URL=${REDIS_URL}
-    networks:
-      - microservice-net
-    restart: always
-
-  schedule-service:
-    build:
-      context: .
-      dockerfile: schedule-service/Dockerfile
-#    image: ${REGISTRY:-173.16.1.154:444}/${NAMESPACE:-his-clinic}/schedule-service:${IMAGE_TAG:-latest}
-    container_name: schedule-service
-#    ports:
-#      - "8087:8087"
-    environment:
-      - eureka.client.serviceUrl.defaultZone=http://eureka-server:8761/eureka/
-      - eureka.instance.hostname=schedule-service
-      - DATABASE_URL=${DATABASE_URL}
-      - DATABASE_USERNAME=${DATABASE_USERNAME}
-      - DATABASE_PASSWORD=${DATABASE_PASSWORD}
-      - REDIS_URL=${REDIS_URL}
-    networks:
-      - microservice-net
-    restart: always
-
-  log-service:
-    build:
-      context: .
-      dockerfile: log-service/Dockerfile
-#    image: ${REGISTRY:-173.16.1.154:444}/${NAMESPACE:-his-clinic}/log-service:${IMAGE_TAG:-latest}
-    container_name: log-service
-#    ports:
-#      - "8600:8600"
-    environment:
-      - eureka.client.serviceUrl.defaultZone=http://eureka-server:8761/eureka/
-      - eureka.instance.hostname=log-service
-      - DATABASE_URL=${DATABASE_URL}
-      - DATABASE_USERNAME=${DATABASE_USERNAME}
-      - DATABASE_PASSWORD=${DATABASE_PASSWORD}
-      - REDIS_URL=${REDIS_URL}
-      - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
     networks:
       - microservice-net
     restart: always
@@ -283,27 +107,12 @@ services:
 #    ports:
 #      - "8542:8542"
     environment:
-      - eureka.client.serviceUrl.defaultZone=http://eureka-server:8761/eureka/
-      - eureka.instance.hostname=report-service
-      - DATABASE_URL=${DATABASE_URL}
-      - DATABASE_USERNAME=${DATABASE_USERNAME}
-      - DATABASE_PASSWORD=${DATABASE_PASSWORD}
-      - REDIS_URL=${REDIS_URL}
-    networks:
-      - microservice-net
-    restart: always
-
-  abac-service:
-    build:
-      context: .
-      dockerfile: abac-service/Dockerfile
-#    image: ${REGISTRY:-173.16.1.154:444}/${NAMESPACE:-his-clinic}/abac-service:${IMAGE_TAG:-latest}
-    container_name: abac-service
-#    ports:
-#      - "8015:8015"
-    environment:
-      - eureka.client.serviceUrl.defaultZone=http://eureka-server:8761/eureka/
-      - eureka.instance.hostname=abac-service
+      - PLATFORM_SERVICE_URI=http://platform-service:8900
+      - HIS_CORE_URI=http://his-core:8000
+      - LIS_SERVICE_URI=http://lis-service:8054
+      - REPORT_SERVICE_URI=http://report-service:8542
+      # P4: read-replica — để trống thì mọi truy vấn dùng primary (DATABASE_URL)
+      - REPORT_REPLICA_DB_URL=${REPORT_REPLICA_DB_URL:-}
       - DATABASE_URL=${DATABASE_URL}
       - DATABASE_USERNAME=${DATABASE_USERNAME}
       - DATABASE_PASSWORD=${DATABASE_PASSWORD}

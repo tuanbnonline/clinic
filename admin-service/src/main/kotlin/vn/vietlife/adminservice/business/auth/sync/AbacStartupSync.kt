@@ -1,5 +1,6 @@
 package vn.vietlife.adminservice.business.auth.sync
 
+import net.javacrumbs.shedlock.spring.annotation.SchedulerLock
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Component
 import vn.vietlife.utils.feign.common.AbacClient
@@ -12,6 +13,7 @@ class AbacStartupSync(
 ) {
 
     @Scheduled(initialDelay = 5_000, fixedDelay = 30_000)
+    @SchedulerLock(name = "abacStartupSync", lockAtLeastFor = "5s", lockAtMostFor = "25s")
     fun syncPoliciesIfNeeded() {
 
         if (syncState.synced) return

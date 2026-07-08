@@ -1,0 +1,81 @@
+server:
+  forward-headers-strategy: framework
+
+spring:
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://172.16.0.89:5678/vld_smart_his}
+    username: ${DATABASE_USERNAME:postgres}
+    password: ${DATABASE_PASSWORD:vld_psql_admin}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      idle-timeout: 30000
+      max-lifetime: 1800000
+      connection-timeout: 30000
+  jpa:
+    hibernate:
+      ddl-auto: update
+      naming:
+        implicit-strategy: org.springframework.boot.orm.jpa.hibernate.SpringImplicitNamingStrategy
+    properties:
+      hibernate:
+        dialect: vn.vietlife.outpatientservice.config.CustomPostgreSQLDialect
+        default_schema: hms
+  sql:
+    init:
+      mode: always
+  # P4: bỏ Eureka — registry tĩnh (SimpleDiscoveryClient); Feign name="his-core"/"platform-service"
+  # và mọi lb:// resolve qua danh sách này. Compose override *_URI = tên container.
+  cloud:
+    discovery:
+      client:
+        simple:
+          instances:
+            platform-service:
+              - uri: ${PLATFORM_SERVICE_URI:http://localhost:8900}
+            his-core:
+              - uri: ${HIS_CORE_URI:http://localhost:8000}
+            lis-service:
+              - uri: ${LIS_SERVICE_URI:http://localhost:8054}
+            report-service:
+              - uri: ${REPORT_SERVICE_URI:http://localhost:8542}
+  config:
+    import: classpath:redis.properties,classpath:logging.properties,classpath:kafka.yml,classpath:kafka-retry.yml
+
+eureka:
+  client:
+    enabled: false
+
+# pharma (P3): loại giá + đơn thuốc quốc gia
+his:
+  pharma:
+    price:
+      type: PURCHASE_PRICE
+
+national-prescription:
+  code: Code
+  app-name: AppName
+  app-key: AppKey
+  main-url: http://donthuocquocgia.vn
+  api-url: https://api.donthuocquocgia.vn
+  expire-days: 7
+
+# payment: tích hợp MB Bank (QR động)
+integration:
+  mb:
+    endpoint: https://api-sandbox.mbbank.com.vn
+    username: MB_VIETLIFE
+    secret-key: kWExQxhkW4qIwSbamBQhMwTwZvFFra2cOvM35WXBpiwPGcKJCqOhzvhieojlS3F2
+    token:
+      username: RKzfCQIZBosvPVSXbi4kL4LRg45njNjr
+      password: 6eV24s6QAysGlo8w
+
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v1/api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+    persistAuthorization: true

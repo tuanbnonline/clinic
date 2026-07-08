@@ -20,7 +20,7 @@ import vn.vietlife.outpatientservice.business.register.repository.RegisterPolicy
 import vn.vietlife.outpatientservice.business.register.repository.RegisterRepository
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.common.CustomerClient
-import vn.vietlife.utils.feign.common.PaymentClient
+import vn.vietlife.api.internal.PaymentInternalApi
 import vn.vietlife.utils.feign.dto.request.payment.DeleteByRegisterPolicy
 import java.util.*
 
@@ -32,7 +32,7 @@ class RegisterPolicyService(
     private val requestUtils: RequestUtils,
     private val registerRepository: RegisterRepository,
     private val customerClient: CustomerClient,
-    private val paymentClient: PaymentClient,
+    private val paymentClient: PaymentInternalApi, // P2: port noi bo - cung transaction
 ) {
     val logger = LoggerFactory.getLogger(this::class.java)
 
