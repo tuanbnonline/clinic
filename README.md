@@ -60,6 +60,7 @@ chỉ đổi đích đến → **frontend 0 dòng thay đổi** qua cả 4 phase
 3. [P2-report.md](docs/consolidation/P2-report.md) — his-core (outpatient+payment), `api-internal` thay Feign nội bộ
 4. [P3-report.md](docs/consolidation/P3-report.md) — gộp nốt 4 module nghiệp vụ, xử lý trùng bean/entity/REST
 5. [P4-report.md](docs/consolidation/P4-report.md) — bỏ Eureka, read-replica cho report, compose cuối, KPI + **backlog còn lại**
+6. [QC-CRUD-report.md](docs/consolidation/QC-CRUD-report.md) — kiểm thử CRUD toàn hệ thống: quét 695 endpoint đọc + 7 vòng đời CRUD, 14 lỗi có sẵn được phát hiện (script tái chạy: `tools/qc-crud/`)
 
 ## Chạy local (Docker Desktop)
 

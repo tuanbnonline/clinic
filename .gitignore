@@ -63,4 +63,6 @@ logs/
 .env.production
 
 ### Handover doc tooling ###
-docs/
+# tai lieu sinh tu dong van bo qua, rieng ho so hop nhat thi commit
+docs/*
+!docs/consolidation/
