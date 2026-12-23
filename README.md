@@ -1,6 +1,6 @@
-# VLG SmartHIS — Backend
+# SmartHIS — Backend
 
-Hệ thống thông tin bệnh viện (HIS) cho chuỗi phòng khám Vietlife (7 cơ sở).
+Hệ thống thông tin bệnh viện (HIS) cho chuỗi phòng khám.
 Kotlin · Spring Boot 3.4.4 · Spring Cloud 2024.0.1 · PostgreSQL · Redis · Kafka (KRaft) · MinIO.
 
 > Frontend (Angular 19 + PrimeNG) nằm ở repo riêng: **[tuanbnonline/clinic-frontend](https://github.com/tuanbnonline/clinic-frontend)**.
@@ -67,7 +67,7 @@ chỉ đổi đích đến → **frontend 0 dòng thay đổi** qua cả 4 phase
 ```bash
 # 1. Build jar (1 lần, có cache volume):
 docker run --rm -v "$(pwd):/home/app" -w /home/app \
-  -e GRADLE_USER_HOME=/gradle-cache -v vlg-gradle-cache:/gradle-cache \
+  -e GRADLE_USER_HOME=/gradle-cache -v clinic-gradle-cache:/gradle-cache \
   gradle:8.5-jdk17 gradle :gateway:bootJar :platform-service:bootJar \
   :his-core:bootJar :lis-service:bootJar :report-service:bootJar --no-daemon
 
